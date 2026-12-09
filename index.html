@@ -596,9 +596,17 @@
         <div class="hub-card p-4 bg-gradient-to-r from-eppl-dark to-[#17363A] text-white">
           <div class="flex items-center justify-between mb-2">
             <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-300">📖 Librarians Love to Learn!</span>
-            <button type="button" data-edit-sidebar="funFact" class="admin-only-btn hidden text-xs font-semibold text-emerald-200 hover:underline">Edit Fact</button>
+            <span class="flex items-center gap-2.5">
+              <button type="button" data-edit-sidebar="factTopics" class="admin-only-btn hidden text-xs font-semibold text-emerald-200 hover:underline">Topics</button>
+              <button type="button" data-edit-sidebar="funFact" class="admin-only-btn hidden text-xs font-semibold text-emerald-200 hover:underline">Backup Fact</button>
+            </span>
           </div>
+          <p id="fun-fact-title" class="hidden text-sm font-bold text-white mb-1"></p>
           <p id="resources-fun-fact" class="text-sm text-emerald-50 leading-relaxed"></p>
+          <div class="flex items-center justify-between gap-3 mt-2">
+            <a id="fun-fact-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-[11px] font-semibold text-emerald-200 underline">Read more on Wikipedia ↗</a>
+            <button id="btn-fun-fact-next" type="button" class="hidden ml-auto text-[11px] font-semibold text-emerald-200 hover:underline">🔄 Another fact</button>
+          </div>
           <p class="text-[11px] text-emerald-300/80 mt-3">Elmwood Park Public Library • Peter N. Silvestri Cultural and Learning Center</p>
         </div>
 
@@ -1279,6 +1287,16 @@ service cloud.firestore {
             'Opening Shifts: Be ready to open at least 15 minutes before 9:00 AM (Mon–Sat) and 1:00 PM (Sun).',
             'Program Spaces: Clean up your programming space immediately after completion.',
             'Gimlet Tracking: Keep track of patron entrances and library usage through Gimlet.'
+          ]
+        },
+        factTopics: {
+          items: [
+            'Library of Alexandria', 'Dewey Decimal Classification', 'Library of Congress', 'Carnegie library',
+            'Mobile library', 'Library card', 'Public library', 'Library classification', 'Library of Celsus',
+            'Bodleian Library', 'British Library', 'New York Public Library', 'Little Free Library',
+            'Interlibrary loan', 'Library catalog', 'Bookplate', 'Librarian', 'Library Bill of Rights',
+            'Banned Books Week', 'Gutenberg Bible', 'Library of Ashurbanipal', 'Bibliotheca Alexandrina',
+            'Chained library', 'Scriptorium', 'Illuminated manuscript', 'Ex libris'
           ]
         },
         funFact: {
@@ -2341,6 +2359,83 @@ service cloud.firestore {
       applyAdminVisibility();
     }
 
+    // ---- Librarians Love to Learn: a library fact pulled from Wikipedia (one per day, no API key) ----
+    const factUi = { sig: '', offset: 0, live: false, token: 0 };
+
+    function getFactTopics() {
+      const raw = state.sidebar?.factTopics?.items;
+      const list = (Array.isArray(raw) && raw.length ? raw : buildDefaultSidebar().factTopics.items)
+        .map(x => String(x).trim()).filter(Boolean);
+      return list;
+    }
+
+    function showBackupFact() {
+      document.getElementById('fun-fact-title').classList.add('hidden');
+      document.getElementById('fun-fact-link').classList.add('hidden');
+      document.getElementById('btn-fun-fact-next').classList.add('hidden');
+      document.getElementById('resources-fun-fact').textContent = state.sidebar?.funFact?.text || '';
+    }
+
+    function trimFact(text, max = 320) {
+      const t = String(text || '').replace(/\s+/g, ' ').trim();
+      if (t.length <= max) return t;
+      const cut = t.slice(0, max);
+      const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+      return end > 120 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, '') + '…';
+    }
+
+    async function fetchWikiSummary(title) {
+      const key = 'eppl_fact_v1:' + title;
+      try {
+        const cached = JSON.parse(localStorage.getItem(key) || 'null');
+        if (cached && cached.extract) return cached;
+      } catch (e) { /* ignore bad cache */ }
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 7000);
+      try {
+        const res = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')), { signal: ctrl.signal });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data || !data.extract || data.type === 'disambiguation') return null;
+        const out = { title: String(data.title || title), extract: String(data.extract), url: data.content_urls?.desktop?.page || '' };
+        try { localStorage.setItem(key, JSON.stringify(out)); } catch (e) { /* storage full or blocked */ }
+        return out;
+      } catch (e) {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function loadLibraryFact() {
+      const topics = getFactTopics();
+      if (!topics.length) { factUi.live = false; showBackupFact(); return; }
+      const my = ++factUi.token;
+      const now = new Date();
+      const dayNum = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const title = topics[(dayNum + factUi.offset + attempt) % topics.length];
+        const fact = await fetchWikiSummary(title);
+        if (my !== factUi.token) return; // a newer request replaced this one
+        if (!fact) continue;
+        factUi.live = true;
+        document.getElementById('fun-fact-title').textContent = fact.title;
+        document.getElementById('fun-fact-title').classList.remove('hidden');
+        document.getElementById('resources-fun-fact').textContent = trimFact(fact.extract);
+        const link = document.getElementById('fun-fact-link');
+        if (/^https:\/\/en\.wikipedia\.org\//.test(fact.url)) {
+          link.href = fact.url;
+          link.classList.remove('hidden');
+        } else {
+          link.classList.add('hidden');
+        }
+        document.getElementById('btn-fun-fact-next').classList.toggle('hidden', topics.length < 2);
+        return;
+      }
+      factUi.live = false;
+      showBackupFact();
+    }
+
     function renderResourcesTab() {
       // Important Links
       const linksMount = document.getElementById('resources-links-list');
@@ -2383,7 +2478,14 @@ service cloud.firestore {
       }).join('');
 
       // Fun Fact
-      document.getElementById('resources-fun-fact').textContent = state.sidebar?.funFact?.text || '';
+      const factTopics = getFactTopics();
+      const factSig = factTopics.join('|');
+      if (factUi.sig !== factSig) {
+        factUi.sig = factSig;
+        factUi.offset = 0;
+        loadLibraryFact();
+      }
+      if (!factUi.live) showBackupFact();
       applyAdminVisibility();
     }
 
@@ -3551,6 +3653,11 @@ service cloud.firestore {
         }
       });
 
+      document.getElementById('btn-fun-fact-next').addEventListener('click', () => {
+        factUi.offset += 1;
+        loadLibraryFact();
+      });
+
       // Click any [data-goto-post] (sidebar lists, This Week links) to jump to that post
       document.addEventListener('click', (e) => {
         const g = e.target.closest('[data-goto-post]');
@@ -3787,7 +3894,8 @@ service cloud.firestore {
         commsGuide: { title: 'Edit Opening & Comms Guide', help: 'One guideline bullet per line.' },
         kudosBadges: { title: 'Edit Kudos Badges', help: 'One badge per line. Start with an emoji if you like (e.g. 🏆 Rockstar).' },
         categories: { title: 'Edit Post Categories', help: 'One category per line. Optional display name: Value | Label (e.g. Programming | Programming & AppSheet). Existing posts keep their old category.' },
-        funFact: { title: 'Edit Librarians Love to Learn!', help: 'Write the library history fun fact below.' }
+        factTopics: { title: 'Edit Fact Topics', help: 'One Wikipedia article title per line (e.g. Library of Alexandria). A new one is shown each day, and staff can tap "Another fact".' },
+        funFact: { title: 'Edit Backup Fact', help: 'Shown only if the live Wikipedia fact can\'t load (offline, blocked, etc.).' }
       };
 
       document.querySelectorAll('[data-edit-sidebar]').forEach(btn => {
