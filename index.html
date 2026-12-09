@@ -231,23 +231,23 @@
 
     /* Orange "look here" pulse: three glows, then it clears completely */
     @keyframes focusPulse {
-      0%   { box-shadow: 0 0 0 0 rgba(249,115,22,.75); background-color: #FFF4E8; }
-      12%  { box-shadow: 0 0 0 10px rgba(249,115,22,.40); }
-      25%  { box-shadow: 0 0 0 2px rgba(249,115,22,.65); }
-      37%  { box-shadow: 0 0 0 10px rgba(249,115,22,.40); }
-      50%  { box-shadow: 0 0 0 2px rgba(249,115,22,.65); background-color: #FFF4E8; }
-      62%  { box-shadow: 0 0 0 10px rgba(249,115,22,.35); }
-      75%  { box-shadow: 0 0 0 2px rgba(249,115,22,.55); }
-      100% { box-shadow: 0 0 0 0 rgba(249,115,22,0); }
+      0%   { transform: scale(1);     outline: 0 solid #F97316;   outline-offset: 2px; background-color: #FFD9A8; }
+      10%  { transform: scale(1.025); outline: 5px solid #F97316; outline-offset: 3px; background-color: #FFE4C2; }
+      25%  { transform: scale(1);     outline: 5px solid rgba(249,115,22,.15); outline-offset: 3px; }
+      40%  { transform: scale(1.02);  outline: 5px solid #F97316; outline-offset: 3px; background-color: #FFE4C2; }
+      55%  { transform: scale(1);     outline: 5px solid rgba(249,115,22,.15); outline-offset: 3px; }
+      70%  { transform: scale(1.015); outline: 5px solid #F97316; outline-offset: 3px; background-color: #FFEBD2; }
+      85%  { transform: scale(1);     outline: 4px solid rgba(249,115,22,.55); outline-offset: 3px; }
+      100% { transform: scale(1);     outline: 0 solid rgba(249,115,22,0); outline-offset: 3px; }
     }
-    .focus-pulse { animation: focusPulse 2.6s ease-out; }
+    .focus-pulse { animation: focusPulse 3.2s ease-out; position: relative; z-index: 2; }
     @keyframes confettiFall {
       0% { transform: translateY(-14px) rotate(0deg); opacity: 0; }
       8% { opacity: 1; }
       85% { opacity: 1; }
       100% { transform: translateY(var(--fall, 300px)) rotate(var(--spin, 540deg)); opacity: 0; }
     }
-    .confetti-bit { position: absolute; top: 0; width: 6px; height: 10px; border-radius: 1px; opacity: 0; pointer-events: none; animation: confettiFall var(--d, 5s) linear var(--dl, 0s) 2 both; }
+    .confetti-bit { position: absolute; top: 0; width: 6px; height: 10px; border-radius: 1px; opacity: 0; pointer-events: none; animation: confettiFall var(--d, 5s) linear var(--dl, 0s) infinite both; }
     @media (prefers-reduced-motion: reduce) { .confetti-bit { animation: none; opacity: .55; top: var(--y, 20%); } }
     html, body { overscroll-behavior-y: none; }
     .post-body.is-clamped { max-height: 6.2rem; overflow: hidden; }
@@ -1101,6 +1101,16 @@
         <button type="button" data-close-modal="modal-help-person" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div id="help-person-body" class="p-4 space-y-3 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <div id="modal-bday-love" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hub-card w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-amber-100 bg-amber-50/70 flex items-center justify-between shrink-0">
+        <h3 class="font-serif text-lg text-eppl-dark">🎂 Your birthday love</h3>
+        <button type="button" data-close-modal="modal-bday-love" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="bday-love-body" class="p-4 space-y-5 overflow-y-auto"></div>
     </div>
   </div>
 
@@ -2274,59 +2284,57 @@ service cloud.firestore {
     }
 
     // ---- Birthday card helpers (confetti, who congratulated you, comments) ----
-    const bdayUi = { cheersOpen: false, wishesOpen: false, confettiStart: 0 };
+    let bdayLoveOpen = false;
     const CONFETTI_COLORS = ['#F59E0B', '#EF4444', '#10B981', '#3B82F6', '#EC4899', '#8B5CF6', '#F97316'];
     function confettiHtml() {
-      const now = Date.now();
-      if (!bdayUi.confettiStart) bdayUi.confettiStart = now;
-      const elapsed = (now - bdayUi.confettiStart) / 1000;
-      if (elapsed > 11) return ''; // the party settles after ~10 seconds
       let out = '';
       for (let i = 0; i < 26; i++) {
         const r = (n) => { const x = Math.sin(i * 97.13 + n * 12.9898) * 43758.5453; return x - Math.floor(x); };
-        const dur = 4.2 + r(1) * 1.6, delay = r(2) * 2 - elapsed; // resumes mid-fall if the card re-renders
+        const dur = 4.2 + r(1) * 1.6, delay = -(r(2) * dur); // negative delay = already mid-fall, so the loop is seamless
         out += `<span class="confetti-bit" style="left:${(r(3) * 96 + 2).toFixed(1)}%;--d:${dur.toFixed(2)}s;--dl:${delay.toFixed(2)}s;--y:${(r(4) * 70 + 5).toFixed(0)}%;--spin:${Math.round(360 + r(5) * 540)}deg;background:${CONFETTI_COLORS[i % CONFETTI_COLORS.length]}"></span>`;
       }
       return `<div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">${out}</div>`;
     }
 
+    function bdayPerson(id) {
+      const name = STAFF_ROSTER.find(x => x.id === id)?.name || state.profiles?.[id]?.name || 'A coworker';
+      return { id, name };
+    }
+
     function myBirthdayDetailsHtml(cheers, wishes) {
-      let html = '';
-      if (cheers.length) {
-        const people = cheers.map(id => ({ id, name: STAFF_ROSTER.find(x => x.id === id)?.name })).filter(x => x.name);
-        const shown = people.slice(0, 5);
-        const names = people.slice(0, 3).map(x => x.name);
-        const rest = people.length - names.length;
-        const summary = names.length > 1 ? names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1] : names[0] || '';
-        html += `<div class="relative rounded-xl bg-white/90 border border-amber-200 p-2.5 text-left">
-          <div class="flex items-center gap-2">
-            <div class="flex -space-x-2 shrink-0">${shown.map(x => getAvatarHtml(x.id, x.name, 'w-7 h-7 text-[10px] ring-2 ring-white')).join('')}</div>
-            <div class="min-w-0 text-[11px] leading-snug text-gray-700"><span class="font-bold text-amber-800">🎉 Congratulated by</span> ${escapeHtml(summary)}${rest > 0 ? ` &amp; ${rest} ${rest === 1 ? 'other' : 'others'}` : ''}</div>
-          </div>
-          ${people.length > 3 ? `<button type="button" data-bday-toggle="cheers" class="mt-1.5 text-[11px] font-bold text-eppl-teal hover:underline">${bdayUi.cheersOpen ? 'Hide' : 'See everyone'}</button>` : ''}
-          ${bdayUi.cheersOpen ? `<div class="mt-1.5 flex flex-wrap gap-1 max-h-24 overflow-y-auto">${people.map(x => `<span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-semibold text-amber-900">${escapeHtml(x.name)}</span>`).join('')}</div>` : ''}
-        </div>`;
-      }
-      if (wishes.length) {
-        const newest = [...wishes].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        const list = bdayUi.wishesOpen ? newest : newest.slice(0, 3);
-        html += `<div class="relative rounded-xl bg-white/90 border border-amber-200 p-2.5 text-left">
-          <div class="text-[11px] font-bold text-amber-800 mb-1.5">💬 Birthday wishes (${wishes.length})</div>
-          <div class="space-y-2 ${bdayUi.wishesOpen ? 'max-h-48 overflow-y-auto pr-1' : ''}">
-            ${list.map(w => `<div class="flex items-start gap-2">
-              ${getAvatarHtml(w.authorId || w.authorName, w.authorName, 'w-6 h-6 text-[10px] mt-0.5')}
-              <div class="min-w-0 text-xs leading-snug"><span class="font-bold text-eppl-dark">${escapeHtml(w.authorName)}</span>
-                <span class="text-[10px] text-gray-400">${w.createdAt ? formatRelativeTime(w.createdAt) : ''}</span>
-                <div class="text-gray-700 break-words ${bdayUi.wishesOpen ? '' : 'line-clamp-2'}">${highlightMentionsInText(escapeHtml(w.text))}</div></div>
-            </div>`).join('')}
-          </div>
-          ${wishes.length > 3 ? `<button type="button" data-bday-toggle="wishes" class="mt-1.5 text-[11px] font-bold text-eppl-teal hover:underline">${bdayUi.wishesOpen ? 'Show fewer' : `Show all ${wishes.length}`}</button>` : ''}
-        </div>`;
-      }
-      return html;
+      if (!cheers.length && !wishes.length) return '';
+      const people = cheers.map(bdayPerson);
+      const newest = [...wishes].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 2);
+      return `<button type="button" data-bday-open class="relative block w-full text-left rounded-xl bg-white/90 border border-amber-200 p-2.5 hover:bg-white transition">
+        ${people.length ? `<div class="flex items-center gap-2">
+          <div class="flex -space-x-2 shrink-0">${people.slice(0, 6).map(x => getAvatarHtml(x.id, x.name, 'w-7 h-7 text-[10px] ring-2 ring-white')).join('')}</div>
+          <div class="text-[11px] font-bold text-amber-800 leading-snug">🎉 ${people.length > 6 ? `+${people.length - 6} · ` : ''}${people.length} ${people.length === 1 ? 'person' : 'people'} congratulated you</div>
+        </div>` : ''}
+        ${newest.length ? `<div class="${people.length ? 'mt-2 pt-2 border-t border-amber-100' : ''} space-y-1">
+          ${newest.map(w => `<div class="text-[11px] leading-snug truncate"><span class="font-bold text-eppl-dark">${escapeHtml(w.authorName)}:</span> <span class="text-gray-600">${escapeHtml(w.text)}</span></div>`).join('')}
+        </div>` : ''}
+        <div class="mt-1.5 text-[11px] font-bold text-eppl-teal">${wishes.length ? `💬 ${wishes.length} ${wishes.length === 1 ? 'wish' : 'wishes'} · ` : ''}Tap to see everyone</div>
+      </button>`;
+    }
+
+    function renderBdayLoveModal() {
+      const modal = document.getElementById('modal-bday-love');
+      const myId = state.user?.id;
+      const cheers = Array.isArray(state.sidebar.birthdays?.cheers?.[myId]) ? state.sidebar.birthdays.cheers[myId] : [];
+      const wishes = [...(Array.isArray(state.sidebar.birthdays?.wishes?.[myId]) ? state.sidebar.birthdays.wishes[myId] : [])]
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      document.getElementById('bday-love-body').innerHTML =
+        (cheers.length ? `<div><div class="text-xs font-bold text-amber-800 mb-2">🎉 Congratulated by (${cheers.length})</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${cheers.map(bdayPerson).map(x => `<div class="flex items-center gap-2 rounded-xl bg-amber-50 px-2 py-1.5">${getAvatarHtml(x.id, x.name, 'w-7 h-7 text-[10px]')}<span class="text-xs font-semibold text-eppl-dark truncate">${escapeHtml(x.name)}</span></div>`).join('')}</div></div>` : '') +
+        (wishes.length ? `<div><div class="text-xs font-bold text-amber-800 mb-2">💬 Birthday wishes (${wishes.length})</div>
+          <div class="space-y-2.5">${wishes.map(w => `<div class="flex items-start gap-2">${getAvatarHtml(w.authorId || w.authorName, w.authorName, 'w-8 h-8 text-xs')}
+            <div class="min-w-0 flex-1 rounded-xl bg-amber-50 px-3 py-2"><div class="text-xs"><span class="font-bold text-eppl-dark">${escapeHtml(w.authorName)}</span> <span class="text-[10px] text-gray-400">${w.createdAt ? formatRelativeTime(w.createdAt) : ''}</span></div>
+            <div class="text-xs text-gray-700 mt-0.5 break-words leading-snug">${highlightMentionsInText(escapeHtml(w.text))}</div></div></div>`).join('')}</div></div>` : '') ||
+        '<p class="text-xs text-gray-400 italic text-center py-6">Nothing yet. Check back soon!</p>';
     }
 
     function renderBirthdaysWidget() {
+      if (bdayLoveOpen) renderBdayLoveModal();
       const mount = document.getElementById('birthday-carousel-mount');
       const badge = document.getElementById('bday-count-badge');
       if (!mount) return;
@@ -3015,11 +3023,14 @@ service cloud.firestore {
     }
     function initBirthdayToggles() {
       document.getElementById('birthday-carousel-mount').addEventListener('click', (e) => {
-        const t = e.target.closest('[data-bday-toggle]');
-        if (!t) return;
-        if (t.dataset.bdayToggle === 'cheers') bdayUi.cheersOpen = !bdayUi.cheersOpen;
-        else bdayUi.wishesOpen = !bdayUi.wishesOpen;
-        renderBirthdaysWidget();
+        if (!e.target.closest('[data-bday-open]')) return;
+        bdayLoveOpen = true;
+        renderBdayLoveModal();
+        document.getElementById('modal-bday-love').classList.remove('hidden');
+      });
+      document.querySelector('[data-close-modal="modal-bday-love"]').addEventListener('click', () => { bdayLoveOpen = false; });
+      document.getElementById('modal-bday-love').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-bday-love') { e.target.classList.add('hidden'); bdayLoveOpen = false; }
       });
     }
 
