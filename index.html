@@ -2690,7 +2690,7 @@ service cloud.firestore {
       }
       // when the set of groups changes (first load, import, rename), start with just the first group open
       const sig = groups.map(g => g.name).join('|');
-      if (state.linkOpenSig !== sig) { state.linkOpen = new Set([groups[0].name]); state.linkOpenSig = sig; }
+      if (state.linkOpenSig !== sig) { state.linkOpen = new Set(); state.linkOpenSig = sig; } // all groups start closed
       const html = groups.map((g, gi) => {
         const links = g.links.filter(l => !q || `${l.label} ${g.name}`.toLowerCase().includes(q));
         if (q && !links.length) return '';
