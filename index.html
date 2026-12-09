@@ -238,6 +238,8 @@
     @keyframes postFlash { 0%,100% { box-shadow: 0 0 0 0 rgba(0,150,36,0); } 25% { box-shadow: 0 0 0 4px rgba(0,150,36,0.45); } }
     .post-flash { animation: postFlash 1.8s ease-in-out; }
     html, body { overscroll-behavior-y: none; }
+    .post-body.is-clamped { max-height: 8.5rem; overflow: hidden; }
+    .post-body.is-clamped.is-cut { -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
     /* Phones: the sidebar cards become a swipeable row above the feed */
     @media (max-width: 1023px) {
       .side-row { display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; margin-left: -0.75rem; margin-right: -0.75rem; padding: 0 0.75rem 0.25rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -532,7 +534,7 @@
           </div>
 
           <!-- Posts Feed Container -->
-          <div id="posts-feed-container" class="space-y-4"></div>
+          <div id="posts-feed-container" class="space-y-3"></div>
         </section>
 
         <!-- RIGHT STICKY SIDEBAR (4 cols): ONLY THIS WEEK & STAFF BIRTHDAYS -->
@@ -1571,6 +1573,7 @@ service cloud.firestore {
       profiles: {},
       openCommentBoxes: new Set(),
       expandedComments: new Set(),
+      expandedBodies: new Set(),
       openBdayWishBoxId: null,
       bdaySlideIndex: 0,
       bdayTimer: null,
@@ -3091,41 +3094,39 @@ service cloud.firestore {
           `;
         }
 
-        // Must-Read Check-off Bar
+        // Must-Read Check-off Bar (slim one-liner once you have read it; compact amber prompt until then)
         let mustReadHtml = '';
         if (post.mustRead) {
           const pct = Math.min(100, Math.round((readBy.length / STAFF_ROSTER.length) * 100));
-          mustReadHtml = `
-            <div class="mt-3.5 p-3 rounded-xl ${hasRead ? 'bg-eppl-leafLight/60 border border-eppl-leaf/30' : 'bg-amber-50 border border-amber-200'} flex flex-wrap items-center justify-between gap-2.5">
-              <div class="space-y-1 min-w-[180px] flex-1">
-                <div class="flex items-center justify-between text-[11px] font-bold ${hasRead ? 'text-eppl-leafDark' : 'text-amber-900'}">
-                  <span>${hasRead ? '✅ You marked this update as read' : '📌 Action Required: Must-Read Update'}</span>
-                  <span>${readBy.length}/${STAFF_ROSTER.length} Staff</span>
-                </div>
-                <div class="h-1.5 w-full rounded-full bg-black/10 overflow-hidden">
-                  <div class="h-full bg-eppl-leaf transition-all" style="width:${pct}%"></div>
+          const rosterBtn = isAdmin ? `<button type="button" data-view-mustread-roster="${post.id}" class="px-2 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-bold text-eppl-teal hover:bg-eppl-tealLight whitespace-nowrap">👥 Roster</button>` : '';
+          mustReadHtml = hasRead ? `
+            <div class="mt-2.5 flex items-center gap-2 text-[11px] font-bold text-eppl-leafDark">
+              <span class="whitespace-nowrap">✅ You read this</span>
+              <div class="h-1 flex-1 min-w-[2rem] rounded-full bg-black/10 overflow-hidden"><div class="h-full bg-eppl-leaf" style="width:${pct}%"></div></div>
+              <span class="text-gray-500 whitespace-nowrap">${readBy.length}/${STAFF_ROSTER.length}</span>
+              <button type="button" data-toggle-mustread="${post.id}" class="px-2 py-1 rounded-lg text-[11px] font-bold text-gray-500 hover:bg-gray-100">Undo</button>
+              ${rosterBtn}
+            </div>
+          ` : `
+            <div class="mt-2.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-amber-900">📌 Must-read · ${readBy.length}/${STAFF_ROSTER.length} staff</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-toggle-mustread="${post.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-eppl-leaf hover:bg-eppl-leafDark text-white">Mark as Read</button>
+                  ${rosterBtn}
                 </div>
               </div>
-              <div class="flex items-center gap-2">
-                <button type="button" data-toggle-mustread="${post.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${hasRead ? 'bg-white text-eppl-leafDark border border-eppl-leaf/30' : 'bg-eppl-leaf hover:bg-eppl-leafDark text-white shadow-sm'}">
-                  ${hasRead ? '✓ Read' : 'Mark as Read'}
-                </button>
-                ${isAdmin ? `
-                  <button type="button" data-view-mustread-roster="${post.id}" class="px-2.5 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-bold text-eppl-teal hover:bg-eppl-tealLight">
-                    👥 Roster
-                  </button>
-                ` : ''}
-              </div>
+              <div class="mt-1.5 h-1 w-full rounded-full bg-black/10 overflow-hidden"><div class="h-full bg-eppl-leaf" style="width:${pct}%"></div></div>
             </div>
           `;
         }
 
         return `
-          <article id="post-card-${post.id}" class="hub-card p-4 sm:p-5 ${isKudos ? 'bg-gradient-to-br from-white to-amber-50/50 border-amber-200' : ''}">
+          <article id="post-card-${post.id}" class="hub-card p-3.5 sm:p-4 ${isKudos ? 'bg-gradient-to-br from-white to-amber-50/50 border-amber-200' : ''}">
             <!-- Post Header -->
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-2.5 min-w-0">
-                ${getAvatarHtml(post.authorEmail || post.authorName, post.authorName, 'w-9 h-9 text-xs')}
+                ${getAvatarHtml(post.authorEmail || post.authorName, post.authorName, 'w-8 h-8 text-[11px]')}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-xs font-bold text-eppl-dark">${escapeHtml(post.authorName)}</span>
@@ -3161,9 +3162,12 @@ service cloud.firestore {
             </div>
 
             <!-- Post Title & Formatted Body -->
-            <h3 class="font-serif text-base sm:text-lg text-eppl-dark mt-3 leading-snug">${escapeHtml(post.title)}</h3>
-            <div class="rich-content text-xs sm:text-sm text-gray-700 mt-1.5 leading-relaxed">
-              ${sanitizeRichHtml(post.contentHtml || '')}
+            <h3 class="font-serif text-[15px] sm:text-base text-eppl-dark mt-2 leading-snug">${escapeHtml(post.title)}</h3>
+            <div class="mt-1">
+              <div data-post-body="${post.id}" class="post-body rich-content text-[13px] sm:text-sm text-gray-700 leading-normal ${state.expandedBodies.has(post.id) ? '' : 'is-clamped'}">
+                ${sanitizeRichHtml(post.contentHtml || '')}
+              </div>
+              <button type="button" data-toggle-body="${post.id}" class="post-more ${state.expandedBodies.has(post.id) ? '' : 'hidden'} mt-1 text-xs font-bold text-eppl-teal hover:underline">${state.expandedBodies.has(post.id) ? 'Show less ▴' : 'Show more ▾'}</button>
             </div>
 
             <!-- Optional HD Compressed Photo -->
@@ -3177,15 +3181,15 @@ service cloud.firestore {
             ${mustReadHtml}
 
             <!-- Elm Leaf Like & Comment Bar -->
-            <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+            <div class="mt-2.5 pt-2.5 border-t border-gray-100 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <button type="button" data-like-post="${post.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${hasLiked ? 'bg-eppl-leafLight text-eppl-leafDark border-eppl-leaf/40' : 'bg-white hover:bg-eppl-bg text-gray-600 border-gray-200'}" title="${escapeHtml(likerNames || 'Like with an Elm Leaf')}">
+                <button type="button" data-like-post="${post.id}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold border transition ${hasLiked ? 'bg-eppl-leafLight text-eppl-leafDark border-eppl-leaf/40' : 'bg-white hover:bg-eppl-bg text-gray-600 border-gray-200'}" title="${escapeHtml(likerNames || 'Like with an Elm Leaf')}">
                   <span class="leaf-icon-wrap">${getElmLeafSvg(hasLiked, 'w-4 h-4')}</span>
                   <span>${hasLiked ? 'Leafed' : 'Elm Leaf'}</span>
                   <span class="px-1.5 py-0.2 rounded-full bg-black/5 text-[11px]">${likes.length}</span>
                 </button>
 
-                <button type="button" data-toggle-reply="${post.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-gray-200 bg-white hover:bg-eppl-bg text-gray-600 transition">
+                <button type="button" data-toggle-reply="${post.id}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold border border-gray-200 bg-white hover:bg-eppl-bg text-gray-600 transition">
                   <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                   <span>Comment</span>
                   ${comments.length > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-black/5 text-[11px]">${comments.length}</span>` : ''}
@@ -3201,7 +3205,7 @@ service cloud.firestore {
 
             <!-- Collapsible Comments List -->
             ${comments.length > 0 ? `
-              <div class="mt-3 pt-2.5 border-t border-gray-100 space-y-2">
+              <div class="mt-2 pt-2 border-t border-gray-100 space-y-1.5">
                 ${comments.length > 2 ? `
                   <button type="button" data-expand-comments="${post.id}" class="text-[11px] font-bold text-eppl-teal hover:underline">
                     ${showAllComments ? 'Hide older comments' : `View all ${comments.length} comments`}
@@ -3210,7 +3214,7 @@ service cloud.firestore {
                 ${visibleComments.map(c => {
                   const canEditComment = isAdmin || c.authorId === myId || (c.authorEmail && c.authorEmail.toLowerCase() === state.user?.email);
                   return `
-                    <div class="flex items-start gap-2 bg-eppl-bg/60 rounded-xl px-3 py-2 text-xs">
+                    <div class="flex items-start gap-2 bg-eppl-bg/60 rounded-xl px-2.5 py-1.5 text-xs">
                       ${getAvatarHtml(c.authorId || c.authorEmail, c.authorName, 'w-6 h-6 text-[10px] mt-0.5')}
                       <div class="flex-1 min-w-0">
                         <div class="flex items-center justify-between gap-2">
@@ -3249,8 +3253,23 @@ service cloud.firestore {
       }).join('');
 
       attachFeedEventHandlers();
+      measurePostBodies();
       if (window.lucide) window.lucide.createIcons();
     }
+
+    // Long posts are cut after ~6 lines with a "Show more" link
+    function measurePostBodies() {
+      document.querySelectorAll('[data-post-body]').forEach(el => {
+        const btn = el.parentElement.querySelector('[data-toggle-body]');
+        if (!el.classList.contains('is-clamped')) return; // expanded: button already shows "Show less"
+        const cut = el.scrollHeight > el.clientHeight + 6;
+        el.classList.toggle('is-cut', cut);
+        btn?.classList.toggle('hidden', !cut);
+      });
+    }
+    let measureTimer = null;
+    window.addEventListener('resize', () => { clearTimeout(measureTimer); measureTimer = setTimeout(measurePostBodies, 150); });
+    document.fonts?.ready?.then(() => measurePostBodies());
 
     // Read check-off roster (who has / hasn't ticked a must-read update)
     let mrState = { postId: null, tab: 'pending', q: '' };
@@ -3332,6 +3351,20 @@ service cloud.firestore {
       });
 
       // Toggle On-Demand Comment Box
+      container.querySelectorAll('[data-toggle-body]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleBody;
+          const el = container.querySelector(`[data-post-body="${id}"]`);
+          if (!el) return;
+          const open = el.classList.contains('is-clamped');
+          el.classList.toggle('is-clamped', !open);
+          el.classList.remove('is-cut');
+          if (open) state.expandedBodies.add(id); else state.expandedBodies.delete(id);
+          btn.textContent = open ? 'Show less ▴' : 'Show more ▾';
+          if (!open) { measurePostBodies(); }
+        });
+      });
+
       container.querySelectorAll('[data-toggle-reply]').forEach(btn => {
         btn.addEventListener('click', () => {
           const postId = btn.dataset.toggleReply;
