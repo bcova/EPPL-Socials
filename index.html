@@ -192,16 +192,8 @@
       animation: leafPop 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
-    @keyframes postFlash {
-      0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.6); border-color: #F97316; background-color: #FFF4E8; }
-      50% { box-shadow: 0 0 0 7px rgba(249, 115, 22, 0.25); border-color: #F97316; background-color: #FFF4E8; }
-      100% { box-shadow: 0 1px 3px rgba(30, 56, 27, 0.04); border-color: #DCE5DC; }
-    }
     @keyframes pillIn { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
     .animate-pill-in { animation: pillIn .25s ease-out; }
-    .post-highlight-flash {
-      animation: postFlash 2.2s ease-out;
-    }
 
     .hub-card {
       background-color: #FFFFFF;
@@ -237,8 +229,26 @@
     .rich-content p, .rich-content div { margin-bottom: 0.25rem; }
     .rich-content p:last-child, .rich-content div:last-child { margin-bottom: 0; }
 
-    @keyframes postFlash { 0%,100% { box-shadow: 0 0 0 0 rgba(0,150,36,0); } 25% { box-shadow: 0 0 0 4px rgba(0,150,36,0.45); } }
-    .post-flash { animation: postFlash 1.8s ease-in-out; }
+    /* Orange "look here" pulse: three glows, then it clears completely */
+    @keyframes focusPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(249,115,22,.75); background-color: #FFF4E8; }
+      12%  { box-shadow: 0 0 0 10px rgba(249,115,22,.40); }
+      25%  { box-shadow: 0 0 0 2px rgba(249,115,22,.65); }
+      37%  { box-shadow: 0 0 0 10px rgba(249,115,22,.40); }
+      50%  { box-shadow: 0 0 0 2px rgba(249,115,22,.65); background-color: #FFF4E8; }
+      62%  { box-shadow: 0 0 0 10px rgba(249,115,22,.35); }
+      75%  { box-shadow: 0 0 0 2px rgba(249,115,22,.55); }
+      100% { box-shadow: 0 0 0 0 rgba(249,115,22,0); }
+    }
+    .focus-pulse { animation: focusPulse 2.6s ease-out; }
+    @keyframes confettiFall {
+      0% { transform: translateY(-14px) rotate(0deg); opacity: 0; }
+      8% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(var(--fall, 300px)) rotate(var(--spin, 540deg)); opacity: 0; }
+    }
+    .confetti-bit { position: absolute; top: 0; width: 6px; height: 10px; border-radius: 1px; opacity: 0; pointer-events: none; animation: confettiFall var(--d, 5s) linear var(--dl, 0s) 2 both; }
+    @media (prefers-reduced-motion: reduce) { .confetti-bit { animation: none; opacity: .55; top: var(--y, 20%); } }
     html, body { overscroll-behavior-y: none; }
     .post-body.is-clamped { max-height: 6.2rem; overflow: hidden; }
     @media (min-width: 640px) { .post-body.is-clamped { max-height: 7.8rem; } }
@@ -2263,6 +2273,59 @@ service cloud.firestore {
       });
     }
 
+    // ---- Birthday card helpers (confetti, who congratulated you, comments) ----
+    const bdayUi = { cheersOpen: false, wishesOpen: false, confettiStart: 0 };
+    const CONFETTI_COLORS = ['#F59E0B', '#EF4444', '#10B981', '#3B82F6', '#EC4899', '#8B5CF6', '#F97316'];
+    function confettiHtml() {
+      const now = Date.now();
+      if (!bdayUi.confettiStart) bdayUi.confettiStart = now;
+      const elapsed = (now - bdayUi.confettiStart) / 1000;
+      if (elapsed > 11) return ''; // the party settles after ~10 seconds
+      let out = '';
+      for (let i = 0; i < 26; i++) {
+        const r = (n) => { const x = Math.sin(i * 97.13 + n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+        const dur = 4.2 + r(1) * 1.6, delay = r(2) * 2 - elapsed; // resumes mid-fall if the card re-renders
+        out += `<span class="confetti-bit" style="left:${(r(3) * 96 + 2).toFixed(1)}%;--d:${dur.toFixed(2)}s;--dl:${delay.toFixed(2)}s;--y:${(r(4) * 70 + 5).toFixed(0)}%;--spin:${Math.round(360 + r(5) * 540)}deg;background:${CONFETTI_COLORS[i % CONFETTI_COLORS.length]}"></span>`;
+      }
+      return `<div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">${out}</div>`;
+    }
+
+    function myBirthdayDetailsHtml(cheers, wishes) {
+      let html = '';
+      if (cheers.length) {
+        const people = cheers.map(id => ({ id, name: STAFF_ROSTER.find(x => x.id === id)?.name })).filter(x => x.name);
+        const shown = people.slice(0, 5);
+        const names = people.slice(0, 3).map(x => x.name);
+        const rest = people.length - names.length;
+        const summary = names.length > 1 ? names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1] : names[0] || '';
+        html += `<div class="relative rounded-xl bg-white/90 border border-amber-200 p-2.5 text-left">
+          <div class="flex items-center gap-2">
+            <div class="flex -space-x-2 shrink-0">${shown.map(x => getAvatarHtml(x.id, x.name, 'w-7 h-7 text-[10px] ring-2 ring-white')).join('')}</div>
+            <div class="min-w-0 text-[11px] leading-snug text-gray-700"><span class="font-bold text-amber-800">🎉 Congratulated by</span> ${escapeHtml(summary)}${rest > 0 ? ` &amp; ${rest} ${rest === 1 ? 'other' : 'others'}` : ''}</div>
+          </div>
+          ${people.length > 3 ? `<button type="button" data-bday-toggle="cheers" class="mt-1.5 text-[11px] font-bold text-eppl-teal hover:underline">${bdayUi.cheersOpen ? 'Hide' : 'See everyone'}</button>` : ''}
+          ${bdayUi.cheersOpen ? `<div class="mt-1.5 flex flex-wrap gap-1 max-h-24 overflow-y-auto">${people.map(x => `<span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-semibold text-amber-900">${escapeHtml(x.name)}</span>`).join('')}</div>` : ''}
+        </div>`;
+      }
+      if (wishes.length) {
+        const newest = [...wishes].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const list = bdayUi.wishesOpen ? newest : newest.slice(0, 3);
+        html += `<div class="relative rounded-xl bg-white/90 border border-amber-200 p-2.5 text-left">
+          <div class="text-[11px] font-bold text-amber-800 mb-1.5">💬 Birthday wishes (${wishes.length})</div>
+          <div class="space-y-2 ${bdayUi.wishesOpen ? 'max-h-48 overflow-y-auto pr-1' : ''}">
+            ${list.map(w => `<div class="flex items-start gap-2">
+              ${getAvatarHtml(w.authorId || w.authorName, w.authorName, 'w-6 h-6 text-[10px] mt-0.5')}
+              <div class="min-w-0 text-xs leading-snug"><span class="font-bold text-eppl-dark">${escapeHtml(w.authorName)}</span>
+                <span class="text-[10px] text-gray-400">${w.createdAt ? formatRelativeTime(w.createdAt) : ''}</span>
+                <div class="text-gray-700 break-words ${bdayUi.wishesOpen ? '' : 'line-clamp-2'}">${highlightMentionsInText(escapeHtml(w.text))}</div></div>
+            </div>`).join('')}
+          </div>
+          ${wishes.length > 3 ? `<button type="button" data-bday-toggle="wishes" class="mt-1.5 text-[11px] font-bold text-eppl-teal hover:underline">${bdayUi.wishesOpen ? 'Show fewer' : `Show all ${wishes.length}`}</button>` : ''}
+        </div>`;
+      }
+      return html;
+    }
+
     function renderBirthdaysWidget() {
       const mount = document.getElementById('birthday-carousel-mount');
       const badge = document.getElementById('bday-count-badge');
@@ -2309,33 +2372,14 @@ service cloud.firestore {
               if (isMine) {
                 return `
                 <div class="w-full shrink-0 p-1">
-                  <div class="rounded-2xl p-3.5 space-y-3 text-center border-2 border-amber-400 bg-gradient-to-b from-amber-100 to-amber-50 shadow-inner">
-                    <div class="flex justify-center">${getAvatarHtml(person.id, person.name, 'w-14 h-14 text-lg')}</div>
-                    <div>
+                  <div class="relative overflow-hidden rounded-2xl p-3.5 space-y-3 text-center border-2 border-amber-400 bg-gradient-to-b from-amber-100 to-amber-50 shadow-inner">
+                    ${confettiHtml()}
+                    <div class="relative flex justify-center">${getAvatarHtml(person.id, person.name, 'w-14 h-14 text-lg')}</div>
+                    <div class="relative">
                       <div class="text-lg font-extrabold text-amber-900 leading-tight">🎂 Happy Birthday, ${escapeHtml(person.name)}! 🎉</div>
                       <p class="text-[11px] text-amber-800 font-semibold mt-0.5">It's YOUR day (${escapeHtml(person.dateStr)})</p>
                     </div>
-                    ${(cheers.length || wishes.length) ? `
-                    <div class="grid ${cheers.length && wishes.length ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
-                      ${cheers.length ? `
-                      <div class="rounded-xl bg-white border border-amber-200 py-2">
-                        <div class="text-xl font-extrabold text-amber-700">🎉 ${cheers.length}</div>
-                        <div class="text-[10px] font-bold text-gray-500">${cheers.length === 1 ? 'person' : 'people'} congratulated you</div>
-                      </div>` : ''}
-                      ${wishes.length ? `
-                      <div class="rounded-xl bg-white border border-amber-200 py-2">
-                        <div class="text-xl font-extrabold text-amber-700">💬 ${wishes.length}</div>
-                        <div class="text-[10px] font-bold text-gray-500">birthday ${wishes.length === 1 ? 'wish' : 'wishes'}</div>
-                      </div>` : ''}
-                    </div>` : ''}
-                    ${wishes.length ? `
-                      <div class="max-h-40 overflow-y-auto space-y-1.5 text-left bg-white/90 rounded-xl p-2.5 border border-amber-200">
-                        ${wishes.map(w => `
-                          <div class="text-xs leading-snug">
-                            <span class="font-bold text-eppl-dark">${escapeHtml(w.authorName)}:</span>
-                            <span class="text-gray-700">${escapeHtml(w.text)}</span>
-                          </div>`).join('')}
-                      </div>` : ''}
+                    ${myBirthdayDetailsHtml(cheers, wishes)}
                   </div>
                 </div>`;
               }
@@ -2597,6 +2641,27 @@ service cloud.firestore {
       }
     }
 
+    // Scrolls an element into view, waits for the scroll to land, then pulses it
+    function pulseEl(el, scroll = true) {
+      if (!el) return;
+      if (scroll) el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+      let last = '', still = 0, tries = 0;
+      const iv = setInterval(() => {
+        tries++;
+        const sig = Math.round(window.scrollY) + '|' + Math.round(el.getBoundingClientRect().top);
+        still = sig === last ? still + 1 : 0;
+        last = sig;
+        if (still < 2 && tries < 30) return;
+        clearInterval(iv);
+        if (!el.isConnected) return;
+        el.classList.remove('focus-pulse');
+        void el.offsetWidth;
+        el.classList.add('focus-pulse');
+        const done = (e) => { if (e.target !== el) return; el.classList.remove('focus-pulse'); el.removeEventListener('animationend', done); };
+        el.addEventListener('animationend', done);
+      }, 80);
+    }
+
     function scrollToPost(id) {
       if (!state.posts.some(p => p.id === id)) return;
       let el = document.getElementById('post-card-' + id);
@@ -2611,10 +2676,7 @@ service cloud.firestore {
         el = document.getElementById('post-card-' + id);
       }
       if (!el) return;
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.classList.remove('post-flash');
-      void el.offsetWidth;
-      el.classList.add('post-flash');
+      pulseEl(el);
     }
 
     function renderKudosBadgeSelect() {
@@ -2951,6 +3013,16 @@ service cloud.firestore {
         return `<div class="rounded-xl border border-gray-200 p-3"><div class="flex items-center gap-3">${avatar}<div class="min-w-0"><div class="text-sm font-bold text-eppl-dark">${escapeHtml(pp.display || 'TBD')}</div><div class="text-[11px] text-gray-500">${escapeHtml(st?.title || '')}</div></div></div>${inner}</div>`;
       }).join('') || '<p class="text-xs text-gray-400 italic">No one is assigned yet.</p>');
     }
+    function initBirthdayToggles() {
+      document.getElementById('birthday-carousel-mount').addEventListener('click', (e) => {
+        const t = e.target.closest('[data-bday-toggle]');
+        if (!t) return;
+        if (t.dataset.bdayToggle === 'cheers') bdayUi.cheersOpen = !bdayUi.cheersOpen;
+        else bdayUi.wishesOpen = !bdayUi.wishesOpen;
+        renderBirthdaysWidget();
+      });
+    }
+
     function initScrollTop() {
       const btn = document.getElementById('btn-scroll-top');
       let shown = false;
@@ -3906,7 +3978,7 @@ service cloud.firestore {
       }
 
       listEl.innerHTML = items.slice(0, 15).map(item => `
-        <button type="button" data-notif-id="${item.id}" data-notif-post="${item.postId || ''}" class="w-full text-left p-2.5 rounded-xl text-xs transition flex items-start justify-between gap-2 ${state.readNotifIds.has(item.id) ? 'bg-white hover:bg-gray-50 text-gray-600' : 'bg-eppl-leafLight/60 text-eppl-dark font-semibold'}">
+        <button type="button" data-notif-id="${item.id}" data-notif-post="${item.postId || ''}" data-notif-bday="${item.isBday ? '1' : ''}" class="w-full text-left p-2.5 rounded-xl text-xs transition flex items-start justify-between gap-2 ${state.readNotifIds.has(item.id) ? 'bg-white hover:bg-gray-50 text-gray-600' : 'bg-eppl-leafLight/60 text-eppl-dark font-semibold'}">
           <span>${escapeHtml(item.label)}</span>
           <span class="text-[10px] text-gray-400 shrink-0">${formatRelativeTime(item.ts)}</span>
         </button>
@@ -3920,12 +3992,9 @@ service cloud.firestore {
           switchTab('feed');
           const postId = btn.dataset.notifPost;
           if (postId) {
-            const card = document.getElementById(`post-card-${postId}`);
-            if (card) {
-              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              card.classList.add('post-highlight-flash');
-              setTimeout(() => card.classList.remove('post-highlight-flash'), 2400);
-            }
+            pulseEl(document.getElementById(`post-card-${postId}`));
+          } else if (btn.dataset.notifBday) {
+            pulseEl(document.getElementById('birthday-carousel-mount')?.closest('.hub-card'));
           }
           renderNotifications();
         });
@@ -5473,6 +5542,7 @@ service cloud.firestore {
     initMentionAutocomplete();
     initHelpPersonModal();
     initScrollTop();
+    initBirthdayToggles();
     initApp();
   </script>
 </body>
