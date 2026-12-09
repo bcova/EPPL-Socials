@@ -630,12 +630,13 @@
               </span>
               <div>
                 <h3 class="font-serif text-lg text-eppl-dark leading-none">Important Links</h3>
-                <p class="text-xs text-gray-500 mt-1">Schedules, policies & forms</p>
+                <p class="text-xs text-gray-500 mt-1">Schedules, policies, forms & shared docs</p>
               </div>
             </div>
             <button type="button" data-edit-sidebar="links" class="admin-only-btn hidden text-xs font-semibold text-eppl-teal hover:underline">Edit Links</button>
           </div>
-          <div id="resources-links-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          <input id="links-search" type="text" placeholder="Search links..." class="w-full mb-3 px-3 py-2 rounded-xl border border-gray-200 bg-eppl-bg/60 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
+          <div id="resources-links-list" class="space-y-2"></div>
         </div>
 
         <!-- Opening & Communication Guidelines -->
@@ -950,6 +951,40 @@
         <div class="flex gap-2">
           <button type="button" data-close-modal="modal-help-editor" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
           <button type="button" id="btn-help-save" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-links-editor" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="hub-card w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-serif text-lg text-eppl-dark">🔗 Important Links</h3>
+          <p id="links-editor-count" class="text-xs text-gray-500"></p>
+        </div>
+        <button type="button" data-close-modal="modal-links-editor" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="px-5 py-2.5 border-b border-gray-100 flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-links-add-group" class="px-3.5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold whitespace-nowrap">＋ Add Group</button>
+        <button type="button" id="btn-links-import-toggle" class="px-3.5 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600 hover:bg-gray-50 whitespace-nowrap">📥 Import from text</button>
+      </div>
+      <div id="links-import-panel" class="hidden px-5 py-3 border-b border-gray-100 bg-eppl-bg/50 space-y-2">
+        <p class="text-[11px] text-gray-600">Paste lines like this. <code class="font-mono"># Group name</code> starts a group; <code class="font-mono">Label | https://link</code> adds a link; put 🔒 after the label to mark a password doc.</p>
+        <textarea id="links-import-text" rows="6" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-[11px] font-mono leading-relaxed bg-white" placeholder="# Desk Links&#10;Website | https://example.org/&#10;AS Logins 🔒 | https://docs.google.com/..."></textarea>
+        <div class="flex flex-wrap justify-end gap-2">
+          <button type="button" id="btn-links-import-add" class="px-3.5 py-1.5 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Add to my list</button>
+          <button type="button" id="btn-links-import-replace" class="px-3.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold">Replace my whole list</button>
+        </div>
+      </div>
+      <div id="links-editor-list" class="flex-1 overflow-y-auto p-3 space-y-3"></div>
+      <div class="px-5 py-3 border-t border-gray-100 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-gray-500">Nothing is saved until you press Save.</span>
+        <div class="flex gap-2">
+          <button type="button" data-close-modal="modal-links-editor" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+          <button type="button" id="btn-links-save" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save Changes</button>
         </div>
       </div>
     </div>
@@ -1453,6 +1488,9 @@ service cloud.firestore {
       categoryFilter: 'ALL',
       searchQuery: '',
       helpSearchQuery: '',
+      linksSearchQuery: '',
+      linkOpen: new Set(),
+      linkOpenSig: '',
       closuresOpen: false,
       posts: [],
       sidebar: buildDefaultSidebar(),
@@ -2522,6 +2560,97 @@ service cloud.firestore {
       showBackupFact();
     }
 
+    // ---- Important Links: groups of links stored in Firestore (sidebar/importantLinks) ----
+    function getLinkGroups() {
+      const il = state.sidebar?.importantLinks;
+      if (il && Array.isArray(il.groups)) {
+        return il.groups.map(g => ({
+          name: String(g.name || ''),
+          links: (Array.isArray(g.links) ? g.links : []).map(l => ({ label: String(l.label || ''), url: String(l.url || ''), lock: Boolean(l.lock) }))
+        }));
+      }
+      const old = state.sidebar?.links?.items || []; // original one-per-line list, shown until a new list is saved
+      return old.length ? [{ name: 'Quick Links', links: old.map(raw => {
+        const [label, url] = String(raw).split('|').map(x => (x || '').trim());
+        return { label, url: url === '#' ? '' : (url || ''), lock: false };
+      }) }] : [];
+    }
+
+    function linkKind(url) {
+      if (!/^https?:\/\//i.test(url)) return { icon: '📋', copy: true };
+      if (/docs\.google\.com\/spreadsheets/i.test(url)) return { icon: '📊' };
+      if (/docs\.google\.com\/document/i.test(url)) return { icon: '📄' };
+      if (/docs\.google\.com\/presentation/i.test(url)) return { icon: '📽️' };
+      if (/drive\.google\.com\/(drive|folders)/i.test(url)) return { icon: '📁' };
+      if (/\.pdf([?#]|$)/i.test(url)) return { icon: '📕' };
+      if (/canva\.com/i.test(url)) return { icon: '🎨' };
+      if (/calendar\.google\.com|librarycalendar/i.test(url)) return { icon: '📅' };
+      if (/appsheet\.com/i.test(url)) return { icon: '📱' };
+      return { icon: '🌐' };
+    }
+
+    function parseLinksImport(text) {
+      const groups = [];
+      let cur = null;
+      String(text).split(/\r?\n/).forEach(raw => {
+        const line = raw.trim();
+        if (!line) return;
+        const h = line.match(/^#{1,3}\s*(.+)$/);
+        if (h) { cur = { name: h[1].trim(), links: [] }; groups.push(cur); return; }
+        const i = line.indexOf('|');
+        if (i < 1) return;
+        let label = line.slice(0, i).trim();
+        const url = line.slice(i + 1).trim();
+        if (!label || !url) return;
+        let lock = false;
+        if (/(🔒|\[lock\])\s*$/i.test(label)) { lock = true; label = label.replace(/\s*(🔒|\[lock\])\s*$/i, '').trim(); }
+        if (!cur) { cur = { name: 'Links', links: [] }; groups.push(cur); }
+        cur.links.push({ label, url, lock });
+      });
+      return groups.filter(g => g.links.length);
+    }
+
+    function renderImportantLinks() {
+      const mount = document.getElementById('resources-links-list');
+      if (!mount) return;
+      const q = (state.linksSearchQuery || '').trim().toLowerCase();
+      const groups = getLinkGroups();
+      if (!groups.length) {
+        mount.innerHTML = '<p class="text-xs text-gray-400 italic py-4 text-center">No links yet. An admin can add them with “Edit Links”.</p>';
+        return;
+      }
+      // when the set of groups changes (first load, import, rename), start with just the first group open
+      const sig = groups.map(g => g.name).join('|');
+      if (state.linkOpenSig !== sig) { state.linkOpen = new Set([groups[0].name]); state.linkOpenSig = sig; }
+      const html = groups.map((g, gi) => {
+        const links = g.links.filter(l => !q || `${l.label} ${g.name}`.toLowerCase().includes(q));
+        if (q && !links.length) return '';
+        const open = q ? true : state.linkOpen.has(g.name);
+        const rows = links.map(l => {
+          const k = linkKind(l.url);
+          const lock = l.lock ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold shrink-0" title="Contains passwords or sensitive info">🔒 Private</span>' : '';
+          if (!l.url) {
+            return `<div class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-gray-400"><span>🕒</span><span class="flex-1 truncate">${escapeHtml(l.label)}</span><span class="text-[10px] font-bold uppercase">Soon</span></div>`;
+          }
+          if (k.copy) {
+            return `<button type="button" data-copy-text="${escapeHtml(l.url)}" class="w-full text-left flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-eppl-tealLight/60 text-xs font-semibold text-eppl-dark transition" title="Copy to clipboard">
+              <span>${k.icon}</span><span class="flex-1 min-w-0"><span class="block truncate">${escapeHtml(l.label)}</span><span class="block font-mono text-[10px] font-normal text-gray-500 truncate">${escapeHtml(l.url)}</span></span><span class="text-eppl-teal text-[11px] font-bold shrink-0">Copy</span></button>`;
+          }
+          return `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-eppl-tealLight/60 text-xs font-semibold text-eppl-dark transition">
+            <span>${k.icon}</span><span class="flex-1 min-w-0 truncate">${escapeHtml(l.label)}</span>${lock}<span class="text-eppl-teal shrink-0">↗</span></a>`;
+        }).join('');
+        return `<div class="rounded-xl border border-eppl-border overflow-hidden">
+          <button type="button" data-links-toggle="${gi}" class="w-full flex items-center gap-2 px-3 py-2.5 bg-eppl-bg/60 hover:bg-eppl-tealLight/50 text-left transition">
+            <span class="text-eppl-teal text-xs w-3">${open ? '▾' : '▸'}</span>
+            <span class="flex-1 text-xs font-bold text-eppl-dark">${escapeHtml(g.name)}</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-white border border-eppl-border text-[10px] font-bold text-gray-500">${links.length}</span>
+          </button>
+          ${open ? `<div class="p-1.5 space-y-0.5">${rows}</div>` : ''}
+        </div>`;
+      }).join('');
+      mount.innerHTML = html || '<p class="text-xs text-gray-400 italic py-4 text-center">No links match that search.</p>';
+    }
+
     // ---- "Where Do I Go For Help?" directory: structured entries {role, people:[{id,name}], note} ----
     function findStaffForHelpToken(token, role) {
       const t = token.replace(/\.$/, '').trim().toLowerCase();
@@ -2579,32 +2708,7 @@ service cloud.firestore {
 
     function renderResourcesTab() {
       // Important Links
-      const linksMount = document.getElementById('resources-links-list');
-      const links = state.sidebar?.links?.items || [];
-      linksMount.innerHTML = links.map(raw => {
-        const [label, url] = raw.split('|').map(s => (s || '').trim());
-        const comingSoon = !url || url === '#' || label.toLowerCase().includes('coming soon');
-        if (comingSoon) {
-          return `<div class="p-3 rounded-xl border border-dashed border-gray-200 bg-gray-50/70 flex items-center justify-between text-xs text-gray-400">
-            <span>${escapeHtml(label)}</span>
-            <span class="text-[10px] font-bold uppercase">Soon</span>
-          </div>`;
-        }
-        return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl border border-eppl-border bg-eppl-bg/40 hover:bg-eppl-tealLight/60 hover:border-eppl-teal/40 flex items-center justify-between text-xs font-bold text-eppl-dark transition">
-          <span class="truncate">${escapeHtml(label)}</span>
-          <span class="text-eppl-teal ml-2">↗</span>
-        </a>`;
-      }).join('');
-
-      // Comms Guide
-      const commsMount = document.getElementById('resources-comms-list');
-      const comms = state.sidebar?.commsGuide?.items || [];
-      commsMount.innerHTML = comms.map(item => `
-        <li class="flex items-start gap-2 leading-relaxed">
-          <span class="text-eppl-leaf font-bold">•</span>
-          <span>${escapeHtml(item)}</span>
-        </li>
-      `).join('');
+      renderImportantLinks();
 
       // Where Do I Go For Help?
       const helpMount = document.getElementById('resources-help-grid');
@@ -4159,6 +4263,160 @@ service cloud.firestore {
         }
       });
 
+      // Important Links: search, expand/collapse, copy, and the admin editor
+      document.getElementById('links-search').addEventListener('input', (e) => {
+        state.linksSearchQuery = e.target.value;
+        renderImportantLinks();
+      });
+      document.getElementById('resources-links-list').addEventListener('click', (e) => {
+        const t = e.target.closest('[data-links-toggle]');
+        if (t) {
+          const g = getLinkGroups()[Number(t.dataset.linksToggle)];
+          if (g) { state.linkOpen.has(g.name) ? state.linkOpen.delete(g.name) : state.linkOpen.add(g.name); renderImportantLinks(); }
+          return;
+        }
+        const c = e.target.closest('[data-copy-text]');
+        if (c) {
+          const text = c.dataset.copyText;
+          const done = () => showToast('Copied to clipboard!');
+          if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, () => showToast('Could not copy. Select and copy it manually.', 'error'));
+          else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (err) { /* ignore */ } ta.remove(); }
+        }
+      });
+
+      let linksDraft = null;
+      function openLinksEditor() {
+        if (!state.user?.isAdmin) return;
+        linksDraft = getLinkGroups().map(g => ({ name: g.name, links: g.links.map(l => ({ ...l })) }));
+        document.getElementById('links-import-panel').classList.add('hidden');
+        document.getElementById('links-import-text').value = '';
+        renderLinksEditor();
+        document.getElementById('modal-links-editor').classList.remove('hidden');
+        document.getElementById('links-editor-list').scrollTop = 0;
+      }
+      function renderLinksEditor() {
+        const list = document.getElementById('links-editor-list');
+        const keep = list.scrollTop;
+        const total = linksDraft.reduce((n, g) => n + g.links.length, 0);
+        document.getElementById('links-editor-count').textContent = `${total} links in ${linksDraft.length} group${linksDraft.length === 1 ? '' : 's'}`;
+        const btn = 'px-2 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-500 hover:bg-gray-50 disabled:opacity-30';
+        list.innerHTML = linksDraft.map((g, gi) => `
+          <div class="rounded-xl border border-gray-200 bg-white">
+            <div class="flex items-center gap-1.5 p-2.5 bg-eppl-bg/60 rounded-t-xl">
+              <input data-lk="gname" data-g="${gi}" type="text" value="${escapeHtml(g.name)}" placeholder="Group name (e.g. Programming)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs font-bold bg-white">
+              <button type="button" data-lk-act="gup" data-g="${gi}" ${gi === 0 ? 'disabled' : ''} class="${btn}" aria-label="Move group up">▲</button>
+              <button type="button" data-lk-act="gdown" data-g="${gi}" ${gi === linksDraft.length - 1 ? 'disabled' : ''} class="${btn}" aria-label="Move group down">▼</button>
+              <button type="button" data-lk-act="gdel" data-g="${gi}" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold" aria-label="Delete group">🗑</button>
+            </div>
+            <div class="p-2.5 space-y-2">
+              ${g.links.map((l, li) => `
+                <div class="flex flex-wrap items-center gap-1.5 p-2 rounded-lg border border-gray-100 bg-gray-50/60">
+                  <input data-lk="label" data-g="${gi}" data-l="${li}" type="text" value="${escapeHtml(l.label)}" placeholder="Label" class="flex-1 min-w-[8rem] px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs bg-white">
+                  <input data-lk="url" data-g="${gi}" data-l="${li}" type="text" value="${escapeHtml(l.url)}" placeholder="https://… (or text to copy)" class="flex-[2] min-w-[10rem] px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs bg-white">
+                  <button type="button" data-lk-act="lock" data-g="${gi}" data-l="${li}" class="px-2 py-1.5 rounded-lg border text-xs ${l.lock ? 'bg-amber-100 border-amber-300 text-amber-900 font-bold' : 'border-gray-200 text-gray-400'}" title="Mark as private/password doc" aria-label="Toggle private">🔒</button>
+                  <button type="button" data-lk-act="lup" data-g="${gi}" data-l="${li}" ${li === 0 ? 'disabled' : ''} class="${btn}" aria-label="Move link up">▲</button>
+                  <button type="button" data-lk-act="ldown" data-g="${gi}" data-l="${li}" ${li === g.links.length - 1 ? 'disabled' : ''} class="${btn}" aria-label="Move link down">▼</button>
+                  <button type="button" data-lk-act="ldel" data-g="${gi}" data-l="${li}" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold" aria-label="Delete link">✕</button>
+                </div>`).join('')}
+              <button type="button" data-lk-act="ladd" data-g="${gi}" class="px-3 py-1.5 rounded-lg border border-dashed border-eppl-leaf text-xs font-bold text-eppl-leafDark hover:bg-eppl-leafLight/50">＋ Add link</button>
+            </div>
+          </div>`).join('') || '<p class="text-xs text-gray-400 text-center py-10">No links yet. Tap “＋ Add Group” or “📥 Import from text”.</p>';
+        list.scrollTop = keep;
+      }
+      const linksListEl = document.getElementById('links-editor-list');
+      linksListEl.addEventListener('input', (e) => {
+        if (!linksDraft) return;
+        const f = e.target.closest('[data-lk]');
+        if (!f) return;
+        const g = linksDraft[Number(f.dataset.g)];
+        if (f.dataset.lk === 'gname') g.name = f.value;
+        else g.links[Number(f.dataset.l)][f.dataset.lk] = f.value;
+      });
+      linksListEl.addEventListener('click', async (e) => {
+        if (!linksDraft) return;
+        const b = e.target.closest('[data-lk-act]');
+        if (!b) return;
+        const gi = Number(b.dataset.g);
+        const li = Number(b.dataset.l);
+        const act = b.dataset.lkAct;
+        const swap = (arr, i, k) => { if (k >= 0 && k < arr.length) [arr[i], arr[k]] = [arr[k], arr[i]]; };
+        if (act === 'gup') swap(linksDraft, gi, gi - 1);
+        else if (act === 'gdown') swap(linksDraft, gi, gi + 1);
+        else if (act === 'gdel') {
+          const ok = await askConfirm('Delete Group', `Delete “${linksDraft[gi].name || 'this group'}” and its ${linksDraft[gi].links.length} link(s)? (Press Save to apply.)`);
+          if (!ok) return;
+          linksDraft.splice(gi, 1);
+        }
+        else if (act === 'ladd') linksDraft[gi].links.push({ label: '', url: '', lock: false });
+        else if (act === 'ldel') linksDraft[gi].links.splice(li, 1);
+        else if (act === 'lup') swap(linksDraft[gi].links, li, li - 1);
+        else if (act === 'ldown') swap(linksDraft[gi].links, li, li + 1);
+        else if (act === 'lock') linksDraft[gi].links[li].lock = !linksDraft[gi].links[li].lock;
+        renderLinksEditor();
+        if (act === 'ladd') {
+          const inputs = linksListEl.querySelectorAll(`[data-lk="label"][data-g="${gi}"]`);
+          inputs[inputs.length - 1]?.focus();
+        }
+      });
+      document.getElementById('btn-links-add-group').addEventListener('click', () => {
+        if (!linksDraft) return;
+        linksDraft.unshift({ name: '', links: [{ label: '', url: '', lock: false }] });
+        renderLinksEditor();
+        linksListEl.scrollTop = 0;
+        linksListEl.querySelector('[data-lk="gname"]')?.focus();
+      });
+      document.getElementById('btn-links-import-toggle').addEventListener('click', () => {
+        document.getElementById('links-import-panel').classList.toggle('hidden');
+      });
+      document.getElementById('btn-links-import-add').addEventListener('click', () => {
+        if (!linksDraft) return;
+        const parsed = parseLinksImport(document.getElementById('links-import-text').value);
+        if (!parsed.length) { showToast('Nothing to import. Check the format: “Label | https://…” lines under “# Group”.', 'error'); return; }
+        let added = 0;
+        parsed.forEach(pg => {
+          let target = linksDraft.find(g => g.name.trim().toLowerCase() === pg.name.toLowerCase());
+          if (!target) { target = { name: pg.name, links: [] }; linksDraft.push(target); }
+          pg.links.forEach(l => {
+            if (!target.links.some(x => x.url === l.url && x.label === l.label)) { target.links.push(l); added++; }
+          });
+        });
+        document.getElementById('links-import-text').value = '';
+        document.getElementById('links-import-panel').classList.add('hidden');
+        renderLinksEditor();
+        showToast(`Added ${added} link${added === 1 ? '' : 's'}. Press Save to keep them.`);
+      });
+      document.getElementById('btn-links-import-replace').addEventListener('click', async () => {
+        if (!linksDraft) return;
+        const parsed = parseLinksImport(document.getElementById('links-import-text').value);
+        if (!parsed.length) { showToast('Nothing to import. Check the format: “Label | https://…” lines under “# Group”.', 'error'); return; }
+        const ok = await askConfirm('Replace Whole List', 'Replace every group and link with what you pasted? (Press Save to apply, or Cancel to back out.)');
+        if (!ok) return;
+        linksDraft = parsed;
+        document.getElementById('links-import-text').value = '';
+        document.getElementById('links-import-panel').classList.add('hidden');
+        renderLinksEditor();
+        const n = parsed.reduce((t, g) => t + g.links.length, 0);
+        showToast(`Loaded ${n} links in ${parsed.length} groups. Press Save to keep them.`);
+      });
+      document.getElementById('btn-links-save').addEventListener('click', async () => {
+        if (!state.user?.isAdmin || !linksDraft) return;
+        const groups = linksDraft
+          .map(g => ({ name: g.name.trim(), links: g.links.map(l => ({ label: l.label.trim(), url: l.url.trim(), lock: Boolean(l.lock) })).filter(l => l.label || l.url) }))
+          .filter(g => g.name || g.links.length);
+        for (const g of groups) {
+          if (!g.name) { showToast('Every group needs a name.', 'error'); return; }
+          if (g.links.some(l => !l.label || !l.url)) { showToast(`“${g.name}”: every link needs a label and a URL (or text to copy).`, 'error'); return; }
+        }
+        try {
+          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'importantLinks'), { groups });
+          document.getElementById('modal-links-editor').classList.add('hidden');
+          showToast('Important Links saved!');
+        } catch (err) {
+          console.error('Failed to save links:', err);
+          showToast('Could not save: only admins can do this (check Firestore rules).', 'error');
+        }
+      });
+
       // Sidebar & Resource Section Editor
       const SIDEBAR_META = {
         thisWeek: { title: 'Edit This Week at EPPL', help: 'One event per line (e.g., 12/8: Administration meeting). Wrap words in [[double brackets]] to link them to the newest post with that title in it. Posts from this week are also listed automatically.' },
@@ -4177,6 +4435,7 @@ service cloud.firestore {
           if (!state.user?.isAdmin) return;
           const key = btn.dataset.editSidebar;
           if (key === 'helpDirectory') { openHelpEditor(); return; }
+          if (key === 'links') { openLinksEditor(); return; }
           const meta = SIDEBAR_META[key];
           document.getElementById('sidebar-edit-key').value = key;
           document.getElementById('sidebar-modal-title').textContent = meta.title;
