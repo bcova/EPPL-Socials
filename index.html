@@ -2174,7 +2174,7 @@ service cloud.firestore {
               const hasCheered = cheers.includes(myId);
               const isWishOpen = state.openBdayWishBoxId === person.id;
               const dayBadge = person.daysAway === 0
-                ? `<span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold animate-pulse">🎉 TODAY (${person.dateStr})</span>`
+                ? `<span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold">🎉 TODAY (${person.dateStr})</span>`
                 : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">${person.dateStr} • in ${person.daysAway}d</span>`;
 
               return `
@@ -2751,8 +2751,42 @@ service cloud.firestore {
     }
     rebuildRosterCaches();
 
+    // ---- @all (admins only) ----
+    const AT_ALL_RE = /(^|[\s>(])@all(?![A-Za-z0-9])/i;
+    const hasAtAll = (text) => AT_ALL_RE.test(String(text || ''));
+
+    // Resolves true when it is OK to send. Admins get a "notify everyone?" popup; non-admins are blocked.
+    function guardAtAll(text) {
+      if (!hasAtAll(text)) return Promise.resolve(true);
+      if (!state.user?.isAdmin) {
+        showToast('Only admins can use @all. Tag people by name instead.', 'error');
+        return Promise.resolve(false);
+      }
+      return new Promise(resolve => {
+        const wrap = document.createElement('div');
+        wrap.className = 'fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4';
+        wrap.innerHTML = `
+          <div class="hub-card bg-white w-full max-w-sm p-5 space-y-3" role="dialog" aria-modal="true">
+            <div class="flex items-center gap-2 text-red-700 font-extrabold text-sm">📣 Notify everyone?</div>
+            <p class="text-xs text-gray-700 leading-relaxed">You used <strong>@all</strong>. This will send a notification to <strong>all ${STAFF_ROSTER.length} staff members</strong>. Are you sure you want to send this?</p>
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" data-atall="no" class="px-3.5 py-1.5 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Go back</button>
+              <button type="button" data-atall="yes" class="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Send to everyone</button>
+            </div>
+          </div>`;
+        const done = (v) => { wrap.remove(); resolve(v); };
+        wrap.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-atall]');
+          if (b) done(b.dataset.atall === 'yes');
+          else if (e.target === wrap) done(false);
+        });
+        document.body.appendChild(wrap);
+        wrap.querySelector('[data-atall="no"]').focus();
+      });
+    }
+
     function highlightMentionsInText(escapedText) {
-      let out = escapedText;
+      let out = escapedText.replace(/(^|[\s>(])@(all)(?![A-Za-z0-9])/gi, '$1<span class="mention-chip">@$2</span>');
       SORTED_ROSTER_NAMES.forEach(person => {
         const escapedName = escapeHtml(person.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const regex = new RegExp(`@(${escapedName})(?![A-Za-z])`, 'gi');
@@ -3054,6 +3088,7 @@ service cloud.firestore {
                   <input type="text" required placeholder="Write a comment... Use @Name to tag coworkers" class="comment-text-input w-full px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
                   <select data-mention-picker="${post.id}" class="w-8 px-1 py-2 rounded-xl border border-gray-200 bg-gray-50 text-xs font-bold text-eppl-teal cursor-pointer" title="Quick @Mention Coworker">
                     <option value="">@</option>
+                    ${state.user?.isAdmin ? '<option value="@all ">📣 all (everyone)</option>' : ''}
                     ${STAFF_ROSTER.map(s => `<option value="@${escapeHtml(s.name)} ">${escapeHtml(s.name)}</option>`).join('')}
                   </select>
                 </div>
@@ -3137,6 +3172,7 @@ service cloud.firestore {
           const input = form.querySelector('.comment-text-input');
           const text = input?.value.trim();
           if (!post || !text) return;
+          if (!(await guardAtAll(text))) return;
 
           const comments = Array.isArray(post.comments) ? [...post.comments] : [];
           comments.push({
@@ -3314,19 +3350,25 @@ service cloud.firestore {
 
       state.posts.forEach(p => {
         const plain = (p.contentHtml || '').replace(/<[^>]+>/g, ' ');
-        if (plain.toLowerCase().includes(myNameLower) && p.authorEmail?.toLowerCase() !== state.user.email) {
+        const postAll = hasAtAll(plain) && isEmailAdmin(p.authorEmail);
+        if ((plain.toLowerCase().includes(myNameLower) || postAll) && p.authorEmail?.toLowerCase() !== state.user.email) {
           items.push({
             id: `post_${p.id}`,
-            label: `${p.authorName} mentioned you in "${p.title}"`,
+            label: postAll && !plain.toLowerCase().includes(myNameLower)
+              ? `📣 ${p.authorName} tagged everyone in "${p.title}"`
+              : `${p.authorName} mentioned you in "${p.title}"`,
             postId: p.id,
             ts: p.createdAt || 0
           });
         }
         (p.comments || []).forEach(c => {
-          if ((c.text || '').toLowerCase().includes(myNameLower) && c.authorId !== state.user.id) {
+          const cAll = hasAtAll(c.text) && isEmailAdmin(c.authorEmail);
+          if (((c.text || '').toLowerCase().includes(myNameLower) || cAll) && c.authorId !== state.user.id) {
             items.push({
               id: `c_${c.id}`,
-              label: `${c.authorName} tagged you on "${p.title}"`,
+              label: (cAll && !(c.text || '').toLowerCase().includes(myNameLower))
+                ? `📣 ${c.authorName} tagged everyone on "${p.title}"`
+                : `${c.authorName} tagged you on "${p.title}"`,
               postId: p.id,
               ts: c.createdAt || 0
             });
@@ -4000,6 +4042,7 @@ service cloud.firestore {
         const existing = editId ? state.posts.find(p => p.id === editId) : null;
         if (existing ? !canManagePost(existing) : !state.user?.isAdmin) return;
         const postId = editId || ('post_' + Date.now());
+        if (!(await guardAtAll(document.getElementById('post-rich-editor').innerText))) return;
 
         let pollObj = null;
         if (state.draftPollActive) {
@@ -4050,6 +4093,7 @@ service cloud.firestore {
         const badge = document.getElementById('kudos-badge-select').value;
         const msg = document.getElementById('kudos-message-input').value.trim();
         if (!msg) return;
+        if (!(await guardAtAll(msg))) return;
 
         const postId = 'kudos_' + Date.now();
         await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), {
@@ -4468,6 +4512,7 @@ service cloud.firestore {
         const text = document.getElementById('edit-comment-textarea').value.trim();
         const post = state.posts.find(p => p.id === postId);
         if (!post || !text) return;
+        if (!(await guardAtAll(text))) return;
         const comments = (post.comments || []).map(c => c.id === commentId ? { ...c, text } : c);
         await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), { comments }, { merge: true });
         document.getElementById('modal-edit-comment').classList.add('hidden');
@@ -4616,6 +4661,9 @@ service cloud.firestore {
           .filter(p => p.name.toLowerCase().startsWith(query) || p.name.toLowerCase().split(/[\s-]+/).some(w => w.startsWith(query)))
           .sort((a, b) => a.name.localeCompare(b.name))
           .slice(0, 6);
+        if (state.user?.isAdmin && 'all'.startsWith(query) && query.length) {
+          matches.unshift({ name: 'all', title: '📣 Notify EVERYONE (admins only)' });
+        }
         if (!matches.length) { hide(); return; }
         ctx = { el, atIndex, matches, active: 0 };
         render();
