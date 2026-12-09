@@ -449,7 +449,10 @@
             <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 max-w-[90vw] hub-card p-3 z-50 shadow-xl">
               <div class="flex items-center justify-between pb-2 mb-2 border-b border-gray-100">
                 <span class="text-xs font-bold text-eppl-dark">Notifications</span>
-                <button id="btn-mark-notifs-read" type="button" class="text-[11px] font-semibold text-eppl-teal hover:underline">Mark all read</button>
+                <div class="flex items-center gap-3">
+                  <button id="btn-mark-notifs-read" type="button" class="text-[11px] font-semibold text-eppl-teal hover:underline">Mark all read</button>
+                  <button id="btn-clear-notifs" type="button" class="text-[11px] font-semibold text-red-600 hover:underline">Clear all</button>
+                </div>
               </div>
               <div id="notif-list" class="max-h-72 overflow-y-auto space-y-1.5"></div>
             </div>
@@ -1630,6 +1633,9 @@ service cloud.firestore {
       bdayPaused: false,
       dismissedAlertId: '',
       readNotifIds: new Set(),
+      dismissedNotifIds: new Set(),
+      notifShowEarlier: false,
+      notifAllIds: [],
       draftPhotoDataUrl: '',
       draftPollActive: false,
       unsubscribers: [],
@@ -1918,12 +1924,11 @@ service cloud.firestore {
           snapshot.forEach(d => { nextProfiles[d.id] = d.data(); });
           state.profiles = nextProfiles;
           renderNavProfile();
-          const mine = nextProfiles[state.user?.id]?.readNotifs;
-          if (Array.isArray(mine)) {
-            const before = state.readNotifIds.size;
-            mine.forEach(id => state.readNotifIds.add(id));
-            if (state.readNotifIds.size !== before) renderNotifications();
-          }
+          const myProf = nextProfiles[state.user?.id] || {};
+          const before = state.readNotifIds.size + state.dismissedNotifIds.size;
+          if (Array.isArray(myProf.readNotifs)) myProf.readNotifs.forEach(id => state.readNotifIds.add(id));
+          if (Array.isArray(myProf.dismissedNotifs)) myProf.dismissedNotifs.forEach(id => state.dismissedNotifIds.add(id));
+          if (state.readNotifIds.size + state.dismissedNotifIds.size !== before) renderNotifications();
           syncFeed();
           renderBirthdaysWidget();
           renderResourcesTab(); // keeps profile photos in the help directory up to date
@@ -2667,6 +2672,7 @@ service cloud.firestore {
         el.classList.add('focus-pulse');
         const done = (e) => { if (e.target !== el) return; el.classList.remove('focus-pulse'); el.removeEventListener('animationend', done); };
         el.addEventListener('animationend', done);
+        setTimeout(() => el.classList.remove('focus-pulse'), 3500); // safety net
       }, 80);
     }
 
@@ -3348,7 +3354,7 @@ service cloud.firestore {
         }
 
         return `
-          <article id="post-card-${post.id}" class="hub-card p-3.5 sm:p-4 ${isKudos ? 'bg-gradient-to-br from-white to-amber-50/50 border-amber-200' : ''}">
+          <article id="post-card-${post.id}" class="hub-card p-3.5 sm:p-4">
             <!-- Post Header -->
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -3921,8 +3927,9 @@ service cloud.firestore {
     function saveReadNotifs() {
       if (!state.user?.id) return;
       const ids = Array.from(state.readNotifIds).slice(-300);
+      const gone = Array.from(state.dismissedNotifIds).slice(-300);
       setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'profiles', state.user.id),
-        { name: state.user.name, email: state.user.email, readNotifs: ids }, { merge: true })
+        { name: state.user.name, email: state.user.email, readNotifs: ids, dismissedNotifs: gone }, { merge: true })
         .catch(err => console.warn('Could not sync notifications:', err));
     }
 
@@ -3972,7 +3979,10 @@ service cloud.firestore {
       });
 
       items.sort((a, b) => b.ts - a.ts);
-      const unread = items.filter(i => !state.readNotifIds.has(i.id));
+      const live = items.filter(i => !state.dismissedNotifIds.has(i.id));
+      state.notifAllIds = live.map(i => i.id);
+      const unread = live.filter(i => !state.readNotifIds.has(i.id));
+      const earlier = live.filter(i => state.readNotifIds.has(i.id));
 
       const badge = document.getElementById('notif-unread-badge');
       if (unread.length > 0) {
@@ -3983,17 +3993,36 @@ service cloud.firestore {
       }
 
       const listEl = document.getElementById('notif-list');
-      if (items.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-gray-400 py-3 text-center">No @mentions or notifications yet.</p>`;
+      const row = (item) => `
+        <div class="flex items-stretch gap-1">
+          <button type="button" data-notif-id="${item.id}" data-notif-post="${item.postId || ''}" data-notif-bday="${item.isBday ? '1' : ''}" class="flex-1 min-w-0 text-left p-2.5 rounded-xl text-xs transition flex items-start justify-between gap-2 ${state.readNotifIds.has(item.id) ? 'bg-white hover:bg-gray-50 text-gray-600' : 'bg-eppl-leafLight/60 text-eppl-dark font-semibold'}">
+            <span>${escapeHtml(item.label)}</span>
+            <span class="text-[10px] text-gray-400 shrink-0">${formatRelativeTime(item.ts)}</span>
+          </button>
+          <button type="button" data-notif-dismiss="${item.id}" aria-label="Dismiss" class="px-2 rounded-xl text-gray-300 hover:text-red-500 hover:bg-red-50 text-sm font-bold shrink-0">✕</button>
+        </div>`;
+      if (live.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-gray-400 py-4 text-center">You're all caught up 🌿</p>`;
         return;
       }
+      listEl.innerHTML =
+        (unread.length ? unread.slice(0, 15).map(row).join('') : `<p class="text-xs text-gray-400 py-2 text-center">You're all caught up 🌿</p>`) +
+        (earlier.length ? `<button type="button" data-notif-earlier class="w-full text-left px-2.5 py-1.5 text-[11px] font-bold text-eppl-teal hover:underline">${state.notifShowEarlier ? '▾ Hide earlier' : `▸ Earlier (${earlier.length})`}</button>` +
+          (state.notifShowEarlier ? earlier.slice(0, 15).map(row).join('') : '') : '');
 
-      listEl.innerHTML = items.slice(0, 15).map(item => `
-        <button type="button" data-notif-id="${item.id}" data-notif-post="${item.postId || ''}" data-notif-bday="${item.isBday ? '1' : ''}" class="w-full text-left p-2.5 rounded-xl text-xs transition flex items-start justify-between gap-2 ${state.readNotifIds.has(item.id) ? 'bg-white hover:bg-gray-50 text-gray-600' : 'bg-eppl-leafLight/60 text-eppl-dark font-semibold'}">
-          <span>${escapeHtml(item.label)}</span>
-          <span class="text-[10px] text-gray-400 shrink-0">${formatRelativeTime(item.ts)}</span>
-        </button>
-      `).join('');
+      listEl.querySelectorAll('[data-notif-dismiss]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation(); // keep the drawer open (this button is removed by the re-render)
+          state.dismissedNotifIds.add(btn.dataset.notifDismiss);
+          saveReadNotifs();
+          renderNotifications();
+        });
+      });
+      listEl.querySelector('[data-notif-earlier]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.notifShowEarlier = !state.notifShowEarlier;
+        renderNotifications();
+      });
 
       listEl.querySelectorAll('[data-notif-id]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -4236,8 +4265,15 @@ service cloud.firestore {
       document.getElementById('btn-notif-bell').addEventListener('click', () => {
         document.getElementById('notif-dropdown').classList.toggle('hidden');
       });
-      document.getElementById('btn-mark-notifs-read').addEventListener('click', () => {
-        document.querySelectorAll('#notif-list [data-notif-id]').forEach(b => state.readNotifIds.add(b.dataset.notifId));
+      document.getElementById('btn-mark-notifs-read').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.notifAllIds.forEach(id => state.readNotifIds.add(id));
+        saveReadNotifs();
+        renderNotifications();
+      });
+      document.getElementById('btn-clear-notifs').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.notifAllIds.forEach(id => { state.readNotifIds.add(id); state.dismissedNotifIds.add(id); });
         saveReadNotifs();
         renderNotifications();
       });
