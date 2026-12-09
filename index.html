@@ -318,8 +318,8 @@
   <div id="create-sheet" class="hidden fixed inset-0 z-[60] bg-black/50 md:hidden">
     <div class="absolute inset-x-0 bottom-0 bg-white rounded-t-3xl p-4 space-y-2" style="padding-bottom: calc(1rem + env(safe-area-inset-bottom))">
       <div class="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-2"></div>
-      <button type="button" data-create="post" class="admin-create hidden w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-eppl-leafLight text-eppl-dark font-bold text-sm"><span class="text-xl">📝</span>New Post</button>
-      <button type="button" data-create="poll" class="admin-create hidden w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-eppl-tealLight text-eppl-dark font-bold text-sm"><span class="text-xl">📊</span>New Poll</button>
+      <button type="button" data-create="post" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-eppl-leafLight text-eppl-dark font-bold text-sm"><span class="text-xl">📝</span>New Post</button>
+      <button type="button" data-create="poll" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-eppl-tealLight text-eppl-dark font-bold text-sm"><span class="text-xl">📊</span>New Poll</button>
       <button type="button" data-create="kudos" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-amber-50 text-eppl-dark font-bold text-sm"><span class="text-xl">🌟</span>Give Peer Kudos</button>
       <button type="button" data-create="cancel" class="w-full px-4 py-3 rounded-2xl border border-gray-200 text-gray-500 font-bold text-sm">Cancel</button>
     </div>
@@ -862,7 +862,7 @@
         </div>
 
         <!-- Pin & Must-Read Options -->
-        <div class="flex flex-wrap gap-4 pt-2 border-t border-gray-100 text-xs font-semibold text-gray-700">
+        <div id="post-admin-options" class="flex flex-wrap gap-4 pt-2 border-t border-gray-100 text-xs font-semibold text-gray-700">
           <label class="inline-flex items-center gap-2 cursor-pointer">
             <input id="post-pin-checkbox" type="checkbox" class="rounded text-eppl-leaf">
             <span>📌 Pin to top of feed</span>
@@ -1282,12 +1282,16 @@ service cloud.firestore {
     match /artifacts/{appId}/public/data/posts/{postId} {
       allow read: if isSignedIn();
       allow create: if isAdmin() || (
-        isSignedIn() && request.resource.data.category == 'Peer Kudos' &&
-        request.resource.data.authorEmail.lower() == request.auth.token.email.lower()
+        isSignedIn() &&
+        request.resource.data.authorEmail.lower() == request.auth.token.email.lower() &&
+        request.resource.data.get('pinned', false) != true &&
+        request.resource.data.get('mustRead', false) != true
       );
       allow delete: if isAdmin() || isAuthor();
       allow update: if isAdmin() || (
-        isAuthor() && request.resource.data.authorEmail == resource.data.authorEmail
+        isAuthor() && request.resource.data.authorEmail == resource.data.authorEmail &&
+        request.resource.data.get('pinned', false) == resource.data.get('pinned', false) &&
+        request.resource.data.get('mustRead', false) == resource.data.get('mustRead', false)
       ) || (
         isSignedIn() &&
         request.resource.data.diff(resource.data).affectedKeys()
@@ -2117,7 +2121,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-09.5';
+    const APP_VERSION = '2026-12-09.6';
     async function checkForUpdate() {
       try {
         const r = await fetch('version.json?ts=' + Date.now(), { cache: 'no-store' });
@@ -2187,8 +2191,9 @@ service cloud.firestore {
     function applyAdminVisibility() {
       const isAdmin = Boolean(state.user?.isAdmin);
       document.getElementById('admin-menu-wrapper').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btn-open-new-post').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btn-open-new-poll').classList.toggle('hidden', !isAdmin);
+      // everyone signed in can post; pin / must-read / @all stay admin-only
+      document.getElementById('btn-open-new-post').classList.toggle('hidden', !state.user);
+      document.getElementById('btn-open-new-poll').classList.toggle('hidden', !state.user);
       document.querySelectorAll('.admin-only-btn').forEach(btn => {
         btn.classList.toggle('hidden', !isAdmin);
       });
@@ -4376,7 +4381,7 @@ service cloud.firestore {
 
     function openPostEditorModal(editPostId = null, startWithPoll = false) {
       const post = editPostId ? state.posts.find(p => p.id === editPostId) : null;
-      if (post ? !canManagePost(post) : !state.user?.isAdmin) return;
+      if (post ? !canManagePost(post) : !state.user) return;
 
       document.getElementById('post-modal-title').textContent = post ? 'Edit Staff Update' : 'New Staff Update';
       document.getElementById('edit-post-id').value = post ? post.id : '';
@@ -4389,6 +4394,7 @@ service cloud.firestore {
       document.getElementById('post-rich-editor').innerHTML = post ? (post.contentHtml || '') : '';
       document.getElementById('post-pin-checkbox').checked = Boolean(post?.pinned);
       document.getElementById('post-mustread-checkbox').checked = Boolean(post?.mustRead);
+      document.getElementById('post-admin-options').classList.toggle('hidden', !state.user?.isAdmin);
 
       // Photo state
       state.draftPhotoDataUrl = post?.imageUrl || '';
@@ -4497,8 +4503,6 @@ service cloud.firestore {
       syncBar();
 
       document.getElementById('btn-bottom-create').addEventListener('click', () => {
-        if (!state.user?.isAdmin) { document.getElementById('btn-open-kudos').click(); return; }
-        sheet.querySelectorAll('.admin-create').forEach(b => b.classList.remove('hidden'));
         sheet.classList.remove('hidden');
       });
       sheet.addEventListener('click', (e) => {
@@ -5118,7 +5122,7 @@ service cloud.firestore {
         e.preventDefault();
         const editId = document.getElementById('edit-post-id').value;
         const existing = editId ? state.posts.find(p => p.id === editId) : null;
-        if (existing ? !canManagePost(existing) : !state.user?.isAdmin) return;
+        if (existing ? !canManagePost(existing) : !state.user) return;
         const postId = editId || ('post_' + Date.now());
         if (!(await guardAtAll(document.getElementById('post-rich-editor').innerText))) return;
 
@@ -5144,8 +5148,8 @@ service cloud.firestore {
           category: document.getElementById('post-category-input').value,
           contentHtml: document.getElementById('post-rich-editor').innerHTML.trim(),
           imageUrl: state.draftPhotoDataUrl || '',
-          pinned: document.getElementById('post-pin-checkbox').checked,
-          mustRead: document.getElementById('post-mustread-checkbox').checked,
+          pinned: state.user?.isAdmin ? document.getElementById('post-pin-checkbox').checked : Boolean(existing?.pinned),
+          mustRead: state.user?.isAdmin ? document.getElementById('post-mustread-checkbox').checked : Boolean(existing?.mustRead),
           poll: pollObj,
           pollVotes: pollObj ? (existing?.pollVotes || {}) : {},
           authorName: existing?.authorName || state.user.name,
