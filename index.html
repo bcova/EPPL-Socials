@@ -836,6 +836,8 @@
   <!-- =========================================================
        MODAL 2: PEER KUDOS (AVAILABLE TO ALL 34 STAFF)
        ========================================================= -->
+  <button type="button" id="btn-scroll-top" aria-label="Back to top" class="hidden fixed right-4 bottom-24 md:bottom-6 z-[44] w-11 h-11 rounded-full bg-eppl-dark text-white text-lg font-bold shadow-xl ring-2 ring-white hover:bg-eppl-leafDark transition animate-pill-in">↑</button>
+
   <div id="preview-pill" class="hidden fixed left-1/2 -translate-x-1/2 bottom-20 md:bottom-4 z-[60] px-4 py-2 rounded-full bg-amber-500 text-white text-xs font-bold shadow-xl flex items-center gap-2">
     <span>👀 Staff view (preview)</span>
     <button type="button" id="preview-exit" class="underline">Back to admin</button>
@@ -2949,6 +2951,16 @@ service cloud.firestore {
         return `<div class="rounded-xl border border-gray-200 p-3"><div class="flex items-center gap-3">${avatar}<div class="min-w-0"><div class="text-sm font-bold text-eppl-dark">${escapeHtml(pp.display || 'TBD')}</div><div class="text-[11px] text-gray-500">${escapeHtml(st?.title || '')}</div></div></div>${inner}</div>`;
       }).join('') || '<p class="text-xs text-gray-400 italic">No one is assigned yet.</p>');
     }
+    function initScrollTop() {
+      const btn = document.getElementById('btn-scroll-top');
+      let shown = false;
+      window.addEventListener('scroll', () => {
+        const want = window.scrollY > 900;
+        if (want !== shown) { shown = want; btn.classList.toggle('hidden', !want); }
+      }, { passive: true });
+      btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+
     function initHelpPersonModal() {
       document.getElementById('resources-help-grid').addEventListener('click', (ev) => {
         const b = ev.target.closest('[data-help-open]');
@@ -3438,19 +3450,32 @@ service cloud.firestore {
       const t = document.createElement('template');
       t.innerHTML = postCardHtml(post).trim();
       const fresh = t.content.firstElementChild;
-      const oldH = old.offsetHeight;
-      const above = old.getBoundingClientRect().bottom < 0;
       const hadFocus = old.contains(document.activeElement);
       old.replaceWith(fresh);
       attachFeedEventHandlers(fresh);
       measurePostBodies();
       if (window.lucide) window.lucide.createIcons();
       state.cardSigs.set(id, cardSig(post));
-      if (above) window.scrollBy(0, fresh.offsetHeight - oldH); // keep what you're reading in place
       if (hadFocus) fresh.querySelector('.comment-text-input')?.focus();
     }
 
+    // Pins the card you are reading to the same spot on screen while other cards change around it
     function syncFeed() {
+      const hdr = document.querySelector('header');
+      const hh = hdr ? hdr.getBoundingClientRect().height : 64;
+      const anchor = window.scrollY > 5
+        ? Array.from(document.querySelectorAll('#posts-feed-container > article')).find(c => c.getBoundingClientRect().bottom > hh + 4)
+        : null;
+      const anchorId = anchor?.id, anchorTop = anchor?.getBoundingClientRect().top;
+      syncFeedInner();
+      if (!anchorId) return;
+      const now = document.getElementById(anchorId);
+      if (!now) return;
+      const d = now.getBoundingClientRect().top - anchorTop;
+      if (Math.abs(d) > 1) window.scrollBy(0, d);
+    }
+
+    function syncFeedInner() {
       const container = document.getElementById('posts-feed-container');
       if (!container) return;
       const filtered = feedFiltered();
@@ -3462,11 +3487,7 @@ service cloud.firestore {
       state.feedOrder = state.feedOrder.filter(id => {
         if (ids.has(id)) return true;
         const el = document.getElementById('post-card-' + id);
-        if (el) {
-          const h = el.offsetHeight, above = el.getBoundingClientRect().bottom < 0;
-          el.remove();
-          if (above) window.scrollBy(0, -(h + 12));
-        }
+        if (el) el.remove();
         state.cardSigs.delete(id); state.deferredCards.delete(id);
         return false;
       });
@@ -5451,6 +5472,7 @@ service cloud.firestore {
 
     initMentionAutocomplete();
     initHelpPersonModal();
+    initScrollTop();
     initApp();
   </script>
 </body>
