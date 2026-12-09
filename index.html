@@ -238,8 +238,9 @@
     @keyframes postFlash { 0%,100% { box-shadow: 0 0 0 0 rgba(0,150,36,0); } 25% { box-shadow: 0 0 0 4px rgba(0,150,36,0.45); } }
     .post-flash { animation: postFlash 1.8s ease-in-out; }
     html, body { overscroll-behavior-y: none; }
-    .post-body.is-clamped { max-height: 8.5rem; overflow: hidden; }
-    .post-body.is-clamped.is-cut { -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+    .post-body.is-clamped { max-height: 6.2rem; overflow: hidden; }
+    @media (min-width: 640px) { .post-body.is-clamped { max-height: 7.8rem; } }
+    .post-body.is-clamped.is-cut { -webkit-mask-image: linear-gradient(#000 38%, transparent); mask-image: linear-gradient(#000 38%, transparent); }
     /* Phones: the sidebar cards become a swipeable row above the feed */
     @media (max-width: 1023px) {
       .side-row { display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; margin-left: -0.75rem; margin-right: -0.75rem; padding: 0 0.75rem 0.25rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -534,6 +535,9 @@
           </div>
 
           <!-- Posts Feed Container -->
+          <div class="sticky top-2 z-30 flex justify-center h-0 overflow-visible">
+            <button type="button" id="new-posts-pill" class="hidden -mt-1 px-4 py-2 rounded-full bg-eppl-dark text-white text-xs font-bold shadow-lg hover:bg-eppl-leafDark transition"></button>
+          </div>
           <div id="posts-feed-container" class="space-y-3"></div>
         </section>
 
@@ -1574,6 +1578,11 @@ service cloud.firestore {
       openCommentBoxes: new Set(),
       expandedComments: new Set(),
       expandedBodies: new Set(),
+      feedOrder: [],
+      cardSigs: new Map(),
+      pendingNew: new Set(),
+      pendingReorder: false,
+      deferredCards: new Set(),
       openBdayWishBoxId: null,
       bdaySlideIndex: 0,
       bdayTimer: null,
@@ -1782,7 +1791,7 @@ service cloud.firestore {
           return (b.createdAt || 0) - (a.createdAt || 0);
         });
         state.posts = loaded;
-        renderFeed();
+        syncFeed();
         renderSidebarPostLists();
         renderNotifications();
       };
@@ -1868,7 +1877,13 @@ service cloud.firestore {
           snapshot.forEach(d => { nextProfiles[d.id] = d.data(); });
           state.profiles = nextProfiles;
           renderNavProfile();
-          renderFeed();
+          const mine = nextProfiles[state.user?.id]?.readNotifs;
+          if (Array.isArray(mine)) {
+            const before = state.readNotifIds.size;
+            mine.forEach(id => state.readNotifIds.add(id));
+            if (state.readNotifIds.size !== before) renderNotifications();
+          }
+          syncFeed();
           renderBirthdaysWidget();
           renderResourcesTab(); // keeps profile photos in the help directory up to date
         },
@@ -2989,15 +3004,10 @@ service cloud.firestore {
       return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     }
 
-    function renderFeed() {
-      const container = document.getElementById('posts-feed-container');
-      if (!container) return;
-
-      const myId = state.user?.id || '';
-      const isAdmin = Boolean(state.user?.isAdmin);
+    // The posts that match the current filter/search, in display order
+    function feedFiltered() {
       const q = state.searchQuery.trim().toLowerCase();
-
-      const filtered = state.posts.filter(p => {
+      return state.posts.filter(p => {
         if (state.categoryFilter === 'PINNED' && !p.pinned && !p.mustRead) return false;
         if (state.categoryFilter === 'POLLS' && !p.poll) return false;
         if (state.categoryFilter !== 'ALL' && state.categoryFilter !== 'PINNED' && state.categoryFilter !== 'POLLS') {
@@ -3009,17 +3019,20 @@ service cloud.firestore {
         }
         return true;
       });
+    }
 
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="hub-card p-8 text-center text-xs text-gray-500">
-            No updates match your current filter.
-          </div>
-        `;
-        return;
-      }
+    // Signature of everything that affects how one card looks (data + this user + avatars)
+    function cardSig(post) {
+      const av = [getAvatarHtml(post.authorEmail || post.authorName, post.authorName, 'x')]
+        .concat((post.comments || []).map(c => getAvatarHtml(c.authorId || c.authorEmail, c.authorName, 'x')));
+      return JSON.stringify(post) + '|' + (state.user?.id || '') + '|' + av.join('~') + '|' +
+        (state.expandedComments.has(post.id) ? 1 : 0) + (state.openCommentBoxes.has(post.id) ? 1 : 0);
+    }
 
-      container.innerHTML = filtered.map(post => {
+    function postCardHtml(post) {
+      const myId = state.user?.id || '';
+      const isAdmin = Boolean(state.user?.isAdmin);
+      {
         const likes = Array.isArray(post.likes) ? post.likes : [];
         const hasLiked = likes.includes(myId);
         const comments = Array.isArray(post.comments) ? post.comments : [];
@@ -3250,14 +3263,125 @@ service cloud.firestore {
             ` : ''}
           </article>
         `;
-      }).join('');
+      }
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('posts-feed-container');
+      if (!container) return;
+
+      const filtered = feedFiltered();
+      state.feedOrder = filtered.map(p => p.id);
+      state.cardSigs = new Map(filtered.map(p => [p.id, cardSig(p)]));
+      state.pendingNew.clear(); state.pendingReorder = false; state.deferredCards.clear();
+      updateNewPostsPill();
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="hub-card p-8 text-center text-xs text-gray-500">
+            No updates match your current filter.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(postCardHtml).join('');
 
       attachFeedEventHandlers();
       measurePostBodies();
       if (window.lucide) window.lucide.createIcons();
     }
 
-    // Long posts are cut after ~6 lines with a "Show more" link
+    // ---- Calm live updates: patch cards in place, hold new posts behind a pill ----
+    function cardIsBusy(el) {
+      if (!el) return false;
+      const inp = el.querySelector('.comment-text-input');
+      return Boolean(inp && (inp.value.trim() || document.activeElement === inp));
+    }
+
+    function updateNewPostsPill() {
+      const pill = document.getElementById('new-posts-pill');
+      if (!pill) return;
+      const n = state.pendingNew.size;
+      if (n === 0 && !state.pendingReorder) { pill.classList.add('hidden'); return; }
+      pill.textContent = n > 0 ? `⬆ ${n} new update${n === 1 ? '' : 's'}` : '⬆ Feed updated';
+      pill.classList.remove('hidden');
+    }
+
+    function patchCard(id, force) {
+      const old = document.getElementById('post-card-' + id);
+      const post = state.posts.find(p => p.id === id);
+      if (!old || !post) return;
+      if (!force && cardIsBusy(old)) { state.deferredCards.add(id); return; }
+      state.deferredCards.delete(id);
+      const t = document.createElement('template');
+      t.innerHTML = postCardHtml(post).trim();
+      const fresh = t.content.firstElementChild;
+      const oldH = old.offsetHeight;
+      const above = old.getBoundingClientRect().bottom < 0;
+      const hadFocus = old.contains(document.activeElement);
+      old.replaceWith(fresh);
+      attachFeedEventHandlers(fresh);
+      measurePostBodies();
+      if (window.lucide) window.lucide.createIcons();
+      state.cardSigs.set(id, cardSig(post));
+      if (above) window.scrollBy(0, fresh.offsetHeight - oldH); // keep what you're reading in place
+      if (hadFocus) fresh.querySelector('.comment-text-input')?.focus();
+    }
+
+    function syncFeed() {
+      const container = document.getElementById('posts-feed-container');
+      if (!container) return;
+      const filtered = feedFiltered();
+      if (state.feedOrder.length === 0) { renderFeed(); return; }
+      const ids = new Set(filtered.map(p => p.id));
+      const shown = new Set(state.feedOrder);
+
+      // deletions: fade away quietly
+      state.feedOrder = state.feedOrder.filter(id => {
+        if (ids.has(id)) return true;
+        const el = document.getElementById('post-card-' + id);
+        if (el) {
+          const h = el.offsetHeight, above = el.getBoundingClientRect().bottom < 0;
+          el.remove();
+          if (above) window.scrollBy(0, -(h + 12));
+        }
+        state.cardSigs.delete(id); state.deferredCards.delete(id);
+        return false;
+      });
+
+      // new arrivals: your own appear now, everyone else's wait behind the pill
+      let ownNew = false;
+      const me = state.user?.email;
+      filtered.forEach(p => {
+        if (shown.has(p.id)) return;
+        if (p.authorEmail && p.authorEmail.toLowerCase() === me) ownNew = true;
+        else state.pendingNew.add(p.id);
+      });
+      state.pendingNew.forEach(id => { if (!ids.has(id)) state.pendingNew.delete(id); });
+      if (ownNew) {
+        const busy = Array.from(container.querySelectorAll('article')).some(cardIsBusy);
+        if (!busy) { renderFeed(); return; }
+        filtered.forEach(p => { if (!shown.has(p.id)) state.pendingNew.add(p.id); });
+      }
+
+      // changed cards: patch each in place
+      filtered.forEach(p => {
+        if (!shown.has(p.id) || !state.feedOrder.includes(p.id)) return;
+        const sig = cardSig(p);
+        if (state.cardSigs.get(p.id) === sig) return;
+        const el = document.getElementById('post-card-' + p.id);
+        if (cardIsBusy(el)) { state.deferredCards.add(p.id); return; }
+        patchCard(p.id);
+      });
+
+      // reorders (pin / must-read) wait behind the pill too
+      const want = filtered.map(p => p.id).filter(id => state.feedOrder.includes(id));
+      if (want.join() !== state.feedOrder.join()) state.pendingReorder = true;
+      updateNewPostsPill();
+    }
+
+    // Long posts are cut after a few lines with a "Show more" link
     function measurePostBodies() {
       document.querySelectorAll('[data-post-body]').forEach(el => {
         const btn = el.parentElement.querySelector('[data-toggle-body]');
@@ -3327,8 +3451,8 @@ service cloud.firestore {
       else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (err) { showToast('Could not copy.', 'error'); } ta.remove(); }
     });
 
-    function attachFeedEventHandlers() {
-      const container = document.getElementById('posts-feed-container');
+    function attachFeedEventHandlers(root) {
+      const container = root || document.getElementById('posts-feed-container');
       if (!container) return;
 
       // Elm Leaf Like Toggle
@@ -3370,7 +3494,7 @@ service cloud.firestore {
           const postId = btn.dataset.toggleReply;
           if (state.openCommentBoxes.has(postId)) state.openCommentBoxes.delete(postId);
           else state.openCommentBoxes.add(postId);
-          renderFeed();
+          patchCard(postId, true);
           const input = document.querySelector(`[data-comment-form="${postId}"] .comment-text-input`);
           if (input) input.focus();
         });
@@ -3382,7 +3506,7 @@ service cloud.firestore {
           const postId = btn.dataset.expandComments;
           if (state.expandedComments.has(postId)) state.expandedComments.delete(postId);
           else state.expandedComments.add(postId);
-          renderFeed();
+          patchCard(postId, true);
         });
       });
 
@@ -3565,6 +3689,14 @@ service cloud.firestore {
     // =========================================================
     // 11. NOTIFICATIONS BELL (@MENTIONS, KUDOS & BIRTHDAY WISHES)
     // =========================================================
+    function saveReadNotifs() {
+      if (!state.user?.id) return;
+      const ids = Array.from(state.readNotifIds).slice(-300);
+      setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'profiles', state.user.id),
+        { name: state.user.name, email: state.user.email, readNotifs: ids }, { merge: true })
+        .catch(err => console.warn('Could not sync notifications:', err));
+    }
+
     function renderNotifications() {
       if (!state.user) return;
       const myNameLower = `@${state.user.name.toLowerCase()}`;
@@ -3637,6 +3769,7 @@ service cloud.firestore {
       listEl.querySelectorAll('[data-notif-id]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.readNotifIds.add(btn.dataset.notifId);
+          saveReadNotifs();
           document.getElementById('notif-dropdown').classList.add('hidden');
           switchTab('feed');
           const postId = btn.dataset.notifPost;
@@ -3879,6 +4012,7 @@ service cloud.firestore {
       });
       document.getElementById('btn-mark-notifs-read').addEventListener('click', () => {
         document.querySelectorAll('#notif-list [data-notif-id]').forEach(b => state.readNotifIds.add(b.dataset.notifId));
+        saveReadNotifs();
         renderNotifications();
       });
 
@@ -3979,7 +4113,7 @@ service cloud.firestore {
             email: state.user.email,
             photoUrl: dataUrl,
             updatedAt: Date.now()
-          });
+          }, { merge: true });
           showToast('Profile photo updated!');
         } catch (err) {
           showToast('Could not upload profile photo.', 'error');
@@ -3991,6 +4125,15 @@ service cloud.firestore {
       document.getElementById('feed-search-input').addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
         renderFeed();
+      });
+      document.getElementById('new-posts-pill').addEventListener('click', () => {
+        renderFeed();
+        const c = document.getElementById('posts-feed-container');
+        const top = c.getBoundingClientRect().top + window.scrollY - 70;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      });
+      document.getElementById('posts-feed-container').addEventListener('focusout', () => {
+        if (state.deferredCards.size) setTimeout(syncFeed, 200);
       });
       document.getElementById('feed-category-select').addEventListener('change', (e) => {
         state.categoryFilter = e.target.value;
