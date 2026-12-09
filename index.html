@@ -236,6 +236,15 @@
 
     @keyframes postFlash { 0%,100% { box-shadow: 0 0 0 0 rgba(0,150,36,0); } 25% { box-shadow: 0 0 0 4px rgba(0,150,36,0.45); } }
     .post-flash { animation: postFlash 1.8s ease-in-out; }
+    @keyframes mustReadPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.7); opacity: .45; } }
+    .mustread-pulse { animation: mustReadPulse 1.4s ease-in-out infinite; }
+    @keyframes bannerScroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+    .banner-marquee-track { display: inline-block; white-space: nowrap; padding-left: 100%; }
+    .banner-marquee-track.is-scrolling { animation: bannerScroll var(--banner-dur, 20s) linear infinite; }
+    .banner-marquee-track.is-scrolling:hover { animation-play-state: paused; }
+    @media (prefers-reduced-motion: reduce) {
+      .mustread-pulse, .banner-marquee-track.is-scrolling { animation: none; }
+    }
     .mention-chip {
       display: inline-block;
       padding: 0.05rem 0.42rem;
@@ -535,13 +544,10 @@
                 </span>
                 <h3 class="font-serif text-base text-eppl-dark">This Week at EPPL</h3>
               </div>
-              <button type="button" data-edit-sidebar="thisWeek" class="admin-only-btn hidden text-xs font-semibold text-eppl-teal hover:underline">Edit</button>
             </div>
 
-            <ul id="sidebar-this-week-list" class="space-y-2.5 text-xs text-gray-700"></ul>
-
-            <!-- Auto-listed posts from this week (tap to jump to the post) -->
-            <div id="sidebar-week-posts" class="hidden mt-3 pt-3 border-t border-gray-100"></div>
+            <!-- Posts from this week, listed automatically (tap one to jump to it in the feed) -->
+            <div id="sidebar-week-posts"></div>
 
             <!-- Collapsible Upcoming Holiday Closures Drawer -->
             <div class="mt-3.5 pt-3 border-t border-gray-100">
@@ -558,13 +564,13 @@
           </section>
 
           <!-- CARD 1b: MUST READ (appears when a post is marked must-read and you haven't read it) -->
-          <section id="sidebar-mustread-card" class="hidden hub-card p-4 border-amber-200 bg-amber-50/40">
-            <div class="flex items-center gap-2 mb-2.5">
-              <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-sm">⚠️</span>
-              <h3 class="font-serif text-base text-eppl-dark">Must Read</h3>
-              <span id="mustread-count-pill" class="px-1.5 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px] font-bold">0</span>
+          <section id="sidebar-mustread-card" class="hidden rounded-2xl overflow-hidden border-2 border-red-500 bg-red-50 shadow-lg shadow-red-200/60">
+            <div class="flex items-center gap-2 px-4 py-2.5 bg-red-600 text-white">
+              <span class="mustread-pulse w-2.5 h-2.5 rounded-full bg-white"></span>
+              <h3 class="font-extrabold uppercase tracking-wider text-sm">Must Read</h3>
+              <span id="mustread-count-pill" class="ml-auto px-2 py-0.5 rounded-full bg-white text-red-700 text-[11px] font-extrabold">0</span>
             </div>
-            <ul id="sidebar-mustread-list" class="space-y-1.5 text-xs"></ul>
+            <ul id="sidebar-mustread-list" class="p-3 space-y-2 text-xs"></ul>
           </section>
 
           <!-- CARD 2: AUTO-SCROLLING STAFF BIRTHDAYS + CONGRATULATE & WISHES -->
@@ -1833,6 +1839,20 @@ service cloud.firestore {
     // =========================================================
     // 8. URGENT ALERT BANNER RENDER & REAL-TIME MULTI-DEVICE OFF
     // =========================================================
+    // One line when it fits; if the message is too long for one line it scrolls across (pauses on hover).
+    function fitBannerMessage() {
+      const wrap = document.getElementById('banner-msg-wrap');
+      const track = document.getElementById('banner-msg-track');
+      if (!wrap || !track) return;
+      track.classList.remove('banner-marquee-track', 'is-scrolling');
+      track.style.removeProperty('--banner-dur');
+      if (track.scrollWidth <= wrap.clientWidth + 1) return;
+      track.classList.add('banner-marquee-track', 'is-scrolling');
+      const seconds = Math.max(12, Math.round((track.scrollWidth + wrap.clientWidth) / 60));
+      track.style.setProperty('--banner-dur', seconds + 's');
+    }
+    window.addEventListener('resize', () => fitBannerMessage());
+
     function renderAlertBanner() {
       const el = document.getElementById('urgent-alert-banner');
       if (!el) return;
@@ -1865,12 +1885,13 @@ service cloud.firestore {
       const isAdmin = Boolean(state.user?.isAdmin);
       el.innerHTML = `
         <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2 min-w-0">
+          <div class="flex items-center gap-2 min-w-0 flex-1 basis-60">
             <span class="font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-black/15 shrink-0">
               ${escapeHtml(b.title || 'Library Alert')}
             </span>
-            <span class="font-medium leading-snug">${escapeHtml(b.message || '')}</span>
-            ${b.updatedBy ? `<span class="text-[11px] opacity-80 shrink-0">— ${escapeHtml(b.updatedBy)}</span>` : ''}
+            <div id="banner-msg-wrap" class="min-w-0 flex-1 overflow-hidden">
+              <span id="banner-msg-track" class="font-medium leading-snug inline-block whitespace-nowrap">${escapeHtml(b.message || '')}${b.updatedBy ? `<span class="text-[11px] opacity-80"> — ${escapeHtml(b.updatedBy)}</span>` : ''}</span>
+            </div>
           </div>
           <div class="flex items-center gap-2 shrink-0 ml-auto">
             <button type="button" id="banner-btn-edit" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 font-bold transition">
@@ -1886,6 +1907,7 @@ service cloud.firestore {
         </div>
       `;
 
+      fitBannerMessage();
       document.getElementById('banner-btn-edit')?.addEventListener('click', openAlertBannerModal);
       document.getElementById('banner-btn-turn-off-all')?.addEventListener('click', turnOffAlertBannerForAllDevices);
       document.getElementById('banner-btn-dismiss-local')?.addEventListener('click', () => {
@@ -2220,23 +2242,6 @@ service cloud.firestore {
       startBirthdayAutoScroll(list.length);
     }
 
-    // "[[words]]" in a This Week line becomes a link to the newest post whose title contains those words
-    function linkifyWeekLine(raw) {
-      let out = '';
-      let last = 0;
-      String(raw).replace(/\[\[(.+?)\]\]/g, (m, t, i) => {
-        out += escapeHtml(raw.slice(last, i));
-        const needle = t.trim().toLowerCase();
-        const post = state.posts.find(p => String(p.title || '').toLowerCase().includes(needle));
-        out += post
-          ? `<button type="button" data-goto-post="${escapeHtml(post.id)}" class="text-eppl-teal font-semibold underline decoration-dotted text-left">${escapeHtml(t)}</button>`
-          : escapeHtml(t);
-        last = i + m.length;
-        return m;
-      });
-      return out + escapeHtml(String(raw).slice(last));
-    }
-
     function startOfThisWeek() {
       const d = new Date();
       d.setHours(0, 0, 0, 0);
@@ -2253,23 +2258,26 @@ service cloud.firestore {
       const weekPosts = state.posts
         .filter(p => p.category !== 'Peer Kudos' && (p.createdAt || 0) >= since)
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const dayChip = (ts) => {
+        const d = new Date(ts);
+        return `${d.toLocaleDateString(undefined, { weekday: 'short' })} ${d.getMonth() + 1}/${d.getDate()}`;
+      };
       if (weekPosts.length) {
-        const shown = weekPosts.slice(0, 6);
-        weekMount.classList.remove('hidden');
+        const shown = weekPosts.slice(0, 8);
         weekMount.innerHTML = `
-          <div class="text-[11px] font-bold text-gray-500 mb-1.5">New this week</div>
-          <ul class="space-y-1">
+          <ul class="space-y-1.5">
             ${shown.map(p => `
-              <li><button type="button" data-goto-post="${escapeHtml(p.id)}" class="w-full text-left flex items-start gap-1.5 px-2 py-1.5 rounded-lg hover:bg-eppl-bg transition">
-                <span class="text-eppl-leaf mt-px">•</span>
-                <span class="min-w-0"><span class="block text-xs font-semibold text-eppl-dark leading-snug truncate">${escapeHtml(p.title || 'Untitled')}</span>
-                <span class="block text-[10px] text-gray-400">${escapeHtml(p.category || '')} · ${escapeHtml(p.authorName || '')}</span></span>
+              <li><button type="button" data-goto-post="${escapeHtml(p.id)}" class="w-full text-left flex items-start gap-2 px-1.5 py-1.5 rounded-lg hover:bg-eppl-bg transition">
+                <span class="px-2 py-0.5 rounded-md bg-eppl-leafLight text-eppl-leafDark font-bold text-[11px] shrink-0 whitespace-nowrap">${escapeHtml(dayChip(p.createdAt || Date.now()))}</span>
+                <span class="min-w-0">
+                  <span class="block text-xs font-semibold text-eppl-dark leading-snug">${escapeHtml(p.title || 'Untitled')}</span>
+                  <span class="block text-[10px] text-gray-400">${escapeHtml(p.category || '')} · ${escapeHtml(p.authorName || '')}</span>
+                </span>
               </button></li>`).join('')}
           </ul>
-          ${weekPosts.length > shown.length ? `<div class="text-[10px] text-gray-400 mt-1 px-2">+${weekPosts.length - shown.length} more in the feed</div>` : ''}`;
+          ${weekPosts.length > shown.length ? `<div class="text-[10px] text-gray-400 mt-1.5 px-1.5">+${weekPosts.length - shown.length} more in the feed</div>` : ''}`;
       } else {
-        weekMount.classList.add('hidden');
-        weekMount.innerHTML = '';
+        weekMount.innerHTML = '<p class="text-xs text-gray-400 italic px-1.5 py-1">No updates posted yet this week.</p>';
       }
 
       const myId = state.user?.id || '';
@@ -2278,9 +2286,9 @@ service cloud.firestore {
         mrCard.classList.remove('hidden');
         document.getElementById('mustread-count-pill').textContent = unread.length;
         document.getElementById('sidebar-mustread-list').innerHTML = unread.map(p => `
-          <li><button type="button" data-goto-post="${escapeHtml(p.id)}" class="w-full text-left px-2.5 py-2 rounded-lg bg-white border border-amber-200 hover:bg-amber-50 transition">
-            <span class="block text-xs font-bold text-eppl-dark leading-snug">${escapeHtml(p.title || 'Untitled')}</span>
-            <span class="block text-[10px] text-gray-500">${escapeHtml(p.authorName || '')} · tap to read &amp; check off</span>
+          <li><button type="button" data-goto-post="${escapeHtml(p.id)}" class="w-full text-left px-3 py-2 rounded-xl bg-white border border-red-200 hover:bg-red-100 hover:border-red-400 transition">
+            <span class="block text-xs font-bold text-red-800 leading-snug">${escapeHtml(p.title || 'Untitled')}</span>
+            <span class="block text-[10px] text-red-600/80 mt-0.5">${escapeHtml(p.authorName || '')} · tap to read &amp; check off →</span>
           </button></li>`).join('');
       } else {
         mrCard.classList.add('hidden');
@@ -2319,20 +2327,6 @@ service cloud.firestore {
 
     function renderSidebarWidgets() {
       // This Week
-      const weekList = document.getElementById('sidebar-this-week-list');
-      const weekItems = state.sidebar?.thisWeek?.items || [];
-      weekList.innerHTML = weekItems.map(line => {
-        const idx = line.indexOf(':');
-        if (idx > 0 && idx < 12) {
-          const datePart = line.slice(0, idx);
-          const rest = line.slice(idx + 1).trim();
-          return `<li class="flex items-start gap-2">
-            <span class="px-2 py-0.5 rounded-md bg-eppl-leafLight text-eppl-leafDark font-bold text-[11px] shrink-0">${escapeHtml(datePart)}</span>
-            <span class="leading-snug">${linkifyWeekLine(rest)}</span>
-          </li>`;
-        }
-        return `<li class="leading-snug">• ${linkifyWeekLine(line)}</li>`;
-      }).join('');
       renderSidebarPostLists();
 
       // Holiday Closures
