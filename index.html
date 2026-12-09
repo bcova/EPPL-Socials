@@ -929,6 +929,32 @@
     </div>
   </div>
 
+  <div id="modal-help-editor" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="hub-card w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-serif text-lg text-eppl-dark">🧭 Where Do I Go For Help?</h3>
+          <p class="text-xs text-gray-500">Pick who to see for each topic. Their profile photos show up automatically.</p>
+        </div>
+        <button type="button" data-close-modal="modal-help-editor" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="px-5 py-2.5 border-b border-gray-100 flex items-center justify-between gap-2">
+        <span id="help-editor-count" class="text-xs text-gray-500"></span>
+        <button type="button" id="btn-help-add" class="px-3.5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold whitespace-nowrap">＋ Add Contact</button>
+      </div>
+      <div id="help-editor-list" class="flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+      <div class="px-5 py-3 border-t border-gray-100 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-gray-500">Nothing is saved until you press Save.</span>
+        <div class="flex gap-2">
+          <button type="button" data-close-modal="modal-help-editor" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+          <button type="button" id="btn-help-save" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- =========================================================
        MODAL 5: SIDEBAR & RESOURCES EDITOR (ADMIN)
        ========================================================= -->
@@ -1738,6 +1764,7 @@ service cloud.firestore {
           renderNavProfile();
           renderFeed();
           renderBirthdaysWidget();
+          renderResourcesTab(); // keeps profile photos in the help directory up to date
         },
         (err) => {
           console.error('Profiles listener error:', err);
@@ -2495,6 +2522,61 @@ service cloud.firestore {
       showBackupFact();
     }
 
+    // ---- "Where Do I Go For Help?" directory: structured entries {role, people:[{id,name}], note} ----
+    function findStaffForHelpToken(token, role) {
+      const t = token.replace(/\.$/, '').trim().toLowerCase();
+      if (!t) return null;
+      let hit = STAFF_ROSTER.find(x => x.name.toLowerCase() === t);
+      if (!hit && t.includes(' ')) {
+        const c = STAFF_ROSTER.filter(x => x.name.toLowerCase().startsWith(t));
+        if (c.length === 1) hit = c[0];
+      }
+      if (!hit && role) {
+        const byTitle = STAFF_ROSTER.filter(x => (x.title || '').toLowerCase() === role.toLowerCase() && x.name.toLowerCase().startsWith(t.split(' ')[0]));
+        if (byTitle.length === 1) hit = byTitle[0];
+      }
+      return hit || null;
+    }
+
+    // Old text lines ("Role | Person / Person (note)") are converted on the fly, so nothing is lost
+    function parseLegacyHelpLine(raw) {
+      const [roleRaw, personRaw] = String(raw).split('|').map(x => (x || '').trim());
+      const role = roleRaw || '';
+      let who = personRaw || '';
+      let note = '';
+      const m = who.match(/\(([^)]*)\)/);
+      if (m) { note = m[1].trim(); who = who.replace(m[0], ''); }
+      const people = who.split(/\s*(?:\/|&|,|\band\b)\s*/).map(x => x.trim()).filter(Boolean).map(tok => {
+        const hit = findStaffForHelpToken(tok, role);
+        return hit ? { id: hit.id, name: hit.name } : { id: '', name: tok.replace(/\.$/, '') };
+      });
+      return { role, people, note };
+    }
+
+    function getHelpEntries() {
+      const hd = state.sidebar?.helpDirectory;
+      if (hd && Array.isArray(hd.entries)) {
+        return hd.entries.map(e => ({
+          role: String(e.role || ''),
+          people: (Array.isArray(e.people) ? e.people : []).map(x => ({ id: x.id || '', name: String(x.name || '') })),
+          note: String(e.note || '')
+        }));
+      }
+      return (hd?.items || []).map(parseLegacyHelpLine);
+    }
+
+    function helpPersonName(pp) {
+      if (pp.id) {
+        const st = STAFF_ROSTER.find(x => x.id === pp.id);
+        if (st) return st.name;
+      }
+      return pp.name || '';
+    }
+
+    function helpEntrySearchText(e) {
+      return `${e.role} ${e.people.map(helpPersonName).join(' ')} ${e.note}`.toLowerCase();
+    }
+
     function renderResourcesTab() {
       // Important Links
       const linksMount = document.getElementById('resources-links-list');
@@ -2527,14 +2609,22 @@ service cloud.firestore {
       // Where Do I Go For Help?
       const helpMount = document.getElementById('resources-help-grid');
       const q = state.helpSearchQuery.trim().toLowerCase();
-      const helpItems = (state.sidebar?.helpDirectory?.items || []).filter(item => !q || item.toLowerCase().includes(q));
-      helpMount.innerHTML = helpItems.map(raw => {
-        const [dept, person] = raw.split('|').map(s => (s || '').trim());
-        return `<div class="p-3 rounded-xl border border-gray-200 bg-eppl-bg/40">
-          <div class="text-[11px] font-semibold text-gray-500">${escapeHtml(dept)}</div>
-          <div class="text-xs font-bold text-eppl-dark mt-0.5">${escapeHtml(person || 'TBD')}</div>
+      const helpEntries = getHelpEntries().filter(e => !q || helpEntrySearchText(e).includes(q));
+      helpMount.innerHTML = helpEntries.map(e => {
+        const people = e.people.map(pp => ({ ...pp, display: helpPersonName(pp) }));
+        const avatars = people.length
+          ? people.slice(0, 3).map(pp => pp.id
+              ? getAvatarHtml(pp.id, pp.display, 'w-9 h-9 text-xs ring-2 ring-white')
+              : `<div class="w-9 h-9 text-xs rounded-full flex items-center justify-center font-bold text-white bg-gray-400 ring-2 ring-white shrink-0">${escapeHtml((pp.display || '?').slice(0, 1).toUpperCase())}</div>`).join('')
+          : '<div class="w-9 h-9 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-xs font-bold shrink-0">?</div>';
+        return `<div class="p-3 rounded-xl border border-gray-200 bg-eppl-bg/40 flex items-center gap-3">
+          <div class="flex -space-x-2 shrink-0">${avatars}</div>
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold text-gray-500 leading-snug">${escapeHtml(e.role)}</div>
+            <div class="text-xs font-bold text-eppl-dark mt-0.5 leading-snug">${escapeHtml(people.map(pp => pp.display).filter(Boolean).join(' / ') || 'TBD')}${e.note ? ` <span class="font-normal text-gray-400">(${escapeHtml(e.note)})</span>` : ''}</div>
+          </div>
         </div>`;
-      }).join('');
+      }).join('') || '<p class="text-xs text-gray-400 italic col-span-full">No matches.</p>';
 
       // Fun Fact
       const factSig = getFactCategories().join('|') + '||' + getFactTopics().join('|');
@@ -3944,6 +4034,131 @@ service cloud.firestore {
 
       document.getElementById('btn-clear-alert-global').addEventListener('click', turnOffAlertBannerForAllDevices);
 
+      // "Where Do I Go For Help?" card editor
+      let helpDraft = null;
+
+      function openHelpEditor() {
+        if (!state.user?.isAdmin) return;
+        helpDraft = getHelpEntries().map(e => ({ role: e.role, note: e.note, people: e.people.map(x => ({ ...x })) }));
+        renderHelpEditor();
+        document.getElementById('modal-help-editor').classList.remove('hidden');
+        document.getElementById('help-editor-list').scrollTop = 0;
+      }
+
+      function renderHelpEditor() {
+        const list = document.getElementById('help-editor-list');
+        const keepScroll = list.scrollTop;
+        const staffOpts = [...STAFF_ROSTER].sort((a, b) => a.name.localeCompare(b.name))
+          .map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)} — ${escapeHtml(x.title || '')}</option>`).join('');
+        document.getElementById('help-editor-count').textContent = `${helpDraft.length} contact${helpDraft.length === 1 ? '' : 's'}`;
+        list.innerHTML = helpDraft.map((e, i) => `
+          <div class="rounded-xl border border-gray-200 bg-white p-3">
+            <div class="flex items-center gap-1.5">
+              <input data-help-field="role" data-i="${i}" type="text" value="${escapeHtml(e.role)}" placeholder="Topic or department (e.g. Teen Services)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold bg-white">
+              <button type="button" data-help-move="up" data-i="${i}" ${i === 0 ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-500 hover:bg-gray-50 disabled:opacity-30" aria-label="Move up">▲</button>
+              <button type="button" data-help-move="down" data-i="${i}" ${i === helpDraft.length - 1 ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-500 hover:bg-gray-50 disabled:opacity-30" aria-label="Move down">▼</button>
+              <button type="button" data-help-delete="${i}" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold" aria-label="Delete contact">🗑</button>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center gap-1.5">
+              ${e.people.map((pp, j) => pp.id ? `
+                <span class="inline-flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 rounded-full bg-eppl-leafLight text-eppl-leafDark text-xs font-semibold">
+                  ${getAvatarHtml(pp.id, helpPersonName(pp), 'w-5 h-5 text-[9px]')}${escapeHtml(helpPersonName(pp))}
+                  <button type="button" data-help-remove-person="${i}:${j}" class="opacity-60 hover:opacity-100" aria-label="Remove person">✕</button>
+                </span>` : `
+                <span class="inline-flex items-center gap-1 pl-2 pr-1.5 py-0.5 rounded-full bg-gray-100 text-gray-700 text-xs font-semibold">
+                  <input data-help-person-name="${i}:${j}" type="text" value="${escapeHtml(pp.name)}" placeholder="Type a name" class="w-28 bg-transparent focus:outline-none">
+                  <button type="button" data-help-remove-person="${i}:${j}" class="opacity-60 hover:opacity-100" aria-label="Remove person">✕</button>
+                </span>`).join('')}
+              <select data-help-add-person="${i}" class="px-2 py-1 rounded-full border border-dashed border-eppl-leaf text-xs font-semibold text-eppl-leafDark bg-white">
+                <option value="">＋ Add person…</option>
+                ${staffOpts}
+                <option value="__other">Someone not on the staff list…</option>
+              </select>
+            </div>
+            <input data-help-field="note" data-i="${i}" type="text" value="${escapeHtml(e.note)}" placeholder="Optional note (e.g. part-time, Tue/Thu)" class="mt-2 w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-[11px] bg-gray-50">
+          </div>`).join('') || '<p class="text-xs text-gray-400 text-center py-10">No contacts yet. Tap “＋ Add Contact”.</p>';
+        list.scrollTop = keepScroll;
+      }
+
+      const helpList = document.getElementById('help-editor-list');
+      helpList.addEventListener('input', (e) => {
+        if (!helpDraft) return;
+        const f = e.target.closest('[data-help-field]');
+        if (f) { helpDraft[Number(f.dataset.i)][f.dataset.helpField] = f.value; return; }
+        const n = e.target.closest('[data-help-person-name]');
+        if (n) { const [i, j] = n.dataset.helpPersonName.split(':').map(Number); helpDraft[i].people[j].name = n.value; }
+      });
+      helpList.addEventListener('change', (e) => {
+        if (!helpDraft) return;
+        const sel = e.target.closest('[data-help-add-person]');
+        if (!sel || !sel.value) return;
+        const i = Number(sel.dataset.helpAddPerson);
+        if (sel.value === '__other') {
+          helpDraft[i].people.push({ id: '', name: '' });
+        } else if (!helpDraft[i].people.some(x => x.id === sel.value)) {
+          const st = STAFF_ROSTER.find(x => x.id === sel.value);
+          if (st) helpDraft[i].people.push({ id: st.id, name: st.name });
+        }
+        renderHelpEditor();
+        if (sel.value === '__other') {
+          const inputs = helpList.querySelectorAll(`[data-help-person-name^="${i}:"]`);
+          inputs[inputs.length - 1]?.focus();
+        }
+      });
+      helpList.addEventListener('click', async (e) => {
+        if (!helpDraft) return;
+        const mv = e.target.closest('[data-help-move]');
+        const del = e.target.closest('[data-help-delete]');
+        const rp = e.target.closest('[data-help-remove-person]');
+        if (mv) {
+          const i = Number(mv.dataset.i);
+          const k = mv.dataset.helpMove === 'up' ? i - 1 : i + 1;
+          if (k < 0 || k >= helpDraft.length) return;
+          [helpDraft[i], helpDraft[k]] = [helpDraft[k], helpDraft[i]];
+          renderHelpEditor();
+        } else if (del) {
+          const i = Number(del.dataset.helpDelete);
+          const label = helpDraft[i].role || 'this contact';
+          const ok = await askConfirm('Delete Contact', `Remove “${label}” from the list? (Press Save to apply.)`);
+          if (!ok) return;
+          helpDraft.splice(i, 1);
+          renderHelpEditor();
+        } else if (rp) {
+          const [i, j] = rp.dataset.helpRemovePerson.split(':').map(Number);
+          helpDraft[i].people.splice(j, 1);
+          renderHelpEditor();
+        }
+      });
+      document.getElementById('btn-help-add').addEventListener('click', () => {
+        if (!helpDraft) return;
+        helpDraft.unshift({ role: '', note: '', people: [] });
+        renderHelpEditor();
+        const first = helpList.querySelector('[data-help-field="role"]');
+        helpList.scrollTop = 0;
+        first?.focus();
+      });
+      document.getElementById('btn-help-save').addEventListener('click', async () => {
+        if (!state.user?.isAdmin || !helpDraft) return;
+        const entries = helpDraft
+          .map(e => ({
+            role: e.role.trim(),
+            note: e.note.trim(),
+            people: e.people.map(x => ({ id: x.id || '', name: (x.id ? helpPersonName(x) : x.name).trim() })).filter(x => x.id || x.name)
+          }))
+          .filter(e => e.role || e.people.length);
+        const bad = entries.findIndex(e => !e.role);
+        if (bad >= 0) { showToast('Every contact needs a topic or department name.', 'error'); return; }
+        const items = entries.map(e => `${e.role} | ${e.people.map(x => x.name).join(' / ')}${e.note ? ` (${e.note})` : ''}`);
+        try {
+          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'helpDirectory'), { entries, items });
+          document.getElementById('modal-help-editor').classList.add('hidden');
+          showToast('Help directory saved!');
+        } catch (err) {
+          console.error('Failed to save help directory:', err);
+          showToast('Could not save: only admins can do this (check Firestore rules).', 'error');
+        }
+      });
+
       // Sidebar & Resource Section Editor
       const SIDEBAR_META = {
         thisWeek: { title: 'Edit This Week at EPPL', help: 'One event per line (e.g., 12/8: Administration meeting). Wrap words in [[double brackets]] to link them to the newest post with that title in it. Posts from this week are also listed automatically.' },
@@ -3961,6 +4176,7 @@ service cloud.firestore {
         btn.addEventListener('click', () => {
           if (!state.user?.isAdmin) return;
           const key = btn.dataset.editSidebar;
+          if (key === 'helpDirectory') { openHelpEditor(); return; }
           const meta = SIDEBAR_META[key];
           document.getElementById('sidebar-edit-key').value = key;
           document.getElementById('sidebar-modal-title').textContent = meta.title;
