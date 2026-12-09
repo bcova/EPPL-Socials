@@ -824,8 +824,13 @@
       </div>
       <form id="form-kudos" class="p-5 space-y-3.5">
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Shoutout To (Pick Coworker)</label>
-          <select id="kudos-recipient-select" required class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white"></select>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-gray-700">Shoutout To (pick one or more)</label>
+            <span id="kudos-picked-count" class="text-[11px] font-semibold text-gray-400"></span>
+          </div>
+          <div id="kudos-picked" class="flex flex-wrap gap-1.5 mb-1.5"></div>
+          <input id="kudos-search" type="text" autocomplete="off" placeholder="Search coworkers..." class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+          <div id="kudos-picker" class="mt-1.5 max-h-40 overflow-y-auto rounded-xl border border-gray-200 divide-y divide-gray-100 bg-white"></div>
         </div>
         <div>
           <div class="flex items-center justify-between mb-1">
@@ -2226,16 +2231,19 @@ service cloud.firestore {
                       <div class="text-lg font-extrabold text-amber-900 leading-tight">🎂 Happy Birthday, ${escapeHtml(person.name)}! 🎉</div>
                       <p class="text-[11px] text-amber-800 font-semibold mt-0.5">It's YOUR day (${escapeHtml(person.dateStr)})</p>
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
+                    ${(cheers.length || wishes.length) ? `
+                    <div class="grid ${cheers.length && wishes.length ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+                      ${cheers.length ? `
                       <div class="rounded-xl bg-white border border-amber-200 py-2">
                         <div class="text-xl font-extrabold text-amber-700">🎉 ${cheers.length}</div>
                         <div class="text-[10px] font-bold text-gray-500">${cheers.length === 1 ? 'person' : 'people'} congratulated you</div>
-                      </div>
+                      </div>` : ''}
+                      ${wishes.length ? `
                       <div class="rounded-xl bg-white border border-amber-200 py-2">
                         <div class="text-xl font-extrabold text-amber-700">💬 ${wishes.length}</div>
                         <div class="text-[10px] font-bold text-gray-500">birthday ${wishes.length === 1 ? 'wish' : 'wishes'}</div>
-                      </div>
-                    </div>
+                      </div>` : ''}
+                    </div>` : ''}
                     ${wishes.length ? `
                       <div class="max-h-40 overflow-y-auto space-y-1.5 text-left bg-white/90 rounded-xl p-2.5 border border-amber-200">
                         ${wishes.map(w => `
@@ -2243,7 +2251,7 @@ service cloud.firestore {
                             <span class="font-bold text-eppl-dark">${escapeHtml(w.authorName)}:</span>
                             <span class="text-gray-700">${escapeHtml(w.text)}</span>
                           </div>`).join('')}
-                      </div>` : `<p class="text-[11px] text-amber-800 italic">Wishes from your coworkers will show up here. 💛</p>`}
+                      </div>` : ''}
                   </div>
                 </div>`;
               }
@@ -3806,7 +3814,37 @@ service cloud.firestore {
       // Open Modals
       document.getElementById('btn-open-new-post').addEventListener('click', () => openPostEditorModal(null, false));
       document.getElementById('btn-open-new-poll').addEventListener('click', () => openPostEditorModal(null, true));
+      // Peer Kudos: multi-select recipients
+      let kudosPicked = [];
+      function renderKudosPicker() {
+        const q = document.getElementById('kudos-search').value.trim().toLowerCase();
+        const people = [...STAFF_ROSTER].filter(x => x.id !== state.user?.id).sort((a, b) => a.name.localeCompare(b.name))
+          .filter(x => !q || x.name.toLowerCase().includes(q) || (x.title || '').toLowerCase().includes(q));
+        document.getElementById('kudos-picker').innerHTML = people.map(x => {
+          const on = kudosPicked.includes(x.id);
+          return `<button type="button" data-kudos-pick="${escapeHtml(x.id)}" class="w-full flex items-center gap-2 px-2.5 py-1.5 text-left text-xs ${on ? 'bg-amber-50' : 'hover:bg-gray-50'}">
+            <span class="w-4 h-4 rounded border ${on ? 'bg-amber-500 border-amber-500 text-white' : 'border-gray-300'} flex items-center justify-center text-[10px] leading-none">${on ? '✓' : ''}</span>
+            <span class="font-bold text-eppl-dark">${escapeHtml(x.name)}</span>
+            <span class="text-[10px] text-gray-400 truncate">${escapeHtml(x.title || '')}</span>
+          </button>`;
+        }).join('') || '<p class="text-xs text-gray-400 text-center py-4">No one matches.</p>';
+        document.getElementById('kudos-picked').innerHTML = kudosPicked.map(id => {
+          const x = STAFF_ROSTER.find(r => r.id === id);
+          return x ? `<span class="inline-flex items-center gap-1 pl-2.5 pr-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">${escapeHtml(x.name)}<button type="button" data-kudos-unpick="${escapeHtml(id)}" class="opacity-60 hover:opacity-100" aria-label="Remove ${escapeHtml(x.name)}">✕</button></span>` : '';
+        }).join('');
+        document.getElementById('kudos-picked-count').textContent = kudosPicked.length ? `${kudosPicked.length} selected` : 'none selected';
+      }
+      document.getElementById('kudos-search').addEventListener('input', renderKudosPicker);
+      document.getElementById('modal-kudos').addEventListener('click', (e) => {
+        const on = e.target.closest('[data-kudos-pick]');
+        const off = e.target.closest('[data-kudos-unpick]');
+        if (on) { const id = on.dataset.kudosPick; kudosPicked = kudosPicked.includes(id) ? kudosPicked.filter(x => x !== id) : [...kudosPicked, id]; renderKudosPicker(); }
+        else if (off) { kudosPicked = kudosPicked.filter(x => x !== off.dataset.kudosUnpick); renderKudosPicker(); }
+      });
       document.getElementById('btn-open-kudos').addEventListener('click', () => {
+        kudosPicked = [];
+        document.getElementById('kudos-search').value = '';
+        renderKudosPicker();
         document.getElementById('modal-kudos').classList.remove('hidden');
       });
       document.getElementById('menu-open-alert-modal').addEventListener('click', () => {
@@ -4162,8 +4200,9 @@ service cloud.firestore {
       document.getElementById('form-kudos').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!state.user) return;
-        const recipientId = document.getElementById('kudos-recipient-select').value;
-        const recipient = STAFF_ROSTER.find(s => s.id === recipientId) || STAFF_ROSTER[0];
+        const recipients = kudosPicked.map(id => STAFF_ROSTER.find(s => s.id === id)).filter(Boolean);
+        if (!recipients.length) { showToast('Pick at least one coworker to thank.', 'error'); return; }
+        const nameList = (arr) => arr.length === 1 ? arr[0] : arr.slice(0, -1).join(', ') + ' & ' + arr[arr.length - 1];
         const badge = document.getElementById('kudos-badge-select').value;
         const msg = document.getElementById('kudos-message-input').value.trim();
         if (!msg) return;
@@ -4172,9 +4211,9 @@ service cloud.firestore {
         const postId = 'kudos_' + Date.now();
         await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), {
           id: postId,
-          title: `${badge} — Shoutout to ${recipient.name}!`,
+          title: `${badge} — Shoutout to ${nameList(recipients.map(r => r.name))}!`,
           category: 'Peer Kudos',
-          contentHtml: `<p>Kudos to <strong>@${escapeHtml(recipient.name)}</strong>! ${escapeHtml(msg)}</p>`,
+          contentHtml: `<p>Kudos to ${nameList(recipients.map(r => `<strong>@${escapeHtml(r.name)}</strong>`))}! ${escapeHtml(msg)}</p>`,
           imageUrl: '',
           pinned: false,
           mustRead: false,
@@ -4188,7 +4227,8 @@ service cloud.firestore {
         });
         document.getElementById('kudos-message-input').value = '';
         document.getElementById('modal-kudos').classList.add('hidden');
-        showToast(`Peer Kudos posted for ${recipient.name}! 🌟`);
+        kudosPicked = [];
+        showToast(recipients.length === 1 ? `Peer Kudos posted for ${recipients[0].name}! 🌟` : `Peer Kudos posted for ${recipients.length} coworkers! 🌟`);
       });
 
       // Alert Banner Chips (shared & editable), Publish & Multi-Device Clear
