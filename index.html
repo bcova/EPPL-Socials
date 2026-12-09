@@ -265,11 +265,11 @@
     #side-aside .hub-card.p-5 { padding: 1.05rem; }
     #side-aside h3.font-serif { font-size: 1.1rem; line-height: 1.25; }
     #side-aside .w-8.h-8 { width: 1.85rem; height: 1.85rem; font-size: 0.9rem; }
-    @media (min-width: 1024px) {
-      /* Side rails: top anchored, scroll inside themselves when taller than the screen */
-      .side-rail { max-height: calc(100vh - 6.5rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 2px 2px 1.25rem; margin: -2px; }
-      .side-rail::-webkit-scrollbar { display: none; }
-    }
+    .side-tabs { gap: 0.25rem; padding: 0.25rem; border-radius: 0.9rem; background: rgba(255,255,255,0.92); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+    .side-tab { flex: 1; padding: 0.45rem 0.5rem; border-radius: 0.7rem; font-size: 0.8rem; font-weight: 700; color: #6B7280; white-space: nowrap; transition: background .15s, color .15s; }
+    .side-tab:hover { background: #F0F7EF; color: #1E381B; }
+    .side-tab.is-active { background: #086E0B; color: #fff; }
+    @media (min-width: 1024px) { [data-side-panel].tab-off { display: none; } }
     .bottom-tab-btn { color: #6B7280; }
     .bottom-tab-btn.is-active { color: #086E0B; }
     .bottom-tab-btn.is-active .bt-dot { opacity: 1; }
@@ -580,8 +580,10 @@
             <ul id="sidebar-mustread-list" class="p-3 space-y-2 text-xs"></ul>
           </section>
 
+          <div class="side-tabs hidden lg:flex" role="tablist"><button type="button" role="tab" data-side-tab="left:week" class="side-tab">📅 This Week</button><button type="button" role="tab" data-side-tab="left:closures" class="side-tab">🔒 Closures</button></div>
+
           <!-- CARD 1: THIS WEEK -->
-          <section class="hub-card p-5">
+          <section data-side-panel="left:week" class="hub-card p-5">
             <div class="flex items-center justify-between mb-3.5">
               <div class="flex items-center gap-2.5">
                 <span class="w-8 h-8 rounded-xl bg-eppl-leafLight text-eppl-leafDark flex items-center justify-center">
@@ -596,7 +598,7 @@
           </section>
 
           <!-- CARD 1a: NEXT CLOSURE (big date badge) + the rest on demand -->
-          <section id="closures-card" class="hub-card p-5">
+          <section id="closures-card" data-side-panel="left:closures" class="hub-card p-5">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2.5">
                 <span class="w-8 h-8 rounded-xl bg-red-50 text-red-700 flex items-center justify-center text-base">🔒</span>
@@ -636,8 +638,10 @@
             <div id="birthday-carousel-mount"></div>
           </section>
 
+          <div class="side-tabs hidden lg:flex" role="tablist"><button type="button" role="tab" data-side-tab="right:kudos" class="side-tab">🌟 Kudos</button><button type="button" role="tab" data-side-tab="right:fact" class="side-tab">📖 Library Fact</button></div>
+
           <!-- KUDOS SLIDER: the last 10 shout-outs -->
-          <section id="kudos-card" class="hub-card p-5 bg-gradient-to-br from-white via-white to-amber-50/40">
+          <section id="kudos-card" data-side-panel="right:kudos" class="hub-card p-5 bg-gradient-to-br from-white via-white to-amber-50/40">
             <div class="flex items-center justify-between mb-2.5">
               <div class="flex items-center gap-2">
                 <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-sm">🌟</span>
@@ -654,7 +658,7 @@
           </section>
 
           <!-- Librarians Love to Learn! -->
-        <div class="hub-card p-5 bg-gradient-to-r from-eppl-dark to-[#17363A] text-white">
+        <div id="fact-card" data-side-panel="right:fact" class="hub-card p-5 bg-gradient-to-r from-eppl-dark to-[#17363A] text-white">
           <div class="flex items-center justify-between gap-3 mb-3">
             <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-300">📖 Librarians Love to Learn!</span>
             <span class="relative admin-only-btn hidden">
@@ -2113,7 +2117,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-09.4';
+    const APP_VERSION = '2026-12-09.5';
     async function checkForUpdate() {
       try {
         const r = await fetch('version.json?ts=' + Date.now(), { cache: 'no-store' });
@@ -4525,10 +4529,31 @@ service cloud.firestore {
       // desktop: keep the sidebar pinned; if it is taller than the screen it pins by its bottom edge instead
       const mq = window.matchMedia('(min-width: 1024px)');
       const rails = [...document.querySelectorAll('#side-left, #side-right')];
+      // Tabs inside each rail (laptop/desktop only; phones keep the swipe row)
+      const sideTab = { left: 'week', right: 'kudos' };
+      function applySideTabs() {
+        document.querySelectorAll('[data-side-panel]').forEach(el => {
+          const [side, key] = el.dataset.sidePanel.split(':');
+          el.classList.toggle('tab-off', sideTab[side] !== key);
+        });
+        document.querySelectorAll('[data-side-tab]').forEach(b => {
+          const [side, key] = b.dataset.sideTab.split(':');
+          b.classList.toggle('is-active', sideTab[side] === key);
+          b.setAttribute('aria-selected', sideTab[side] === key ? 'true' : 'false');
+        });
+      }
+      document.querySelectorAll('[data-side-tab]').forEach(b => b.addEventListener('click', () => {
+        const [side, key] = b.dataset.sideTab.split(':');
+        sideTab[side] = key; applySideTabs(); fitSticky();
+      }));
+      applySideTabs();
       function fitSticky() {
         rails.forEach(r => {
           if (!mq.matches) { r.style.top = ''; return; }
-          r.style.top = '80px';
+          // sticky only when the whole column fits on screen; otherwise it flows with the page (nothing is cut off)
+          const fits = r.offsetHeight + 96 < window.innerHeight;
+          r.style.position = fits ? 'sticky' : 'relative';
+          r.style.top = fits ? '80px' : '';
         });
         drawDots();
       }
