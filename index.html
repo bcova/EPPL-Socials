@@ -848,6 +848,12 @@
        ========================================================= -->
   <button type="button" id="btn-scroll-top" aria-label="Back to top" class="hidden fixed right-4 bottom-24 md:bottom-6 z-[44] w-11 h-11 rounded-full bg-eppl-dark text-white text-lg font-bold shadow-xl ring-2 ring-white hover:bg-eppl-leafDark transition animate-pill-in">↑</button>
 
+  <div id="update-bar" class="hidden fixed left-1/2 -translate-x-1/2 bottom-24 md:bottom-5 z-[70] w-[92vw] max-w-sm px-4 py-3 rounded-2xl bg-eppl-dark text-white shadow-2xl ring-2 ring-white flex items-center gap-3">
+    <span class="text-xs font-semibold flex-1">✨ A new version of the app is ready.</span>
+    <button type="button" id="btn-update-app" class="px-3.5 py-1.5 rounded-xl bg-white text-eppl-dark text-xs font-extrabold">Update</button>
+    <button type="button" id="btn-update-later" class="text-white/70 hover:text-white text-sm font-bold" aria-label="Later">✕</button>
+  </div>
+
   <div id="preview-pill" class="hidden fixed left-1/2 -translate-x-1/2 bottom-20 md:bottom-4 z-[60] px-4 py-2 rounded-full bg-amber-500 text-white text-xs font-bold shadow-xl flex items-center gap-2">
     <span>👀 Staff view (preview)</span>
     <button type="button" id="preview-exit" class="underline">Back to admin</button>
@@ -1747,6 +1753,40 @@ service cloud.firestore {
       return { ...(byEmail || {}), ...(byId || {}), photoUrl: byId?.photoUrl || byEmail?.photoUrl || '', handles: byId?.handles || byEmail?.handles || '', phone: byId?.phone || byEmail?.phone || '' };
     }
 
+    // Same person, different ids: an old id (made before they were on the roster) maps to the
+    // roster entry that has the same email as that id's profile.
+    function canonId(id) {
+      if (!id) return id;
+      if (STAFF_ROSTER.some(s => s.id === id)) return id;
+      const email = String(state.profiles?.[id]?.email || '').toLowerCase();
+      const hit = email && STAFF_ROSTER.find(s => s.email.toLowerCase() === email);
+      return hit ? hit.id : id;
+    }
+    const canonSet = (ids) => new Set((Array.isArray(ids) ? ids : []).map(canonId));
+    function personName(id) {
+      const c = canonId(id);
+      return STAFF_ROSTER.find(s => s.id === c)?.name || state.profiles?.[id]?.name || getStaffByIdOrEmail(id).name;
+    }
+
+    // Peer Kudos: title reads "🌟 Badge — Kudos to @A, @B & @C!" and the body is just the note.
+    // Older posts ("Shoutout to A!" + "Kudos to @A! note" body) are converted when displayed.
+    function kudosParts(post) {
+      const t = String(post.title || '');
+      const sep = t.indexOf(' — ');
+      const badge = sep >= 0 ? t.slice(0, sep) : '';
+      const rest = sep >= 0 ? t.slice(sep + 3) : t;
+      const m = rest.match(/^(?:Shoutout|Kudos) to (.*?)!?$/);
+      let title = t;
+      if (m) {
+        const names = m[1].split(/(, | & )/).map(x => (x === ', ' || x === ' & ') ? x : '@' + x.replace(/^@/, '')).join('');
+        title = `${badge ? badge + ' — ' : ''}Kudos to ${names}!`;
+      }
+      const html = String(post.contentHtml || '');
+      const b = html.match(/^<p>Kudos to (.*?)!(?:<\/p><p>| )([\s\S]*)<\/p>$/);
+      const bodyHtml = b ? `<p>${b[2]}</p>` : html;
+      return { badge, title, bodyHtml, rest: title.includes(' — ') ? title.slice(title.indexOf(' — ') + 3) : title };
+    }
+
     function getAvatarHtml(personIdOrEmail, fallbackName = 'Staff', sizeClass = 'w-8 h-8 text-xs') {
       const staff = getStaffByIdOrEmail(personIdOrEmail, fallbackName);
       const customPhoto = profileFor(staff.id, staff.email).photoUrl;
@@ -2034,6 +2074,31 @@ service cloud.firestore {
           .map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.title)})</option>`)
           .join('');
       }
+    }
+
+    // Bump this (and version.json) with every release so open copies can offer an update.
+    const APP_VERSION = '2026-12-09.1';
+    async function checkForUpdate() {
+      try {
+        const r = await fetch('version.json?ts=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) return;
+        const v = (await r.json()).version;
+        if (v && v !== APP_VERSION) {
+          const bar = document.getElementById('update-bar');
+          bar.dataset.version = v;
+          bar.classList.remove('hidden');
+        }
+      } catch (e) { /* offline or local file: ignore */ }
+    }
+    function initUpdateCheck() {
+      document.getElementById('btn-update-app').addEventListener('click', () => {
+        const v = document.getElementById('update-bar').dataset.version || Date.now();
+        location.href = location.pathname + '?v=' + encodeURIComponent(v);
+      });
+      document.getElementById('btn-update-later').addEventListener('click', () => document.getElementById('update-bar').classList.add('hidden'));
+      setTimeout(checkForUpdate, 4000);
+      setInterval(checkForUpdate, 10 * 60 * 1000);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
     }
 
     const PREVIEW_EMAIL = 'bcovarrubias@elmwoodparklibrary.org';
@@ -2336,7 +2401,7 @@ service cloud.firestore {
     }
 
     function bdayPerson(id) {
-      const name = STAFF_ROSTER.find(x => x.id === id)?.name || state.profiles?.[id]?.name || 'A coworker';
+      const name = personName(id) === 'Staff' ? 'A coworker' : personName(id);
       return { id, name };
     }
 
@@ -2413,7 +2478,7 @@ service cloud.firestore {
             ${list.map(person => {
               const cheers = Array.isArray(cheersMap[person.id]) ? cheersMap[person.id] : [];
               const wishes = Array.isArray(wishesMap[person.id]) ? wishesMap[person.id] : [];
-              const hasCheered = cheers.includes(myId);
+              const hasCheered = cheers.some(x => canonId(x) === myId);
               const isWishOpen = state.openBdayWishBoxId === person.id;
               const isMine = person.id === myId && person.daysAway === 0;
               if (isMine) {
@@ -2689,7 +2754,7 @@ service cloud.firestore {
       }
 
       const myId = state.user?.id || '';
-      const unread = state.posts.filter(p => p.mustRead && !(Array.isArray(p.readBy) && p.readBy.includes(myId)));
+      const unread = state.posts.filter(p => p.mustRead && !canonSet(p.readBy).has(myId));
       if (myId && unread.length) {
         mrCard.classList.remove('hidden');
         document.getElementById('mustread-count-pill').textContent = unread.length;
@@ -3372,7 +3437,7 @@ service cloud.firestore {
     function cardSig(post) {
       const av = [getAvatarHtml(post.authorEmail || post.authorName, post.authorName, 'x')]
         .concat((post.comments || []).map(c => getAvatarHtml(c.authorId || c.authorEmail, c.authorName, 'x')));
-      return JSON.stringify(post) + '|' + (state.user?.id || '') + '|' + av.join('~') + '|' +
+      return JSON.stringify(post) + '|' + (state.user?.id || '') + '|' + av.join('~') + '|' + (post.likes || []).map(personName).join(',') + '|' + [...canonSet(post.readBy)].join(',') + '|' +
         (state.expandedComments.has(post.id) ? 1 : 0) + (state.openCommentBoxes.has(post.id) ? 1 : 0);
     }
 
@@ -3380,21 +3445,20 @@ service cloud.firestore {
       const myId = state.user?.id || '';
       const isAdmin = Boolean(state.user?.isAdmin);
       {
-        const likes = Array.isArray(post.likes) ? post.likes : [];
+        const likes = [...canonSet(post.likes)];
         const hasLiked = likes.includes(myId);
         const comments = Array.isArray(post.comments) ? post.comments : [];
-        const readBy = Array.isArray(post.readBy) ? post.readBy : [];
+        const readBy = [...canonSet(post.readBy)];
         const hasRead = readBy.includes(myId);
         const isKudos = post.category === 'Peer Kudos';
+        const kp = isKudos ? kudosParts(post) : null;
         const isMyPost = Boolean(post.authorEmail && state.user?.email && post.authorEmail.toLowerCase() === state.user.email);
         const canManage = isAdmin || isMyPost;
         const isReplyOpen = state.openCommentBoxes.has(post.id);
         const showAllComments = state.expandedComments.has(post.id);
         const visibleComments = showAllComments || comments.length <= 2 ? comments : comments.slice(-2);
 
-        const likerNames = likes
-          .map(id => getStaffByIdOrEmail(id).name)
-          .join(', ');
+        const likerNames = likes.map(personName).join(', ');
 
         // Poll Block
         let pollHtml = '';
@@ -3522,10 +3586,10 @@ service cloud.firestore {
             </div>
 
             <!-- Post Title & Formatted Body -->
-            <h3 class="font-serif text-[15px] sm:text-base text-eppl-dark mt-2 leading-snug">${escapeHtml(post.title)}</h3>
+            <h3 class="font-serif text-[15px] sm:text-base text-eppl-dark mt-2 leading-snug">${isKudos ? highlightMentionsInText(escapeHtml(kp.title)) : escapeHtml(post.title)}</h3>
             <div class="mt-1">
               <div data-post-body="${post.id}" class="post-body rich-content text-[13px] sm:text-sm text-gray-700 leading-normal ${state.expandedBodies.has(post.id) ? '' : 'is-clamped'}">
-                ${sanitizeRichHtml(post.contentHtml || '')}
+                ${sanitizeRichHtml(isKudos ? kp.bodyHtml : (post.contentHtml || ''))}
               </div>
               <button type="button" data-toggle-body="${post.id}" class="post-more ${state.expandedBodies.has(post.id) ? '' : 'hidden'} mt-1 text-xs font-bold text-eppl-teal hover:underline">${state.expandedBodies.has(post.id) ? 'Show less ▴' : 'Show more ▾'}</button>
             </div>
@@ -3759,11 +3823,13 @@ service cloud.firestore {
     function mrSplit() {
       const post = state.posts.find(p => p.id === mrState.postId);
       if (!post) return null;
-      const readSet = new Set(post.readBy || []);
+      const readSet = canonSet(post.readBy);
       const byName = (a, b) => a.name.localeCompare(b.name);
+      const rosterIds = new Set(STAFF_ROSTER.map(x => x.id));
+      const extras = [...readSet].filter(id => !rosterIds.has(id)).map(id => ({ id, name: personName(id), title: 'Not on the staff list' }));
       return {
         post,
-        read: STAFF_ROSTER.filter(x => readSet.has(x.id)).sort(byName),
+        read: [...STAFF_ROSTER.filter(x => readSet.has(x.id)).sort(byName), ...extras],
         pending: STAFF_ROSTER.filter(x => !readSet.has(x.id)).sort(byName)
       };
     }
@@ -3824,10 +3890,10 @@ service cloud.firestore {
           const iconWrap = btn.querySelector('.leaf-icon-wrap');
           if (iconWrap) iconWrap.classList.add('animate-leaf-pop');
 
-          const likes = Array.isArray(post.likes) ? [...post.likes] : [];
-          const idx = likes.indexOf(state.user.id);
-          if (idx === -1) likes.push(state.user.id);
-          else likes.splice(idx, 1);
+          let likes = Array.isArray(post.likes) ? [...post.likes] : [];
+          const had = likes.some(x => canonId(x) === state.user.id);
+          likes = likes.filter(x => canonId(x) !== state.user.id);
+          if (!had) likes.push(state.user.id);
 
           await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), { likes }, { merge: true });
         });
@@ -3982,10 +4048,10 @@ service cloud.firestore {
           const postId = btn.dataset.toggleMustread;
           const post = state.posts.find(p => p.id === postId);
           if (!post) return;
-          const readBy = Array.isArray(post.readBy) ? [...post.readBy] : [];
-          const idx = readBy.indexOf(state.user.id);
-          if (idx === -1) readBy.push(state.user.id);
-          else readBy.splice(idx, 1);
+          let readBy = Array.isArray(post.readBy) ? [...post.readBy] : [];
+          const had = readBy.some(x => canonId(x) === state.user.id);
+          readBy = readBy.filter(x => canonId(x) !== state.user.id);
+          if (!had) readBy.push(state.user.id);
           await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), { readBy }, { merge: true });
         });
       });
@@ -4067,7 +4133,7 @@ service cloud.firestore {
       const items = [];
 
       state.posts.forEach(p => {
-        const plain = (p.contentHtml || '').replace(/<[^>]+>/g, ' ');
+        const plain = ((p.contentHtml || '') + ' ' + (p.category === 'Peer Kudos' ? kudosParts(p).title : '')).replace(/<[^>]+>/g, ' ');
         const postAll = hasAtAll(plain) && isEmailAdmin(p.authorEmail);
         if ((plain.toLowerCase().includes(myNameLower) || postAll) && p.authorEmail?.toLowerCase() !== state.user.email) {
           items.push({
@@ -4079,7 +4145,7 @@ service cloud.firestore {
             ts: p.createdAt || 0
           });
         }
-        if (p.mustRead && p.authorEmail?.toLowerCase() !== state.user.email && !(Array.isArray(p.readBy) && p.readBy.includes(state.user.id))) {
+        if (p.mustRead && p.authorEmail?.toLowerCase() !== state.user.email && !canonSet(p.readBy).has(state.user.id)) {
           items.push({ id: `mr_${p.id}`, label: `📌 Must read: "${p.title}"`, postId: p.id, ts: p.createdAt || 0 });
         }
         (p.comments || []).forEach(c => {
@@ -4593,12 +4659,10 @@ service cloud.firestore {
       document.addEventListener('edit-kudos', (ev) => {
         const post = state.posts.find(p => p.id === ev.detail);
         if (!post || !canManagePost(post)) return;
-        const t = String(post.title || '');
-        const sep = t.indexOf(' — ');
-        const badge = sep >= 0 ? t.slice(0, sep) : '';
-        const m = String(post.contentHtml || '').match(/^<p>Kudos to (.*?)!(?:<\/p><p>| )([\s\S]*)<\/p>$/);
+        const kp = kudosParts(post);
+        const badge = kp.badge;
         const ta = document.createElement('textarea');
-        ta.innerHTML = m ? m[2] : String(post.contentHtml || '').replace(/<[^>]+>/g, ' ');
+        ta.innerHTML = kp.bodyHtml.replace(/^<p>/, '').replace(/<\/p>$/, '').replace(/<[^>]+>/g, ' ');
         kudosEditId = post.id;
         setKudosMode(true);
         const sel = document.getElementById('kudos-badge-select');
@@ -4972,14 +5036,12 @@ service cloud.firestore {
           if (!post || !canManagePost(post) || !msgE) return;
           if (!(await guardAtAll(msgE))) return;
           const badgeE = document.getElementById('kudos-badge-select').value;
-          const sepE = String(post.title || '').indexOf(' — ');
-          const mE = String(post.contentHtml || '').match(/^<p>Kudos to (.*?)!(?:<\/p><p>| )/);
-          const head = mE ? mE[1] : '';
+          const kpE = kudosParts(post);
           try {
             await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', post.id), {
               ...post,
-              title: `${badgeE} — ${sepE >= 0 ? post.title.slice(sepE + 3) : post.title}`,
-              contentHtml: `<p>Kudos to ${head}!</p><p>${escapeHtml(msgE)}</p>`,
+              title: `${badgeE} — ${kpE.rest}`,
+              contentHtml: `<p>${escapeHtml(msgE)}</p>`,
               updatedAt: Date.now()
             });
             document.getElementById('modal-kudos').classList.add('hidden');
@@ -4999,9 +5061,9 @@ service cloud.firestore {
         const postId = 'kudos_' + Date.now();
         await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), {
           id: postId,
-          title: `${badge} — Shoutout to ${nameList(recipients.map(r => r.name))}!`,
+          title: `${badge} — Kudos to ${nameList(recipients.map(r => '@' + r.name))}!`,
           category: 'Peer Kudos',
-          contentHtml: `<p>Kudos to ${nameList(recipients.map(r => `<strong>@${escapeHtml(r.name)}</strong>`))}!</p><p>${escapeHtml(msg)}</p>`,
+          contentHtml: `<p>${escapeHtml(msg)}</p>`,
           imageUrl: '',
           pinned: false,
           mustRead: false,
@@ -5721,6 +5783,7 @@ service cloud.firestore {
     initMentionAutocomplete();
     initHelpPersonModal();
     initScrollTop();
+    initUpdateCheck();
     initClosuresEditor();
     initBirthdayToggles();
     initApp();
