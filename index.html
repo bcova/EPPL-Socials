@@ -193,12 +193,14 @@
     }
 
     @keyframes postFlash {
-      0% { box-shadow: 0 0 0 0 rgba(0, 150, 36, 0.55); border-color: #009624; }
-      50% { box-shadow: 0 0 0 6px rgba(0, 150, 36, 0.2); border-color: #009624; }
+      0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.6); border-color: #F97316; background-color: #FFF4E8; }
+      50% { box-shadow: 0 0 0 7px rgba(249, 115, 22, 0.25); border-color: #F97316; background-color: #FFF4E8; }
       100% { box-shadow: 0 1px 3px rgba(30, 56, 27, 0.04); border-color: #DCE5DC; }
     }
+    @keyframes pillIn { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .animate-pill-in { animation: pillIn .25s ease-out; }
     .post-highlight-flash {
-      animation: postFlash 1.8s ease-out;
+      animation: postFlash 2.2s ease-out;
     }
 
     .hub-card {
@@ -464,6 +466,10 @@
                 <i data-lucide="megaphone" class="w-4 h-4 text-red-600"></i>
                 <span>Post an Alert Banner</span>
               </button>
+              <button id="menu-toggle-preview" type="button" class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-amber-50 transition">
+                <span class="w-4 text-center">👀</span>
+                <span id="menu-toggle-preview-label">View site as regular staff</span>
+              </button>
               <button id="btn-upload-avatar" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-leafLight hover:text-eppl-dark transition">
                 <i data-lucide="camera" class="w-4 h-4 text-eppl-leaf"></i>
                 <span>Upload / Change Profile Photo</span>
@@ -535,9 +541,7 @@
           </div>
 
           <!-- Posts Feed Container -->
-          <div class="sticky top-2 z-30 flex justify-center h-0 overflow-visible">
-            <button type="button" id="new-posts-pill" class="hidden -mt-1 px-4 py-2 rounded-full bg-eppl-dark text-white text-xs font-bold shadow-lg hover:bg-eppl-leafDark transition"></button>
-          </div>
+          <button type="button" id="new-posts-pill" class="hidden fixed left-1/2 -translate-x-1/2 z-[45] px-5 py-2.5 rounded-full bg-eppl-dark text-white text-sm font-bold shadow-xl ring-2 ring-white hover:bg-eppl-leafDark transition animate-pill-in"></button>
           <div id="posts-feed-container" class="space-y-3"></div>
         </section>
 
@@ -683,7 +687,7 @@
               </span>
               <div>
                 <h3 class="font-serif text-lg text-eppl-dark leading-none">Where Do I Go For Help?</h3>
-                <p class="text-xs text-gray-500 mt-1">Department contacts & language assistance</p>
+                <p class="text-xs text-gray-500 mt-1">Department contacts & language assistance · <span class="font-semibold text-eppl-teal">Tap a card for details, email &amp; phone</span></p>
               </div>
             </div>
             <div class="flex items-center gap-2">
@@ -832,16 +836,23 @@
   <!-- =========================================================
        MODAL 2: PEER KUDOS (AVAILABLE TO ALL 34 STAFF)
        ========================================================= -->
+  <button type="button" id="btn-scroll-top" aria-label="Back to top" class="hidden fixed right-4 bottom-24 md:bottom-6 z-[44] w-11 h-11 rounded-full bg-eppl-dark text-white text-lg font-bold shadow-xl ring-2 ring-white hover:bg-eppl-leafDark transition animate-pill-in">↑</button>
+
+  <div id="preview-pill" class="hidden fixed left-1/2 -translate-x-1/2 bottom-20 md:bottom-4 z-[60] px-4 py-2 rounded-full bg-amber-500 text-white text-xs font-bold shadow-xl flex items-center gap-2">
+    <span>👀 Staff view (preview)</span>
+    <button type="button" id="preview-exit" class="underline">Back to admin</button>
+  </div>
+
   <div id="modal-kudos" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="hub-card w-full max-w-md overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between bg-amber-50/60">
-        <h3 class="font-serif text-lg text-eppl-dark">🌟 Give Peer Kudos</h3>
+        <h3 id="kudos-modal-title" class="font-serif text-lg text-eppl-dark">🌟 Give Peer Kudos</h3>
         <button type="button" data-close-modal="modal-kudos" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <form id="form-kudos" class="p-5 space-y-3.5">
-        <div>
+        <div id="kudos-recip-wrap">
           <div class="flex items-center justify-between mb-1">
             <label class="block text-xs font-bold text-gray-700">Shoutout To (pick one or more)</label>
             <span id="kudos-picked-count" class="text-[11px] font-semibold text-gray-400"></span>
@@ -863,7 +874,7 @@
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" data-close-modal="modal-kudos" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">Post Kudos 🌟</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm"><span id="kudos-submit-label">Post Kudos 🌟</span></button>
         </div>
       </form>
     </div>
@@ -1073,6 +1084,16 @@
   <!-- =========================================================
        MODAL 6: MUST-READ 34-STAFF COMPLIANCE ROSTER
        ========================================================= -->
+  <div id="modal-help-person" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hub-card w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between shrink-0">
+        <h3 id="help-person-title" class="font-serif text-lg text-eppl-dark leading-tight"></h3>
+        <button type="button" data-close-modal="modal-help-person" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="help-person-body" class="p-4 space-y-3 overflow-y-auto"></div>
+    </div>
+  </div>
+
   <div id="modal-mustread-roster" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="hub-card w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden">
       <div class="px-5 pt-4 pb-3 border-b border-gray-100 shrink-0">
@@ -1956,6 +1977,23 @@ service cloud.firestore {
       }
     }
 
+    const PREVIEW_EMAIL = 'bcovarrubias@elmwoodparklibrary.org';
+    function setupPreviewToggle() {
+      const btn = document.getElementById('menu-toggle-preview');
+      const pill = document.getElementById('preview-pill');
+      const on = localStorage.getItem('eppl-preview-staff') === '1';
+      const allowed = state.user?.email === PREVIEW_EMAIL;
+      btn.classList.toggle('hidden', !allowed);
+      pill.classList.toggle('hidden', !(allowed && on));
+      document.getElementById('menu-toggle-preview-label').textContent = on ? 'Back to admin view' : 'View site as regular staff';
+    }
+    function flipPreview() {
+      if (state.user?.email !== PREVIEW_EMAIL) return;
+      if (localStorage.getItem('eppl-preview-staff') === '1') localStorage.removeItem('eppl-preview-staff');
+      else localStorage.setItem('eppl-preview-staff', '1');
+      location.reload();
+    }
+
     function activateStaffSession(staffObj) {
       const emailLower = String(staffObj.email || '').trim().toLowerCase();
       state.user = {
@@ -1964,13 +2002,15 @@ service cloud.firestore {
         email: emailLower,
         title: staffObj.title || 'Library Staff',
         color: staffObj.color || '#1E381B',
-        isAdmin: isEmailAdmin(emailLower)
+        realAdmin: isEmailAdmin(emailLower),
+        isAdmin: isEmailAdmin(emailLower) && !(emailLower === PREVIEW_EMAIL && localStorage.getItem('eppl-preview-staff') === '1')
       };
 
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
 
       renderNavProfile();
+      setupPreviewToggle();
       applyAdminVisibility();
       renderAlertBanner();
       renderSidebarWidgets();
@@ -2873,6 +2913,91 @@ service cloud.firestore {
       return `${e.role} ${e.people.map(helpPersonName).join(' ')} ${e.note}`.toLowerCase();
     }
 
+    // ---- Help directory: tap a card for details, email & phone ----
+    let helpPersonIdx = null;
+    let helpPersonEditing = null; // staff id currently being edited
+    function renderHelpPersonModal() {
+      const e = getHelpEntries()[helpPersonIdx];
+      if (!e) { document.getElementById('modal-help-person').classList.add('hidden'); helpPersonIdx = null; return; }
+      document.getElementById('help-person-title').textContent = e.role;
+      const body = document.getElementById('help-person-body');
+      const people = e.people.map(pp => ({ ...pp, display: helpPersonName(pp) }));
+      body.innerHTML = (e.note ? `<p class="text-xs text-gray-500 italic">${escapeHtml(e.note)}</p>` : '') + (people.map(pp => {
+        const st = pp.id ? STAFF_ROSTER.find(x => x.id === pp.id) : null;
+        const prof = (pp.id && state.profiles?.[pp.id]) || {};
+        const canEdit = Boolean(pp.id) && (state.user?.id === pp.id || state.user?.isAdmin);
+        const avatar = pp.id ? getAvatarHtml(pp.id, pp.display, 'w-12 h-12 text-base')
+          : `<div class="w-12 h-12 rounded-full bg-gray-300 text-white flex items-center justify-center font-bold shrink-0">${escapeHtml((pp.display || '?').slice(0, 1).toUpperCase())}</div>`;
+        let inner;
+        if (helpPersonEditing && helpPersonEditing === pp.id) {
+          inner = `<form data-help-person-form="${pp.id}" class="mt-3 space-y-2">
+            <label class="block text-[11px] font-bold text-gray-600">What I handle <span class="font-normal text-gray-400">(max 200 characters)</span></label>
+            <textarea name="handles" rows="3" maxlength="200" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:outline-none focus:ring-2 focus:ring-eppl-teal/30" placeholder="e.g. Room bookings, printer issues, new library cards">${escapeHtml(prof.handles || '')}</textarea>
+            <label class="block text-[11px] font-bold text-gray-600">Phone / extension</label>
+            <input name="phone" type="text" maxlength="30" value="${escapeHtml(prof.phone || '')}" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:outline-none focus:ring-2 focus:ring-eppl-teal/30" placeholder="e.g. 708-867-6400 x12">
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" data-help-person-cancel class="px-3 py-1.5 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+              <button type="submit" class="px-4 py-1.5 rounded-xl bg-eppl-dark text-white text-xs font-bold">Save</button>
+            </div></form>`;
+        } else {
+          const tel = String(prof.phone || '').replace(/[^0-9+]/g, '');
+          inner = `<div class="mt-2 text-xs text-gray-700 leading-snug">${prof.handles ? `<div class="text-[11px] font-bold text-gray-500 mb-0.5">What I handle</div>${escapeHtml(prof.handles)}` : '<span class="text-gray-400 italic">No details added yet.</span>'}</div>
+            <div class="mt-2.5 flex flex-wrap gap-2">
+              ${st?.email ? `<a href="mailto:${escapeHtml(st.email)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-eppl-teal text-white text-xs font-bold">✉️ ${escapeHtml(st.email)}</a>` : ''}
+              ${prof.phone ? `<a href="tel:${escapeHtml(tel)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-eppl-leafLight text-eppl-dark text-xs font-bold">📞 ${escapeHtml(prof.phone)}</a>` : ''}
+              ${canEdit ? `<button type="button" data-help-person-edit="${pp.id}" class="px-3 py-1.5 rounded-xl border border-gray-300 text-xs font-bold text-gray-600 hover:bg-gray-50">✏️ Edit${state.user?.id === pp.id ? ' mine' : ''}</button>` : ''}
+            </div>`;
+        }
+        return `<div class="rounded-xl border border-gray-200 p-3"><div class="flex items-center gap-3">${avatar}<div class="min-w-0"><div class="text-sm font-bold text-eppl-dark">${escapeHtml(pp.display || 'TBD')}</div><div class="text-[11px] text-gray-500">${escapeHtml(st?.title || '')}</div></div></div>${inner}</div>`;
+      }).join('') || '<p class="text-xs text-gray-400 italic">No one is assigned yet.</p>');
+    }
+    function initScrollTop() {
+      const btn = document.getElementById('btn-scroll-top');
+      let shown = false;
+      window.addEventListener('scroll', () => {
+        const want = window.scrollY > 900;
+        if (want !== shown) { shown = want; btn.classList.toggle('hidden', !want); }
+      }, { passive: true });
+      btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+
+    function initHelpPersonModal() {
+      document.getElementById('resources-help-grid').addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-help-open]');
+        if (!b) return;
+        helpPersonIdx = Number(b.dataset.helpOpen); helpPersonEditing = null;
+        renderHelpPersonModal();
+        document.getElementById('modal-help-person').classList.remove('hidden');
+      });
+      const body = document.getElementById('help-person-body');
+      body.addEventListener('click', (ev) => {
+        const ed = ev.target.closest('[data-help-person-edit]');
+        if (ed) { helpPersonEditing = ed.dataset.helpPersonEdit; renderHelpPersonModal(); return; }
+        if (ev.target.closest('[data-help-person-cancel]')) { helpPersonEditing = null; renderHelpPersonModal(); }
+      });
+      body.addEventListener('submit', async (ev) => {
+        const f = ev.target.closest('[data-help-person-form]');
+        if (!f) return;
+        ev.preventDefault();
+        const id = f.dataset.helpPersonForm;
+        const st = STAFF_ROSTER.find(x => x.id === id);
+        if (!st || !(state.user?.id === id || state.user?.isAdmin)) return;
+        try {
+          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'profiles', id), {
+            name: st.name, email: st.email,
+            handles: f.elements.handles.value.trim().slice(0, 200),
+            phone: f.elements.phone.value.trim().slice(0, 30)
+          }, { merge: true });
+          helpPersonEditing = null;
+          showToast('Saved!');
+        } catch (err) { console.error(err); showToast('Could not save.', 'error'); }
+      });
+      document.getElementById('modal-help-person').addEventListener('click', (ev) => {
+        if (ev.target.id === 'modal-help-person') { document.getElementById('modal-help-person').classList.add('hidden'); helpPersonIdx = null; }
+      });
+      document.querySelector('[data-close-modal="modal-help-person"]').addEventListener('click', () => { helpPersonIdx = null; helpPersonEditing = null; });
+    }
+
     function renderResourcesTab() {
       // Important Links
       renderImportantLinks();
@@ -2880,7 +3005,7 @@ service cloud.firestore {
       // Where Do I Go For Help?
       const helpMount = document.getElementById('resources-help-grid');
       const q = state.helpSearchQuery.trim().toLowerCase();
-      const helpEntries = getHelpEntries().filter(e => !q || helpEntrySearchText(e).includes(q));
+      const helpEntries = getHelpEntries().map((e, i) => ({ ...e, idx: i })).filter(e => !q || helpEntrySearchText(e).includes(q));
       helpMount.innerHTML = helpEntries.map(e => {
         const people = e.people.map(pp => ({ ...pp, display: helpPersonName(pp) }));
         const avatars = people.length
@@ -2888,14 +3013,19 @@ service cloud.firestore {
               ? getAvatarHtml(pp.id, pp.display, 'w-9 h-9 text-xs ring-2 ring-white')
               : `<div class="w-9 h-9 text-xs rounded-full flex items-center justify-center font-bold text-white bg-gray-400 ring-2 ring-white shrink-0">${escapeHtml((pp.display || '?').slice(0, 1).toUpperCase())}</div>`).join('')
           : '<div class="w-9 h-9 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-xs font-bold shrink-0">?</div>';
-        return `<div class="p-3 rounded-xl border border-gray-200 bg-eppl-bg/40 flex items-center gap-3">
+        const firstHandles = people.map(pp => state.profiles?.[pp.id]?.handles).find(Boolean) || '';
+        return `<button type="button" data-help-open="${e.idx}" class="text-left p-3 rounded-xl border border-gray-200 bg-eppl-bg/40 hover:border-eppl-teal hover:bg-white hover:shadow-sm transition flex items-center gap-3 w-full">
           <div class="flex -space-x-2 shrink-0">${avatars}</div>
           <div class="min-w-0">
             <div class="text-[11px] font-semibold text-gray-500 leading-snug">${escapeHtml(e.role)}</div>
             <div class="text-xs font-bold text-eppl-dark mt-0.5 leading-snug">${escapeHtml(people.map(pp => pp.display).filter(Boolean).join(' / ') || 'TBD')}${e.note ? ` <span class="font-normal text-gray-400">(${escapeHtml(e.note)})</span>` : ''}</div>
+            ${firstHandles ? `<div class="text-[11px] text-gray-500 mt-0.5 leading-snug line-clamp-2">${escapeHtml(firstHandles)}</div>` : ''}
           </div>
-        </div>`;
+          <i data-lucide="chevron-right" class="w-4 h-4 text-gray-300 shrink-0 ml-auto"></i>
+        </button>`;
       }).join('') || '<p class="text-xs text-gray-400 italic col-span-full">No matches.</p>';
+      if (window.lucide) window.lucide.createIcons();
+      if (helpPersonIdx !== null && !helpPersonEditing) renderHelpPersonModal();
 
       // Fun Fact
       const factSig = getFactCategories().join('|') + '||' + getFactTopics().join('|');
@@ -3163,9 +3293,9 @@ service cloud.firestore {
                     ${isAdmin ? `<button type="button" data-pin-post="${post.id}" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-eppl-bg font-semibold">
                       ${post.pinned ? 'Unpin Post' : '📌 Pin to Top'}
                     </button>` : ''}
-                    ${isKudos ? '' : `<button type="button" data-edit-post="${post.id}" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-eppl-bg font-semibold">
+                    <button type="button" ${isKudos ? 'data-edit-kudos' : 'data-edit-post'}="${post.id}" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-eppl-bg font-semibold">
                       ✏️ Edit Post
-                    </button>`}
+                    </button>
                     <button type="button" data-delete-post="${post.id}" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-red-50 text-red-600 font-semibold">
                       🗑️ Delete Post
                     </button>
@@ -3302,6 +3432,9 @@ service cloud.firestore {
     function updateNewPostsPill() {
       const pill = document.getElementById('new-posts-pill');
       if (!pill) return;
+      if (pill.parentElement !== document.body) document.body.appendChild(pill); // keep it free of any scrolling/transformed parent
+      const hdr = document.querySelector('header');
+      pill.style.top = ((hdr ? hdr.getBoundingClientRect().height : 60) + 10) + 'px';
       const n = state.pendingNew.size;
       if (n === 0 && !state.pendingReorder) { pill.classList.add('hidden'); return; }
       pill.textContent = n > 0 ? `⬆ ${n} new update${n === 1 ? '' : 's'}` : '⬆ Feed updated';
@@ -3317,19 +3450,32 @@ service cloud.firestore {
       const t = document.createElement('template');
       t.innerHTML = postCardHtml(post).trim();
       const fresh = t.content.firstElementChild;
-      const oldH = old.offsetHeight;
-      const above = old.getBoundingClientRect().bottom < 0;
       const hadFocus = old.contains(document.activeElement);
       old.replaceWith(fresh);
       attachFeedEventHandlers(fresh);
       measurePostBodies();
       if (window.lucide) window.lucide.createIcons();
       state.cardSigs.set(id, cardSig(post));
-      if (above) window.scrollBy(0, fresh.offsetHeight - oldH); // keep what you're reading in place
       if (hadFocus) fresh.querySelector('.comment-text-input')?.focus();
     }
 
+    // Pins the card you are reading to the same spot on screen while other cards change around it
     function syncFeed() {
+      const hdr = document.querySelector('header');
+      const hh = hdr ? hdr.getBoundingClientRect().height : 64;
+      const anchor = window.scrollY > 5
+        ? Array.from(document.querySelectorAll('#posts-feed-container > article')).find(c => c.getBoundingClientRect().bottom > hh + 4)
+        : null;
+      const anchorId = anchor?.id, anchorTop = anchor?.getBoundingClientRect().top;
+      syncFeedInner();
+      if (!anchorId) return;
+      const now = document.getElementById(anchorId);
+      if (!now) return;
+      const d = now.getBoundingClientRect().top - anchorTop;
+      if (Math.abs(d) > 1) window.scrollBy(0, d);
+    }
+
+    function syncFeedInner() {
       const container = document.getElementById('posts-feed-container');
       if (!container) return;
       const filtered = feedFiltered();
@@ -3341,11 +3487,7 @@ service cloud.firestore {
       state.feedOrder = state.feedOrder.filter(id => {
         if (ids.has(id)) return true;
         const el = document.getElementById('post-card-' + id);
-        if (el) {
-          const h = el.offsetHeight, above = el.getBoundingClientRect().bottom < 0;
-          el.remove();
-          if (above) window.scrollBy(0, -(h + 12));
-        }
+        if (el) el.remove();
         state.cardSigs.delete(id); state.deferredCards.delete(id);
         return false;
       });
@@ -3671,6 +3813,10 @@ service cloud.firestore {
         });
       });
 
+      container.querySelectorAll('[data-edit-kudos]').forEach(btn => {
+        btn.addEventListener('click', () => document.dispatchEvent(new CustomEvent('edit-kudos', { detail: btn.dataset.editKudos })));
+      });
+
       container.querySelectorAll('[data-edit-post]').forEach(btn => {
         btn.addEventListener('click', () => openPostEditorModal(btn.dataset.editPost));
       });
@@ -3778,7 +3924,7 @@ service cloud.firestore {
             if (card) {
               card.scrollIntoView({ behavior: 'smooth', block: 'center' });
               card.classList.add('post-highlight-flash');
-              setTimeout(() => card.classList.remove('post-highlight-flash'), 1900);
+              setTimeout(() => card.classList.remove('post-highlight-flash'), 2400);
             }
           }
           renderNotifications();
@@ -4189,7 +4335,33 @@ service cloud.firestore {
         if (on) { const id = on.dataset.kudosPick; kudosPicked = kudosPicked.includes(id) ? kudosPicked.filter(x => x !== id) : [...kudosPicked, id]; renderKudosPicker(); }
         else if (off) { kudosPicked = kudosPicked.filter(x => x !== off.dataset.kudosUnpick); renderKudosPicker(); }
       });
+      document.getElementById('menu-toggle-preview').addEventListener('click', flipPreview);
+      document.getElementById('preview-exit').addEventListener('click', flipPreview);
+      let kudosEditId = null;
+      const setKudosMode = (editing) => {
+        document.getElementById('kudos-recip-wrap').classList.toggle('hidden', editing);
+        document.getElementById('kudos-modal-title').textContent = editing ? '✏️ Edit Peer Kudos' : '🌟 Give Peer Kudos';
+        document.getElementById('kudos-submit-label').textContent = editing ? 'Save Changes' : 'Post Kudos 🌟';
+      };
+      document.addEventListener('edit-kudos', (ev) => {
+        const post = state.posts.find(p => p.id === ev.detail);
+        if (!post || !canManagePost(post)) return;
+        const t = String(post.title || '');
+        const sep = t.indexOf(' — ');
+        const badge = sep >= 0 ? t.slice(0, sep) : '';
+        const m = String(post.contentHtml || '').match(/^<p>Kudos to (.*?)!(?:<\/p><p>| )([\s\S]*)<\/p>$/);
+        const ta = document.createElement('textarea');
+        ta.innerHTML = m ? m[2] : String(post.contentHtml || '').replace(/<[^>]+>/g, ' ');
+        kudosEditId = post.id;
+        setKudosMode(true);
+        const sel = document.getElementById('kudos-badge-select');
+        if (badge && !Array.from(sel.options).some(o => o.value === badge)) sel.add(new Option(badge, badge));
+        if (badge) sel.value = badge;
+        document.getElementById('kudos-message-input').value = ta.value;
+        document.getElementById('modal-kudos').classList.remove('hidden');
+      });
       document.getElementById('btn-open-kudos').addEventListener('click', () => {
+        kudosEditId = null; setKudosMode(false);
         kudosPicked = [];
         document.getElementById('kudos-search').value = '';
         renderKudosPicker();
@@ -4547,6 +4719,28 @@ service cloud.firestore {
       document.getElementById('form-kudos').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!state.user) return;
+        if (kudosEditId) {
+          const post = state.posts.find(p => p.id === kudosEditId);
+          const msgE = document.getElementById('kudos-message-input').value.trim();
+          if (!post || !canManagePost(post) || !msgE) return;
+          if (!(await guardAtAll(msgE))) return;
+          const badgeE = document.getElementById('kudos-badge-select').value;
+          const sepE = String(post.title || '').indexOf(' — ');
+          const mE = String(post.contentHtml || '').match(/^<p>Kudos to (.*?)!(?:<\/p><p>| )/);
+          const head = mE ? mE[1] : '';
+          try {
+            await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', post.id), {
+              ...post,
+              title: `${badgeE} — ${sepE >= 0 ? post.title.slice(sepE + 3) : post.title}`,
+              contentHtml: `<p>Kudos to ${head}!</p><p>${escapeHtml(msgE)}</p>`,
+              updatedAt: Date.now()
+            });
+            document.getElementById('modal-kudos').classList.add('hidden');
+            kudosEditId = null; setKudosMode(false);
+            showToast('Kudos updated!');
+          } catch (err) { console.error(err); showToast('Could not save changes.', 'error'); }
+          return;
+        }
         const recipients = kudosPicked.map(id => STAFF_ROSTER.find(s => s.id === id)).filter(Boolean);
         if (!recipients.length) { showToast('Pick at least one coworker to thank.', 'error'); return; }
         const nameList = (arr) => arr.length === 1 ? arr[0] : arr.slice(0, -1).join(', ') + ' & ' + arr[arr.length - 1];
@@ -4560,7 +4754,7 @@ service cloud.firestore {
           id: postId,
           title: `${badge} — Shoutout to ${nameList(recipients.map(r => r.name))}!`,
           category: 'Peer Kudos',
-          contentHtml: `<p>Kudos to ${nameList(recipients.map(r => `<strong>@${escapeHtml(r.name)}</strong>`))}! ${escapeHtml(msg)}</p>`,
+          contentHtml: `<p>Kudos to ${nameList(recipients.map(r => `<strong>@${escapeHtml(r.name)}</strong>`))}!</p><p>${escapeHtml(msg)}</p>`,
           imageUrl: '',
           pinned: false,
           mustRead: false,
@@ -5277,6 +5471,8 @@ service cloud.firestore {
     }
 
     initMentionAutocomplete();
+    initHelpPersonModal();
+    initScrollTop();
     initApp();
   </script>
 </body>
