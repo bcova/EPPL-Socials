@@ -194,6 +194,8 @@
 
     @keyframes pillIn { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
     .animate-pill-in { animation: pillIn .25s ease-out; }
+    @keyframes fadeUpIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-up { animation: fadeUpIn .25s ease-out; }
 
     .hub-card {
       background-color: #FFFFFF;
@@ -878,7 +880,7 @@
   <!-- =========================================================
        MODAL 2: PEER KUDOS (AVAILABLE TO ALL 34 STAFF)
        ========================================================= -->
-  <button type="button" id="btn-scroll-top" aria-label="Back to top" class="hidden fixed right-4 bottom-24 md:bottom-6 z-[44] w-11 h-11 rounded-full bg-eppl-dark text-white text-lg font-bold shadow-xl ring-2 ring-white hover:bg-eppl-leafDark transition animate-pill-in">↑</button>
+  <button type="button" id="btn-scroll-top" aria-label="Back to top" class="hidden fixed right-4 bottom-24 md:bottom-6 z-[44] w-11 h-11 rounded-full bg-eppl-dark text-white text-lg font-bold shadow-xl ring-2 ring-white hover:bg-eppl-leafDark transition animate-fade-up">↑</button>
 
   <div id="update-bar" class="hidden fixed left-1/2 -translate-x-1/2 bottom-24 md:bottom-5 z-[70] w-[92vw] max-w-sm px-4 py-3 rounded-2xl bg-eppl-dark text-white shadow-2xl ring-2 ring-white flex items-center gap-3">
     <span class="text-xs font-semibold flex-1">✨ A new version of the app is ready.</span>
@@ -2111,7 +2113,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-09.3';
+    const APP_VERSION = '2026-12-09.4';
     async function checkForUpdate() {
       try {
         const r = await fetch('version.json?ts=' + Date.now(), { cache: 'no-store' });
@@ -2131,7 +2133,7 @@ service cloud.firestore {
       });
       document.getElementById('btn-update-later').addEventListener('click', () => document.getElementById('update-bar').classList.add('hidden'));
       setTimeout(checkForUpdate, 4000);
-      setInterval(checkForUpdate, 10 * 60 * 1000);
+      setInterval(checkForUpdate, 60 * 1000);
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
     }
 
@@ -2770,7 +2772,7 @@ service cloud.firestore {
         return `${d.toLocaleDateString(undefined, { weekday: 'short' })} ${d.getMonth() + 1}/${d.getDate()}`;
       };
       if (weekPosts.length) {
-        const shown = weekPosts.slice(0, window.matchMedia('(min-width: 1024px)').matches ? 8 : 3);
+        const shown = state.weekExpanded ? weekPosts : weekPosts.slice(0, 4);
         weekMount.innerHTML = `
           <ul class="space-y-1 -mx-1">
             ${shown.map(p => `
@@ -2782,7 +2784,15 @@ service cloud.firestore {
                 </span>
               </button></li>`).join('')}
           </ul>
-          ${weekPosts.length > shown.length ? `<div class="text-[10px] text-gray-400 mt-1.5 px-1.5">+${weekPosts.length - shown.length} more in the feed</div>` : ''}`;
+          ${weekPosts.length > 4 ? `<button type="button" data-week-toggle class="mt-1 w-full flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold text-eppl-teal hover:bg-eppl-bg transition">${state.weekExpanded ? '⌃ Show less' : `⌄ Show ${weekPosts.length - 4} more`}</button>` : ''}`;
+        if (!weekMount.dataset.bound) {
+          weekMount.dataset.bound = '1';
+          weekMount.addEventListener('click', (e) => {
+            if (!e.target.closest('[data-week-toggle]')) return;
+            state.weekExpanded = !state.weekExpanded;
+            renderSidebarPostLists();
+          });
+        }
       } else {
         weekMount.innerHTML = '<p class="text-xs text-gray-400 italic px-1.5 py-1">No updates posted yet this week.</p>';
       }
@@ -3612,7 +3622,15 @@ service cloud.firestore {
         if (post.mustRead) {
           const pct = Math.min(100, Math.round((readBy.length / STAFF_ROSTER.length) * 100));
           const rosterBtn = isAdmin ? `<button type="button" data-view-mustread-roster="${post.id}" class="px-2 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-bold text-eppl-teal hover:bg-eppl-tealLight whitespace-nowrap">👥 Roster</button>` : '';
-          mustReadHtml = hasRead ? `
+          const isMine = (post.authorEmail || '').toLowerCase() === (state.user?.email || '').toLowerCase();
+          mustReadHtml = isMine ? `
+            <div class="mt-2.5 flex items-center gap-2 text-[11px] font-bold text-amber-900">
+              <span class="whitespace-nowrap">📌 Must-read</span>
+              <div class="h-1 flex-1 min-w-[2rem] rounded-full bg-black/10 overflow-hidden"><div class="h-full bg-eppl-leaf" style="width:${pct}%"></div></div>
+              <span class="text-gray-500 whitespace-nowrap">${readBy.length}/${STAFF_ROSTER.length} read</span>
+              ${rosterBtn}
+            </div>
+          ` : hasRead ? `
             <div class="mt-2.5 flex items-center gap-2 text-[11px] font-bold text-eppl-leafDark">
               <span class="whitespace-nowrap">✅ You read this</span>
               <div class="h-1 flex-1 min-w-[2rem] rounded-full bg-black/10 overflow-hidden"><div class="h-full bg-eppl-leaf" style="width:${pct}%"></div></div>
