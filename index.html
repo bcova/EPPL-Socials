@@ -956,6 +956,40 @@
     </div>
   </div>
 
+  <div id="modal-cat-editor" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="hub-card w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-serif text-lg text-eppl-dark">🏷️ Post Categories</h3>
+          <p class="text-xs text-gray-500">These fill the filter dropdown and the category choice when writing an update.</p>
+        </div>
+        <button type="button" data-close-modal="modal-cat-editor" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="px-5 py-2.5 border-b border-gray-100 flex items-center justify-between gap-2">
+        <span id="cat-editor-count" class="text-xs text-gray-500"></span>
+        <button type="button" id="btn-cat-add" class="px-3.5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold whitespace-nowrap">＋ Add Category</button>
+      </div>
+      <div id="cat-editor-list" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+      <div class="px-5 py-2.5 border-t border-gray-100 bg-eppl-bg/50">
+        <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400 mb-1">Filter preview</p>
+        <div id="cat-editor-preview" class="flex flex-wrap gap-1.5"></div>
+        <label id="cat-rename-row" class="hidden mt-2 flex items-start gap-2 text-xs text-gray-700">
+          <input id="cat-rename-posts" type="checkbox" checked class="mt-0.5">
+          <span>Also move old posts to the new name when I rename a category <span class="text-gray-400">(uncheck to leave old posts as they are)</span></span>
+        </label>
+      </div>
+      <div class="px-5 py-3 border-t border-gray-100 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-gray-500">Nothing is saved until you press Save.</span>
+        <div class="flex gap-2">
+          <button type="button" data-close-modal="modal-cat-editor" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+          <button type="button" id="btn-cat-save" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-links-editor" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="hub-card w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
@@ -2122,6 +2156,7 @@ service cloud.firestore {
       if (totalSlides <= 1) return;
       state.bdayTimer = setInterval(() => {
         if (state.bdayPaused || state.openBdayWishBoxId) return;
+        if (state.bdayHoldIndex === state.bdaySlideIndex) return; // stay on your own birthday card
         state.bdaySlideIndex = (state.bdaySlideIndex + 1) % totalSlides;
         updateBirthdayCarouselPosition(totalSlides);
       }, 5000);
@@ -2161,6 +2196,14 @@ service cloud.firestore {
 
       if (state.bdaySlideIndex >= list.length) state.bdaySlideIndex = 0;
 
+      // On your own birthday: open on your card first and hold there until you tap Next
+      const myBdayIdx = list.findIndex(x => x.id === state.user?.id && x.daysAway === 0);
+      state.bdayHoldIndex = myBdayIdx;
+      if (myBdayIdx >= 0 && state.bdayJumpedFor !== state.user.id) {
+        state.bdaySlideIndex = myBdayIdx;
+        state.bdayJumpedFor = state.user.id;
+      }
+
       const cheersMap = state.sidebar.birthdays?.cheers || {};
       const wishesMap = state.sidebar.birthdays?.wishes || {};
       const myId = state.user?.id || '';
@@ -2173,6 +2216,37 @@ service cloud.firestore {
               const wishes = Array.isArray(wishesMap[person.id]) ? wishesMap[person.id] : [];
               const hasCheered = cheers.includes(myId);
               const isWishOpen = state.openBdayWishBoxId === person.id;
+              const isMine = person.id === myId && person.daysAway === 0;
+              if (isMine) {
+                return `
+                <div class="w-full shrink-0 p-1">
+                  <div class="rounded-2xl p-3.5 space-y-3 text-center border-2 border-amber-400 bg-gradient-to-b from-amber-100 to-amber-50 shadow-inner">
+                    <div class="flex justify-center">${getAvatarHtml(person.id, person.name, 'w-14 h-14 text-lg')}</div>
+                    <div>
+                      <div class="text-lg font-extrabold text-amber-900 leading-tight">🎂 Happy Birthday, ${escapeHtml(person.name)}! 🎉</div>
+                      <p class="text-[11px] text-amber-800 font-semibold mt-0.5">It's YOUR day (${escapeHtml(person.dateStr)})</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div class="rounded-xl bg-white border border-amber-200 py-2">
+                        <div class="text-xl font-extrabold text-amber-700">🎉 ${cheers.length}</div>
+                        <div class="text-[10px] font-bold text-gray-500">${cheers.length === 1 ? 'person' : 'people'} congratulated you</div>
+                      </div>
+                      <div class="rounded-xl bg-white border border-amber-200 py-2">
+                        <div class="text-xl font-extrabold text-amber-700">💬 ${wishes.length}</div>
+                        <div class="text-[10px] font-bold text-gray-500">birthday ${wishes.length === 1 ? 'wish' : 'wishes'}</div>
+                      </div>
+                    </div>
+                    ${wishes.length ? `
+                      <div class="max-h-40 overflow-y-auto space-y-1.5 text-left bg-white/90 rounded-xl p-2.5 border border-amber-200">
+                        ${wishes.map(w => `
+                          <div class="text-xs leading-snug">
+                            <span class="font-bold text-eppl-dark">${escapeHtml(w.authorName)}:</span>
+                            <span class="text-gray-700">${escapeHtml(w.text)}</span>
+                          </div>`).join('')}
+                      </div>` : `<p class="text-[11px] text-amber-800 italic">Wishes from your coworkers will show up here. 💛</p>`}
+                  </div>
+                </div>`;
+              }
               const dayBadge = person.daysAway === 0
                 ? `<span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold">🎉 TODAY (${person.dateStr})</span>`
                 : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">${person.dateStr} • in ${person.daysAway}d</span>`;
@@ -4461,6 +4535,125 @@ service cloud.firestore {
         }
       });
 
+      // Post categories card editor
+      let catDraft = null;
+      const catPostCount = (value) => state.posts.filter(p => p.category === value).length;
+
+      function openCategoryEditor() {
+        if (!state.user?.isAdmin) return;
+        catDraft = getCategories().map(c => ({ orig: c.value, value: c.value, label: c.label === c.value ? '' : c.label }));
+        renderCategoryEditor();
+        document.getElementById('modal-cat-editor').classList.remove('hidden');
+        document.getElementById('cat-editor-list').scrollTop = 0;
+      }
+
+      function renderCategoryEditor() {
+        const list = document.getElementById('cat-editor-list');
+        const keep = list.scrollTop;
+        document.getElementById('cat-editor-count').textContent = `${catDraft.length} categor${catDraft.length === 1 ? 'y' : 'ies'}`;
+        list.innerHTML = catDraft.map((c, i) => {
+          const n = c.orig ? catPostCount(c.orig) : 0;
+          const renamed = c.orig && c.value.trim() && c.value.trim() !== c.orig;
+          return `
+          <div class="rounded-xl border border-gray-200 bg-white p-3">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-extrabold text-gray-300 w-4 text-center">${i + 1}</span>
+              <input data-cat-field="value" data-i="${i}" type="text" value="${escapeHtml(c.value)}" placeholder="Category name (e.g. Circulation)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
+              <button type="button" data-cat-move="up" data-i="${i}" ${i === 0 ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-500 hover:bg-gray-50 disabled:opacity-30" aria-label="Move up">▲</button>
+              <button type="button" data-cat-move="down" data-i="${i}" ${i === catDraft.length - 1 ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-500 hover:bg-gray-50 disabled:opacity-30" aria-label="Move down">▼</button>
+              <button type="button" data-cat-delete="${i}" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold" aria-label="Delete category">🗑</button>
+            </div>
+            <div class="mt-2 flex items-center gap-2">
+              <input data-cat-field="label" data-i="${i}" type="text" value="${escapeHtml(c.label)}" placeholder="Shown as… (optional, e.g. Programming &amp; AppSheet)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${n ? 'bg-eppl-leafLight text-eppl-leafDark' : 'bg-gray-100 text-gray-400'} whitespace-nowrap">${c.orig ? `${n} recent post${n === 1 ? '' : 's'}` : 'new'}</span>
+            </div>
+            ${renamed ? `<p class="mt-1.5 text-[10px] text-amber-700 font-semibold">Renamed from “${escapeHtml(c.orig)}”</p>` : ''}
+          </div>`;
+        }).join('') || '<p class="text-xs text-gray-400 text-center py-10">No categories yet. Tap “＋ Add Category”.</p>';
+        document.getElementById('cat-editor-preview').innerHTML = catDraft.filter(c => c.value.trim()).map(c =>
+          `<span class="px-2.5 py-1 rounded-full bg-white border border-gray-200 text-[11px] font-semibold text-gray-700">${escapeHtml(c.label.trim() || c.value.trim())}</span>`).join('')
+          || '<span class="text-[11px] text-gray-400">(empty)</span>';
+        document.getElementById('cat-rename-row').classList.toggle('hidden', !catDraft.some(c => c.orig && c.value.trim() && c.value.trim() !== c.orig));
+        list.scrollTop = keep;
+      }
+
+      const catList = document.getElementById('cat-editor-list');
+      catList.addEventListener('input', (e) => {
+        const f = e.target.closest('[data-cat-field]');
+        if (!f || !catDraft) return;
+        catDraft[Number(f.dataset.i)][f.dataset.catField] = f.value;
+        // refresh preview/rename hint without rebuilding the inputs (keeps focus)
+        const keep = catList.scrollTop;
+        const active = document.activeElement; const i = f.dataset.i, fld = f.dataset.catField, pos = f.selectionStart;
+        renderCategoryEditor();
+        const again = catList.querySelector(`[data-cat-field="${fld}"][data-i="${i}"]`);
+        if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (err) { /* ignore */ } }
+        catList.scrollTop = keep;
+      });
+      catList.addEventListener('click', async (e) => {
+        if (!catDraft) return;
+        const mv = e.target.closest('[data-cat-move]');
+        const del = e.target.closest('[data-cat-delete]');
+        if (mv) {
+          const i = Number(mv.dataset.i);
+          const k = mv.dataset.catMove === 'up' ? i - 1 : i + 1;
+          if (k < 0 || k >= catDraft.length) return;
+          [catDraft[i], catDraft[k]] = [catDraft[k], catDraft[i]];
+          renderCategoryEditor();
+        } else if (del) {
+          const i = Number(del.dataset.catDelete);
+          const c = catDraft[i];
+          const n = c.orig ? catPostCount(c.orig) : 0;
+          const msg = n
+            ? `“${c.value || 'This category'}” is used by ${n} recent post${n === 1 ? '' : 's'}. They will keep the old label but it won't be in the dropdown. Remove it? (Press Save to apply.)`
+            : `Remove “${c.value || 'this category'}”? (Press Save to apply.)`;
+          if (!(await askConfirm('Delete Category', msg))) return;
+          catDraft.splice(i, 1);
+          renderCategoryEditor();
+        }
+      });
+      document.getElementById('btn-cat-add').addEventListener('click', () => {
+        if (!catDraft) return;
+        catDraft.push({ orig: null, value: '', label: '' });
+        renderCategoryEditor();
+        const inputs = catList.querySelectorAll('[data-cat-field="value"]');
+        catList.scrollTop = catList.scrollHeight;
+        inputs[inputs.length - 1]?.focus();
+      });
+      document.getElementById('btn-cat-save').addEventListener('click', async () => {
+        if (!state.user?.isAdmin || !catDraft) return;
+        const rows = catDraft.map(c => ({ ...c, value: c.value.trim().replace(/\|/g, '/'), label: c.label.trim().replace(/\|/g, '/') })).filter(c => c.value || c.label);
+        if (rows.some(c => !c.value)) { showToast('Every category needs a name.', 'error'); return; }
+        const seen = new Set();
+        for (const c of rows) {
+          const k = c.value.toLowerCase();
+          if (seen.has(k) || ['all', 'pinned', 'polls', 'peer kudos'].includes(k)) { showToast(`“${c.value}” is already used. Pick a different name.`, 'error'); return; }
+          seen.add(k);
+        }
+        if (!rows.length) { showToast('Keep at least one category.', 'error'); return; }
+        const items = rows.map(c => c.label && c.label !== c.value ? `${c.value} | ${c.label}` : c.value);
+        const renames = rows.filter(c => c.orig && c.value !== c.orig);
+        const moveOld = renames.length && document.getElementById('cat-rename-posts').checked;
+        try {
+          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'categories'), { items });
+          let moved = 0;
+          if (moveOld) {
+            for (const r of renames) {
+              const snap = await getDocs(query(collection(db, 'artifacts', APP_ID, 'public', 'data', 'posts'), where('category', '==', r.orig)));
+              const jobs = [];
+              snap.forEach(d => jobs.push(setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', d.id), { category: r.value }, { merge: true })));
+              await Promise.all(jobs);
+              moved += jobs.length;
+            }
+          }
+          document.getElementById('modal-cat-editor').classList.add('hidden');
+          showToast(moved ? `Categories saved! ${moved} old post${moved === 1 ? '' : 's'} moved.` : 'Categories saved!');
+        } catch (err) {
+          console.error('Failed to save categories:', err);
+          showToast('Could not save: only admins can do this (check Firestore rules).', 'error');
+        }
+      });
+
       // Sidebar & Resource Section Editor
       const SIDEBAR_META = {
         thisWeek: { title: 'Edit This Week at EPPL', help: 'One event per line (e.g., 12/8: Administration meeting). Wrap words in [[double brackets]] to link them to the newest post with that title in it. Posts from this week are also listed automatically.' },
@@ -4480,6 +4673,7 @@ service cloud.firestore {
           const key = btn.dataset.editSidebar;
           if (key === 'helpDirectory') { openHelpEditor(); return; }
           if (key === 'links') { openLinksEditor(); return; }
+          if (key === 'categories') { openCategoryEditor(); return; }
           const meta = SIDEBAR_META[key];
           document.getElementById('sidebar-edit-key').value = key;
           document.getElementById('sidebar-modal-title').textContent = meta.title;
