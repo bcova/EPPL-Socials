@@ -231,16 +231,13 @@
 
     /* Orange "look here" pulse: three glows, then it clears completely */
     @keyframes focusPulse {
-      0%   { transform: scale(1);     outline: 0 solid #F97316;   outline-offset: 2px; background-color: #FFD9A8; }
-      10%  { transform: scale(1.025); outline: 5px solid #F97316; outline-offset: 3px; background-color: #FFE4C2; }
-      25%  { transform: scale(1);     outline: 5px solid rgba(249,115,22,.15); outline-offset: 3px; }
-      40%  { transform: scale(1.02);  outline: 5px solid #F97316; outline-offset: 3px; background-color: #FFE4C2; }
-      55%  { transform: scale(1);     outline: 5px solid rgba(249,115,22,.15); outline-offset: 3px; }
-      70%  { transform: scale(1.015); outline: 5px solid #F97316; outline-offset: 3px; background-color: #FFEBD2; }
-      85%  { transform: scale(1);     outline: 4px solid rgba(249,115,22,.55); outline-offset: 3px; }
-      100% { transform: scale(1);     outline: 0 solid rgba(249,115,22,0); outline-offset: 3px; }
+      0%   { outline: 3px solid rgba(249,115,22,0); outline-offset: 2px; background-color: #FFE4C2; }
+      15%  { outline: 3px solid #F97316; outline-offset: 2px; }
+      35%  { outline: 3px solid rgba(249,115,22,.2); outline-offset: 2px; background-color: #FFEBD2; }
+      55%  { outline: 3px solid #F97316; outline-offset: 2px; }
+      100% { outline: 3px solid rgba(249,115,22,0); outline-offset: 2px; }
     }
-    .focus-pulse { animation: focusPulse 3.2s ease-out; position: relative; z-index: 2; }
+    .focus-pulse { animation: focusPulse 1.8s ease-out; }
     @keyframes confettiFall {
       0% { transform: translateY(-14px) rotate(0deg); opacity: 0; }
       8% { opacity: 1; }
@@ -1003,6 +1000,30 @@
     </div>
   </div>
 
+  <div id="modal-closures-editor" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="hub-card w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-serif text-lg text-eppl-dark">🔒 Upcoming Closures</h3>
+          <p class="text-xs text-gray-500">Pick a date and say why. Past dates disappear on their own.</p>
+        </div>
+        <button type="button" data-close-modal="modal-closures-editor" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="px-5 py-2.5 border-b border-gray-100 flex items-center justify-between gap-2">
+        <span id="closures-editor-count" class="text-xs text-gray-500"></span>
+        <button type="button" id="btn-closure-add" class="px-3.5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold whitespace-nowrap">＋ Add Closure</button>
+      </div>
+      <div id="closures-editor-list" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+      <div class="px-5 py-3 border-t border-gray-100 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-gray-500">Nothing is saved until you press Save.</span>
+        <div class="flex gap-2">
+          <button type="button" data-close-modal="modal-closures-editor" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+          <button type="button" id="btn-closure-save" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-cat-editor" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="hub-card w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
@@ -1619,6 +1640,7 @@ service cloud.firestore {
       posts: [],
       sidebar: buildDefaultSidebar(),
       profiles: {},
+      profilesByEmail: {},
       openCommentBoxes: new Set(),
       expandedComments: new Set(),
       expandedBodies: new Set(),
@@ -1715,9 +1737,19 @@ service cloud.firestore {
       };
     }
 
+    // A person's profile: by their current id first, then by the email stored on the profile
+    // (covers people who signed in and uploaded a photo before being added to the roster).
+    function profileFor(id, email) {
+      const byId = (id && state.profiles?.[id]) || null;
+      const e = String(email || '').toLowerCase();
+      const byEmail = (e && (state.profilesByEmail?.[e] || state.profiles?.[e])) || null;
+      if (!byId && !byEmail) return {};
+      return { ...(byEmail || {}), ...(byId || {}), photoUrl: byId?.photoUrl || byEmail?.photoUrl || '', handles: byId?.handles || byEmail?.handles || '', phone: byId?.phone || byEmail?.phone || '' };
+    }
+
     function getAvatarHtml(personIdOrEmail, fallbackName = 'Staff', sizeClass = 'w-8 h-8 text-xs') {
       const staff = getStaffByIdOrEmail(personIdOrEmail, fallbackName);
-      const customPhoto = state.profiles[staff.id]?.photoUrl || state.profiles[staff.email?.toLowerCase()]?.photoUrl;
+      const customPhoto = profileFor(staff.id, staff.email).photoUrl;
       if (customPhoto) {
         return `<img src="${escapeHtml(customPhoto)}" alt="${escapeHtml(staff.name)}" class="${sizeClass} rounded-full object-cover border border-eppl-border shrink-0">`;
       }
@@ -1923,6 +1955,8 @@ service cloud.firestore {
           const nextProfiles = {};
           snapshot.forEach(d => { nextProfiles[d.id] = d.data(); });
           state.profiles = nextProfiles;
+          state.profilesByEmail = {};
+          Object.values(nextProfiles).forEach(pr => { if (pr?.email) state.profilesByEmail[String(pr.email).toLowerCase()] = pr; });
           renderNavProfile();
           const myProf = nextProfiles[state.user?.id] || {};
           const before = state.readNotifIds.size + state.dismissedNotifIds.size;
@@ -2568,15 +2602,30 @@ service cloud.firestore {
       if (!card) return;
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const dated = [], undated = [];
+      const keep = []; let hadPast = false;
       lines.forEach(raw => {
-        const m = String(raw).match(/^\s*(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?\s*[:\-–]?\s*(.*)$/);
-        if (!m) { undated.push(String(raw)); return; }
-        let d = new Date(today.getFullYear(), Number(m[1]) - 1, Number(m[2]));
-        const diff = Math.round((d - today) / 86400000);
-        if (diff < -180) d = new Date(today.getFullYear() + 1, d.getMonth(), d.getDate());
-        else if (diff < 0) return; // already passed
-        dated.push({ d, days: Math.round((d - today) / 86400000), text: m[3].trim() || 'Library closed' });
+        const m = String(raw).match(/^\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s*[:\-–]?\s*(.*)$/);
+        if (!m) { undated.push(String(raw)); keep.push(raw); return; }
+        let d;
+        if (m[3]) {
+          d = new Date(m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]), Number(m[1]) - 1, Number(m[2]));
+          if (Math.round((d - today) / 86400000) < 0) { hadPast = true; return; } // passed: drop it
+        } else {
+          d = new Date(today.getFullYear(), Number(m[1]) - 1, Number(m[2]));
+          const diff = Math.round((d - today) / 86400000);
+          if (diff < -180) d = new Date(today.getFullYear() + 1, d.getMonth(), d.getDate());
+          else if (diff < 0) { hadPast = true; return; } // passed: drop it
+        }
+        keep.push(raw);
+        dated.push({ d, days: Math.round((d - today) / 86400000), text: m[4].trim() || 'Library closed' });
       });
+      // An admin's browser tidies the saved list once dates have passed
+      if (hadPast && state.user?.realAdmin && !state.closuresPruning) {
+        state.closuresPruning = true;
+        setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'closures'), { items: keep })
+          .catch(err => console.warn('Could not tidy closures:', err))
+          .finally(() => { setTimeout(() => { state.closuresPruning = false; }, 5000); });
+      }
       dated.sort((a, b) => a.d - b.d);
       card.classList.toggle('hidden', !lines.length);
       const nextEl = document.getElementById('closures-next');
@@ -2672,7 +2721,7 @@ service cloud.firestore {
         el.classList.add('focus-pulse');
         const done = (e) => { if (e.target !== el) return; el.classList.remove('focus-pulse'); el.removeEventListener('animationend', done); };
         el.addEventListener('animationend', done);
-        setTimeout(() => el.classList.remove('focus-pulse'), 3500); // safety net
+        setTimeout(() => el.classList.remove('focus-pulse'), 2200); // safety net
       }, 80);
     }
 
@@ -3000,7 +3049,7 @@ service cloud.firestore {
       const people = e.people.map(pp => ({ ...pp, display: helpPersonName(pp) }));
       body.innerHTML = (e.note ? `<p class="text-xs text-gray-500 italic">${escapeHtml(e.note)}</p>` : '') + (people.map(pp => {
         const st = pp.id ? STAFF_ROSTER.find(x => x.id === pp.id) : null;
-        const prof = (pp.id && state.profiles?.[pp.id]) || {};
+        const prof = pp.id ? profileFor(pp.id, st?.email) : {};
         const canEdit = Boolean(pp.id) && (state.user?.id === pp.id || state.user?.isAdmin);
         const avatar = pp.id ? getAvatarHtml(pp.id, pp.display, 'w-12 h-12 text-base')
           : `<div class="w-12 h-12 rounded-full bg-gray-300 text-white flex items-center justify-center font-bold shrink-0">${escapeHtml((pp.display || '?').slice(0, 1).toUpperCase())}</div>`;
@@ -3037,6 +3086,85 @@ service cloud.firestore {
       document.querySelector('[data-close-modal="modal-bday-love"]').addEventListener('click', () => { bdayLoveOpen = false; });
       document.getElementById('modal-bday-love').addEventListener('click', (e) => {
         if (e.target.id === 'modal-bday-love') { e.target.classList.add('hidden'); bdayLoveOpen = false; }
+      });
+    }
+
+    // ---- Upcoming Closures editor ----
+    let closureDraft = null;
+    const pad2 = (n) => String(n).padStart(2, '0');
+    function closureLineToRow(raw) {
+      const m = String(raw).match(/^\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s*[:\-–]?\s*(.*)$/);
+      if (!m) return { date: '', text: String(raw).trim() };
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      let y;
+      if (m[3]) y = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+      else {
+        let d = new Date(today.getFullYear(), Number(m[1]) - 1, Number(m[2]));
+        const diff = Math.round((d - today) / 86400000);
+        y = diff < -180 ? today.getFullYear() + 1 : today.getFullYear();
+      }
+      return { date: `${y}-${pad2(m[1])}-${pad2(m[2])}`, text: m[4].trim() };
+    }
+    function closureIsPast(row) {
+      if (!row.date) return false;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      return new Date(row.date + 'T00:00:00') < today;
+    }
+    function sortClosureDraft() {
+      closureDraft.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+    }
+    function openClosuresEditor() {
+      if (!state.user?.isAdmin) return;
+      closureDraft = (state.sidebar?.closures?.items || []).map(closureLineToRow).filter(r => !closureIsPast(r));
+      sortClosureDraft();
+      renderClosuresEditor();
+      document.getElementById('modal-closures-editor').classList.remove('hidden');
+    }
+    function renderClosuresEditor() {
+      const list = document.getElementById('closures-editor-list');
+      document.getElementById('closures-editor-count').textContent = `${closureDraft.length} closure${closureDraft.length === 1 ? '' : 's'}`;
+      list.innerHTML = closureDraft.length ? closureDraft.map((r, i) => `
+        <div class="flex items-center gap-2 rounded-xl border border-gray-200 bg-white p-2">
+          <input type="date" data-closure-date="${i}" value="${escapeHtml(r.date)}" class="w-36 shrink-0 px-2 py-1.5 rounded-lg border border-gray-300 text-xs">
+          <input type="text" data-closure-text="${i}" value="${escapeHtml(r.text)}" maxlength="80" placeholder="Reason (e.g. Christmas Eve)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs">
+          <button type="button" data-closure-del="${i}" aria-label="Remove" class="px-2 py-1 text-gray-300 hover:text-red-600 font-bold">✕</button>
+        </div>`).join('') : '<p class="text-xs text-gray-400 italic text-center py-6">No closures. Tap “Add Closure” to start.</p>';
+    }
+    function initClosuresEditor() {
+      const list = document.getElementById('closures-editor-list');
+      list.addEventListener('input', (e) => {
+        const d = e.target.closest('[data-closure-date]'), t = e.target.closest('[data-closure-text]');
+        if (d) closureDraft[Number(d.dataset.closureDate)].date = d.value;
+        if (t) closureDraft[Number(t.dataset.closureText)].text = t.value;
+      });
+      list.addEventListener('click', (e) => {
+        const del = e.target.closest('[data-closure-del]');
+        if (!del) return;
+        closureDraft.splice(Number(del.dataset.closureDel), 1);
+        renderClosuresEditor();
+      });
+      document.getElementById('btn-closure-add').addEventListener('click', () => {
+        closureDraft.unshift({ date: '', text: '' });
+        renderClosuresEditor();
+        list.scrollTop = 0;
+        list.querySelector('[data-closure-date]')?.focus();
+      });
+      document.getElementById('btn-closure-save').addEventListener('click', async () => {
+        if (!state.user?.isAdmin || !closureDraft) return;
+        const rows = closureDraft.filter(r => (r.date || r.text.trim()) && !closureIsPast(r));
+        const items = rows.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999')).map(r => {
+          if (!r.date) return r.text.trim(); // a plain note with no date
+          const [y, m, d] = r.date.split('-').map(Number);
+          return `${m}/${d}/${y}: ${r.text.trim() || 'Library closed'}`;
+        });
+        try {
+          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'closures'), { items });
+          document.getElementById('modal-closures-editor').classList.add('hidden');
+          showToast('Closures saved!');
+        } catch (err) {
+          console.error(err);
+          showToast('Could not save: only admins can do this.', 'error');
+        }
       });
     }
 
@@ -3102,7 +3230,7 @@ service cloud.firestore {
               ? getAvatarHtml(pp.id, pp.display, 'w-9 h-9 text-xs ring-2 ring-white')
               : `<div class="w-9 h-9 text-xs rounded-full flex items-center justify-center font-bold text-white bg-gray-400 ring-2 ring-white shrink-0">${escapeHtml((pp.display || '?').slice(0, 1).toUpperCase())}</div>`).join('')
           : '<div class="w-9 h-9 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-xs font-bold shrink-0">?</div>';
-        const firstHandles = people.map(pp => state.profiles?.[pp.id]?.handles).find(Boolean) || '';
+        const firstHandles = people.map(pp => profileFor(pp.id, STAFF_ROSTER.find(x => x.id === pp.id)?.email).handles).find(Boolean) || '';
         return `<button type="button" data-help-open="${e.idx}" class="text-left p-3 rounded-xl border border-gray-200 bg-eppl-bg/40 hover:border-eppl-teal hover:bg-white hover:shadow-sm transition flex items-center gap-3 w-full">
           <div class="flex -space-x-2 shrink-0">${avatars}</div>
           <div class="min-w-0">
@@ -3950,6 +4078,9 @@ service cloud.firestore {
             postId: p.id,
             ts: p.createdAt || 0
           });
+        }
+        if (p.mustRead && p.authorEmail?.toLowerCase() !== state.user.email && !(Array.isArray(p.readBy) && p.readBy.includes(state.user.id))) {
+          items.push({ id: `mr_${p.id}`, label: `📌 Must read: "${p.title}"`, postId: p.id, ts: p.createdAt || 0 });
         }
         (p.comments || []).forEach(c => {
           const cAll = hasAtAll(c.text) && isEmailAdmin(c.authorEmail);
@@ -5370,6 +5501,7 @@ service cloud.firestore {
           const key = btn.dataset.editSidebar;
           if (key === 'helpDirectory') { openHelpEditor(); return; }
           if (key === 'links') { openLinksEditor(); return; }
+          if (key === 'closures') { openClosuresEditor(); return; }
           if (key === 'categories') { openCategoryEditor(); return; }
           const meta = SIDEBAR_META[key];
           document.getElementById('sidebar-edit-key').value = key;
@@ -5589,6 +5721,7 @@ service cloud.firestore {
     initMentionAutocomplete();
     initHelpPersonModal();
     initScrollTop();
+    initClosuresEditor();
     initBirthdayToggles();
     initApp();
   </script>
