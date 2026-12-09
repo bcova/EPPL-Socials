@@ -434,6 +434,10 @@
                   <span id="menu-user-badge" class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold"></span>
                 </div>
               </div>
+              <button id="menu-open-alert-modal-user" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-red-50 hover:text-red-700 transition">
+                <i data-lucide="megaphone" class="w-4 h-4 text-red-600"></i>
+                <span>Post an Alert Banner</span>
+              </button>
               <button id="btn-upload-avatar" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-leafLight hover:text-eppl-dark transition">
                 <i data-lucide="camera" class="w-4 h-4 text-eppl-leaf"></i>
                 <span>Upload / Change Profile Photo</span>
@@ -503,17 +507,12 @@
                 <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 <input id="feed-search-input" type="text" placeholder="Search updates, people, or programs..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 bg-eppl-bg/60 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
               </div>
+              <button type="button" data-edit-sidebar="categories" class="admin-only-btn hidden text-xs font-semibold text-eppl-teal hover:underline shrink-0 self-center">Edit Categories</button>
               <select id="feed-category-select" class="sm:w-56 px-3 py-2 rounded-xl border border-gray-200 bg-eppl-bg/60 text-xs font-semibold text-gray-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
                 <option value="ALL">All Categories</option>
                 <option value="PINNED">📌 Pinned & Must-Read</option>
                 <option value="POLLS">📊 Active & Closed Polls</option>
                 <option value="Peer Kudos">🌟 Peer Kudos</option>
-                <option value="Administration">Administration</option>
-                <option value="Circulation">Circulation</option>
-                <option value="Adult Services">Adult Services</option>
-                <option value="Youth Services">Youth Services</option>
-                <option value="Programming">Programming & AppSheet</option>
-                <option value="General Reminders">General Reminders</option>
               </select>
             </div>
           </div>
@@ -571,6 +570,17 @@
 
             <div id="birthday-carousel-mount"></div>
           </section>
+
+          <!-- Librarians Love to Learn! -->
+        <div class="hub-card p-4 bg-gradient-to-r from-eppl-dark to-[#17363A] text-white">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-300">📖 Librarians Love to Learn!</span>
+            <button type="button" data-edit-sidebar="funFact" class="admin-only-btn hidden text-xs font-semibold text-emerald-200 hover:underline">Edit Fact</button>
+          </div>
+          <p id="resources-fun-fact" class="text-sm text-emerald-50 leading-relaxed"></p>
+          <p class="text-[11px] text-emerald-300/80 mt-3">Elmwood Park Public Library • Peter N. Silvestri Cultural and Learning Center</p>
+        </div>
+
 
         </aside>
       </div>
@@ -636,16 +646,6 @@
           <div id="resources-help-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
         </div>
 
-        <!-- Librarians Love to Learn! -->
-        <div class="hub-card p-5 md:col-span-2 bg-gradient-to-r from-eppl-dark to-[#17363A] text-white">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-300">📖 Librarians Love to Learn!</span>
-            <button type="button" data-edit-sidebar="funFact" class="admin-only-btn hidden text-xs font-semibold text-emerald-200 hover:underline">Edit Fact</button>
-          </div>
-          <p id="resources-fun-fact" class="text-sm text-emerald-50 leading-relaxed"></p>
-          <p class="text-[11px] text-emerald-300/80 mt-3">Elmwood Park Public Library • Peter N. Silvestri Cultural and Learning Center</p>
-        </div>
-
       </div>
     </section>
   </div>
@@ -673,12 +673,6 @@
           <div>
             <label class="block text-xs font-bold text-gray-700 mb-1">Department / Tag</label>
             <select id="post-category-input" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
-              <option value="Administration">Administration</option>
-              <option value="Circulation">Circulation</option>
-              <option value="Adult Services">Adult Services</option>
-              <option value="Youth Services">Youth Services</option>
-              <option value="Programming">Programming & AppSheet</option>
-              <option value="General Reminders">General Reminders</option>
             </select>
           </div>
         </div>
@@ -836,11 +830,14 @@
         </button>
       </div>
       <form id="form-alert-banner" class="p-5 space-y-3.5">
-        <div class="flex flex-wrap gap-1.5">
-          <span class="text-[11px] font-bold text-gray-500 w-full">1-Click Presets:</span>
-          <button type="button" data-alert-preset="weather" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold">❄️ Weather Closure</button>
-          <button type="button" data-alert-preset="elevator" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">🛗 Elevator Out of Order</button>
-          <button type="button" data-alert-preset="swan" class="px-2.5 py-1 rounded-lg bg-eppl-tealLight text-eppl-teal border border-eppl-teal/20 text-[11px] font-semibold">💻 SWAN / IT Maintenance</button>
+        <div>
+          <span class="text-[11px] font-bold text-gray-500 block mb-1">1-Click Chips (tap to fill the form, ✕ to remove, shared with all staff):</span>
+          <div id="alert-chips-mount" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex gap-1.5 mt-2">
+            <input id="alert-chip-label-input" type="text" maxlength="40" placeholder="Chip name, e.g. 🔥 Fire Drill" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-300 text-[11px]">
+            <button type="button" id="btn-save-alert-chip" class="px-2.5 py-1.5 rounded-lg bg-eppl-tealLight text-eppl-teal border border-eppl-teal/20 text-[11px] font-bold whitespace-nowrap">＋ Save form as chip</button>
+          </div>
+          <p class="text-[10px] text-gray-400 mt-1">Same name as an existing chip replaces it, so that's how you edit one.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -996,11 +993,20 @@ service cloud.firestore {
           'gsalgado@elmwoodparklibrary.org'
         ];
     }
+    function isAuthor() {
+      return isSignedIn() && resource.data.authorEmail != null &&
+        resource.data.authorEmail.lower() == request.auth.token.email.lower();
+    }
     match /artifacts/{appId}/public/data/posts/{postId} {
       allow read: if isSignedIn();
-      allow create: if isAdmin() || (isSignedIn() && request.resource.data.category == 'Peer Kudos');
-      allow delete: if isAdmin();
+      allow create: if isAdmin() || (
+        isSignedIn() && request.resource.data.category == 'Peer Kudos' &&
+        request.resource.data.authorEmail.lower() == request.auth.token.email.lower()
+      );
+      allow delete: if isAdmin() || isAuthor();
       allow update: if isAdmin() || (
+        isAuthor() && request.resource.data.authorEmail == resource.data.authorEmail
+      ) || (
         isSignedIn() &&
         request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['likes', 'comments', 'pollVotes', 'readBy'])
@@ -1009,7 +1015,7 @@ service cloud.firestore {
     match /artifacts/{appId}/public/data/sidebar/{docId} {
       allow read: if isSignedIn();
       allow write: if isAdmin() || (
-        isSignedIn() && docId == 'birthdays'
+        isSignedIn() && docId in ['birthdays', 'alertBanner', 'alertPresets']
       );
     }
     match /artifacts/{appId}/public/data/profiles/{profileId} {
@@ -1173,6 +1179,23 @@ service cloud.firestore {
           message: '',
           updatedBy: '',
           updatedAt: 0
+        },
+        alertPresets: {
+          items: [
+            { label: '❄️ Weather Closure', level: 'urgent', title: 'Weather Closure Alert', message: 'Due to severe weather, Elmwood Park Public Library will close early today. Check email & Chat for shift updates.' },
+            { label: '🛗 Elevator Out of Order', level: 'warning', title: 'Elevator Out of Order', message: 'Our main elevator is currently out of service. Please assist patrons needing materials from upper/lower floors.' },
+            { label: '💻 SWAN / IT Maintenance', level: 'info', title: 'SWAN / IT Notice', message: 'SWAN catalog maintenance is currently underway. Offline circulation procedures may be needed briefly.' }
+          ]
+        },
+        categories: {
+          items: [
+            'Administration',
+            'Circulation',
+            'Adult Services',
+            'Youth Services',
+            'Programming | Programming & AppSheet',
+            'General Reminders'
+          ]
         },
         thisWeek: {
           items: [
@@ -1619,6 +1642,8 @@ service cloud.firestore {
             }
           });
           state.sidebar = freshSidebar;
+          renderCategorySelects();
+          renderAlertPresetChips();
           renderAlertBanner();
           renderSidebarWidgets();
           renderResourcesTab();
@@ -1652,6 +1677,38 @@ service cloud.firestore {
     // =========================================================
     // 7. AUTHENTICATION (GOOGLE WORKSPACE SSO + PREVIEW PIN)
     // =========================================================
+    // Category list is editable by admins (sidebar/categories). Each line: "Value" or "Value | Label shown".
+    function getCategories() {
+      const raw = state.sidebar?.categories?.items;
+      const items = (Array.isArray(raw) && raw.length ? raw : buildDefaultSidebar().categories.items);
+      return items.map(line => {
+        const [value, label] = String(line).split('|').map(x => x.trim());
+        return value ? { value, label: label || value } : null;
+      }).filter(Boolean);
+    }
+
+    function renderCategorySelects() {
+      const cats = getCategories();
+      const opts = cats.map(c => `<option value="${escapeHtml(c.value)}">${escapeHtml(c.label)}</option>`).join('');
+      const feed = document.getElementById('feed-category-select');
+      if (feed) {
+        const prev = feed.value || 'ALL';
+        feed.innerHTML = `
+          <option value="ALL">All Categories</option>
+          <option value="PINNED">📌 Pinned & Must-Read</option>
+          <option value="POLLS">📊 Active & Closed Polls</option>
+          <option value="Peer Kudos">🌟 Peer Kudos</option>${opts}`;
+        feed.value = Array.from(feed.options).some(o => o.value === prev) ? prev : 'ALL';
+        state.categoryFilter = feed.value;
+      }
+      const editor = document.getElementById('post-category-input');
+      if (editor) {
+        const prev = editor.value;
+        editor.innerHTML = opts;
+        if (prev && Array.from(editor.options).some(o => o.value === prev)) editor.value = prev;
+      }
+    }
+
     function populateStaffDropdowns() {
       const loginSelect = document.getElementById('login-staff-select');
       const kudosSelect = document.getElementById('kudos-recipient-select');
@@ -1769,20 +1826,18 @@ service cloud.firestore {
               ${escapeHtml(b.title || 'Library Alert')}
             </span>
             <span class="font-medium leading-snug">${escapeHtml(b.message || '')}</span>
+            ${b.updatedBy ? `<span class="text-[11px] opacity-80 shrink-0">— ${escapeHtml(b.updatedBy)}</span>` : ''}
           </div>
           <div class="flex items-center gap-2 shrink-0 ml-auto">
-            ${isAdmin ? `
-              <button type="button" id="banner-btn-edit" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 font-bold transition">
-                Edit
-              </button>
-              <button type="button" id="banner-btn-turn-off-all" class="px-2.5 py-1 rounded-lg bg-black/25 hover:bg-black/40 font-bold transition" title="Removes this banner immediately across all phones and PCs">
-                Turn Off for All ✕
-              </button>
-            ` : `
-              <button type="button" id="banner-btn-dismiss-local" class="px-2 py-1 rounded-lg bg-black/15 hover:bg-black/25 font-bold" title="Hide on my screen">
-                Dismiss ✕
-              </button>
-            `}
+            <button type="button" id="banner-btn-edit" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 font-bold transition">
+              Edit
+            </button>
+            <button type="button" id="banner-btn-turn-off-all" class="px-2.5 py-1 rounded-lg bg-black/25 hover:bg-black/40 font-bold transition" title="Removes this banner immediately across all phones and PCs">
+              Turn Off for All ✕
+            </button>
+            <button type="button" id="banner-btn-dismiss-local" class="px-2 py-1 rounded-lg bg-black/15 hover:bg-black/25 font-bold" title="Hide on my screen only">
+              Dismiss
+            </button>
           </div>
         </div>
       `;
@@ -1795,8 +1850,38 @@ service cloud.firestore {
       });
     }
 
+    function getAlertPresets() {
+      const items = state.sidebar?.alertPresets?.items;
+      return Array.isArray(items) ? items.filter(c => c && c.label) : [];
+    }
+
+    async function saveAlertPresets(items) {
+      try {
+        await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'alertPresets'), { items });
+      } catch (err) {
+        console.error('Failed to save alert chips:', err);
+        showToast('Could not save chips: verify Firestore Security Rules.', 'error');
+      }
+    }
+
+    function renderAlertPresetChips() {
+      const mount = document.getElementById('alert-chips-mount');
+      if (!mount) return;
+      const tone = {
+        urgent: 'bg-red-50 text-red-700 border-red-200',
+        warning: 'bg-amber-50 text-amber-800 border-amber-200',
+        info: 'bg-eppl-tealLight text-eppl-teal border-eppl-teal/20'
+      };
+      const items = getAlertPresets();
+      mount.innerHTML = items.length ? items.map((c, i) => `
+        <span class="inline-flex items-center rounded-lg border ${tone[c.level] || tone.urgent} text-[11px] font-semibold overflow-hidden">
+          <button type="button" data-alert-chip-use="${i}" class="pl-2.5 pr-1.5 py-1">${escapeHtml(c.label)}</button>
+          <button type="button" data-alert-chip-del="${i}" class="px-1.5 py-1 opacity-60 hover:opacity-100" title="Remove chip" aria-label="Remove chip">✕</button>
+        </span>`).join('') : '<span class="text-[11px] text-gray-400">No chips yet.</span>';
+    }
+
     async function turnOffAlertBannerForAllDevices() {
-      if (!state.user?.isAdmin) return;
+      if (!state.user) return;
       const clearedPayload = {
         active: false,
         id: '',
@@ -1819,7 +1904,8 @@ service cloud.firestore {
     }
 
     function openAlertBannerModal() {
-      if (!state.user?.isAdmin) return;
+      if (!state.user) return;
+      renderAlertPresetChips();
       const b = state.sidebar.alertBanner || {};
       document.getElementById('alert-level-input').value = b.level || 'urgent';
       document.getElementById('alert-title-input').value = b.title || '';
@@ -2259,6 +2345,8 @@ service cloud.firestore {
         const readBy = Array.isArray(post.readBy) ? post.readBy : [];
         const hasRead = readBy.includes(myId);
         const isKudos = post.category === 'Peer Kudos';
+        const isMyPost = Boolean(post.authorEmail && state.user?.email && post.authorEmail.toLowerCase() === state.user.email);
+        const canManage = isAdmin || isMyPost;
         const isReplyOpen = state.openCommentBoxes.has(post.id);
         const showAllComments = state.expandedComments.has(post.id);
         const visibleComments = showAllComments || comments.length <= 2 ? comments : comments.slice(-2);
@@ -2289,7 +2377,7 @@ service cloud.firestore {
                     ${post.poll.anonymous ? ' • Anonymous' : ''}
                     ${post.poll.closed ? ' • 🔒 Closed' : ''}
                   </span>
-                  ${isAdmin ? `
+                  ${canManage ? `
                     <button type="button" data-toggle-poll-close="${post.id}" class="text-[11px] font-bold text-eppl-teal hover:underline">
                       ${post.poll.closed ? '🔓 Reopen' : '🔒 Close'}
                     </button>
@@ -2373,19 +2461,19 @@ service cloud.firestore {
                 </div>
               </div>
 
-              <!-- Tidy Admin ⋯ Menu -->
-              ${isAdmin ? `
+              <!-- Post ⋯ Menu (author or admin) -->
+              ${canManage ? `
                 <div class="relative shrink-0">
                   <button type="button" data-post-menu-btn="${post.id}" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100">
                     <i data-lucide="more-horizontal" class="w-4 h-4"></i>
                   </button>
                   <div id="post-menu-${post.id}" class="post-admin-dropdown hidden absolute right-0 mt-1 w-40 hub-card p-1 z-30 shadow-lg text-xs">
-                    <button type="button" data-pin-post="${post.id}" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-eppl-bg font-semibold">
+                    ${isAdmin ? `<button type="button" data-pin-post="${post.id}" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-eppl-bg font-semibold">
                       ${post.pinned ? 'Unpin Post' : '📌 Pin to Top'}
-                    </button>
-                    <button type="button" data-edit-post="${post.id}" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-eppl-bg font-semibold">
+                    </button>` : ''}
+                    ${isKudos ? '' : `<button type="button" data-edit-post="${post.id}" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-eppl-bg font-semibold">
                       ✏️ Edit Post
-                    </button>
+                    </button>`}
                     <button type="button" data-delete-post="${post.id}" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-red-50 text-red-600 font-semibold">
                       🗑️ Delete Post
                     </button>
@@ -2627,10 +2715,9 @@ service cloud.firestore {
 
       container.querySelectorAll('[data-toggle-poll-close]').forEach(btn => {
         btn.addEventListener('click', async () => {
-          if (!state.user?.isAdmin) return;
           const postId = btn.dataset.togglePollClose;
           const post = state.posts.find(p => p.id === postId);
-          if (!post?.poll) return;
+          if (!post?.poll || !canManagePost(post)) return;
           const updatedPoll = { ...post.poll, closed: !post.poll.closed };
           await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), { poll: updatedPoll }, { merge: true });
         });
@@ -2713,7 +2800,7 @@ service cloud.firestore {
 
       container.querySelectorAll('[data-delete-post]').forEach(btn => {
         btn.addEventListener('click', async () => {
-          if (!state.user?.isAdmin) return;
+          if (!canManagePost(state.posts.find(p => p.id === btn.dataset.deletePost))) return;
           const ok = await askConfirm('Delete Staff Update', 'Permanently delete this post and its comments for everyone?');
           if (!ok) return;
           await deleteDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', btn.dataset.deletePost));
@@ -2825,14 +2912,25 @@ service cloud.firestore {
       list.appendChild(row);
     }
 
+    // A post can be changed by its author or by an admin (matches the Firestore rules)
+    function canManagePost(post) {
+      if (!post || !state.user) return false;
+      if (state.user.isAdmin) return true;
+      return Boolean(post.authorEmail && post.authorEmail.toLowerCase() === state.user.email);
+    }
+
     function openPostEditorModal(editPostId = null, startWithPoll = false) {
-      if (!state.user?.isAdmin) return;
       const post = editPostId ? state.posts.find(p => p.id === editPostId) : null;
+      if (post ? !canManagePost(post) : !state.user?.isAdmin) return;
 
       document.getElementById('post-modal-title').textContent = post ? 'Edit Staff Update' : 'New Staff Update';
       document.getElementById('edit-post-id').value = post ? post.id : '';
       document.getElementById('post-title-input').value = post ? post.title : '';
-      document.getElementById('post-category-input').value = post ? post.category : 'Administration';
+      const catSel = document.getElementById('post-category-input');
+      if (post && !Array.from(catSel.options).some(o => o.value === post.category)) {
+        catSel.add(new Option(post.category, post.category)); // keep old categories that were removed from the list
+      }
+      catSel.value = post ? post.category : (catSel.options[0]?.value || '');
       document.getElementById('post-rich-editor').innerHTML = post ? (post.contentHtml || '') : '';
       document.getElementById('post-pin-checkbox').checked = Boolean(post?.pinned);
       document.getElementById('post-mustread-checkbox').checked = Boolean(post?.mustRead);
@@ -3104,6 +3202,10 @@ service cloud.firestore {
         document.getElementById('admin-dropdown').classList.add('hidden');
         openAlertBannerModal();
       });
+      document.getElementById('menu-open-alert-modal-user').addEventListener('click', () => {
+        document.getElementById('profile-dropdown').classList.add('hidden');
+        openAlertBannerModal();
+      });
       document.getElementById('menu-open-setup-modal').addEventListener('click', () => {
         document.getElementById('admin-dropdown').classList.add('hidden');
         document.getElementById('modal-setup-info').classList.remove('hidden');
@@ -3217,9 +3319,9 @@ service cloud.firestore {
       // Save New / Edited Post
       document.getElementById('form-post-editor').addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!state.user?.isAdmin) return;
         const editId = document.getElementById('edit-post-id').value;
         const existing = editId ? state.posts.find(p => p.id === editId) : null;
+        if (existing ? !canManagePost(existing) : !state.user?.isAdmin) return;
         const postId = editId || ('post_' + Date.now());
 
         let pollObj = null;
@@ -3294,29 +3396,44 @@ service cloud.firestore {
         showToast(`Peer Kudos posted for ${recipient.name}! 🌟`);
       });
 
-      // Alert Banner Presets, Publish & Multi-Device Clear
-      document.querySelectorAll('[data-alert-preset]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const p = btn.dataset.alertPreset;
-          if (p === 'weather') {
-            document.getElementById('alert-level-input').value = 'urgent';
-            document.getElementById('alert-title-input').value = 'Weather Closure Alert';
-            document.getElementById('alert-message-input').value = 'Due to severe weather, Elmwood Park Public Library will close early today. Check email & Chat for shift updates.';
-          } else if (p === 'elevator') {
-            document.getElementById('alert-level-input').value = 'warning';
-            document.getElementById('alert-title-input').value = 'Elevator Out of Order';
-            document.getElementById('alert-message-input').value = 'Our main elevator is currently out of service. Please assist patrons needing materials from upper/lower floors.';
-          } else if (p === 'swan') {
-            document.getElementById('alert-level-input').value = 'info';
-            document.getElementById('alert-title-input').value = 'SWAN / IT Notice';
-            document.getElementById('alert-message-input').value = 'SWAN catalog maintenance is currently underway. Offline circulation procedures may be needed briefly.';
-          }
-        });
+      // Alert Banner Chips (shared & editable), Publish & Multi-Device Clear
+      document.getElementById('alert-chips-mount').addEventListener('click', async (e) => {
+        const del = e.target.closest('[data-alert-chip-del]');
+        const use = e.target.closest('[data-alert-chip-use]');
+        const items = getAlertPresets();
+        if (del) {
+          const idx = Number(del.dataset.alertChipDel);
+          const ok = await askConfirm('Remove Chip', `Remove the "${items[idx]?.label || ''}" chip for everyone?`);
+          if (!ok) return;
+          await saveAlertPresets(items.filter((_, i) => i !== idx));
+        } else if (use) {
+          const c = items[Number(use.dataset.alertChipUse)];
+          if (!c) return;
+          document.getElementById('alert-level-input').value = c.level || 'urgent';
+          document.getElementById('alert-title-input').value = c.title || '';
+          document.getElementById('alert-message-input').value = c.message || '';
+          document.getElementById('alert-chip-label-input').value = c.label || '';
+        }
+      });
+
+      document.getElementById('btn-save-alert-chip').addEventListener('click', async () => {
+        const label = document.getElementById('alert-chip-label-input').value.trim();
+        const title = document.getElementById('alert-title-input').value.trim();
+        const message = document.getElementById('alert-message-input').value.trim();
+        if (!label || (!title && !message)) {
+          showToast('Give the chip a name and fill in a title or message first.', 'error');
+          return;
+        }
+        const chip = { label, level: document.getElementById('alert-level-input').value, title, message };
+        const items = getAlertPresets().filter(c => c.label.toLowerCase() !== label.toLowerCase());
+        items.push(chip);
+        await saveAlertPresets(items);
+        showToast('Chip saved for everyone!');
       });
 
       document.getElementById('form-alert-banner').addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!state.user?.isAdmin) return;
+        if (!state.user) return;
         const title = document.getElementById('alert-title-input').value.trim();
         const message = document.getElementById('alert-message-input').value.trim();
         if (!title && !message) {
@@ -3351,6 +3468,7 @@ service cloud.firestore {
         links: { title: 'Edit Important Links', help: 'One link per line in format: Label | https://url (use # for coming soon).' },
         helpDirectory: { title: 'Edit Where Do I Go For Help?', help: 'One contact per line in format: Role / Department | Staff Name' },
         commsGuide: { title: 'Edit Opening & Comms Guide', help: 'One guideline bullet per line.' },
+        categories: { title: 'Edit Post Categories', help: 'One category per line. Optional display name: Value | Label (e.g. Programming | Programming & AppSheet). Existing posts keep their old category.' },
         funFact: { title: 'Edit Librarians Love to Learn!', help: 'Write the library history fun fact below.' }
       };
 
@@ -3399,6 +3517,7 @@ service cloud.firestore {
     async function initApp() {
       mountEpplLogos();
       populateStaffDropdowns();
+      renderCategorySelects();
       bindGlobalEvents();
       if (window.lucide) window.lucide.createIcons();
 
@@ -3449,6 +3568,125 @@ service cloud.firestore {
       });
     }
 
+    // =========================================================
+    // @MENTION AUTOCOMPLETE (comments, kudos, post editor, birthday wishes)
+    // =========================================================
+    function initMentionAutocomplete() {
+      const FIELD_SELECTOR = '.comment-text-input, #kudos-message-input, #post-rich-editor, #edit-comment-textarea, .bday-wish-input';
+      const box = document.createElement('div');
+      box.id = 'mention-dropdown';
+      box.className = 'hidden fixed z-[90] w-60 max-h-56 overflow-y-auto hub-card p-1 shadow-xl text-xs';
+      document.body.appendChild(box);
+
+      let ctx = null; // { el, atIndex, caret, matches, active }
+
+      function caretInfo(el) {
+        if (el.isContentEditable) {
+          const sel = window.getSelection();
+          if (!sel.rangeCount || !sel.isCollapsed) return null;
+          const node = sel.anchorNode;
+          if (!node || node.nodeType !== Node.TEXT_NODE || !el.contains(node)) return null;
+          return { text: node.textContent.slice(0, sel.anchorOffset), node, offset: sel.anchorOffset };
+        }
+        if (el.selectionStart == null) return null;
+        return { text: el.value.slice(0, el.selectionStart), offset: el.selectionStart };
+      }
+
+      function hide() { box.classList.add('hidden'); ctx = null; }
+
+      function render() {
+        box.innerHTML = ctx.matches.map((m, i) => `
+          <button type="button" data-mention-idx="${i}" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left ${i === ctx.active ? 'bg-eppl-leafLight' : 'hover:bg-eppl-bg'}">
+            <span class="font-bold text-eppl-dark">${escapeHtml(m.name)}</span>
+            <span class="text-[10px] text-gray-400 truncate">${escapeHtml(m.title || '')}</span>
+          </button>`).join('');
+      }
+
+      function place(el) {
+        let r = el.getBoundingClientRect();
+        if (el.isContentEditable) {
+          const sel = window.getSelection();
+          if (sel.rangeCount) {
+            const cr = sel.getRangeAt(0).getClientRects()[0];
+            if (cr) r = cr;
+          }
+        }
+        const boxH = Math.min(224, ctx.matches.length * 34 + 8);
+        const below = r.bottom + 4 + boxH < window.innerHeight;
+        box.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 248)) + 'px';
+        box.style.top = (below ? r.bottom + 4 : Math.max(8, r.top - boxH - 4)) + 'px';
+      }
+
+      function choose(i) {
+        if (!ctx) return;
+        const m = ctx.matches[i];
+        const { el, atIndex } = ctx;
+        const insert = '@' + m.name + ' ';
+        if (el.isContentEditable) {
+          const sel = window.getSelection();
+          const node = sel.anchorNode;
+          const range = document.createRange();
+          range.setStart(node, atIndex);
+          range.setEnd(node, sel.anchorOffset);
+          sel.removeAllRanges();
+          sel.addRange(range);
+          document.execCommand('insertText', false, insert);
+        } else {
+          const caret = el.selectionStart;
+          el.value = el.value.slice(0, atIndex) + insert + el.value.slice(caret);
+          const pos = atIndex + insert.length;
+          el.setSelectionRange(pos, pos);
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        el.focus();
+        hide();
+      }
+
+      document.addEventListener('input', (e) => {
+        const el = e.target;
+        if (!(el instanceof Element) || !el.matches(FIELD_SELECTOR)) { return; }
+        const info = caretInfo(el);
+        if (!info) { hide(); return; }
+        const m = info.text.match(/(^|[\s(])@([A-Za-z.\-]*(?: [A-Za-z.\-]*)?)$/);
+        if (!m) { hide(); return; }
+        const query = m[2].toLowerCase();
+        const atIndex = info.text.length - m[2].length - 1;
+        const matches = STAFF_ROSTER
+          .filter(p => p.name.toLowerCase().startsWith(query) || p.name.toLowerCase().split(/[\s-]+/).some(w => w.startsWith(query)))
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .slice(0, 6);
+        if (!matches.length) { hide(); return; }
+        ctx = { el, atIndex, matches, active: 0 };
+        render();
+        box.classList.remove('hidden');
+        place(el);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!ctx || box.classList.contains('hidden')) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); ctx.active = (ctx.active + 1) % ctx.matches.length; render(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); ctx.active = (ctx.active - 1 + ctx.matches.length) % ctx.matches.length; render(); }
+        else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); choose(ctx.active); }
+        else if (e.key === 'Escape') { hide(); }
+      }, true);
+
+      // mousedown/touchstart + preventDefault keeps focus (and the keyboard) in the text field
+      const pick = (e) => {
+        const btn = e.target.closest('[data-mention-idx]');
+        if (!btn) return;
+        e.preventDefault();
+        choose(Number(btn.dataset.mentionIdx));
+      };
+      box.addEventListener('mousedown', pick);
+      box.addEventListener('touchstart', pick, { passive: false });
+
+      document.addEventListener('focusout', (e) => {
+        if (e.target instanceof Element && e.target.matches(FIELD_SELECTOR)) setTimeout(() => { if (document.activeElement !== e.target) hide(); }, 150);
+      });
+      window.addEventListener('scroll', hide, true);
+    }
+
+    initMentionAutocomplete();
     initApp();
   </script>
 </body>
