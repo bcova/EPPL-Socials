@@ -981,10 +981,13 @@
 service cloud.firestore {
   match /databases/{database}/documents {
     function isSignedIn() {
-      return request.auth != null;
+      return request.auth != null &&
+        request.auth.token.email != null &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email.lower().matches('.*@elmwoodparklibrary[.]org');
     }
     function isAdmin() {
-      return isSignedIn() && request.auth.token.email != null &&
+      return isSignedIn() &&
         request.auth.token.email.lower() in [
           'bcovarrubias@elmwoodparklibrary.org',
           'mzoltowski@elmwoodparklibrary.org',
@@ -1076,7 +1079,11 @@ service cloud.firestore {
       setDoc,
       getDocs,
       deleteDoc,
-      onSnapshot
+      onSnapshot,
+      query,
+      where,
+      orderBy,
+      limit
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================
@@ -1551,24 +1558,36 @@ service cloud.firestore {
       const sidebarCol = collection(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar');
       const profilesCol = collection(db, 'artifacts', APP_ID, 'public', 'data', 'profiles');
 
-      // 1. Live Posts Listener
-      const unsubPosts = onSnapshot(
-        postsCol,
+      // 1. Live Posts Listeners (Spark-plan friendly: newest 50 + pinned + must-read only,
+      //    so daily reads stay flat as the feed grows instead of re-reading every post ever made)
+      const FEED_LIMIT = 50;
+      const postSources = { recent: new Map(), pinned: new Map(), mustRead: new Map() };
+      const rebuildPosts = () => {
+        const merged = new Map();
+        Object.values(postSources).forEach(m => m.forEach((v, k) => merged.set(k, v)));
+        const loaded = Array.from(merged.values());
+        loaded.sort((a, b) => {
+          if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+        state.posts = loaded;
+        renderFeed();
+        renderNotifications();
+      };
+      const watchPosts = (key, q) => onSnapshot(
+        q,
         (snapshot) => {
-          const loaded = [];
-          snapshot.forEach(d => loaded.push({ id: d.id, ...d.data() }));
-          loaded.sort((a, b) => {
-            if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
-            return (b.createdAt || 0) - (a.createdAt || 0);
-          });
-          state.posts = loaded;
-          renderFeed();
-          renderNotifications();
+          postSources[key] = new Map();
+          snapshot.forEach(d => postSources[key].set(d.id, { id: d.id, ...d.data() }));
+          rebuildPosts();
         },
         (err) => {
-          console.error('Posts listener error:', err);
+          console.error('Posts listener error (' + key + '):', err);
         }
       );
+      const unsubPostsRecent = watchPosts('recent', query(postsCol, orderBy('createdAt', 'desc'), limit(FEED_LIMIT)));
+      const unsubPostsPinned = watchPosts('pinned', query(postsCol, where('pinned', '==', true)));
+      const unsubPostsMustRead = watchPosts('mustRead', query(postsCol, where('mustRead', '==', true)));
 
       // 2. Live Sidebar & Alert Banner Listener
       // CRITICAL FIX: Always reconstruct from a clean buildDefaultSidebar() base so deleted or deactivated
@@ -1626,7 +1645,7 @@ service cloud.firestore {
         }
       );
 
-      state.unsubscribers.push(unsubPosts, unsubSidebar, unsubProfiles);
+      state.unsubscribers.push(unsubPostsRecent, unsubPostsPinned, unsubPostsMustRead, unsubSidebar, unsubProfiles);
       seedInitialDataIfEmpty();
     }
 
