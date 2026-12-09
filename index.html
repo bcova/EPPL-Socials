@@ -234,6 +234,8 @@
     .rich-content p, .rich-content div { margin-bottom: 0.25rem; }
     .rich-content p:last-child, .rich-content div:last-child { margin-bottom: 0; }
 
+    @keyframes postFlash { 0%,100% { box-shadow: 0 0 0 0 rgba(0,150,36,0); } 25% { box-shadow: 0 0 0 4px rgba(0,150,36,0.45); } }
+    .post-flash { animation: postFlash 1.8s ease-in-out; }
     .mention-chip {
       display: inline-block;
       padding: 0.05rem 0.42rem;
@@ -538,6 +540,9 @@
 
             <ul id="sidebar-this-week-list" class="space-y-2.5 text-xs text-gray-700"></ul>
 
+            <!-- Auto-listed posts from this week (tap to jump to the post) -->
+            <div id="sidebar-week-posts" class="hidden mt-3 pt-3 border-t border-gray-100"></div>
+
             <!-- Collapsible Upcoming Holiday Closures Drawer -->
             <div class="mt-3.5 pt-3 border-t border-gray-100">
               <div class="flex items-center justify-between">
@@ -550,6 +555,16 @@
               </div>
               <ul id="sidebar-closures-list" class="hidden mt-2.5 space-y-1.5 text-xs"></ul>
             </div>
+          </section>
+
+          <!-- CARD 1b: MUST READ (appears when a post is marked must-read and you haven't read it) -->
+          <section id="sidebar-mustread-card" class="hidden hub-card p-4 border-amber-200 bg-amber-50/40">
+            <div class="flex items-center gap-2 mb-2.5">
+              <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-sm">⚠️</span>
+              <h3 class="font-serif text-base text-eppl-dark">Must Read</h3>
+              <span id="mustread-count-pill" class="px-1.5 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px] font-bold">0</span>
+            </div>
+            <ul id="sidebar-mustread-list" class="space-y-1.5 text-xs"></ul>
           </section>
 
           <!-- CARD 2: AUTO-SCROLLING STAFF BIRTHDAYS + CONGRATULATE & WISHES -->
@@ -798,13 +813,11 @@
           <select id="kudos-recipient-select" required class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white"></select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Appreciation Badge</label>
-          <select id="kudos-badge-select" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white">
-            <option value="🌟 Amazing Teamwork">🌟 Amazing Teamwork</option>
-            <option value="📚 Patron Hero">📚 Patron Hero</option>
-            <option value="🎨 Creative Display / Program">🎨 Creative Display / Program</option>
-            <option value="💚 Above & Beyond">💚 Above & Beyond</option>
-          </select>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-gray-700">Appreciation Badge</label>
+            <button type="button" data-edit-sidebar="kudosBadges" class="admin-only-btn hidden text-xs font-semibold text-eppl-teal hover:underline">Edit Badges</button>
+          </div>
+          <select id="kudos-badge-select" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white"></select>
         </div>
         <div>
           <label class="block text-xs font-bold text-gray-700 mb-1">Thank-You Note</label>
@@ -876,24 +889,29 @@
   <!-- =========================================================
        MODAL 4: 34-STAFF BIRTHDAY ROSTER MANAGER (ADMIN)
        ========================================================= -->
-  <div id="modal-bday-roster" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="hub-card w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+  <div id="modal-bday-roster" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="hub-card w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
         <div>
-          <h3 class="font-serif text-lg text-eppl-dark">🎂 34-Staff Birthday Roster</h3>
-          <p class="text-xs text-gray-500">Enter MM/DD (e.g., 12/7). Any birthdays today or in the next 7 days appear automatically!</p>
+          <h3 class="font-serif text-lg text-eppl-dark">👥 Manage Staff</h3>
+          <p id="staff-count-text" class="text-xs text-gray-500"></p>
         </div>
-        <button type="button" data-close-modal="modal-bday-roster" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700">
+        <button type="button" data-close-modal="modal-bday-roster" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form id="form-bday-roster" class="p-5 overflow-y-auto space-y-3">
-        <div id="bday-roster-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-        <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
+      <div class="px-5 py-3 border-b border-gray-100 flex gap-2">
+        <input id="staff-search" type="text" placeholder="Search name, title or email..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-gray-200 bg-eppl-bg/60 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
+        <button type="button" id="btn-staff-add" class="px-3.5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold whitespace-nowrap">＋ Add Staff</button>
+      </div>
+      <div id="staff-list-mount" class="flex-1 overflow-y-auto p-3 space-y-1.5"></div>
+      <div class="px-5 py-3 border-t border-gray-100 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-gray-500">Tap a person to edit. Nothing is saved until you press Save.</span>
+        <div class="flex gap-2">
           <button type="button" data-close-modal="modal-bday-roster" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save Birthday Roster</button>
+          <button type="button" id="btn-staff-save" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save Changes</button>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -1185,6 +1203,14 @@ service cloud.firestore {
             { label: '❄️ Weather Closure', level: 'urgent', title: 'Weather Closure Alert', message: 'Due to severe weather, Elmwood Park Public Library will close early today. Check email & Chat for shift updates.' },
             { label: '🛗 Elevator Out of Order', level: 'warning', title: 'Elevator Out of Order', message: 'Our main elevator is currently out of service. Please assist patrons needing materials from upper/lower floors.' },
             { label: '💻 SWAN / IT Maintenance', level: 'info', title: 'SWAN / IT Notice', message: 'SWAN catalog maintenance is currently underway. Offline circulation procedures may be needed briefly.' }
+          ]
+        },
+        kudosBadges: {
+          items: [
+            '🌟 Amazing Teamwork',
+            '📚 Patron Hero',
+            '🎨 Creative Display / Program',
+            '💚 Above & Beyond'
           ]
         },
         categories: {
@@ -1595,6 +1621,7 @@ service cloud.firestore {
         });
         state.posts = loaded;
         renderFeed();
+        renderSidebarPostLists();
         renderNotifications();
       };
       const watchPosts = (key, q) => onSnapshot(
@@ -1619,6 +1646,7 @@ service cloud.firestore {
         sidebarCol,
         (snapshot) => {
           const freshSidebar = buildDefaultSidebar();
+          let rosterChanged = false;
           snapshot.forEach(d => {
             const data = d.data() || {};
             if (d.id === 'birthdays') {
@@ -1637,11 +1665,27 @@ service cloud.firestore {
                 updatedBy: data.updatedBy || '',
                 updatedAt: data.updatedAt || 0
               };
+            } else if (d.id === 'staffRoster') {
+              const people = (Array.isArray(data.people) ? data.people : [])
+                .filter(x => x && x.id && x.name && x.email)
+                .map(x => ({ id: String(x.id), name: String(x.name), email: String(x.email).toLowerCase(), title: String(x.title || 'Library Staff'), color: x.color || '#006877' }));
+              if (people.length) {
+                const before = JSON.stringify(STAFF_ROSTER);
+                STAFF_ROSTER.splice(0, STAFF_ROSTER.length, ...people);
+                if (JSON.stringify(STAFF_ROSTER) !== before) rosterChanged = true;
+              }
+              freshSidebar.staffRoster = data;
             } else {
               freshSidebar[d.id] = data;
             }
           });
+          if (rosterChanged) {
+            rebuildRosterCaches();
+            populateStaffDropdowns();
+          }
           state.sidebar = freshSidebar;
+          renderKudosBadgeSelect();
+          renderSidebarPostLists();
           renderCategorySelects();
           renderAlertPresetChips();
           renderAlertBanner();
@@ -2176,6 +2220,103 @@ service cloud.firestore {
       startBirthdayAutoScroll(list.length);
     }
 
+    // "[[words]]" in a This Week line becomes a link to the newest post whose title contains those words
+    function linkifyWeekLine(raw) {
+      let out = '';
+      let last = 0;
+      String(raw).replace(/\[\[(.+?)\]\]/g, (m, t, i) => {
+        out += escapeHtml(raw.slice(last, i));
+        const needle = t.trim().toLowerCase();
+        const post = state.posts.find(p => String(p.title || '').toLowerCase().includes(needle));
+        out += post
+          ? `<button type="button" data-goto-post="${escapeHtml(post.id)}" class="text-eppl-teal font-semibold underline decoration-dotted text-left">${escapeHtml(t)}</button>`
+          : escapeHtml(t);
+        last = i + m.length;
+        return m;
+      });
+      return out + escapeHtml(String(raw).slice(last));
+    }
+
+    function startOfThisWeek() {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // Monday
+      return d.getTime();
+    }
+
+    function renderSidebarPostLists() {
+      const weekMount = document.getElementById('sidebar-week-posts');
+      const mrCard = document.getElementById('sidebar-mustread-card');
+      if (!weekMount || !mrCard) return;
+
+      const since = startOfThisWeek();
+      const weekPosts = state.posts
+        .filter(p => p.category !== 'Peer Kudos' && (p.createdAt || 0) >= since)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      if (weekPosts.length) {
+        const shown = weekPosts.slice(0, 6);
+        weekMount.classList.remove('hidden');
+        weekMount.innerHTML = `
+          <div class="text-[11px] font-bold text-gray-500 mb-1.5">New this week</div>
+          <ul class="space-y-1">
+            ${shown.map(p => `
+              <li><button type="button" data-goto-post="${escapeHtml(p.id)}" class="w-full text-left flex items-start gap-1.5 px-2 py-1.5 rounded-lg hover:bg-eppl-bg transition">
+                <span class="text-eppl-leaf mt-px">•</span>
+                <span class="min-w-0"><span class="block text-xs font-semibold text-eppl-dark leading-snug truncate">${escapeHtml(p.title || 'Untitled')}</span>
+                <span class="block text-[10px] text-gray-400">${escapeHtml(p.category || '')} · ${escapeHtml(p.authorName || '')}</span></span>
+              </button></li>`).join('')}
+          </ul>
+          ${weekPosts.length > shown.length ? `<div class="text-[10px] text-gray-400 mt-1 px-2">+${weekPosts.length - shown.length} more in the feed</div>` : ''}`;
+      } else {
+        weekMount.classList.add('hidden');
+        weekMount.innerHTML = '';
+      }
+
+      const myId = state.user?.id || '';
+      const unread = state.posts.filter(p => p.mustRead && !(Array.isArray(p.readBy) && p.readBy.includes(myId)));
+      if (myId && unread.length) {
+        mrCard.classList.remove('hidden');
+        document.getElementById('mustread-count-pill').textContent = unread.length;
+        document.getElementById('sidebar-mustread-list').innerHTML = unread.map(p => `
+          <li><button type="button" data-goto-post="${escapeHtml(p.id)}" class="w-full text-left px-2.5 py-2 rounded-lg bg-white border border-amber-200 hover:bg-amber-50 transition">
+            <span class="block text-xs font-bold text-eppl-dark leading-snug">${escapeHtml(p.title || 'Untitled')}</span>
+            <span class="block text-[10px] text-gray-500">${escapeHtml(p.authorName || '')} · tap to read &amp; check off</span>
+          </button></li>`).join('');
+      } else {
+        mrCard.classList.add('hidden');
+      }
+    }
+
+    function scrollToPost(id) {
+      if (!state.posts.some(p => p.id === id)) return;
+      let el = document.getElementById('post-card-' + id);
+      if (!el) { // post is hidden by the current filter/search, so reset them
+        state.categoryFilter = 'ALL';
+        state.searchQuery = '';
+        const sel = document.getElementById('feed-category-select');
+        const inp = document.getElementById('feed-search-input');
+        if (sel) sel.value = 'ALL';
+        if (inp) inp.value = '';
+        renderFeed();
+        el = document.getElementById('post-card-' + id);
+      }
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.remove('post-flash');
+      void el.offsetWidth;
+      el.classList.add('post-flash');
+    }
+
+    function renderKudosBadgeSelect() {
+      const sel = document.getElementById('kudos-badge-select');
+      if (!sel) return;
+      const raw = state.sidebar?.kudosBadges?.items;
+      const items = (Array.isArray(raw) && raw.length ? raw : buildDefaultSidebar().kudosBadges.items).map(x => String(x).trim()).filter(Boolean);
+      const prev = sel.value;
+      sel.innerHTML = items.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      if (prev && items.includes(prev)) sel.value = prev;
+    }
+
     function renderSidebarWidgets() {
       // This Week
       const weekList = document.getElementById('sidebar-this-week-list');
@@ -2187,11 +2328,12 @@ service cloud.firestore {
           const rest = line.slice(idx + 1).trim();
           return `<li class="flex items-start gap-2">
             <span class="px-2 py-0.5 rounded-md bg-eppl-leafLight text-eppl-leafDark font-bold text-[11px] shrink-0">${escapeHtml(datePart)}</span>
-            <span class="leading-snug">${escapeHtml(rest)}</span>
+            <span class="leading-snug">${linkifyWeekLine(rest)}</span>
           </li>`;
         }
-        return `<li class="leading-snug">• ${escapeHtml(line)}</li>`;
+        return `<li class="leading-snug">• ${linkifyWeekLine(line)}</li>`;
       }).join('');
+      renderSidebarPostLists();
 
       // Holiday Closures
       const closures = state.sidebar?.closures?.items || [];
@@ -2254,7 +2396,11 @@ service cloud.firestore {
     // =========================================================
     // 10. FEED RENDERER (POLLS, MUST-READ, COLLAPSIBLE COMMENTS, KUDOS)
     // =========================================================
-    const SORTED_ROSTER_NAMES = [...STAFF_ROSTER].sort((a, b) => b.name.length - a.name.length);
+    let SORTED_ROSTER_NAMES = [];
+    function rebuildRosterCaches() {
+      SORTED_ROSTER_NAMES = [...STAFF_ROSTER].sort((a, b) => b.name.length - a.name.length);
+    }
+    rebuildRosterCaches();
 
     function highlightMentionsInText(escapedText) {
       let out = escapedText;
@@ -3211,33 +3357,210 @@ service cloud.firestore {
         document.getElementById('modal-setup-info').classList.remove('hidden');
       });
 
-      // Birthday Roster Modal
-      function openBirthdayRosterModal() {
+      // Manage Staff (roster + titles + birthdays)
+      const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const STAFF_COLORS = ['#0369A1','#7C3AED','#B45309','#BE185D','#047857','#0E7490','#6D28D9','#1D4ED8','#15803D','#4338CA'];
+      let staffDraft = null;
+
+      function openStaffManager() {
         if (!state.user?.isAdmin) return;
         document.getElementById('admin-dropdown').classList.add('hidden');
-        const dates = state.sidebar?.birthdays?.dates || {};
-        const sorted = [...STAFF_ROSTER].sort((a, b) => a.name.localeCompare(b.name));
-        document.getElementById('bday-roster-inputs').innerHTML = sorted.map(s => `
-          <div class="flex items-center justify-between gap-2 p-2 rounded-xl border border-gray-200 bg-eppl-bg/40">
-            <span class="text-xs font-bold text-eppl-dark truncate">${escapeHtml(s.name)}</span>
-            <input type="text" data-bday-staff="${s.id}" value="${escapeHtml(dates[s.id] || '')}" placeholder="MM/DD" class="w-24 px-2.5 py-1 rounded-lg border border-gray-300 text-xs text-center bg-white">
-          </div>
-        `).join('');
+        staffDraft = {
+          people: STAFF_ROSTER.map(x => ({ ...x })),
+          dates: { ...(state.sidebar?.birthdays?.dates || {}) },
+          openId: null,
+          query: ''
+        };
+        document.getElementById('staff-search').value = '';
+        renderStaffManager();
         document.getElementById('modal-bday-roster').classList.remove('hidden');
       }
-      document.getElementById('menu-open-bday-roster').addEventListener('click', openBirthdayRosterModal);
-      document.getElementById('btn-manage-birthdays').addEventListener('click', openBirthdayRosterModal);
 
-      document.getElementById('form-bday-roster').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!state.user?.isAdmin) return;
-        const bdayDoc = JSON.parse(JSON.stringify(state.sidebar.birthdays || { dates: {}, cheers: {}, wishes: {} }));
-        document.querySelectorAll('[data-bday-staff]').forEach(inp => {
-          bdayDoc.dates[inp.dataset.bdayStaff] = inp.value.trim();
+      function staffAvatar(p) {
+        const parts = (p.name || '?').trim().split(/\s+/);
+        const initials = parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]) : (p.name || '?').slice(0, 2);
+        return `<div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-white text-xs shrink-0 select-none" style="background-color:${escapeHtml(p.color || '#006877')}">${escapeHtml(initials.toUpperCase())}</div>`;
+      }
+
+      function renderStaffManager() {
+        const q = staffDraft.query.trim().toLowerCase();
+        const people = staffDraft.people
+          .filter(p => !q || `${p.name} ${p.title} ${p.email}`.toLowerCase().includes(q))
+          .sort((a, b) => a.name.localeCompare(b.name));
+        document.getElementById('staff-count-text').textContent =
+          `${staffDraft.people.length} staff members${q ? ` • ${people.length} shown` : ''}`;
+
+        document.getElementById('staff-list-mount').innerHTML = people.map(p => {
+          const bd = parseBirthdayMonthDay(staffDraft.dates[p.id]);
+          const isOpen = staffDraft.openId === p.id;
+          const isAdm = isEmailAdmin(p.email);
+          return `
+            <div class="rounded-xl border ${isOpen ? 'border-eppl-leaf bg-eppl-leafLight/30' : 'border-gray-200 bg-white'}">
+              <button type="button" data-staff-toggle="${escapeHtml(p.id)}" class="w-full flex items-center gap-3 p-2.5 text-left">
+                ${staffAvatar(p)}
+                <span class="min-w-0 flex-1">
+                  <span class="flex items-center gap-1.5">
+                    <span class="text-sm font-bold text-eppl-dark truncate">${escapeHtml(p.name)}</span>
+                    ${isAdm ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">🛡️ Admin</span>' : ''}
+                  </span>
+                  <span class="block text-[11px] text-gray-500 truncate">${escapeHtml(p.title || '')}</span>
+                </span>
+                <span data-staff-chip="${escapeHtml(p.id)}" class="text-[11px] font-semibold ${bd ? 'text-amber-800 bg-amber-50 border-amber-200' : 'text-gray-400 bg-gray-50 border-gray-200'} border rounded-full px-2 py-0.5 shrink-0">
+                  ${bd ? `🎂 ${MONTH_NAMES[bd.month - 1]} ${bd.day}` : 'No birthday'}
+                </span>
+              </button>
+              ${isOpen ? `
+                <div class="px-3 pb-3 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <label class="text-[11px] font-bold text-gray-600">Name
+                    <input data-staff-field="name" data-staff-id="${escapeHtml(p.id)}" type="text" value="${escapeHtml(p.name)}" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs font-normal bg-white">
+                  </label>
+                  <label class="text-[11px] font-bold text-gray-600">Job title
+                    <input data-staff-field="title" data-staff-id="${escapeHtml(p.id)}" type="text" value="${escapeHtml(p.title || '')}" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs font-normal bg-white">
+                  </label>
+                  <label class="text-[11px] font-bold text-gray-600 sm:col-span-2">Library email
+                    <input data-staff-field="email" data-staff-id="${escapeHtml(p.id)}" type="email" value="${escapeHtml(p.email)}" placeholder="name@elmwoodparklibrary.org" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs font-normal bg-white">
+                  </label>
+                  <div class="text-[11px] font-bold text-gray-600">Birthday
+                    <div class="mt-1 flex gap-1.5">
+                      <select data-staff-bday="m" data-staff-id="${escapeHtml(p.id)}" class="flex-1 px-2 py-1.5 rounded-lg border border-gray-300 text-xs font-normal bg-white">
+                        <option value="">Month</option>
+                        ${MONTH_NAMES.map((m, i) => `<option value="${i + 1}" ${bd && bd.month === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}
+                      </select>
+                      <select data-staff-bday="d" data-staff-id="${escapeHtml(p.id)}" class="w-20 px-2 py-1.5 rounded-lg border border-gray-300 text-xs font-normal bg-white">
+                        <option value="">Day</option>
+                        ${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${bd && bd.day === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+                  <div class="flex items-end justify-end">
+                    ${isAdm
+                      ? '<span class="text-[10px] text-gray-400 text-right">Admins are managed in the Firebase rules, so they can\'t be removed here.</span>'
+                      : `<button type="button" data-staff-remove="${escapeHtml(p.id)}" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold">Remove from staff</button>`}
+                  </div>
+                </div>` : ''}
+            </div>`;
+        }).join('') || '<p class="text-xs text-gray-400 text-center py-8">No one matches that search.</p>';
+      }
+
+      const staffMount = document.getElementById('staff-list-mount');
+      staffMount.addEventListener('click', async (e) => {
+        if (!staffDraft) return;
+        const tog = e.target.closest('[data-staff-toggle]');
+        const rem = e.target.closest('[data-staff-remove]');
+        if (rem) {
+          const id = rem.dataset.staffRemove;
+          const person = staffDraft.people.find(x => x.id === id);
+          const ok = await askConfirm('Remove Staff Member', `Remove ${person?.name || 'this person'} from the staff list? (Press Save to apply.)`);
+          if (!ok) return;
+          staffDraft.people = staffDraft.people.filter(x => x.id !== id);
+          delete staffDraft.dates[id];
+          staffDraft.openId = null;
+          renderStaffManager();
+        } else if (tog) {
+          staffDraft.openId = staffDraft.openId === tog.dataset.staffToggle ? null : tog.dataset.staffToggle;
+          renderStaffManager();
+        }
+      });
+      staffMount.addEventListener('input', (e) => {
+        if (!staffDraft) return;
+        const f = e.target.closest('[data-staff-field]');
+        if (!f) return;
+        const person = staffDraft.people.find(x => x.id === f.dataset.staffId);
+        if (person) person[f.dataset.staffField] = f.value;
+      });
+      staffMount.addEventListener('change', (e) => {
+        if (!staffDraft) return;
+        const b = e.target.closest('[data-staff-bday]');
+        if (!b) return;
+        const id = b.dataset.staffId;
+        const m = staffMount.querySelector(`[data-staff-bday="m"][data-staff-id="${id}"]`).value;
+        const d = staffMount.querySelector(`[data-staff-bday="d"][data-staff-id="${id}"]`).value;
+        staffDraft.dates[id] = (m && d) ? `${m}/${d}` : '';
+        // update just the summary chip (no full re-render, so a half-picked month/day isn't lost)
+        const chip = staffMount.querySelector(`[data-staff-chip="${id}"]`);
+        if (chip) {
+          const ok = Boolean(m && d);
+          chip.textContent = ok ? `🎂 ${MONTH_NAMES[m - 1]} ${d}` : 'No birthday';
+          chip.className = `text-[11px] font-semibold ${ok ? 'text-amber-800 bg-amber-50 border-amber-200' : 'text-gray-400 bg-gray-50 border-gray-200'} border rounded-full px-2 py-0.5 shrink-0`;
+        }
+      });
+      document.getElementById('staff-search').addEventListener('input', (e) => {
+        if (!staffDraft) return;
+        staffDraft.query = e.target.value;
+        renderStaffManager();
+      });
+      document.getElementById('btn-staff-add').addEventListener('click', () => {
+        if (!staffDraft) return;
+        const id = 'new_' + Date.now();
+        staffDraft.people.push({ id, name: 'New Staff', email: '', title: 'Library Staff', color: STAFF_COLORS[staffDraft.people.length % STAFF_COLORS.length] });
+        staffDraft.openId = id;
+        staffDraft.query = '';
+        document.getElementById('staff-search').value = '';
+        renderStaffManager();
+        const inp = staffMount.querySelector(`[data-staff-field="name"][data-staff-id="${id}"]`);
+        if (inp) { inp.scrollIntoView({ block: 'center' }); inp.focus(); inp.select(); }
+      });
+      document.getElementById('menu-open-bday-roster').addEventListener('click', openStaffManager);
+      document.getElementById('btn-manage-birthdays').addEventListener('click', openStaffManager);
+
+      document.getElementById('btn-staff-save').addEventListener('click', async () => {
+        if (!state.user?.isAdmin || !staffDraft) return;
+        const seenEmail = new Set();
+        const seenName = new Set();
+        for (const p of staffDraft.people) {
+          const name = (p.name || '').trim();
+          const email = (p.email || '').trim().toLowerCase();
+          let problem = '';
+          if (!name) problem = 'Every person needs a name.';
+          else if (!/^[^\s@]+@elmwoodparklibrary\.org$/.test(email)) problem = `${name}: use a library email (name@elmwoodparklibrary.org).`;
+          else if (seenEmail.has(email)) problem = `${name}: that email is already used.`;
+          else if (seenName.has(name.toLowerCase())) problem = `${name}: another person already has this name (add a last initial).`;
+          if (problem) {
+            staffDraft.openId = p.id;
+            staffDraft.query = '';
+            document.getElementById('staff-search').value = '';
+            renderStaffManager();
+            showToast(problem, 'error');
+            return;
+          }
+          seenEmail.add(email);
+          seenName.add(name.toLowerCase());
+        }
+
+        // give brand-new people a permanent id based on their name
+        const usedIds = new Set(staffDraft.people.filter(p => !p.id.startsWith('new_')).map(p => p.id));
+        const dates = { ...staffDraft.dates };
+        const people = staffDraft.people.map(p => {
+          let id = p.id;
+          if (id.startsWith('new_')) {
+            const base = (p.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')) || 'staff';
+            id = base; let n = 2;
+            while (usedIds.has(id)) id = `${base}_${n++}`;
+            usedIds.add(id);
+            if (dates[p.id]) { dates[id] = dates[p.id]; }
+            delete dates[p.id];
+          }
+          return { id, name: p.name.trim(), email: p.email.trim().toLowerCase(), title: (p.title || '').trim() || 'Library Staff', color: p.color || '#006877' };
         });
-        await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'birthdays'), bdayDoc);
-        document.getElementById('modal-bday-roster').classList.add('hidden');
-        showToast('34-staff birthday roster saved!');
+
+        const bdayDoc = JSON.parse(JSON.stringify(state.sidebar.birthdays || { dates: {}, cheers: {}, wishes: {} }));
+        bdayDoc.dates = { ...(bdayDoc.dates || {}) };
+        people.forEach(p => { bdayDoc.dates[p.id] = dates[p.id] || ''; });
+        try {
+          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'staffRoster'), { people });
+          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'birthdays'), bdayDoc);
+          document.getElementById('modal-bday-roster').classList.add('hidden');
+          showToast('Staff list saved!');
+        } catch (err) {
+          console.error('Failed to save staff:', err);
+          showToast('Could not save staff: only admins can do this (check Firestore rules).', 'error');
+        }
+      });
+
+      // Click any [data-goto-post] (sidebar lists, This Week links) to jump to that post
+      document.addEventListener('click', (e) => {
+        const g = e.target.closest('[data-goto-post]');
+        if (g) scrollToPost(g.dataset.gotoPost);
       });
 
       // Rich Text Editor Commands
@@ -3463,11 +3786,12 @@ service cloud.firestore {
 
       // Sidebar & Resource Section Editor
       const SIDEBAR_META = {
-        thisWeek: { title: 'Edit This Week at EPPL', help: 'One event per line (e.g., 12/8: Administration meeting).' },
+        thisWeek: { title: 'Edit This Week at EPPL', help: 'One event per line (e.g., 12/8: Administration meeting). Wrap words in [[double brackets]] to link them to the newest post with that title in it. Posts from this week are also listed automatically.' },
         closures: { title: 'Edit Upcoming Closures', help: 'One closure date per line.' },
         links: { title: 'Edit Important Links', help: 'One link per line in format: Label | https://url (use # for coming soon).' },
         helpDirectory: { title: 'Edit Where Do I Go For Help?', help: 'One contact per line in format: Role / Department | Staff Name' },
         commsGuide: { title: 'Edit Opening & Comms Guide', help: 'One guideline bullet per line.' },
+        kudosBadges: { title: 'Edit Kudos Badges', help: 'One badge per line. Start with an emoji if you like (e.g. 🏆 Rockstar).' },
         categories: { title: 'Edit Post Categories', help: 'One category per line. Optional display name: Value | Label (e.g. Programming | Programming & AppSheet). Existing posts keep their old category.' },
         funFact: { title: 'Edit Librarians Love to Learn!', help: 'Write the library history fun fact below.' }
       };
@@ -3518,6 +3842,7 @@ service cloud.firestore {
       mountEpplLogos();
       populateStaffDropdowns();
       renderCategorySelects();
+      renderKudosBadgeSelect();
       bindGlobalEvents();
       if (window.lucide) window.lucide.createIcons();
 
