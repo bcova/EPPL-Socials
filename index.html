@@ -597,7 +597,7 @@
           <div class="flex items-center justify-between mb-2">
             <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-300">📖 Librarians Love to Learn!</span>
             <span class="flex items-center gap-2.5">
-              <button type="button" data-edit-sidebar="factTopics" class="admin-only-btn hidden text-xs font-semibold text-emerald-200 hover:underline">Topics</button>
+              <button type="button" data-edit-sidebar="factCategories" class="admin-only-btn hidden text-xs font-semibold text-emerald-200 hover:underline">Categories</button>
               <button type="button" data-edit-sidebar="funFact" class="admin-only-btn hidden text-xs font-semibold text-emerald-200 hover:underline">Backup Fact</button>
             </span>
           </div>
@@ -1287,6 +1287,12 @@ service cloud.firestore {
             'Opening Shifts: Be ready to open at least 15 minutes before 9:00 AM (Mon–Sat) and 1:00 PM (Sun).',
             'Program Spaces: Clean up your programming space immediately after completion.',
             'Gimlet Tracking: Keep track of patron entrances and library usage through Gimlet.'
+          ]
+        },
+        factCategories: {
+          items: [
+            'Libraries', 'Library science', 'Public libraries', 'National libraries',
+            'Digital libraries', 'Library history', 'Library cataloging and classification'
           ]
         },
         factTopics: {
@@ -2360,7 +2366,7 @@ service cloud.firestore {
     }
 
     // ---- Librarians Love to Learn: a library fact pulled from Wikipedia (one per day, no API key) ----
-    const factUi = { sig: '', offset: 0, live: false, token: 0 };
+    const factUi = { sig: '', offset: 0, live: false, token: 0, shown: new Set() };
 
     function getFactTopics() {
       const raw = state.sidebar?.factTopics?.items;
@@ -2407,18 +2413,71 @@ service cloud.firestore {
       }
     }
 
+    function getFactCategories() {
+      const raw = state.sidebar?.factCategories?.items;
+      return (Array.isArray(raw) && raw.length ? raw : buildDefaultSidebar().factCategories.items)
+        .map(x => String(x).replace(/^category:/i, '').trim()).filter(Boolean);
+    }
+
+    async function fetchCategoryTitles(name) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        const url = 'https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle='
+          + encodeURIComponent('Category:' + name.replace(/ /g, '_'))
+          + '&cmnamespace=0&cmtype=page&cmlimit=500&format=json&formatversion=2&origin=*';
+        const res = await fetch(url, { signal: ctrl.signal });
+        if (!res.ok) return [];
+        const data = await res.json();
+        return (data?.query?.categorymembers || []).map(m => String(m.title || '')).filter(Boolean);
+      } catch (e) {
+        return [];
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // Pool of candidate pages from all categories (cached per day so every phone picks from the same list)
+    async function getFactPool(cats) {
+      const day = new Date().toISOString().slice(0, 10);
+      const key = 'eppl_factpool_v1:' + day + ':' + cats.join('|');
+      try {
+        const cached = JSON.parse(localStorage.getItem(key) || 'null');
+        if (Array.isArray(cached) && cached.length) return cached;
+      } catch (e) { /* ignore */ }
+      const lists = await Promise.all(cats.map(fetchCategoryTitles));
+      const skip = /^(list|lists|index|outline|timeline|glossary|template|portal|wikipedia|help|draft)\b|\(disambiguation\)|^category:/i;
+      const pool = [...new Set(lists.flat())].filter(t => !skip.test(t)).sort();
+      if (pool.length) {
+        try {
+          Object.keys(localStorage).filter(k => k.startsWith('eppl_factpool_v1:') && k !== key).forEach(k => localStorage.removeItem(k));
+          localStorage.setItem(key, JSON.stringify(pool));
+        } catch (e) { /* storage blocked */ }
+      }
+      return pool;
+    }
+
     async function loadLibraryFact() {
-      const topics = getFactTopics();
-      if (!topics.length) { factUi.live = false; showBackupFact(); return; }
       const my = ++factUi.token;
+      let pool = await getFactPool(getFactCategories());
+      if (my !== factUi.token) return;
+      if (!pool.length) pool = getFactTopics(); // categories unreachable: use the built-in hand-picked list
+      if (!pool.length) { factUi.live = false; showBackupFact(); return; }
+
       const now = new Date();
       const dayNum = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const title = topics[(dayNum + factUi.offset + attempt) % topics.length];
-        const fact = await fetchWikiSummary(title);
+      const tried = new Set();
+      for (let attempt = 0; attempt < 6; attempt++) {
+        // deterministic "random" pick: same page for everyone on the same day, a new one per "Another fact" tap
+        let idx = Math.abs(Math.imul(dayNum + 1, 2654435761) ^ Math.imul(factUi.offset + 1, 40503) ^ Math.imul(attempt + 1, 977)) % pool.length;
+        if (factUi.shown.size >= pool.length) factUi.shown.clear(); // seen everything this visit: start over
+        for (let guard = 0; guard < pool.length && (tried.has(idx) || factUi.shown.has(pool[idx])); guard++) idx = (idx + 1) % pool.length;
+        tried.add(idx);
+        const fact = await fetchWikiSummary(pool[idx]);
         if (my !== factUi.token) return; // a newer request replaced this one
-        if (!fact) continue;
+        if (!fact || fact.extract.length < 140) continue; // skip missing or too-short pages
         factUi.live = true;
+        factUi.shown.add(pool[idx]);
         document.getElementById('fun-fact-title').textContent = fact.title;
         document.getElementById('fun-fact-title').classList.remove('hidden');
         document.getElementById('resources-fun-fact').textContent = trimFact(fact.extract);
@@ -2429,7 +2488,7 @@ service cloud.firestore {
         } else {
           link.classList.add('hidden');
         }
-        document.getElementById('btn-fun-fact-next').classList.toggle('hidden', topics.length < 2);
+        document.getElementById('btn-fun-fact-next').classList.remove('hidden');
         return;
       }
       factUi.live = false;
@@ -2478,11 +2537,11 @@ service cloud.firestore {
       }).join('');
 
       // Fun Fact
-      const factTopics = getFactTopics();
-      const factSig = factTopics.join('|');
+      const factSig = getFactCategories().join('|') + '||' + getFactTopics().join('|');
       if (factUi.sig !== factSig) {
         factUi.sig = factSig;
         factUi.offset = 0;
+        factUi.shown.clear();
         loadLibraryFact();
       }
       if (!factUi.live) showBackupFact();
@@ -3894,7 +3953,7 @@ service cloud.firestore {
         commsGuide: { title: 'Edit Opening & Comms Guide', help: 'One guideline bullet per line.' },
         kudosBadges: { title: 'Edit Kudos Badges', help: 'One badge per line. Start with an emoji if you like (e.g. 🏆 Rockstar).' },
         categories: { title: 'Edit Post Categories', help: 'One category per line. Optional display name: Value | Label (e.g. Programming | Programming & AppSheet). Existing posts keep their old category.' },
-        factTopics: { title: 'Edit Fact Topics', help: 'One Wikipedia article title per line (e.g. Library of Alexandria). A new one is shown each day, and staff can tap "Another fact".' },
+        factCategories: { title: 'Edit Fact Categories', help: 'One Wikipedia category name per line (e.g. National libraries). Each day the card picks a random page from these categories. A name with no matching category is simply skipped.' },
         funFact: { title: 'Edit Backup Fact', help: 'Shown only if the live Wikipedia fact can\'t load (offline, blocked, etc.).' }
       };
 
