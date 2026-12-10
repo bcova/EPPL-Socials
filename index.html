@@ -584,6 +584,15 @@
             <ul id="sidebar-mustread-list" class="p-3 space-y-2 text-xs"></ul>
           </section>
 
+          <!-- YOUR MUST-READS: live read progress for must-read posts I wrote (stays until I X it off) -->
+          <section id="mustread-tracker-card" class="hidden hub-card p-5">
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-sm">📊</span>
+              <h3 class="font-serif text-lg text-eppl-dark">Your Must-Reads</h3>
+            </div>
+            <ul id="mustread-tracker-list" class="space-y-3"></ul>
+          </section>
+
           <div class="side-tabs hidden lg:flex" role="tablist"><button type="button" role="tab" data-side-tab="left:week" class="side-tab">📅 This Week</button><button type="button" role="tab" data-side-tab="left:closures" class="side-tab">🔒 Closures</button></div>
 
           <!-- CARD 1: THIS WEEK -->
@@ -2081,7 +2090,7 @@ service cloud.firestore {
           const before = state.readNotifIds.size + state.dismissedNotifIds.size;
           if (Array.isArray(myProf.readNotifs)) myProf.readNotifs.forEach(id => state.readNotifIds.add(id));
           if (Array.isArray(myProf.dismissedNotifs)) myProf.dismissedNotifs.forEach(id => state.dismissedNotifIds.add(id));
-          if (state.readNotifIds.size + state.dismissedNotifIds.size !== before) renderNotifications();
+          if (state.readNotifIds.size + state.dismissedNotifIds.size !== before) { renderNotifications(); renderMustReadTracker(); }
           syncFeed();
           renderKudosCard();
           renderBirthdaysWidget();
@@ -2157,7 +2166,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-10.4';
+    const APP_VERSION = '2026-12-10.5';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -2884,6 +2893,64 @@ service cloud.firestore {
           </button></li>`).join('');
       } else {
         mrCard.classList.add('hidden');
+      }
+      renderMustReadTracker();
+    }
+
+    // Live read-progress for must-read posts I wrote. Stays until I press X (synced with my dismissed notifications).
+    function renderMustReadTracker() {
+      const card = document.getElementById('mustread-tracker-card');
+      const list = document.getElementById('mustread-tracker-list');
+      if (!card || !list) return;
+      const myEmail = (state.user?.email || '').toLowerCase();
+      const mine = myEmail ? state.posts
+        .filter(p => p.mustRead && (p.authorEmail || '').toLowerCase() === myEmail && !state.dismissedNotifIds.has(`track_${p.id}`))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
+      if (!mine.length) { card.classList.add('hidden'); return; }
+      card.classList.remove('hidden');
+      list.innerHTML = mine.map(p => {
+        const aud = audienceSet(p);
+        const readBy = [...canonSet(p.readBy)];
+        const done = aud ? readBy.filter(id => aud.has(id)).length : readBy.length;
+        const total = aud ? aud.size : STAFF_ROSTER.length;
+        const pct = Math.min(100, Math.round((done / (total || 1)) * 100));
+        const full = pct >= 100;
+        const who = postAudience(p)?.names?.join(', ');
+        return `
+          <li class="rounded-xl border ${full ? 'border-emerald-200 bg-emerald-50/60' : 'border-amber-200 bg-amber-50/60'} p-2.5">
+            <div class="flex items-start gap-1.5">
+              <button type="button" data-goto-post="${escapeHtml(p.id)}" class="flex-1 min-w-0 text-left">
+                <span class="block text-[13px] font-bold text-eppl-dark leading-snug">${escapeHtml(p.title || 'Untitled')}</span>
+                ${who ? `<span class="block text-[10px] text-gray-500 mt-0.5">For ${escapeHtml(who)}</span>` : ''}
+              </button>
+              <button type="button" data-tracker-dismiss="${escapeHtml(p.id)}" class="shrink-0 w-6 h-6 rounded-lg text-gray-400 hover:bg-white hover:text-gray-700 text-xs font-bold" aria-label="Remove from this list" title="Remove from this list">✕</button>
+            </div>
+            <div class="mt-1.5 flex items-center gap-2">
+              <div class="h-2 flex-1 rounded-full bg-black/10 overflow-hidden"><div class="h-full ${full ? 'bg-eppl-leaf' : 'bg-amber-500'} transition-all duration-500" style="width:${pct}%"></div></div>
+              <span class="text-[11px] font-extrabold ${full ? 'text-eppl-leafDark' : 'text-amber-900'} whitespace-nowrap">${full ? '✅ ' : ''}${pct}%</span>
+            </div>
+            <div class="mt-1 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-gray-500">${done} of ${total} read</span>
+              <button type="button" data-tracker-roster="${escapeHtml(p.id)}" class="px-2 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-bold text-eppl-teal hover:bg-eppl-tealLight whitespace-nowrap">👥 Who?</button>
+            </div>
+          </li>`;
+      }).join('');
+      if (!list.dataset.bound) {
+        list.dataset.bound = '1';
+        list.addEventListener('click', (e) => {
+          const x = e.target.closest('[data-tracker-dismiss]');
+          const w = e.target.closest('[data-tracker-roster]');
+          if (x) {
+            state.dismissedNotifIds.add(`track_${x.dataset.trackerDismiss}`);
+            saveReadNotifs();
+            renderMustReadTracker();
+          } else if (w) {
+            mrState = { postId: w.dataset.trackerRoster, tab: 'pending', q: '' };
+            document.getElementById('mustread-search').value = '';
+            renderMustReadRoster();
+            document.getElementById('modal-mustread-roster').classList.remove('hidden');
+          }
+        });
       }
     }
 
