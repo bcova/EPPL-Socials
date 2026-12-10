@@ -436,6 +436,10 @@
                 <i data-lucide="users" class="w-4 h-4 text-eppl-leaf"></i>
                 <span>Manage Staff &amp; Birthdays</span>
               </button>
+              <button type="button" id="menu-open-groups" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-leafLight hover:text-eppl-dark transition">
+                <i data-lucide="users-round" class="w-4 h-4 text-eppl-leaf"></i>
+                <span>Manage Groups (@tags &amp; must-read)</span>
+              </button>
               <button type="button" id="menu-open-alert-modal" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-red-50 hover:text-red-700 transition">
                 <i data-lucide="megaphone" class="w-4 h-4 text-red-600"></i>
                 <span>Urgent Library Alert Banner</span>
@@ -871,6 +875,11 @@
             <input id="post-mustread-checkbox" type="checkbox" class="rounded text-eppl-leaf">
             <span>✅ Require "Must-Read" Staff Check-off (tracks X/34 roster)</span>
           </label>
+          <div id="post-audience-wrap" class="hidden basis-full">
+            <p class="font-bold text-gray-700 mb-1">Who has to read it?</p>
+            <div id="post-audience-chips" class="flex flex-wrap gap-1.5"></div>
+            <p class="text-[10px] text-gray-400 mt-1">Leave every group unticked to send it to all staff.</p>
+          </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
@@ -1063,6 +1072,32 @@
         <div class="flex gap-2">
           <button type="button" data-close-modal="modal-closures-editor" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
           <button type="button" id="btn-closure-save" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-groups-editor" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="hub-card w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-serif text-lg text-eppl-dark">👥 Staff Groups</h3>
+          <p class="text-xs text-gray-500">Tag a group with @Name, or send a must-read to just a group.</p>
+        </div>
+        <button type="button" data-close-modal="modal-groups-editor" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="px-5 py-2.5 border-b border-gray-100 flex items-center justify-between gap-2">
+        <span id="groups-editor-count" class="text-xs text-gray-500"></span>
+        <button type="button" id="btn-group-add" class="px-3.5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold whitespace-nowrap">＋ Add Group</button>
+      </div>
+      <div id="groups-editor-list" class="flex-1 overflow-y-auto p-3 space-y-3"></div>
+      <div class="px-5 py-3 border-t border-gray-100 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-gray-500">Nothing is saved until you press Save.</span>
+        <div class="flex gap-2">
+          <button type="button" data-close-modal="modal-groups-editor" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+          <button type="button" id="btn-groups-save" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save Groups</button>
         </div>
       </div>
     </div>
@@ -2122,7 +2157,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-10.3';
+    const APP_VERSION = '2026-12-10.4';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -2838,7 +2873,7 @@ service cloud.firestore {
 
       const myId = state.user?.id || '';
       const myEmail = (state.user?.email || '').toLowerCase();
-      const unread = state.posts.filter(p => p.mustRead && (p.authorEmail || '').toLowerCase() !== myEmail && !canonSet(p.readBy).has(myId));
+      const unread = state.posts.filter(p => p.mustRead && (p.authorEmail || '').toLowerCase() !== myEmail && inAudience(p, myId) && !canonSet(p.readBy).has(myId));
       if (myId && unread.length) {
         mrCard.classList.remove('hidden');
         document.getElementById('mustread-count-pill').textContent = unread.length;
@@ -3469,6 +3504,25 @@ service cloud.firestore {
     }
     rebuildRosterCaches();
 
+    // ---- Custom groups (sidebar/groups): used for @mentions and must-read audiences ----
+    function getGroups() {
+      const items = state.sidebar?.groups?.items;
+      return (Array.isArray(items) ? items : [])
+        .filter(g => g && g.id && g.name)
+        .map(g => ({ id: String(g.id), name: String(g.name), members: Array.isArray(g.members) ? g.members.map(String) : [] }));
+    }
+    const escRe = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // the first of MY groups that is @tagged in this text (or null)
+    function myGroupTagged(plain) {
+      const myId = state.user?.id || '';
+      const text = String(plain || '');
+      return getGroups().find(g => canonSet(g.members).has(myId) && new RegExp(`@${escRe(g.name)}(?![A-Za-z0-9])`, 'i').test(text)) || null;
+    }
+    // must-read audience: absent = all staff; otherwise a snapshot of member ids taken when the post was saved
+    function postAudience(post) { const a = post?.audience; return a && Array.isArray(a.ids) && a.ids.length ? a : null; }
+    function audienceSet(post) { const a = postAudience(post); return a ? canonSet(a.ids) : null; }
+    function inAudience(post, id) { const set = audienceSet(post); return !set || set.has(id); }
+
     // ---- @all (admins only) ----
     const AT_ALL_RE = /(^|[\s>(])@all(?![A-Za-z0-9])/i;
     const hasAtAll = (text) => AT_ALL_RE.test(String(text || ''));
@@ -3509,6 +3563,10 @@ service cloud.firestore {
         const escapedName = escapeHtml(person.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const regex = new RegExp(`@(${escapedName})(?![A-Za-z])`, 'gi');
         out = out.replace(regex, `<span class="mention-chip">@$1</span>`);
+      });
+      getGroups().sort((a, b) => b.name.length - a.name.length).forEach(g => {
+        const regex = new RegExp(`(^|[\\s>(])@(${escRe(escapeHtml(g.name))})(?![A-Za-z0-9])`, 'gi');
+        out = out.replace(regex, `$1<span class="mention-chip">@$2</span>`);
       });
       return out;
     }
@@ -3589,6 +3647,10 @@ service cloud.firestore {
         const comments = Array.isArray(post.comments) ? post.comments : [];
         const readBy = [...canonSet(post.readBy)];
         const hasRead = readBy.includes(myId);
+        const audSet = audienceSet(post);
+        const audCount = audSet ? readBy.filter(id => audSet.has(id)).length : readBy.length;
+        const audTotal = audSet ? audSet.size : STAFF_ROSTER.length;
+        const audNames = postAudience(post)?.names?.length ? postAudience(post).names.join(', ') : '';
         const isKudos = post.category === 'Peer Kudos';
         const kp = isKudos ? kudosParts(post) : null;
         const isMyPost = Boolean(post.authorEmail && state.user?.email && post.authorEmail.toLowerCase() === state.user.email);
@@ -3660,28 +3722,29 @@ service cloud.firestore {
         // Must-Read Check-off Bar (slim one-liner once you have read it; compact amber prompt until then)
         let mustReadHtml = '';
         if (post.mustRead) {
-          const pct = Math.min(100, Math.round((readBy.length / STAFF_ROSTER.length) * 100));
+          const pct = Math.min(100, Math.round((audCount / (audTotal || 1)) * 100));
           const rosterBtn = isAdmin ? `<button type="button" data-view-mustread-roster="${post.id}" class="px-2 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-bold text-eppl-teal hover:bg-eppl-tealLight whitespace-nowrap">👥 Roster</button>` : '';
           const isMine = (post.authorEmail || '').toLowerCase() === (state.user?.email || '').toLowerCase();
-          mustReadHtml = isMine ? `
+          const notForMe = Boolean(audSet) && !audSet.has(myId);
+          mustReadHtml = (notForMe && !isMine && !isAdmin) ? '' : (isMine || notForMe) ? `
             <div class="mt-2.5 flex items-center gap-2 text-[11px] font-bold text-amber-900">
-              <span class="whitespace-nowrap">📌 Must-read</span>
+              <span class="whitespace-nowrap">📌 Must-read${audNames ? ' · ' + escapeHtml(audNames) : ''}</span>
               <div class="h-1 flex-1 min-w-[2rem] rounded-full bg-black/10 overflow-hidden"><div class="h-full bg-eppl-leaf" style="width:${pct}%"></div></div>
-              <span class="text-gray-500 whitespace-nowrap">${readBy.length}/${STAFF_ROSTER.length} read</span>
+              <span class="text-gray-500 whitespace-nowrap">${audCount}/${audTotal} read</span>
               ${rosterBtn}
             </div>
           ` : hasRead ? `
             <div class="mt-2.5 flex items-center gap-2 text-[11px] font-bold text-eppl-leafDark">
               <span class="whitespace-nowrap">✅ You read this</span>
               <div class="h-1 flex-1 min-w-[2rem] rounded-full bg-black/10 overflow-hidden"><div class="h-full bg-eppl-leaf" style="width:${pct}%"></div></div>
-              <span class="text-gray-500 whitespace-nowrap">${readBy.length}/${STAFF_ROSTER.length}</span>
+              <span class="text-gray-500 whitespace-nowrap">${audCount}/${audTotal}</span>
               <button type="button" data-toggle-mustread="${post.id}" class="px-2 py-1 rounded-lg text-[11px] font-bold text-gray-500 hover:bg-gray-100">Undo</button>
               ${rosterBtn}
             </div>
           ` : `
             <div class="mt-2.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold text-amber-900">📌 Must-read · ${readBy.length}/${STAFF_ROSTER.length} staff</span>
+                <span class="text-[11px] font-bold text-amber-900">📌 Must-read${audNames ? ' · ' + escapeHtml(audNames) : ''} · ${audCount}/${audTotal}${audNames ? '' : ' staff'}</span>
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-toggle-mustread="${post.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-eppl-leaf hover:bg-eppl-leafDark text-white">Mark as Read</button>
                   ${rosterBtn}
@@ -3972,21 +4035,25 @@ service cloud.firestore {
       if (!post) return null;
       const readSet = canonSet(post.readBy);
       const byName = (a, b) => a.name.localeCompare(b.name);
+      const aud = audienceSet(post);
+      const pool = aud ? STAFF_ROSTER.filter(x => aud.has(x.id)) : STAFF_ROSTER;
       const rosterIds = new Set(STAFF_ROSTER.map(x => x.id));
-      const extras = [...readSet].filter(id => !rosterIds.has(id)).map(id => ({ id, name: personName(id), title: 'Not on the staff list' }));
+      const extras = aud ? [] : [...readSet].filter(id => !rosterIds.has(id)).map(id => ({ id, name: personName(id), title: 'Not on the staff list' }));
       return {
         post,
-        read: [...STAFF_ROSTER.filter(x => readSet.has(x.id)).sort(byName), ...extras],
-        pending: STAFF_ROSTER.filter(x => !readSet.has(x.id)).sort(byName)
+        total: pool.length,
+        label: postAudience(post)?.names?.join(', ') || '',
+        read: [...pool.filter(x => readSet.has(x.id)).sort(byName), ...extras],
+        pending: pool.filter(x => !readSet.has(x.id)).sort(byName)
       };
     }
     function renderMustReadRoster() {
       const d = mrSplit();
       if (!d) return;
-      const total = STAFF_ROSTER.length || 1;
+      const total = d.total || 1;
       const pct = Math.round((d.read.length / total) * 100);
       document.getElementById('mustread-modal-title').textContent = d.post.title || 'Update';
-      document.getElementById('mustread-progress-text').textContent = `${d.read.length} of ${STAFF_ROSTER.length} have read this`;
+      document.getElementById('mustread-progress-text').textContent = `${d.read.length} of ${d.total} have read this${d.label ? ' · ' + d.label : ''}`;
       document.getElementById('mustread-progress-pct').textContent = `${pct}%`;
       document.getElementById('mustread-progress-bar').style.width = `${pct}%`;
       const tabs = { pending: `⏳ Pending (${d.pending.length})`, read: `✅ Read (${d.read.length})` };
@@ -4282,27 +4349,33 @@ service cloud.firestore {
       state.posts.forEach(p => {
         const plain = ((p.contentHtml || '') + ' ' + (p.category === 'Peer Kudos' ? kudosParts(p).title : '')).replace(/<[^>]+>/g, ' ');
         const postAll = hasAtAll(plain) && isEmailAdmin(p.authorEmail);
-        if ((plain.toLowerCase().includes(myNameLower) || postAll) && p.authorEmail?.toLowerCase() !== state.user.email) {
+        const postGrp = myGroupTagged(plain);
+        if ((plain.toLowerCase().includes(myNameLower) || postAll || postGrp) && p.authorEmail?.toLowerCase() !== state.user.email) {
           items.push({
             id: `post_${p.id}`,
             label: postAll && !plain.toLowerCase().includes(myNameLower)
               ? `📣 ${p.authorName} tagged everyone in "${p.title}"`
-              : `${p.authorName} mentioned you in "${p.title}"`,
+              : (postGrp && !plain.toLowerCase().includes(myNameLower))
+                ? `👥 ${p.authorName} tagged ${postGrp.name} in "${p.title}"`
+                : `${p.authorName} mentioned you in "${p.title}"`,
             postId: p.id,
             ts: p.createdAt || 0
           });
         }
-        if (p.mustRead && p.authorEmail?.toLowerCase() !== state.user.email && !canonSet(p.readBy).has(state.user.id)) {
+        if (p.mustRead && inAudience(p, state.user.id) && p.authorEmail?.toLowerCase() !== state.user.email && !canonSet(p.readBy).has(state.user.id)) {
           items.push({ id: `mr_${p.id}`, label: `📌 Must read: "${p.title}"`, postId: p.id, ts: p.createdAt || 0 });
         }
         (p.comments || []).forEach(c => {
           const cAll = hasAtAll(c.text) && isEmailAdmin(c.authorEmail);
-          if (((c.text || '').toLowerCase().includes(myNameLower) || cAll) && c.authorId !== state.user.id) {
+          const cGrp = myGroupTagged(c.text);
+          if (((c.text || '').toLowerCase().includes(myNameLower) || cAll || cGrp) && c.authorId !== state.user.id) {
             items.push({
               id: `c_${c.id}`,
               label: (cAll && !(c.text || '').toLowerCase().includes(myNameLower))
                 ? `📣 ${c.authorName} tagged everyone on "${p.title}"`
-                : `${c.authorName} tagged you on "${p.title}"`,
+                : (cGrp && !(c.text || '').toLowerCase().includes(myNameLower))
+                  ? `👥 ${c.authorName} tagged ${cGrp.name} on "${p.title}"`
+                  : `${c.authorName} tagged you on "${p.title}"`,
               postId: p.id,
               ts: c.createdAt || 0
             });
@@ -4410,6 +4483,20 @@ service cloud.firestore {
       return Boolean(post.authorEmail && post.authorEmail.toLowerCase() === state.user.email);
     }
 
+    function renderAudienceChips(post) {
+      const groups = getGroups();
+      const picked = new Set(post?.audience?.groupIds || []);
+      document.getElementById('post-audience-chips').innerHTML = groups.length ? groups.map(g => `
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-gray-200 bg-white cursor-pointer has-[:checked]:bg-eppl-leafLight has-[:checked]:border-eppl-leaf">
+          <input type="checkbox" data-audience-group="${escapeHtml(g.id)}" ${picked.has(g.id) ? 'checked' : ''} class="rounded text-eppl-leaf">
+          <span>${escapeHtml(g.name)} <span class="text-gray-400">(${g.members.length})</span></span>
+        </label>`).join('') : '<span class="text-[11px] text-gray-400">No groups yet. Add some in Admin → Manage Groups.</span>';
+      document.getElementById('post-audience-wrap').classList.toggle('hidden', !document.getElementById('post-mustread-checkbox').checked);
+    }
+    document.getElementById('post-mustread-checkbox').addEventListener('change', () => {
+      document.getElementById('post-audience-wrap').classList.toggle('hidden', !document.getElementById('post-mustread-checkbox').checked);
+    });
+
     function openPostEditorModal(editPostId = null, startWithPoll = false) {
       const post = editPostId ? state.posts.find(p => p.id === editPostId) : null;
       if (post ? !canManagePost(post) : !state.user) return;
@@ -4426,6 +4513,7 @@ service cloud.firestore {
       document.getElementById('post-pin-checkbox').checked = Boolean(post?.pinned);
       document.getElementById('post-mustread-checkbox').checked = Boolean(post?.mustRead);
       document.getElementById('post-admin-options').classList.toggle('hidden', !state.user?.isAdmin);
+      renderAudienceChips(post);
 
       // Photo state
       state.draftPhotoDataUrl = post?.imageUrl || '';
@@ -5007,6 +5095,81 @@ service cloud.firestore {
       });
       document.getElementById('menu-open-bday-roster').addEventListener('click', openStaffManager);
 
+      // ---- Staff groups editor ----
+      let groupsDraft = null;
+      function renderGroupsEditor() {
+        document.getElementById('groups-editor-count').textContent = `${groupsDraft.length} group${groupsDraft.length === 1 ? '' : 's'}`;
+        const people = [...STAFF_ROSTER].sort((a, b) => a.name.localeCompare(b.name));
+        document.getElementById('groups-editor-list').innerHTML = groupsDraft.map((g, i) => `
+          <div class="rounded-2xl border border-gray-200 bg-white p-3">
+            <div class="flex items-center gap-2">
+              <input data-group-name="${i}" type="text" value="${escapeHtml(g.name)}" placeholder="Group name (e.g. Youth Services)" maxlength="40" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-300 text-sm font-semibold">
+              <button type="button" data-group-del="${i}" class="px-2.5 py-1.5 rounded-lg border border-red-200 text-xs font-bold text-red-600 hover:bg-red-50">Delete</button>
+            </div>
+            <p class="text-[11px] text-gray-500 mt-2 mb-1.5">${g.members.length} in this group · tap names to add or remove</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${people.map(x => `<button type="button" data-group-toggle="${i}:${escapeHtml(x.id)}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${g.members.includes(x.id) ? 'bg-eppl-leaf text-white border-eppl-leaf' : 'bg-white text-gray-600 border-gray-200 hover:bg-eppl-bg'}">${escapeHtml(x.name)}</button>`).join('')}
+            </div>
+          </div>`).join('') || '<p class="text-xs text-gray-400 text-center py-8">No groups yet. Press “Add Group” to make one, like Youth Services.</p>';
+      }
+      function openGroupsEditor() {
+        if (!state.user?.isAdmin) return;
+        document.getElementById('admin-dropdown').classList.add('hidden');
+        groupsDraft = getGroups().map(g => ({ id: g.id, name: g.name, members: [...canonSet(g.members)] }));
+        renderGroupsEditor();
+        document.getElementById('modal-groups-editor').classList.remove('hidden');
+      }
+      document.getElementById('menu-open-groups').addEventListener('click', openGroupsEditor);
+      document.getElementById('groups-editor-list').addEventListener('input', (e) => {
+        const f = e.target.closest('[data-group-name]');
+        if (f && groupsDraft) groupsDraft[Number(f.dataset.groupName)].name = f.value;
+      });
+      document.getElementById('groups-editor-list').addEventListener('click', (e) => {
+        if (!groupsDraft) return;
+        const t = e.target.closest('[data-group-toggle]');
+        const d = e.target.closest('[data-group-del]');
+        if (t) {
+          const [i, id] = t.dataset.groupToggle.split(':');
+          const m = groupsDraft[Number(i)].members;
+          const at = m.indexOf(id);
+          if (at >= 0) m.splice(at, 1); else m.push(id);
+          const keep = document.getElementById('groups-editor-list').scrollTop;
+          renderGroupsEditor();
+          document.getElementById('groups-editor-list').scrollTop = keep;
+        } else if (d) {
+          groupsDraft.splice(Number(d.dataset.groupDel), 1);
+          renderGroupsEditor();
+        }
+      });
+      document.getElementById('btn-group-add').addEventListener('click', () => {
+        if (!groupsDraft) return;
+        groupsDraft.push({ id: 'g_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: '', members: [] });
+        renderGroupsEditor();
+        const inputs = document.querySelectorAll('[data-group-name]');
+        inputs[inputs.length - 1]?.focus();
+      });
+      document.getElementById('btn-groups-save').addEventListener('click', async () => {
+        if (!state.user?.isAdmin || !groupsDraft) return;
+        const rows = groupsDraft.map(g => ({ ...g, name: g.name.trim().replace(/\s+/g, ' ') }));
+        const seen = new Set();
+        for (const g of rows) {
+          const k = g.name.toLowerCase();
+          if (!g.name) { showToast('Every group needs a name.', 'error'); return; }
+          if (k === 'all' || STAFF_ROSTER.some(x => x.name.toLowerCase() === k)) { showToast(`“${g.name}” can't be a group name. Pick something different.`, 'error'); return; }
+          if (seen.has(k)) { showToast(`There are two groups called “${g.name}”.`, 'error'); return; }
+          if (!g.members.length) { showToast(`“${g.name}” has nobody in it yet.`, 'error'); return; }
+          seen.add(k);
+        }
+        try {
+          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'groups'), { items: rows.map(g => ({ id: g.id, name: g.name, members: g.members })) });
+          document.getElementById('modal-groups-editor').classList.add('hidden');
+          showToast('Groups saved!');
+        } catch (err) {
+          console.error(err);
+          showToast('Could not save groups. Try again.', 'error');
+        }
+      });
+
       document.getElementById('btn-staff-save').addEventListener('click', async () => {
         if (!state.user?.isAdmin || !staffDraft) return;
         const seenEmail = new Set();
@@ -5181,6 +5344,13 @@ service cloud.firestore {
           imageUrl: state.draftPhotoDataUrl || '',
           pinned: state.user?.isAdmin ? document.getElementById('post-pin-checkbox').checked : Boolean(existing?.pinned),
           mustRead: state.user?.isAdmin ? document.getElementById('post-mustread-checkbox').checked : Boolean(existing?.mustRead),
+          audience: (() => {
+            if (!state.user?.isAdmin) return existing?.audience || null;
+            if (!document.getElementById('post-mustread-checkbox').checked) return null;
+            const chosen = getGroups().filter(g => document.querySelector(`[data-audience-group="${g.id}"]`)?.checked);
+            if (!chosen.length) return null;
+            return { groupIds: chosen.map(g => g.id), names: chosen.map(g => g.name), ids: [...new Set(chosen.flatMap(g => [...canonSet(g.members)]))] };
+          })(),
           poll: pollObj,
           pollVotes: pollObj ? (existing?.pollVotes || {}) : {},
           authorName: existing?.authorName || state.user.name,
@@ -5917,6 +6087,9 @@ service cloud.firestore {
           .filter(p => p.name.toLowerCase().startsWith(query) || p.name.toLowerCase().split(/[\s-]+/).some(w => w.startsWith(query)))
           .sort((a, b) => a.name.localeCompare(b.name))
           .slice(0, 6);
+        const wordStart = (n) => n.toLowerCase().split(/[\s-]+/).some(w => w.startsWith(query));
+        getGroups().filter(g => wordStart(g.name) || g.name.toLowerCase().startsWith(query)).slice(0, 3).reverse()
+          .forEach(g => matches.unshift({ name: g.name, title: `👥 Group · ${g.members.length} ${g.members.length === 1 ? 'person' : 'people'}` }));
         if (state.user?.isAdmin && 'all'.startsWith(query) && query.length) {
           matches.unshift({ name: 'all', title: '📣 Notify EVERYONE (admins only)' });
         }
