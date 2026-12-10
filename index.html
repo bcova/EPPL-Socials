@@ -2121,13 +2121,20 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-09.6';
-    async function checkForUpdate() {
+    const APP_VERSION = '2026-12-10.1';
+    let lastUpdateCheck = 0;
+    async function checkForUpdate(force = true) {
+      const now = Date.now();
+      if (!force && now - lastUpdateCheck < 20000) return; // activity-triggered checks: at most every 20s
+      lastUpdateCheck = now;
       try {
         const r = await fetch('version.json?ts=' + Date.now(), { cache: 'no-store' });
         if (!r.ok) return;
         const v = (await r.json()).version;
         if (v && v !== APP_VERSION) {
+          let snoozed = null;
+          try { snoozed = JSON.parse(localStorage.getItem('eppl-update-snooze') || 'null'); } catch (e) {}
+          if (snoozed && snoozed.v === v && Date.now() < snoozed.until) return; // dismissed with the X: stay quiet for a while
           const bar = document.getElementById('update-bar');
           bar.dataset.version = v;
           bar.classList.remove('hidden');
@@ -2139,10 +2146,20 @@ service cloud.firestore {
         const v = document.getElementById('update-bar').dataset.version || Date.now();
         location.href = location.pathname + '?v=' + encodeURIComponent(v);
       });
-      document.getElementById('btn-update-later').addEventListener('click', () => document.getElementById('update-bar').classList.add('hidden'));
-      setTimeout(checkForUpdate, 4000);
-      setInterval(checkForUpdate, 60 * 1000);
+      document.getElementById('btn-update-later').addEventListener('click', () => {
+        const bar = document.getElementById('update-bar');
+        bar.classList.add('hidden');
+        try { localStorage.setItem('eppl-update-snooze', JSON.stringify({ v: bar.dataset.version || '', until: Date.now() + 30 * 60 * 1000 })); } catch (e) {}
+      });
+      setTimeout(() => checkForUpdate(), 4000);
+      setInterval(() => checkForUpdate(), 60 * 1000);
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
+      // also check whenever you touch the page or come back online (timers can sleep on phones / installed apps)
+      window.addEventListener('focus', () => checkForUpdate(false));
+      window.addEventListener('online', () => checkForUpdate());
+      window.addEventListener('pageshow', () => checkForUpdate(false));
+      ['click', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => checkForUpdate(false), { passive: true }));
+      window.addEventListener('scroll', () => checkForUpdate(false), { passive: true });
     }
 
     const PREVIEW_EMAIL = 'bcovarrubias@elmwoodparklibrary.org';
