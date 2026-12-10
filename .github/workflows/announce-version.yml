@@ -1,0 +1,28 @@
+name: Announce new app version
+
+# After a merge to main, tell every open copy of the app that a new version is live.
+on:
+  push:
+    branches: [main]
+    paths: [version.json]
+
+concurrency:
+  group: announce-version
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save firebase-admin@12
+      - run: node scripts/announce-version.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
