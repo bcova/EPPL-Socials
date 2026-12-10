@@ -2121,7 +2121,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-10.1';
+    const APP_VERSION = '2026-12-10.2';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -2824,7 +2824,8 @@ service cloud.firestore {
       }
 
       const myId = state.user?.id || '';
-      const unread = state.posts.filter(p => p.mustRead && !canonSet(p.readBy).has(myId));
+      const myEmail = (state.user?.email || '').toLowerCase();
+      const unread = state.posts.filter(p => p.mustRead && (p.authorEmail || '').toLowerCase() !== myEmail && !canonSet(p.readBy).has(myId));
       if (myId && unread.length) {
         mrCard.classList.remove('hidden');
         document.getElementById('mustread-count-pill').textContent = unread.length;
