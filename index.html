@@ -292,6 +292,39 @@
       font-size: 0.92em;
       border: 1px solid rgba(0, 104, 119, 0.2);
     }
+    /* Meetings */
+    .mtg-lbl { display: block; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #6B7280; margin-bottom: 6px; }
+    .mtg-field { width: 100%; padding: 0.55rem 0.75rem; border: 1px solid #D1D5DB; border-radius: 0.65rem; font-size: 0.875rem; background: #fff; }
+    .mtg-field:focus { outline: none; box-shadow: 0 0 0 2px #00962466; border-color: #009624; }
+    .mtg-chip { padding: 0.4rem 0.8rem; border-radius: 9999px; border: 1px solid #D1D5DB; font-size: 0.75rem; font-weight: 600; background: #fff; color: #374151; transition: all .12s; }
+    .mtg-chip:hover { background: #F4F7F4; }
+    .mtg-chip.is-on { background: #009624; border-color: #009624; color: #fff; }
+    .mtg-slotp { padding: 0.25rem 0.6rem; border-radius: 0.5rem; background: #E8F6EC; color: #086E0B; font-size: 0.75rem; font-weight: 700; }
+    .mtg-gridwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.mtg-grid { border-collapse: separate; border-spacing: 0; width: 100%; min-width: max-content; }
+    .mtg-grid th, .mtg-grid td { padding: 0; text-align: center; }
+    .mtg-grid th.day { background: #1E381B; color: #fff; font-size: 12px; font-weight: 700; padding: 9px 8px; border-left: 3px solid #fff; white-space: nowrap; }
+    .mtg-grid th.day:nth-child(2) { border-left: 0; }
+    .mtg-grid th.t { font-size: 12px; font-weight: 700; color: #374151; padding: 8px 6px; background: #F9FAFB; border-bottom: 1px solid #DCE5DC; min-width: 64px; white-space: nowrap; }
+    .mtg-grid th.t small { display: block; font-weight: 500; color: #9CA3AF; font-size: 10px; }
+    .mtg-grid th.corner { background: #F9FAFB; border-bottom: 1px solid #DCE5DC; text-align: left; padding: 9px 14px; font-size: 11px; color: #6B7280; font-weight: 700; min-width: 170px; position: sticky; left: 0; z-index: 2; }
+    .mtg-grid td.name { text-align: left; padding: 8px 14px; font-weight: 600; font-size: 13px; white-space: nowrap; background: #fff; border-bottom: 1px solid #EEF2EE; position: sticky; left: 0; z-index: 1; }
+    .mtg-grid td.cell { height: 42px; border-bottom: 1px solid #fff; border-left: 1px solid #fff; font-size: 16px; font-weight: 800; }
+    .mtg-grid td.cell.y { background: #CFEBC9; color: #2F8F2F; } .mtg-grid td.cell.m { background: #FEF0B8; color: #D97706; }
+    .mtg-grid td.cell.n { background: #FBE9E9; color: #DC2626; } .mtg-grid td.cell.e { background: #F3F4F6; color: #9CA3AF; }
+    .mtg-grid td.cell.mine { cursor: pointer; outline: 2px dashed rgba(0,104,119,.4); outline-offset: -3px; }
+    .mtg-grid td.cell.mine:hover { filter: brightness(.96); }
+    .mtg-grid tr.sum td { background: #fff; font-weight: 800; font-size: 12px; color: #1F2937; padding: 9px 0; border-bottom: 1px solid #DCE5DC; }
+    .mtg-grid tr.sum td.name { padding: 9px 14px; font-size: 11px; color: #6B7280; letter-spacing: .04em; }
+    .mtg-grid tr.sum td.best { background: #FFF3C4; color: #92400E; }
+    .mtg-grid td.best-col { box-shadow: inset 3px 0 0 #F5C518, inset -3px 0 0 #F5C518; }
+    .mtg-grid tr.final td { background: #FFE9A8; padding: 8px 0; }
+    .mtg-grid tr.final td.name { background: #FFE9A8; font-weight: 800; padding: 8px 14px; }
+    .mtg-star { font-size: 20px; line-height: 1; color: #fff; -webkit-text-stroke: 1px #E0B100; cursor: default; }
+    .mtg-star.is-pickable { cursor: pointer; } .mtg-star.is-on { color: #F5B301; -webkit-text-stroke: 0; }
+    .mtg-tri { display: flex; gap: 4px; }
+    .mtg-tri button { width: 40px; height: 36px; border-radius: 9px; font-size: 15px; font-weight: 800; border: 1px solid #E5E7EB; color: #9CA3AF; background: #fff; }
+    .mtg-tri button.y { background: #CFEBC9; color: #2F8F2F; border-color: #9ED79A; } .mtg-tri button.m { background: #FEF0B8; color: #D97706; border-color: #F5D77A; } .mtg-tri button.n { background: #FBE9E9; color: #DC2626; border-color: #F1B4B4; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-eppl-leaf/20 selection:text-eppl-dark overflow-x-hidden">
@@ -303,9 +336,13 @@
   <!-- Toast Container -->
   <!-- PHONE BOTTOM TAB BAR -->
   <nav id="bottom-bar" class="hidden fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 backdrop-blur border-t border-eppl-border" style="padding-bottom: env(safe-area-inset-bottom)">
-    <div class="max-w-md mx-auto grid grid-cols-3 items-end px-4">
+    <div class="max-w-md mx-auto grid grid-cols-4 items-end px-2">
       <button type="button" data-nav-tab="feed" class="bottom-tab-btn is-active flex flex-col items-center gap-0.5 py-2 text-[11px] font-bold">
         <span class="text-xl leading-none">📰</span><span>Updates</span><span class="bt-dot w-1 h-1 rounded-full bg-eppl-leaf opacity-0"></span>
+      </button>
+      <button type="button" data-nav-tab="meetings" class="bottom-tab-btn relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-bold">
+        <span class="text-xl leading-none">📅</span><span>Meetings</span><span class="bt-dot w-1 h-1 rounded-full bg-eppl-leaf opacity-0"></span>
+        <span class="mtg-badge hidden absolute top-1 right-3 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[10px] font-extrabold leading-4 text-center">0</span>
       </button>
       <div class="flex justify-center">
         <button id="btn-bottom-create" type="button" class="-mt-5 w-14 h-14 rounded-full bg-eppl-leaf hover:bg-eppl-leafDark text-white text-3xl leading-none shadow-lg shadow-eppl-leaf/40 border-4 border-white flex items-center justify-center" aria-label="Create">＋</button>
@@ -321,6 +358,7 @@
       <button type="button" data-create="post" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-eppl-leafLight text-eppl-dark font-bold text-sm"><span class="text-xl">📝</span>New Post</button>
       <button type="button" data-create="poll" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-eppl-tealLight text-eppl-dark font-bold text-sm"><span class="text-xl">📊</span>New Poll</button>
       <button type="button" data-create="kudos" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-amber-50 text-eppl-dark font-bold text-sm"><span class="text-xl">🌟</span>Give Peer Kudos</button>
+      <button type="button" data-create="meeting" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-blue-50 text-eppl-dark font-bold text-sm"><span class="text-xl">📅</span>New Meeting</button>
       <button type="button" data-create="cancel" class="w-full px-4 py-3 rounded-2xl border border-gray-200 text-gray-500 font-bold text-sm">Cancel</button>
     </div>
   </div>
@@ -412,6 +450,9 @@
           </button>
           <button type="button" data-nav-tab="resources" class="nav-tab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition text-gray-600 hover:text-eppl-dark">
             Resources & Directory
+          </button>
+          <button type="button" data-nav-tab="meetings" class="nav-tab-btn px-4 py-1.5 rounded-lg text-xs font-bold transition text-gray-600 hover:text-eppl-dark">
+            Meetings <span class="mtg-badge hidden ml-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold align-middle">0</span>
           </button>
         </nav>
 
@@ -761,6 +802,20 @@
 
       </div>
     </section>
+
+    <!-- MEETINGS TAB: find-a-time polls -->
+    <section id="view-meetings" class="hidden flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5">
+      <div class="flex items-end justify-between gap-3 mb-4">
+        <div>
+          <h1 class="font-serif text-2xl sm:text-3xl text-white">Meetings</h1>
+          <p class="text-sm text-white/80 mt-1">Find a time that works for everyone, without the email chain.</p>
+        </div>
+        <button id="btn-new-meeting" type="button" class="shrink-0 px-4 py-2.5 rounded-xl bg-white text-eppl-leafDark text-sm font-bold shadow-sm hover:bg-eppl-leafLight transition">＋ New Meeting</button>
+      </div>
+      <div id="meetings-mount" class="space-y-4"></div>
+    </section>
+
+
   </div>
 
   <!-- =========================================================
@@ -1086,6 +1141,76 @@
     </div>
   </div>
 
+  <!-- NEW MEETING -->
+  <div id="modal-meeting-create" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="hub-card w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-serif text-xl text-eppl-dark">New Meeting</h3>
+          <p class="text-xs text-gray-500">Say when you're free and how long it needs to be. We'll cut it into time slots for people to answer.</p>
+        </div>
+        <button type="button" data-close-modal="modal-meeting-create" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="flex-1 overflow-y-auto">
+        <div class="grid md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-0">
+          <div class="p-5 space-y-5">
+            <div>
+              <label class="mtg-lbl">What's it about?</label>
+              <input id="mtg-title" type="text" maxlength="90" placeholder="e.g. Summer Reading Planning" class="mtg-field font-semibold text-base">
+              <input id="mtg-place" type="text" maxlength="80" placeholder="Where (optional), e.g. Program Room B" class="mtg-field mt-2">
+              <textarea id="mtg-notes" rows="3" maxlength="600" placeholder="Notes (optional): what to bring, the agenda, anything people should know" class="mtg-field mt-2 resize-y"></textarea>
+            </div>
+            <div>
+              <label class="mtg-lbl">How long is the meeting?</label>
+              <select id="mtg-duration" class="mtg-field max-w-[200px]"></select>
+            </div>
+            <div>
+              <label class="mtg-lbl">When are you free?</label>
+              <div id="mtg-windows" class="space-y-2"></div>
+              <button type="button" id="btn-mtg-add-window" class="mt-2 px-3.5 py-2 rounded-xl bg-eppl-tealLight text-eppl-teal text-xs font-bold hover:bg-eppl-teal/15">＋ Add another day</button>
+            </div>
+            <div>
+              <label class="mtg-lbl">Who should answer?</label>
+              <div id="mtg-invite-chips" class="flex flex-wrap gap-1.5"></div>
+              <div id="mtg-people-picker" class="hidden mt-2 p-2.5 rounded-xl border border-gray-200 bg-eppl-bg/60 flex flex-wrap gap-1.5"></div>
+              <p id="mtg-invite-summary" class="text-[11px] text-gray-500 mt-2"></p>
+            </div>
+            <div>
+              <label class="mtg-lbl">Answer by (optional)</label>
+              <div class="flex flex-wrap gap-2"><select id="mtg-deadline-date" class="mtg-field max-w-[210px]"></select><select id="mtg-deadline-time" class="mtg-field max-w-[150px]"></select></div>
+            </div>
+          </div>
+          <div class="p-5 md:border-l border-gray-100 bg-eppl-bg/40">
+            <div class="md:sticky md:top-0">
+              <h4 class="font-serif text-lg text-eppl-dark">Preview</h4>
+              <p id="mtg-preview-count" class="text-xs text-gray-500 mb-3"></p>
+              <div id="mtg-preview" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3 border-t border-gray-100 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-gray-500">Invited people get a notification right away.</span>
+        <div class="flex gap-2">
+          <button type="button" data-close-modal="modal-meeting-create" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+          <button type="button" id="btn-mtg-send" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Send invites</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEETING DETAIL (answer grid / results) -->
+  <div id="modal-meeting-view" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-start sm:items-center justify-center p-2 sm:p-4">
+    <div class="hub-card w-full max-w-6xl max-h-[96vh] flex flex-col overflow-hidden">
+      <div class="px-4 sm:px-5 py-2.5 border-b border-gray-100 flex items-center justify-between gap-3">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">📅 Meeting</span>
+        <button type="button" id="btn-mtg-view-close" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="meeting-view-body" class="flex-1 overflow-y-auto"></div>
+    </div>
+  </div>
+
+
   <div id="modal-groups-editor" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="hub-card w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
@@ -1351,6 +1476,16 @@ service cloud.firestore {
     match /artifacts/{appId}/public/data/profiles/{profileId} {
       allow read: if isSignedIn();
       allow write: if isSignedIn();
+    }
+    match /artifacts/{appId}/public/data/meetings/{meetingId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() &&
+        request.resource.data.authorEmail.lower() == request.auth.token.email.lower();
+      allow update: if isAdmin() || isAuthor() || (
+        isSignedIn() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['responses'])
+      );
+      allow delete: if isAdmin() || isAuthor();
     }
   }
 }</pre>
@@ -1752,6 +1887,7 @@ service cloud.firestore {
       notifAllIds: [],
       draftPhotoDataUrl: '',
       draftPollActive: false,
+      meetings: [],
       unsubscribers: [],
       seededCheckDone: false
     };
@@ -2101,7 +2237,22 @@ service cloud.firestore {
         }
       );
 
-      state.unsubscribers.push(unsubPostsRecent, unsubPostsPinned, unsubPostsMustRead, unsubSidebar, unsubProfiles);
+      const unsubMeetings = onSnapshot(
+        query(collection(db, 'artifacts', APP_ID, 'public', 'data', 'meetings'), orderBy('createdAt', 'desc'), limit(80)),
+        (snap) => {
+          state.meetings = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+          renderMeetings();
+          renderNotifications();
+          if (mtgView.waitFor && state.meetings.some(m => m.id === mtgView.waitFor)) openMeetingView(mtgView.waitFor);
+          else if (mtgView.id) {
+            // keep the open window fresh without wiping answers the person is still tapping
+            if (!state.meetings.some(m => m.id === mtgView.id)) closeMeetingView(); else renderMeetingView();
+          }
+        },
+        (err) => { console.error('Meetings listener error:', err); }
+      );
+
+      state.unsubscribers.push(unsubPostsRecent, unsubPostsPinned, unsubPostsMustRead, unsubSidebar, unsubProfiles, unsubMeetings);
       seedInitialDataIfEmpty();
     }
 
@@ -2166,7 +2317,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-10.5';
+    const APP_VERSION = '2026-12-11.1';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -4462,6 +4613,25 @@ service cloud.firestore {
         }
       });
 
+      const meNow = mtgMe();
+      state.meetings.forEach(m => {
+        const mine = mtgIsAuthor(m);
+        if (!mine && mtgInvitees(m).has(meNow)) {
+          if (m.status === 'final') {
+            const fs = mtgSlots(m).find(s => s.id === m.finalSlotId);
+            if (fs) items.push({ id: `mtg_fin_${m.id}`, label: `✅ "${m.title}" is set for ${mtgFmtFull(fs)}`, meetingId: m.id, ts: m.finalAt || m.createdAt || 0 });
+          } else if (m.status === 'open') {
+            items.push({ id: `mtg_inv_${m.id}`, label: `📅 ${m.authorName} needs your availability for "${m.title}"`, meetingId: m.id, ts: m.createdAt || 0 });
+          }
+        }
+        if (mine && m.status === 'open') {
+          Object.keys(m.responses || {}).forEach(uid => {
+            if (canonId(uid) === meNow) return;
+            items.push({ id: `mtg_resp_${m.id}_${canonId(uid)}`, label: `📅 ${personName(canonId(uid))} answered "${m.title}"`, meetingId: m.id, ts: m.createdAt || 0 });
+          });
+        }
+      });
+
       items.sort((a, b) => b.ts - a.ts);
       const live = items.filter(i => !state.dismissedNotifIds.has(i.id));
       state.notifAllIds = live.map(i => i.id);
@@ -4479,7 +4649,7 @@ service cloud.firestore {
       const listEl = document.getElementById('notif-list');
       const row = (item) => `
         <div class="flex items-stretch gap-1">
-          <button type="button" data-notif-id="${item.id}" data-notif-post="${item.postId || ''}" data-notif-bday="${item.isBday ? '1' : ''}" class="flex-1 min-w-0 text-left p-2.5 rounded-xl text-xs transition flex items-start justify-between gap-2 ${state.readNotifIds.has(item.id) ? 'bg-white hover:bg-gray-50 text-gray-600' : 'bg-eppl-leafLight/60 text-eppl-dark font-semibold'}">
+          <button type="button" data-notif-id="${item.id}" data-notif-post="${item.postId || ''}" data-notif-bday="${item.isBday ? '1' : ''}" data-notif-meeting="${item.meetingId || ''}" class="flex-1 min-w-0 text-left p-2.5 rounded-xl text-xs transition flex items-start justify-between gap-2 ${state.readNotifIds.has(item.id) ? 'bg-white hover:bg-gray-50 text-gray-600' : 'bg-eppl-leafLight/60 text-eppl-dark font-semibold'}">
             <span>${escapeHtml(item.label)}</span>
             <span class="text-[10px] text-gray-400 shrink-0">${formatRelativeTime(item.ts)}</span>
           </button>
@@ -4513,6 +4683,7 @@ service cloud.firestore {
           state.readNotifIds.add(btn.dataset.notifId);
           saveReadNotifs();
           document.getElementById('notif-dropdown').classList.add('hidden');
+          if (btn.dataset.notifMeeting) { switchTab('meetings'); openMeetingView(btn.dataset.notifMeeting); renderNotifications(); return; }
           switchTab('feed');
           const postId = btn.dataset.notifPost;
           if (postId) {
@@ -4661,10 +4832,446 @@ service cloud.firestore {
       showToast('Downloaded manifest.json, icon-192.png & icon-512.png! Upload them next to index.html on GitHub.');
     }
 
+    // =========================================================
+    // MEETINGS: find-a-time polls (organizer offers time slots, invitees mark yes / if needed / no)
+    // =========================================================
+    const mtgDocRef = (id) => doc(db, 'artifacts', APP_ID, 'public', 'data', 'meetings', id);
+    const MTG_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const MTG_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const mtgFmtDay = (ts) => { const d = new Date(ts); return `${MTG_DAYS[d.getDay()]}, ${MTG_MONTHS[d.getMonth()]} ${d.getDate()}`; };
+    const mtgFmtDayShort = (ts) => { const d = new Date(ts); return `${MTG_DAYS[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`; };
+    const mtgFmtTime = (ts) => new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const mtgFmtRange = (s) => `${mtgFmtTime(s.start)} – ${mtgFmtTime(s.end)}`;
+    const mtgFmtFull = (s) => `${mtgFmtDay(s.start)} · ${mtgFmtRange(s)}`;
+    const mtgMinLabel = (m) => { const h = Math.floor(m / 60), mm = m % 60; return `${h % 12 || 12}:${String(mm).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; };
+    const mtgMe = () => canonId(state.user?.id || '');
+    const mtgIsAuthor = (m) => (m.authorEmail || '').toLowerCase() === (state.user?.email || '').toLowerCase();
+    const mtgInvitees = (m) => canonSet(m.invitees || []);
+    const mtgIsClosed = (m) => m.status !== 'open' || Boolean(m.deadline && Date.now() > m.deadline);
+    const mtgSlots = (m) => (Array.isArray(m.slots) ? m.slots : []).slice().sort((a, b) => a.start - b.start);
+    function mtgResponses(m) {
+      const out = new Map();
+      Object.entries(m.responses || {}).forEach(([k, v]) => { if (v && typeof v === 'object') out.set(canonId(k), v); });
+      return out;
+    }
+    // per slot: how many said yes / if-needed, plus which slot is best (most available, then most "yes", then earliest)
+    function mtgStats(m, resp = mtgResponses(m)) {
+      const slots = mtgSlots(m);
+      const yes = slots.map(s => [...resp.values()].filter(a => a[s.id] === 'y').length);
+      const maybe = slots.map(s => [...resp.values()].filter(a => a[s.id] === 'm').length);
+      const score = slots.map((_, i) => yes[i] + maybe[i]);
+      let best = -1;
+      if (resp.size) slots.forEach((_, i) => { if (best < 0 || score[i] > score[best] || (score[i] === score[best] && yes[i] > yes[best])) best = i; });
+      if (best >= 0 && score[best] === 0) best = -1;
+      return { slots, yes, maybe, score, best };
+    }
+    function mtgIsPast(m) {
+      const now = Date.now();
+      if (m.status === 'final') { const f = mtgSlots(m).find(s => s.id === m.finalSlotId); return f ? f.end < now : false; }
+      const slots = mtgSlots(m);
+      return slots.length ? slots[slots.length - 1].end < now : false;
+    }
+
+    // ---- Home: lists of meetings ----
+    function mtgCardHtml(m, kind) {
+      const me = mtgMe();
+      const resp = mtgResponses(m);
+      const invited = mtgInvitees(m);
+      const total = invited.size || 1;
+      const answered = [...invited].filter(id => resp.has(id)).length;
+      const pct = Math.round((answered / total) * 100);
+      const slots = mtgSlots(m);
+      const st = mtgStats(m, resp);
+      const closes = m.deadline ? `Answer by ${mtgFmtDay(m.deadline)}` : '';
+      const final = slots.find(s => s.id === m.finalSlotId);
+      const sub = `${m.authorName || 'Someone'} · ${m.duration} min · ${slots.length} time options`;
+      const open = `data-open-meeting="${escapeHtml(m.id)}"`;
+      if (kind === 'confirmed' && final) {
+        const d = new Date(final.start);
+        return `
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
+            <span class="px-2.5 py-0.5 rounded-full bg-eppl-leafLight text-eppl-leafDark text-[11px] font-bold">✅ Time chosen</span>
+            <h4 class="font-serif text-lg text-eppl-dark mt-2 leading-snug">${escapeHtml(m.title)}</h4>
+            <div class="flex items-center gap-3 mt-2">
+              <div class="w-[52px] rounded-xl overflow-hidden border border-eppl-border text-center bg-white shrink-0"><b class="block bg-eppl-dark text-white text-[10px] tracking-wider py-0.5">${MTG_MONTHS[d.getMonth()].toUpperCase()}</b><span class="block text-xl font-extrabold text-eppl-dark py-0.5">${d.getDate()}</span></div>
+              <div class="min-w-0"><b class="text-sm text-eppl-dark">${escapeHtml(MTG_DAYS[d.getDay()])} ${escapeHtml(mtgFmtRange(final))}</b><p class="text-xs text-gray-500 truncate">${m.place ? escapeHtml(m.place) + ' · ' : ''}${answered} of ${invited.size} answered</p></div>
+            </div>
+            <button type="button" ${open} class="mt-3 w-full py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-eppl-dark hover:bg-gray-50">View details</button>
+          </div>`;
+      }
+      const tone = kind === 'needs' ? 'border-amber-200 bg-amber-50/60' : 'border-eppl-border bg-white';
+      const chip = kind === 'needs' ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Waiting on you</span>'
+        : mtgIsClosed(m) ? '<span class="px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-bold">Closed to new answers</span>'
+        : '<span class="px-2.5 py-0.5 rounded-full bg-eppl-tealLight text-eppl-teal text-[11px] font-bold">Collecting answers</span>';
+      let btn;
+      if (kind === 'needs') btn = `<button type="button" ${open} class="mt-3 w-full py-2.5 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-sm font-bold">Choose my times →</button>`;
+      else if (kind === 'created') btn = `<button type="button" ${open} class="mt-3 w-full py-2.5 rounded-xl bg-eppl-tealLight hover:bg-eppl-teal/15 text-eppl-teal text-sm font-bold">${resp.has(me) ? 'View results' : 'View results &amp; add your answers'}</button>`;
+      else btn = `<button type="button" ${open} class="mt-3 w-full py-2.5 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-eppl-dark text-sm font-bold">View or change my answers</button>`;
+      const bestLine = (kind === 'created' && st.best >= 0)
+        ? `<p class="text-xs text-eppl-dark mt-1"><b>Best so far:</b> ${escapeHtml(mtgFmtDayShort(slots[st.best].start))} at ${escapeHtml(mtgFmtTime(slots[st.best].start))} <span class="text-gray-500">(${st.score[st.best]} available)</span></p>` : '';
+      return `
+        <div class="rounded-2xl border ${tone} p-4">
+          <div class="flex items-center justify-between gap-2">${chip}<span class="text-[11px] text-gray-500">${escapeHtml(closes)}</span></div>
+          <h4 class="font-serif text-lg text-eppl-dark mt-2 leading-snug">${escapeHtml(m.title)}</h4>
+          <p class="text-xs text-gray-500">${escapeHtml(sub)}</p>
+          <div class="mt-3 h-2 rounded-full bg-black/10 overflow-hidden"><div class="h-full ${pct >= 100 ? 'bg-eppl-leaf' : 'bg-amber-500'}" style="width:${pct}%"></div></div>
+          <p class="text-[11px] text-gray-500 mt-1">${answered} of ${invited.size} have answered</p>
+          ${bestLine}
+          ${btn}
+        </div>`;
+    }
+
+    function renderMeetings() {
+      const mount = document.getElementById('meetings-mount');
+      if (!mount || !state.user) return;
+      const me = mtgMe();
+      const rel = state.meetings.filter(m => mtgIsAuthor(m) || mtgInvitees(m).has(me));
+      const past = rel.filter(mtgIsPast);
+      const live = rel.filter(m => !mtgIsPast(m));
+      const hasMine = (m) => mtgResponses(m).has(me);
+      const needs = live.filter(m => !mtgIsAuthor(m) && m.status === 'open' && !mtgIsClosed(m) && !hasMine(m));
+      const confirmed = live.filter(m => m.status === 'final');
+      const created = live.filter(m => mtgIsAuthor(m) && m.status !== 'final');
+      const answered = live.filter(m => !mtgIsAuthor(m) && m.status !== 'final' && !needs.includes(m));
+      const byNewest = (a, b) => (b.createdAt || 0) - (a.createdAt || 0);
+      const section = (title, list, kind, extra = '') => list.length ? `
+        <div class="hub-card p-4 sm:p-5">
+          <h2 class="font-serif text-xl text-eppl-dark mb-3">${title}${extra}</h2>
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${list.sort(byNewest).map(m => mtgCardHtml(m, kind)).join('')}</div>
+        </div>` : '';
+      let html = section('⏳ Needs your answer', needs, 'needs', ` <span class="align-middle px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">${needs.length}</span>`)
+        + section('📋 Meetings you created', created, 'created')
+        + section('📅 Confirmed times', confirmed, 'confirmed')
+        + section('🕓 You answered, waiting for a time', answered, 'answered');
+      if (past.length) {
+        html += `
+        <details class="hub-card p-4 sm:p-5">
+          <summary class="cursor-pointer font-serif text-xl text-eppl-dark">Past meetings <span class="text-sm text-gray-400 font-sans">(${past.length})</span></summary>
+          <ul class="mt-3 divide-y divide-gray-100">${past.sort(byNewest).map(m => `
+            <li><button type="button" data-open-meeting="${escapeHtml(m.id)}" class="w-full text-left py-2.5 flex items-center justify-between gap-3 hover:bg-eppl-bg/60 rounded-lg px-2">
+              <span class="min-w-0"><span class="block text-sm font-semibold text-eppl-dark truncate">${escapeHtml(m.title)}</span><span class="block text-[11px] text-gray-500">${m.status === 'final' ? 'Held ' + escapeHtml(mtgFmtFull(mtgSlots(m).find(s => s.id === m.finalSlotId) || mtgSlots(m)[0] || { start: 0, end: 0 })) : 'No time was chosen'}</span></span>
+              <span class="text-gray-300">›</span></button></li>`).join('')}</ul>
+        </details>`;
+      }
+      if (!html) {
+        html = `<div class="hub-card p-8 text-center"><p class="text-4xl mb-2">📅</p><h2 class="font-serif text-xl text-eppl-dark">No meetings yet</h2><p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">Press “New Meeting”, say when you're free, and pick who should answer. We'll find the time that works for the most people.</p></div>`;
+      }
+      mount.innerHTML = html;
+      document.querySelectorAll('.mtg-badge').forEach(b => { b.textContent = needs.length; b.classList.toggle('hidden', !needs.length); });
+    }
+
+    // ---- Create form ----
+    let mtgForm = null;
+    const MTG_TIME_OPTS = (() => { const a = []; for (let m = 6 * 60; m <= 22 * 60; m += 15) a.push(m); return a; })();
+    const mtgYmd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    function mtgDateOptions(days = 120) {
+      const out = []; const base = new Date(); base.setHours(0, 0, 0, 0);
+      for (let i = 0; i < days; i++) { const d = new Date(base); d.setDate(base.getDate() + i); out.push({ value: mtgYmd(d), label: (i === 0 ? 'Today · ' : i === 1 ? 'Tomorrow · ' : '') + mtgFmtDay(d.getTime()) }); }
+      return out;
+    }
+    const mtgTimeSelect = (attrs, val, from = 0) => `<select ${attrs} class="mtg-field">${MTG_TIME_OPTS.filter(m => m >= from).map(m => `<option value="${m}" ${m === val ? 'selected' : ''}>${mtgMinLabel(m)}</option>`).join('')}</select>`;
+    function mtgBuildSlots(f) {
+      const dur = Number(f.duration) || 30, now = Date.now(), seen = new Set(), slots = [], badRows = [];
+      f.windows.forEach((w, wi) => {
+        const [y, mo, da] = w.date.split('-').map(Number);
+        if (!(w.end > w.start)) { badRows.push(wi); return; }
+        for (let t = w.start; t + dur <= w.end; t += dur) {
+          const start = new Date(y, mo - 1, da, Math.floor(t / 60), t % 60).getTime();
+          if (start <= now || seen.has(start)) continue;
+          seen.add(start); slots.push({ start, end: start + dur * 60000 });
+        }
+      });
+      slots.sort((a, b) => a.start - b.start);
+      return { slots, badRows };
+    }
+    function mtgInviteeIds(f) {
+      const ids = new Set();
+      if (f.mode === 'all') STAFF_ROSTER.forEach(x => ids.add(x.id));
+      else {
+        getGroups().filter(g => f.groupIds.has(g.id)).forEach(g => canonSet(g.members).forEach(id => ids.add(id)));
+        f.peopleIds.forEach(id => ids.add(id));
+      }
+      const me = mtgMe(); if (me) ids.add(me);
+      return ids;
+    }
+    function renderMeetingForm() {
+      const f = mtgForm; if (!f) return;
+      const dates = mtgDateOptions();
+      document.getElementById('mtg-windows').innerHTML = f.windows.map((w, i) => `
+        <div class="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 items-center">
+          <select data-mtg-win="${i}" data-f="date" class="mtg-field">${dates.map(d => `<option value="${d.value}" ${d.value === w.date ? 'selected' : ''}>${escapeHtml(d.label)}</option>`).join('')}</select>
+          ${mtgTimeSelect(`data-mtg-win="${i}" data-f="start" aria-label="From"`, w.start)}
+          ${mtgTimeSelect(`data-mtg-win="${i}" data-f="end" aria-label="Until"`, w.end, 6 * 60 + 15)}
+          <button type="button" data-mtg-win-del="${i}" class="px-2 text-gray-400 hover:text-red-600 font-bold ${f.windows.length < 2 ? 'invisible' : ''}" aria-label="Remove day">✕</button>
+        </div>`).join('');
+      const groups = getGroups();
+      document.getElementById('mtg-invite-chips').innerHTML =
+        `<button type="button" data-mtg-mode="all" class="mtg-chip ${f.mode === 'all' ? 'is-on' : ''}">Everyone</button>`
+        + groups.map(g => `<button type="button" data-mtg-group="${escapeHtml(g.id)}" class="mtg-chip ${f.mode === 'custom' && f.groupIds.has(g.id) ? 'is-on' : ''}">👥 ${escapeHtml(g.name)} (${g.members.length})</button>`).join('')
+        + `<button type="button" data-mtg-people-toggle class="mtg-chip ${f.mode === 'custom' && (f.peopleIds.size || f.peopleOpen) ? 'is-on' : ''}">Pick people…</button>`;
+      const picker = document.getElementById('mtg-people-picker');
+      picker.classList.toggle('hidden', !(f.mode === 'custom' && f.peopleOpen));
+      picker.innerHTML = [...STAFF_ROSTER].sort((a, b) => a.name.localeCompare(b.name)).map(x =>
+        `<button type="button" data-mtg-person="${escapeHtml(x.id)}" class="mtg-chip ${f.peopleIds.has(x.id) ? 'is-on' : ''}">${escapeHtml(x.name)}</button>`).join('');
+      const ids = mtgInviteeIds(f);
+      const names = [...ids].map(id => personName(id)).sort((a, b) => a.localeCompare(b));
+      document.getElementById('mtg-invite-summary').textContent = f.mode === 'all'
+        ? `Invited: all ${ids.size} staff`
+        : (ids.size > 1 ? `Invited (${ids.size}): ${names.slice(0, 12).join(', ')}${names.length > 12 ? '…' : ''}` : 'Choose a group or pick people. You are always included.');
+      renderMeetingPreview();
+    }
+    function renderMeetingPreview() {
+      const f = mtgForm; if (!f) return;
+      const { slots, badRows } = mtgBuildSlots(f);
+      document.getElementById('mtg-preview-count').textContent = slots.length
+        ? `${slots.length} time option${slots.length === 1 ? '' : 's'} will be created${slots.length > 60 ? ' (the most allowed is 60)' : ''}`
+        : (badRows.length ? 'Check your times: “until” must be later than “from”.' : 'No time options yet. Pick a duration that fits inside your free time.');
+      const byDay = [];
+      slots.forEach(s => { const k = mtgFmtDay(s.start); let g = byDay.find(x => x.k === k); if (!g) { g = { k, list: [] }; byDay.push(g); } g.list.push(s); });
+      document.getElementById('mtg-preview').innerHTML = byDay.map(g => `
+        <div><b class="text-xs text-eppl-dark">${escapeHtml(g.k)}</b>
+          <div class="flex flex-wrap gap-1.5 mt-1">${g.list.map(s => `<span class="mtg-slotp">${escapeHtml(mtgFmtTime(s.start))}</span>`).join('')}</div></div>`).join('');
+    }
+    function openMeetingCreate() {
+      if (!state.user) return;
+      const tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
+      mtgForm = { duration: 30, windows: [{ date: mtgYmd(tmr), start: 14 * 60, end: 16 * 60 }], mode: 'all', groupIds: new Set(), peopleIds: new Set(), peopleOpen: false };
+      ['mtg-title', 'mtg-place', 'mtg-notes'].forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('mtg-duration').innerHTML = [15, 20, 30, 45, 60, 90, 120].map(m => `<option value="${m}" ${m === 30 ? 'selected' : ''}>${m < 60 ? m + ' minutes' : m === 60 ? '1 hour' : m === 90 ? '1½ hours' : '2 hours'}</option>`).join('');
+      document.getElementById('mtg-deadline-date').innerHTML = '<option value="">No deadline</option>' + mtgDateOptions(30).map(d => `<option value="${d.value}">${escapeHtml(d.label)}</option>`).join('');
+      document.getElementById('mtg-deadline-time').innerHTML = MTG_TIME_OPTS.map(m => `<option value="${m}" ${m === 17 * 60 ? 'selected' : ''}>${mtgMinLabel(m)}</option>`).join('');
+      renderMeetingForm();
+      document.getElementById('modal-meeting-create').classList.remove('hidden');
+      setTimeout(() => document.getElementById('mtg-title').focus(), 50);
+    }
+    async function submitMeeting() {
+      const f = mtgForm; if (!f || !state.user) return;
+      const title = document.getElementById('mtg-title').value.trim();
+      if (!title) { showToast('Give the meeting a name first.', 'error'); document.getElementById('mtg-title').focus(); return; }
+      const { slots } = mtgBuildSlots(f);
+      if (!slots.length) { showToast('Add at least one time slot.', 'error'); return; }
+      if (slots.length > 60) { showToast('That is more than 60 time options. Shorten your free time or pick a longer meeting.', 'error'); return; }
+      const ids = mtgInviteeIds(f);
+      if (ids.size < 2) { showToast('Choose who should answer.', 'error'); return; }
+      const dDate = document.getElementById('mtg-deadline-date').value;
+      let deadline = null;
+      if (dDate) { const [y, mo, da] = dDate.split('-').map(Number); const t = Number(document.getElementById('mtg-deadline-time').value); deadline = new Date(y, mo - 1, da, Math.floor(t / 60), t % 60).getTime(); }
+      const groups = getGroups().filter(g => f.mode === 'custom' && f.groupIds.has(g.id)).map(g => g.name);
+      const label = f.mode === 'all' ? 'Everyone' : [...groups, ...(f.peopleIds.size ? [`${f.peopleIds.size} ${f.peopleIds.size === 1 ? 'person' : 'people'}`] : [])].join(', ');
+      const id = 'mtg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      const btn = document.getElementById('btn-mtg-send'); btn.disabled = true;
+      try {
+        await setDoc(mtgDocRef(id), {
+          id, title: title.slice(0, 90),
+          place: document.getElementById('mtg-place').value.trim().slice(0, 80),
+          notes: document.getElementById('mtg-notes').value.trim().slice(0, 600),
+          duration: Number(f.duration) || 30,
+          slots: slots.map((s, i) => ({ id: 's' + i, start: s.start, end: s.end })),
+          invitees: [...ids], inviteLabel: label,
+          deadline, status: 'open', finalSlotId: null, responses: {},
+          authorName: state.user.name, authorEmail: state.user.email, authorTitle: state.user.title || '',
+          createdAt: Date.now()
+        });
+        document.getElementById('modal-meeting-create').classList.add('hidden');
+        showToast('Meeting sent! Invited staff will see it in their Meetings tab.');
+        switchTab('meetings');
+        openMeetingView(id);
+      } catch (err) {
+        console.error(err); showToast('Could not create the meeting. Try again.', 'error');
+      } finally { btn.disabled = false; }
+    }
+
+    // ---- Detail view: grid, answering, results, choosing the final time ----
+    let mtgView = { id: null, answers: {}, dirty: false, pick: null, waitFor: null };
+    const MTG_NEXT = { '': 'y', y: 'm', m: 'n', n: 'y' };
+    function openMeetingView(id) {
+      const m = state.meetings.find(x => x.id === id); if (!m) { mtgView.waitFor = id; return; }
+      mtgView.waitFor = null;
+      const mine = mtgResponses(m).get(mtgMe()) || {};
+      mtgView = { id, answers: { ...mine }, dirty: false, pick: null, waitFor: null };
+      renderMeetingView();
+      document.getElementById('modal-meeting-view').classList.remove('hidden');
+    }
+    function closeMeetingView() { mtgView.id = null; document.getElementById('modal-meeting-view').classList.add('hidden'); }
+    function renderMeetingView() {
+      const m = state.meetings.find(x => x.id === mtgView.id);
+      const body = document.getElementById('meeting-view-body');
+      if (!m) { if (mtgView.id) closeMeetingView(); return; }
+      const me = mtgMe(), isAuthor = mtgIsAuthor(m), isAdmin = Boolean(state.user?.isAdmin);
+      const invited = mtgInvitees(m); if (isAuthor) invited.add(me);
+      const iAmIn = invited.has(me);
+      const closed = mtgIsClosed(m), final = m.status === 'final';
+      const slots = mtgSlots(m), resp = mtgResponses(m), st = mtgStats(m, resp);
+      const editable = iAmIn && !closed && !final;
+      const finalIdx = final ? slots.findIndex(s => s.id === m.finalSlotId) : -1;
+      const canPick = (isAuthor || isAdmin) && !final;
+      const pickIdx = canPick ? (mtgView.pick != null ? slots.findIndex(s => s.id === mtgView.pick) : st.best) : -1;
+      const hiCol = final ? finalIdx : st.best;
+      const answerOf = (id, slotId) => (id === me && editable) ? (mtgView.answers[slotId] || '') : ((resp.get(id) || {})[slotId] || '');
+      const people = [...invited].map(id => ({ id, name: personName(id) })).sort((a, b) => (a.id === me ? -1 : b.id === me ? 1 : a.name.localeCompare(b.name)));
+      const answeredN = people.filter(p => resp.has(p.id)).length;
+      const waiting = people.filter(p => !resp.has(p.id));
+
+      // grid
+      const days = []; slots.forEach(s => { const k = mtgFmtDay(s.start); const last = days[days.length - 1]; if (last && last.k === k) last.n++; else days.push({ k, n: 1 }); });
+      const sym = (v) => v === 'y' ? '✓' : v === 'm' ? '(✓)' : v === 'n' ? '' : '';
+      const sumRow = `<tr class="sum"><td class="name">PEOPLE AVAILABLE</td>${slots.map((s, i) => `<td class="${i === hiCol ? 'best' : ''}"><span style="color:#2563EB">✓ ${st.score[i]}</span></td>`).join('')}</tr>`;
+      const starRow = (final || canPick) ? `<tr class="final"><td class="name">${final ? 'Chosen time' : 'Final time'}</td>${slots.map((s, i) => {
+        const on = final ? i === finalIdx : i === pickIdx;
+        return `<td><span class="mtg-star ${on ? 'is-on' : ''} ${canPick ? 'is-pickable' : ''}" ${canPick ? `data-mtg-pick="${escapeHtml(s.id)}"` : ''}>★</span></td>`; }).join('')}</tr>` : '';
+      const rows = people.map(p => {
+        const isMe = p.id === me;
+        return `<tr><td class="name"><span class="inline-flex align-middle mr-2">${getAvatarHtml(p.id, p.name, 'w-7 h-7 text-[10px]')}</span>${escapeHtml(p.name)}${isMe ? ' <span class="ml-1 px-2 py-0.5 rounded-full bg-eppl-leafLight text-eppl-leafDark text-[10px] font-bold">You</span>' : ''}${!resp.has(p.id) && !(isMe && mtgView.dirty) ? ' <span class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">waiting</span>' : ''}</td>${slots.map((s, i) => {
+          const v = answerOf(p.id, s.id);
+          const mineEdit = isMe && editable;
+          return `<td class="cell ${v || 'e'} ${mineEdit ? 'mine' : ''} ${i === hiCol ? 'best-col' : ''}" ${mineEdit ? `data-mtg-cell="${escapeHtml(s.id)}"` : ''}>${sym(v)}</td>`; }).join('')}</tr>`;
+      }).join('');
+      const grid = `<table class="mtg-grid"><thead>
+          <tr><th class="corner" style="background:#fff"></th>${days.map(d => `<th class="day" colspan="${d.n}">${escapeHtml(d.k)}</th>`).join('')}</tr>
+          <tr><th class="corner">${answeredN} of ${people.length} answered</th>${slots.map(s => `<th class="t">${escapeHtml(mtgFmtTime(s.start).replace(' ', ' '))}<small>${m.duration} min</small></th>`).join('')}</tr>
+        </thead><tbody>${sumRow}${starRow}${rows}</tbody></table>`;
+
+      // phone-friendly list for my own answers
+      const phoneList = editable ? `
+        <div class="sm:hidden px-4 pt-3 pb-1">
+          <p class="text-[11px] text-gray-500 mb-1">Tap ✓ yes · (✓) if needed · ✕ no</p>
+          ${days.map(d => `<div class="mt-3"><h4 class="text-xs font-extrabold text-eppl-dark mb-1.5 uppercase">${escapeHtml(d.k)}</h4>${slots.filter(s => mtgFmtDay(s.start) === d.k).map(s => {
+            const i = slots.indexOf(s), v = mtgView.answers[s.id] || '';
+            return `<div class="flex items-center justify-between gap-2 bg-white border border-eppl-border rounded-xl px-3 py-2 mb-1.5"><div><div class="text-sm font-bold text-eppl-dark">${escapeHtml(mtgFmtTime(s.start))}</div><div class="text-[10px] text-gray-500">${st.score[i]} available</div></div>
+              <div class="mtg-tri">${['y', 'm', 'n'].map(c => `<button type="button" data-mtg-set="${escapeHtml(s.id)}:${c}" class="${v === c ? c : ''}">${c === 'y' ? '✓' : c === 'm' ? '(✓)' : '✕'}</button>`).join('')}</div></div>`; }).join('')}</div>`).join('')}
+        </div>` : '';
+
+      const statusPill = final ? '<span class="px-2.5 py-0.5 rounded-full bg-eppl-leafLight text-eppl-leafDark text-[11px] font-bold">✅ Time chosen</span>'
+        : closed ? '<span class="px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-bold">Closed to new answers</span>'
+        : (editable && !resp.has(me)) ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Waiting on you</span>'
+        : '<span class="px-2.5 py-0.5 rounded-full bg-eppl-tealLight text-eppl-teal text-[11px] font-bold">Collecting answers</span>';
+      const meta = [`Organized by <b class="text-eppl-dark">${escapeHtml(m.authorName || '')}</b>`, `${m.duration} minutes`, m.place ? escapeHtml(m.place) : '', m.inviteLabel ? 'For ' + escapeHtml(m.inviteLabel) : '', m.deadline ? 'Answer by ' + escapeHtml(mtgFmtDay(m.deadline)) + ' at ' + escapeHtml(mtgFmtTime(m.deadline)) : ''].filter(Boolean).join(' · ');
+      const finalSlot = final ? slots[finalIdx] : null;
+      const yesNames = finalSlot ? people.filter(p => ['y', 'm'].includes((resp.get(p.id) || {})[finalSlot.id])).map(p => p.name) : [];
+      const finalBanner = finalSlot ? `
+        <div class="mx-4 sm:mx-5 mt-3 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-4 flex-wrap">
+          <div class="w-14 rounded-xl overflow-hidden border border-eppl-border text-center bg-white shrink-0"><b class="block bg-eppl-dark text-white text-[10px] tracking-wider py-0.5">${MTG_MONTHS[new Date(finalSlot.start).getMonth()].toUpperCase()}</b><span class="block text-2xl font-extrabold text-eppl-dark py-0.5">${new Date(finalSlot.start).getDate()}</span></div>
+          <div class="min-w-0"><p class="font-serif text-xl text-eppl-dark">${escapeHtml(mtgFmtDay(finalSlot.start))}, ${escapeHtml(mtgFmtRange(finalSlot))}</p>
+            <p class="text-xs text-gray-600 mt-0.5">${yesNames.length ? 'Can make it: ' + escapeHtml(yesNames.join(', ')) : 'Nobody has marked this time yet.'}</p></div>
+        </div>` : '';
+
+      // footer actions
+      let actions = '';
+      if (editable) actions += `<button type="button" id="btn-mtg-save" class="px-5 py-2.5 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-sm font-bold">${resp.has(me) && !mtgView.dirty ? 'Answers saved ✓ (update)' : 'Save my answers'}</button>`;
+      if ((isAuthor || isAdmin) && !final) {
+        const chosen = pickIdx >= 0 ? slots[pickIdx] : null;
+        actions += `<button type="button" id="btn-mtg-final" ${chosen ? '' : 'disabled'} class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white text-sm font-bold">${chosen ? '⭐ Choose ' + escapeHtml(mtgFmtDayShort(chosen.start) + ' ' + mtgFmtTime(chosen.start)) + ' &amp; notify everyone' : 'Tap a ⭐ to choose the time'}</button>`;
+        actions += m.status === 'closed' || (m.deadline && Date.now() > m.deadline)
+          ? (m.status === 'closed' ? '<button type="button" id="btn-mtg-reopen" class="px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-bold text-gray-700">Reopen</button>' : '')
+          : '<button type="button" id="btn-mtg-close" class="px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-bold text-gray-700">Close early</button>';
+      }
+      if (final && (isAuthor || isAdmin)) actions += '<button type="button" id="btn-mtg-unfinal" class="px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-bold text-gray-700">Change the chosen time</button>';
+      if (isAuthor || isAdmin) actions += '<button type="button" id="btn-mtg-delete" class="px-4 py-2.5 rounded-xl border border-red-200 text-sm font-bold text-red-600 hover:bg-red-50 sm:ml-auto">Delete</button>';
+
+      const bestHint = (!final && (isAuthor || isAdmin) && st.best >= 0)
+        ? `<div class="mx-4 sm:mx-5 mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm"><b class="text-amber-900">⭐ Best time right now:</b> <b>${escapeHtml(mtgFmtFull(slots[st.best]))}</b> <span class="text-gray-500">· ${st.yes[st.best]} yes${st.maybe[st.best] ? ', ' + st.maybe[st.best] + ' if needed' : ''}</span></div>` : '';
+      const waitingLine = (!final && (isAuthor || isAdmin) && waiting.length)
+        ? `<p class="mt-2 text-xs text-amber-800 font-semibold">⏳ Still waiting on: <span class="font-bold">${escapeHtml(waiting.map(p => p.name).join(', '))}</span></p>` : '';
+
+      const keepScroll = body.scrollTop;
+      body.innerHTML = `
+        <div class="px-4 sm:px-5 pt-4">
+          <div class="flex items-start justify-between gap-3 flex-wrap">
+            <div class="min-w-0">${statusPill}<h2 class="font-serif text-2xl sm:text-3xl text-eppl-dark mt-2 leading-tight">${escapeHtml(m.title)}</h2>
+              <p class="text-xs sm:text-[13px] text-gray-500 mt-1">${meta}</p></div>
+            <div class="flex gap-3 text-[11px] text-gray-600 items-center">
+              <span><i class="inline-block w-3.5 h-3.5 rounded bg-[#CFEBC9] align-[-2px] mr-1"></i>Yes</span><span><i class="inline-block w-3.5 h-3.5 rounded bg-[#FEF0B8] align-[-2px] mr-1"></i>If needed</span><span><i class="inline-block w-3.5 h-3.5 rounded bg-[#FBE9E9] align-[-2px] mr-1"></i>No</span></div>
+          </div>
+          ${m.notes ? `<div class="mt-3 p-3 rounded-xl bg-eppl-bg border border-eppl-border text-sm text-gray-700 whitespace-pre-line">${escapeHtml(m.notes)}</div>` : ''}
+          ${waitingLine}
+          ${editable ? '<p class="mt-3 text-xs inline-block px-3 py-1.5 rounded-lg bg-eppl-tealLight text-eppl-teal hidden sm:inline-block">👆 Tap a box in your row to switch it: ✓ Yes → (✓) If needed → ✕ No</p>' : ''}
+        </div>
+        ${finalBanner}${bestHint}
+        ${phoneList}
+        <div class="mt-3 mtg-gridwrap border-y border-gray-100">${grid}</div>
+        <div class="sticky bottom-0 bg-white/95 backdrop-blur border-t border-gray-100 p-3 sm:p-4 flex flex-wrap items-center gap-2">${actions}</div>`;
+      body.scrollTop = keepScroll;
+    }
+
+    async function mtgPatch(id, data, okMsg) {
+      try { await setDoc(mtgDocRef(id), data, { merge: true }); if (okMsg) showToast(okMsg); return true; }
+      catch (err) { console.error(err); showToast('That did not save. Try again.', 'error'); return false; }
+    }
+    function initMeetings() {
+      document.getElementById('btn-new-meeting').addEventListener('click', openMeetingCreate);
+      document.getElementById('btn-mtg-send').addEventListener('click', submitMeeting);
+      document.getElementById('btn-mtg-add-window').addEventListener('click', () => {
+        const last = mtgForm.windows[mtgForm.windows.length - 1];
+        const [y, mo, da] = last.date.split('-').map(Number); const nx = new Date(y, mo - 1, da + 1);
+        mtgForm.windows.push({ date: mtgYmd(nx), start: last.start, end: last.end });
+        renderMeetingForm();
+      });
+      document.getElementById('mtg-duration').addEventListener('change', (e) => { mtgForm.duration = Number(e.target.value); renderMeetingPreview(); });
+      document.getElementById('mtg-windows').addEventListener('change', (e) => {
+        const s = e.target.closest('[data-mtg-win]'); if (!s || !mtgForm) return;
+        const w = mtgForm.windows[Number(s.dataset.mtgWin)]; const f = s.dataset.f;
+        w[f] = f === 'date' ? s.value : Number(s.value);
+        if (f === 'start' && w.end <= w.start) w.end = Math.min(w.start + 60, 22 * 60);
+        renderMeetingForm();
+      });
+      document.getElementById('mtg-windows').addEventListener('click', (e) => {
+        const d = e.target.closest('[data-mtg-win-del]'); if (!d || mtgForm.windows.length < 2) return;
+        mtgForm.windows.splice(Number(d.dataset.mtgWinDel), 1); renderMeetingForm();
+      });
+      const inviteArea = document.getElementById('modal-meeting-create');
+      inviteArea.addEventListener('click', (e) => {
+        if (!mtgForm) return;
+        const mode = e.target.closest('[data-mtg-mode]'), grp = e.target.closest('[data-mtg-group]'), tog = e.target.closest('[data-mtg-people-toggle]'), per = e.target.closest('[data-mtg-person]');
+        if (!(mode || grp || tog || per)) return;
+        if (mode) { mtgForm.mode = 'all'; mtgForm.peopleOpen = false; }
+        else {
+          mtgForm.mode = 'custom';
+          if (grp) { const id = grp.dataset.mtgGroup; mtgForm.groupIds.has(id) ? mtgForm.groupIds.delete(id) : mtgForm.groupIds.add(id); }
+          if (tog) mtgForm.peopleOpen = !mtgForm.peopleOpen;
+          if (per) { const id = per.dataset.mtgPerson; mtgForm.peopleIds.has(id) ? mtgForm.peopleIds.delete(id) : mtgForm.peopleIds.add(id); }
+        }
+        renderMeetingForm();
+      });
+
+      document.getElementById('meetings-mount').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-open-meeting]'); if (b) openMeetingView(b.dataset.openMeeting);
+      });
+      document.getElementById('btn-mtg-view-close').addEventListener('click', closeMeetingView);
+      document.getElementById('modal-meeting-view').addEventListener('click', (e) => { if (e.target.id === 'modal-meeting-view') closeMeetingView(); });
+      document.getElementById('meeting-view-body').addEventListener('click', async (e) => {
+        const m = state.meetings.find(x => x.id === mtgView.id); if (!m) return;
+        const cell = e.target.closest('[data-mtg-cell]'), set = e.target.closest('[data-mtg-set]'), pick = e.target.closest('[data-mtg-pick]');
+        if (cell) { const id = cell.dataset.mtgCell; mtgView.answers[id] = MTG_NEXT[mtgView.answers[id] || '']; mtgView.dirty = true; renderMeetingView(); return; }
+        if (set) { const [id, c] = set.dataset.mtgSet.split(':'); mtgView.answers[id] = mtgView.answers[id] === c ? '' : c; mtgView.dirty = true; renderMeetingView(); return; }
+        if (pick) { mtgView.pick = pick.dataset.mtgPick; renderMeetingView(); return; }
+        const id = e.target.closest('button')?.id;
+        if (id === 'btn-mtg-save') {
+          const answers = {}; mtgSlots(m).forEach(s => { answers[s.id] = mtgView.answers[s.id] || 'n'; });
+          if (await mtgPatch(m.id, { responses: { [mtgMe()]: answers } }, 'Answers saved!')) { mtgView.answers = { ...answers }; mtgView.dirty = false; renderMeetingView(); }
+        } else if (id === 'btn-mtg-final') {
+          const slots = mtgSlots(m), st = mtgStats(m);
+          const slot = mtgView.pick ? slots.find(s => s.id === mtgView.pick) : slots[st.best];
+          if (!slot) return;
+          if (!(await askConfirm('Choose this time?', `${mtgFmtFull(slot)}. Everyone invited will be notified and the poll will close.`))) return;
+          if (await mtgPatch(m.id, { status: 'final', finalSlotId: slot.id, finalAt: Date.now() }, 'Time chosen! Everyone will be notified.')) renderMeetingView();
+        } else if (id === 'btn-mtg-close') {
+          if (await mtgPatch(m.id, { status: 'closed' }, 'Closed to new answers.')) renderMeetingView();
+        } else if (id === 'btn-mtg-reopen') {
+          if (await mtgPatch(m.id, { status: 'open' }, 'Reopened.')) renderMeetingView();
+        } else if (id === 'btn-mtg-unfinal') {
+          if (await mtgPatch(m.id, { status: 'open', finalSlotId: null }, 'Reopened. Choose a new time when ready.')) renderMeetingView();
+        } else if (id === 'btn-mtg-delete') {
+          if (!(await askConfirm('Delete this meeting?', 'It will be removed for everyone, including all answers.'))) return;
+          try { await deleteDoc(mtgDocRef(m.id)); closeMeetingView(); showToast('Meeting deleted.'); } catch (err) { console.error(err); showToast('Could not delete it.', 'error'); }
+        }
+      });
+    }
+
     function switchTab(tabName) {
       state.activeTab = tabName;
       document.getElementById('view-feed').classList.toggle('hidden', tabName !== 'feed');
       document.getElementById('view-resources').classList.toggle('hidden', tabName !== 'resources');
+      document.getElementById('view-meetings').classList.toggle('hidden', tabName !== 'meetings');
       document.querySelectorAll('.nav-tab-btn').forEach(btn => {
         const active = btn.dataset.navTab === tabName;
         btn.className = active
@@ -4699,6 +5306,7 @@ service cloud.firestore {
         if (k === 'post') document.getElementById('btn-open-new-post').click();
         else if (k === 'poll') document.getElementById('btn-open-new-poll').click();
         else if (k === 'kudos') document.getElementById('btn-open-kudos').click();
+        else if (k === 'meeting') { switchTab('meetings'); openMeetingCreate(); }
       });
       document.querySelectorAll('.bottom-tab-btn').forEach(btn => btn.addEventListener('click', () => {
         if (btn.dataset.navTab === state.activeTab) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -6017,6 +6625,7 @@ service cloud.firestore {
       renderCategorySelects();
       renderKudosBadgeSelect();
       bindGlobalEvents();
+      initMeetings();
       setupLayoutExtras();
       if (window.lucide) window.lucide.createIcons();
 
