@@ -2410,7 +2410,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-11.4';
+    const APP_VERSION = '2026-12-11.5';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -5713,11 +5713,18 @@ service cloud.firestore {
       applySideTabs();
       function fitSticky() {
         rails.forEach(r => {
-          if (!mq.matches) { r.style.top = ''; return; }
+          if (!mq.matches) { r.style.top = ''; [...r.children].forEach(c => { c.style.marginTop = ''; }); return; }
           // sticky only when the whole column fits on screen; otherwise it flows with the page (nothing is cut off)
           const fits = r.offsetHeight + 96 < window.innerHeight;
           r.style.position = fits ? 'sticky' : 'relative';
-          r.style.top = fits ? '80px' : '';
+          r.style.top = fits ? '80px' : 'auto'; // a relative box must not keep the sticky offset (lg:top-20) or the column sits 80px low
+          // the first card showing in a column starts flush with the feed (hidden cards above it were adding a 16px gap)
+          let firstShown = false;
+          [...r.children].forEach(c => {
+            const shown = getComputedStyle(c).display !== 'none';
+            c.style.marginTop = shown && !firstShown ? '0px' : '';
+            if (shown) firstShown = true;
+          });
         });
         drawDots();
       }
