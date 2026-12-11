@@ -1293,6 +1293,17 @@
     </div>
   </div>
 
+  <!-- POST VIEWER: opens a post in a window instead of scrolling the feed -->
+  <div id="modal-post-view" class="hidden fixed inset-0 z-[45] bg-black/50 backdrop-blur-sm flex items-start sm:items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-2xl max-h-[94vh] flex flex-col rounded-2xl bg-eppl-bg overflow-hidden shadow-2xl">
+      <div class="px-4 py-2.5 bg-white border-b border-gray-100 flex items-center justify-between gap-3">
+        <button type="button" id="btn-post-view-feed" class="text-xs font-bold text-eppl-teal hover:underline">↗ Show in feed</button>
+        <button type="button" id="btn-post-view-close" class="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-500 hover:bg-gray-100" aria-label="Close">✕ Close</button>
+      </div>
+      <div id="post-view-body" class="flex-1 overflow-y-auto p-3"></div>
+    </div>
+  </div>
+
   <div id="modal-groups-editor" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="hub-card w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
@@ -2399,7 +2410,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-11.3';
+    const APP_VERSION = '2026-12-11.4';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -3207,6 +3218,35 @@ service cloud.firestore {
         el.addEventListener('animationend', done);
         setTimeout(() => el.classList.remove('focus-pulse'), 2200); // safety net
       }, 80);
+    }
+
+    // ---- Post viewer window (used by This Week, Must Read, Kudos, notifications...) ----
+    let postViewId = null, postViewSig = '';
+    function openPostModal(id) {
+      if (!state.posts.some(p => p.id === id)) return;
+      postViewId = id; postViewSig = '';
+      renderPostModal(true);
+      document.getElementById('modal-post-view').classList.remove('hidden');
+      document.getElementById('post-view-body').scrollTop = 0;
+    }
+    function closePostModal() { postViewId = null; postViewSig = ''; document.getElementById('modal-post-view').classList.add('hidden'); }
+    function renderPostModal(force) {
+      if (!postViewId) return;
+      const post = state.posts.find(p => p.id === postViewId);
+      if (!post) { closePostModal(); return; }
+      const body = document.getElementById('post-view-body');
+      const sig = cardSig(post);
+      if (!force && sig === postViewSig) return;
+      if (!force && cardIsBusy(body.firstElementChild)) return; // do not wipe a comment someone is typing
+      postViewSig = sig;
+      const keep = body.scrollTop, hadFocus = body.contains(document.activeElement);
+      body.innerHTML = postCardHtml(post).replace(`id="post-card-${post.id}"`, `id="post-view-card-${post.id}"`).replace(`id="post-menu-${post.id}"`, `id="post-view-menu-${post.id}"`);
+      body.querySelectorAll('[data-post-body]').forEach(el => { el.classList.remove('is-clamped', 'is-cut'); });
+      body.querySelectorAll('[data-toggle-body]').forEach(b => b.classList.add('hidden'));
+      attachFeedEventHandlers(body);
+      if (window.lucide) window.lucide.createIcons();
+      body.scrollTop = keep;
+      if (hadFocus) body.querySelector('.comment-text-input')?.focus();
     }
 
     function scrollToPost(id) {
@@ -4233,6 +4273,7 @@ service cloud.firestore {
     }
 
     function patchCard(id, force) {
+      if (postViewId === id) renderPostModal(Boolean(force));
       const old = document.getElementById('post-card-' + id);
       const post = state.posts.find(p => p.id === id);
       if (!old || !post) return;
@@ -4259,6 +4300,7 @@ service cloud.firestore {
         : null;
       const anchorId = anchor?.id, anchorTop = anchor?.getBoundingClientRect().top;
       syncFeedInner();
+      renderPostModal(false);
       if (!anchorId) return;
       const now = document.getElementById(anchorId);
       if (!now) return;
@@ -4593,7 +4635,7 @@ service cloud.firestore {
       container.querySelectorAll('[data-post-menu-btn]').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const menu = document.getElementById(`post-menu-${btn.dataset.postMenuBtn}`);
+          const menu = btn.parentElement.querySelector('.post-admin-dropdown');
           document.querySelectorAll('.post-admin-dropdown').forEach(m => {
             if (m !== menu) m.classList.add('hidden');
           });
@@ -4776,11 +4818,10 @@ service cloud.firestore {
           saveReadNotifs();
           document.getElementById('notif-dropdown').classList.add('hidden');
           if (btn.dataset.notifMeeting) { switchTab('meetings'); openMeetingView(btn.dataset.notifMeeting); renderNotifications(); return; }
-          switchTab('feed');
           const postId = btn.dataset.notifPost;
-          if (postId) {
-            pulseEl(document.getElementById(`post-card-${postId}`));
-          } else if (btn.dataset.notifBday) {
+          if (postId) { openPostModal(postId); renderNotifications(); return; }
+          switchTab('feed');
+          if (btn.dataset.notifBday) {
             pulseEl(document.getElementById('birthday-carousel-mount')?.closest('.hub-card'));
           }
           renderNotifications();
@@ -6229,10 +6270,13 @@ service cloud.firestore {
         loadLibraryFact();
       });
 
-      // Click any [data-goto-post] (sidebar lists, This Week links) to jump to that post
+      // Click any [data-goto-post] (sidebar lists, This Week links) to open that post in a window
+      document.getElementById('btn-post-view-close').addEventListener('click', closePostModal);
+      document.getElementById('btn-post-view-feed').addEventListener('click', () => { const id = postViewId; closePostModal(); if (id) scrollToPost(id); });
+      document.getElementById('modal-post-view').addEventListener('click', (e) => { if (e.target.id === 'modal-post-view') closePostModal(); });
       document.addEventListener('click', (e) => {
         const g = e.target.closest('[data-goto-post]');
-        if (g) scrollToPost(g.dataset.gotoPost);
+        if (g) openPostModal(g.dataset.gotoPost);
       });
 
       // Rich Text Editor Commands
