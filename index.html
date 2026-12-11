@@ -634,6 +634,16 @@
             <ul id="mustread-tracker-list" class="space-y-3"></ul>
           </section>
 
+          <!-- MEETINGS: what needs my answer, what is coming up, what I am organizing -->
+          <section id="meetings-card" class="hidden hub-card p-4 border-2 !border-amber-400">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h3 class="font-serif text-lg text-eppl-dark">📅 Meetings</h3>
+              <span id="meetings-card-pill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold"></span>
+            </div>
+            <div id="meetings-card-body"></div>
+            <button type="button" id="btn-meetings-card-open" class="mt-3 w-full py-2 rounded-xl bg-eppl-tealLight hover:bg-eppl-teal/15 text-eppl-teal text-xs font-bold">Open Meetings →</button>
+          </section>
+
           <div class="side-tabs hidden lg:flex" role="tablist"><button type="button" role="tab" data-side-tab="left:week" class="side-tab">📅 This Week</button><button type="button" role="tab" data-side-tab="left:closures" class="side-tab">🔒 Closures</button></div>
 
           <!-- CARD 1: THIS WEEK -->
@@ -1210,6 +1220,78 @@
     </div>
   </div>
 
+
+  <!-- EDIT MEETING (creator only) -->
+  <div id="modal-meeting-edit" class="hidden fixed inset-0 z-[55] bg-black/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="hub-card w-full max-w-3xl max-h-[94vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div><h3 class="font-serif text-xl text-eppl-dark">Edit meeting</h3><p class="text-xs text-gray-500">Changes are saved for everyone right away. Nobody's answers are wiped.</p></div>
+        <button type="button" data-close-modal="modal-meeting-edit" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <div>
+          <label class="mtg-lbl">What's it about?</label>
+          <input id="mte-title" type="text" maxlength="90" class="mtg-field font-semibold text-base">
+          <input id="mte-place" type="text" maxlength="80" placeholder="Where (optional)" class="mtg-field mt-2">
+          <textarea id="mte-notes" rows="3" maxlength="600" placeholder="Notes (optional)" class="mtg-field mt-2 resize-y"></textarea>
+        </div>
+        <div>
+          <label class="mtg-lbl">Answer by</label>
+          <div class="flex flex-wrap gap-2">
+            <select id="mte-dl-date" class="mtg-field max-w-[220px]"></select>
+            <select id="mte-dl-time" class="mtg-field max-w-[150px]"></select>
+          </div>
+          <div class="flex flex-wrap gap-1.5 mt-2" id="mte-dl-quick">
+            <button type="button" data-mte-dl="0" class="mtg-chip">No deadline</button>
+            <button type="button" data-mte-dl="1" class="mtg-chip">＋1 day</button>
+            <button type="button" data-mte-dl="3" class="mtg-chip">＋3 days</button>
+            <button type="button" data-mte-dl="7" class="mtg-chip">＋1 week</button>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-1.5">A deadline in the past closes the poll to new answers. Pick a later one to open it back up.</p>
+        </div>
+        <div>
+          <label class="mtg-lbl">Time options <span id="mte-slot-count" class="normal-case font-semibold text-gray-400"></span></label>
+          <div id="mte-slots" class="flex flex-wrap"></div>
+          <div class="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 items-center mt-1">
+            <select id="mte-add-date" class="mtg-field"></select><select id="mte-add-start" class="mtg-field"></select><select id="mte-add-end" class="mtg-field"></select>
+            <button type="button" id="btn-mte-add" class="px-3.5 py-2 rounded-xl bg-eppl-tealLight text-eppl-teal text-xs font-bold hover:bg-eppl-teal/15">＋ Add times</button>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-1.5">The number on each time is how many said Yes. Removing a time people answered asks you to confirm. The meeting length can't change after sending.</p>
+        </div>
+        <div>
+          <label class="mtg-lbl">Who should answer? <span id="mte-people-count" class="normal-case font-semibold text-gray-400"></span></label>
+          <div class="flex flex-wrap gap-1.5 mb-2"><button type="button" id="btn-mte-everyone" class="mtg-chip">Add everyone</button></div>
+          <div id="mte-people" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <label id="mte-notify-row" class="flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 cursor-pointer">
+          <input id="mte-notify" type="checkbox" checked class="rounded text-eppl-leaf"><span id="mte-notify-text">Tell people who already answered about the changes</span>
+        </label>
+      </div>
+      <div class="px-5 py-3 border-t border-gray-100 flex items-center justify-end gap-2">
+        <button type="button" data-close-modal="modal-meeting-edit" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+        <button type="button" id="btn-mte-save" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXTEND DEADLINE (creator only) -->
+  <div id="modal-meeting-extend" class="hidden fixed inset-0 z-[55] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hub-card w-full max-w-md p-5">
+      <h3 class="font-serif text-xl text-eppl-dark">Give people more time</h3>
+      <p id="mtx-current" class="text-xs text-gray-500 mt-1 mb-3"></p>
+      <div class="flex flex-wrap gap-1.5" id="mtx-quick">
+        <button type="button" data-mtx="tom" class="mtg-chip">Tomorrow 5 PM</button>
+        <button type="button" data-mtx="2" class="mtg-chip">＋2 days</button>
+        <button type="button" data-mtx="7" class="mtg-chip">＋1 week</button>
+      </div>
+      <div class="flex flex-wrap gap-2 mt-3"><select id="mtx-date" class="mtg-field flex-1 min-w-[150px]"></select><select id="mtx-time" class="mtg-field w-[130px]"></select></div>
+      <label id="mtx-nudge-row" class="flex items-center gap-2 mt-3 text-xs font-bold text-gray-700 cursor-pointer"><input id="mtx-nudge" type="checkbox" checked class="rounded text-eppl-leaf"><span id="mtx-nudge-text"></span></label>
+      <div class="flex justify-end gap-2 mt-4">
+        <button type="button" data-close-modal="modal-meeting-extend" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+        <button type="button" id="btn-mtx-save" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Extend &amp; reopen</button>
+      </div>
+    </div>
+  </div>
 
   <div id="modal-groups-editor" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="hub-card w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
@@ -2317,7 +2399,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-11.2';
+    const APP_VERSION = '2026-12-11.3';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -4624,12 +4706,15 @@ service cloud.firestore {
             items.push({ id: `mtg_inv_${m.id}`, label: `📅 ${m.authorName} needs your availability for "${m.title}"`, meetingId: m.id, ts: m.createdAt || 0 });
           }
         }
-        if (!mine && mtgInvitees(m).has(meNow) && m.status === 'open' && !mtgResponses(m).has(meNow)) {
+        if (!mine && mtgInvitees(m).has(meNow) && m.status === 'open' && !mtgDone(m, mtgResponses(m), meNow)) {
           const nts = (m.nudges || {})[meNow];
           if (nts) items.push({ id: `mtg_nudge_${m.id}_${nts}`, label: `⏰ ${m.authorName} is still waiting for your answer on "${m.title}"`, meetingId: m.id, ts: nts });
           if (m.deadline && m.deadline > Date.now() && m.deadline - Date.now() < 86400000) {
             items.push({ id: `mtg_due_${m.id}`, label: `⏰ "${m.title}" closes ${mtgFmtDay(m.deadline)} at ${mtgFmtTime(m.deadline)}. Add your answer`, meetingId: m.id, ts: m.deadline - 86400000 });
           }
+        }
+        if (!mine && m.editNotify && m.editedAt && m.status === 'open' && mtgInvitees(m).has(meNow) && mtgResponses(m).has(meNow)) {
+          items.push({ id: `mtg_edit_${m.id}_${m.editedAt}`, label: `✏️ ${m.authorName} updated "${m.title}". Take a look at the changes`, meetingId: m.id, ts: m.editedAt });
         }
         if (mine && m.status === 'open') {
           Object.keys(m.responses || {}).forEach(uid => {
@@ -4857,9 +4942,21 @@ service cloud.firestore {
     const mtgIsClosed = (m) => m.status !== 'open' || Boolean(m.deadline && Date.now() > m.deadline);
     const mtgSlots = (m) => (Array.isArray(m.slots) ? m.slots : []).slice().sort((a, b) => a.start - b.start);
     function mtgResponses(m) {
-      const out = new Map();
-      Object.entries(m.responses || {}).forEach(([k, v]) => { if (v && typeof v === 'object') out.set(canonId(k), v); });
+      const out = new Map(), inv = mtgInvitees(m); // answers from people who were later removed from the list are ignored
+      Object.entries(m.responses || {}).forEach(([k, v]) => { if (v && typeof v === 'object' && (!inv.size || inv.has(canonId(k)))) out.set(canonId(k), v); });
       return out;
+    }
+    // "answered" = has an answer for every time option (people who answered before new times were added count as pending again)
+    const mtgDone = (m, resp, id) => { const a = resp.get(id); return Boolean(a) && mtgSlots(m).every(s => a[s.id]); };
+    const mtgBySoon = (a, b) => ((a.deadline || Infinity) - (b.deadline || Infinity)) || ((b.createdAt || 0) - (a.createdAt || 0));
+    function mtgDeadlineChip(m) {
+      if (!m.deadline || m.status === 'final') return '';
+      const ms = m.deadline - Date.now(), base = 'px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap';
+      if (ms <= 0) return `<span class="${base} bg-red-100 text-red-700">deadline passed</span>`;
+      if (ms < 86400000) return `<span class="${base} bg-red-100 text-red-700">⏰ closes in ${ms < 3600000 ? '<1' : Math.ceil(ms / 3600000)}h</span>`;
+      const tom = new Date(); tom.setDate(tom.getDate() + 1);
+      if (mtgYmd(new Date(m.deadline)) === mtgYmd(tom)) return `<span class="${base} bg-amber-100 text-amber-800">closes tomorrow</span>`;
+      return `<span class="${base} bg-eppl-tealLight text-eppl-teal">closes ${escapeHtml(mtgFmtDayShort(m.deadline))}</span>`;
     }
     // per slot: how many said yes / if-needed, plus which slot is best (most available, then most "yes", then earliest)
     function mtgStats(m, resp = mtgResponses(m)) {
@@ -4885,12 +4982,11 @@ service cloud.firestore {
       const resp = mtgResponses(m);
       const invited = mtgInvitees(m);
       const total = invited.size || 1;
-      const answered = [...invited].filter(id => resp.has(id)).length;
+      const answered = [...invited].filter(id => mtgDone(m, resp, id)).length;
       const pct = Math.round((answered / total) * 100);
       const slots = mtgSlots(m);
       const st = mtgStats(m, resp);
-      const closes = m.deadline ? `Answer by ${mtgFmtDay(m.deadline)}` : '';
-      const final = slots.find(s => s.id === m.finalSlotId);
+            const final = slots.find(s => s.id === m.finalSlotId);
       const sub = `${m.authorName || 'Someone'} · ${m.duration} min · ${slots.length} time options`;
       const open = `data-open-meeting="${escapeHtml(m.id)}"`;
       if (kind === 'confirmed' && final) {
@@ -4913,13 +5009,18 @@ service cloud.firestore {
         : '<span class="px-2.5 py-0.5 rounded-full bg-eppl-tealLight text-eppl-teal text-[11px] font-bold">Collecting answers</span>';
       let btn;
       if (kind === 'needs') btn = `<button type="button" ${open} class="mt-3 w-full py-2.5 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-sm font-bold">Choose my times →</button>`;
-      else if (kind === 'created') btn = `<button type="button" ${open} class="mt-3 w-full py-2.5 rounded-xl bg-eppl-tealLight hover:bg-eppl-teal/15 text-eppl-teal text-sm font-bold">${resp.has(me) ? 'View results' : 'View results &amp; add your answers'}</button>`;
+      else if (kind === 'created') btn = `<button type="button" ${open} class="mt-3 w-full py-2.5 rounded-xl bg-eppl-tealLight hover:bg-eppl-teal/15 text-eppl-teal text-sm font-bold">${mtgDone(m, resp, me) ? 'View results' : 'View results &amp; add your answers'}</button>`;
       else btn = `<button type="button" ${open} class="mt-3 w-full py-2.5 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-eppl-dark text-sm font-bold">View or change my answers</button>`;
+      if (kind === 'created') {
+        const canExtend = m.status === 'closed' || (m.deadline && Date.now() > m.deadline);
+        btn = btn.replace('class="mt-3 w-full', 'class="flex-1')
+        btn = `<div class="mt-3 flex gap-2">${btn}${canExtend ? `<button type="button" data-extend-meeting="${escapeHtml(m.id)}" class="px-3 py-2.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200">⏱ Extend</button>` : ''}<button type="button" data-edit-meeting="${escapeHtml(m.id)}" class="px-3 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-xs font-bold hover:bg-gray-50">✏️ Edit</button></div>`;
+      }
       const bestLine = (kind === 'created' && st.best >= 0)
         ? `<p class="text-xs text-eppl-dark mt-1"><b>Best so far:</b> ${escapeHtml(mtgFmtDayShort(slots[st.best].start))} at ${escapeHtml(mtgFmtTime(slots[st.best].start))} <span class="text-gray-500">(${st.score[st.best]} available)</span></p>` : '';
       return `
         <div class="rounded-2xl border ${tone} p-4">
-          <div class="flex items-center justify-between gap-2">${chip}<span class="text-[11px] text-gray-500">${escapeHtml(closes)}</span></div>
+          <div class="flex items-center justify-between gap-2">${chip}${mtgDeadlineChip(m)}</div>
           <h4 class="font-serif text-lg text-eppl-dark mt-2 leading-snug">${escapeHtml(m.title)}</h4>
           <p class="text-xs text-gray-500">${escapeHtml(sub)}</p>
           <div class="mt-3 h-2 rounded-full bg-black/10 overflow-hidden"><div class="h-full ${pct >= 100 ? 'bg-eppl-leaf' : 'bg-amber-500'}" style="width:${pct}%"></div></div>
@@ -4936,7 +5037,7 @@ service cloud.firestore {
       const rel = state.meetings.filter(m => mtgIsAuthor(m) || mtgInvitees(m).has(me));
       const past = rel.filter(mtgIsPast);
       const live = rel.filter(m => !mtgIsPast(m));
-      const hasMine = (m) => mtgResponses(m).has(me);
+      const hasMine = (m) => mtgDone(m, mtgResponses(m), me);
       const needs = live.filter(m => !mtgIsAuthor(m) && m.status === 'open' && !mtgIsClosed(m) && !hasMine(m));
       const confirmed = live.filter(m => m.status === 'final');
       const created = live.filter(m => mtgIsAuthor(m) && m.status !== 'final');
@@ -4945,7 +5046,7 @@ service cloud.firestore {
       const section = (title, list, kind, extra = '') => list.length ? `
         <div class="hub-card p-4 sm:p-5">
           <h2 class="font-serif text-xl text-eppl-dark mb-3">${title}${extra}</h2>
-          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${list.sort(byNewest).map(m => mtgCardHtml(m, kind)).join('')}</div>
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${list.sort(kind === 'needs' || kind === 'created' ? mtgBySoon : byNewest).map(m => mtgCardHtml(m, kind)).join('')}</div>
         </div>` : '';
       let html = section('⏳ Needs your answer', needs, 'needs', ` <span class="align-middle px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">${needs.length}</span>`)
         + section('📋 Meetings you created', created, 'created')
@@ -4965,6 +5066,7 @@ service cloud.firestore {
         html = `<div class="hub-card p-8 text-center"><p class="text-4xl mb-2">📅</p><h2 class="font-serif text-xl text-eppl-dark">No meetings yet</h2><p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">Press “New Meeting”, say when you're free, and pick who should answer. We'll find the time that works for the most people.</p></div>`;
       }
       mount.innerHTML = html;
+      renderMeetingsCard(needs);
       document.querySelectorAll('.mtg-badge').forEach(b => { b.textContent = needs.length; b.classList.toggle('hidden', !needs.length); });
     }
 
@@ -5112,13 +5214,13 @@ service cloud.firestore {
       const slots = mtgSlots(m), resp = mtgResponses(m), st = mtgStats(m, resp);
       const editable = iAmIn && !closed && !final;
       const finalIdx = final ? slots.findIndex(s => s.id === m.finalSlotId) : -1;
-      const canPick = (isAuthor || isAdmin) && !final;
+      const canPick = isAuthor && !final;
       const pickIdx = canPick ? (mtgView.pick != null ? slots.findIndex(s => s.id === mtgView.pick) : st.best) : -1;
       const hiCol = final ? finalIdx : st.best;
       const answerOf = (id, slotId) => (id === me && editable) ? (mtgView.answers[slotId] || '') : ((resp.get(id) || {})[slotId] || '');
       const people = [...invited].map(id => ({ id, name: personName(id) })).sort((a, b) => (a.id === me ? -1 : b.id === me ? 1 : a.name.localeCompare(b.name)));
-      const answeredN = people.filter(p => resp.has(p.id)).length;
-      const waiting = people.filter(p => !resp.has(p.id));
+      const answeredN = people.filter(p => mtgDone(m, resp, p.id)).length;
+      const waiting = people.filter(p => !mtgDone(m, resp, p.id));
 
       // grid
       const days = []; slots.forEach(s => { const k = mtgFmtDay(s.start); const last = days[days.length - 1]; if (last && last.k === k) last.n++; else days.push({ k, n: 1 }); });
@@ -5129,7 +5231,7 @@ service cloud.firestore {
         return `<td><span class="mtg-star ${on ? 'is-on' : ''} ${canPick ? 'is-pickable' : ''}" ${canPick ? `data-mtg-pick="${escapeHtml(s.id)}"` : ''}>★</span></td>`; }).join('')}</tr>` : '';
       const rows = people.map(p => {
         const isMe = p.id === me;
-        return `<tr><td class="name"><span class="inline-flex align-middle mr-2">${getAvatarHtml(p.id, p.name, 'w-7 h-7 text-[10px]')}</span>${escapeHtml(p.name)}${isMe ? ' <span class="ml-1 px-2 py-0.5 rounded-full bg-eppl-leafLight text-eppl-leafDark text-[10px] font-bold">You</span>' : ''}${!resp.has(p.id) && !(isMe && mtgView.dirty) ? ' <span class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">waiting</span>' : ''}</td>${slots.map((s, i) => {
+        return `<tr><td class="name"><span class="inline-flex align-middle mr-2">${getAvatarHtml(p.id, p.name, 'w-7 h-7 text-[10px]')}</span>${escapeHtml(p.name)}${isMe ? ' <span class="ml-1 px-2 py-0.5 rounded-full bg-eppl-leafLight text-eppl-leafDark text-[10px] font-bold">You</span>' : ''}${!mtgDone(m, resp, p.id) && !(isMe && mtgView.dirty) ? ' <span class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">waiting</span>' : ''}</td>${slots.map((s, i) => {
           const v = answerOf(p.id, s.id);
           const mineEdit = isMe && editable;
           return `<td class="cell ${v || 'e'} ${mineEdit ? 'mine' : ''} ${i === hiCol ? 'best-col' : ''}" ${mineEdit ? `data-mtg-cell="${escapeHtml(s.id)}"` : ''}>${sym(v)}</td>`; }).join('')}</tr>`;
@@ -5151,7 +5253,7 @@ service cloud.firestore {
 
       const statusPill = final ? '<span class="px-2.5 py-0.5 rounded-full bg-eppl-leafLight text-eppl-leafDark text-[11px] font-bold">✅ Time chosen</span>'
         : closed ? '<span class="px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-bold">Closed to new answers</span>'
-        : (editable && !resp.has(me)) ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Waiting on you</span>'
+        : (editable && !mtgDone(m, resp, me)) ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Waiting on you</span>'
         : '<span class="px-2.5 py-0.5 rounded-full bg-eppl-tealLight text-eppl-teal text-[11px] font-bold">Collecting answers</span>';
       const meta = [`Organized by <b class="text-eppl-dark">${escapeHtml(m.authorName || '')}</b>`, `${m.duration} minutes`, m.place ? escapeHtml(m.place) : '', m.inviteLabel ? 'For ' + escapeHtml(m.inviteLabel) : '', m.deadline ? 'Answer by ' + escapeHtml(mtgFmtDay(m.deadline)) + ' at ' + escapeHtml(mtgFmtTime(m.deadline)) : ''].filter(Boolean).join(' · ');
       const finalSlot = final ? slots[finalIdx] : null;
@@ -5165,24 +5267,30 @@ service cloud.firestore {
 
       // footer actions
       let actions = '';
-      if (editable) actions += `<button type="button" id="btn-mtg-save" class="px-5 py-2.5 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-sm font-bold">${resp.has(me) && !mtgView.dirty ? 'Answers saved ✓ (update)' : 'Save my answers'}</button>`;
-      if ((isAuthor || isAdmin) && !final) {
+      if (editable) actions += `<button type="button" id="btn-mtg-save" class="px-5 py-2.5 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-sm font-bold">${mtgDone(m, resp, me) && !mtgView.dirty ? 'Answers saved ✓ (update)' : 'Save my answers'}</button>`;
+      if (isAuthor && !final) {
         const chosen = pickIdx >= 0 ? slots[pickIdx] : null;
         actions += `<button type="button" id="btn-mtg-final" ${chosen ? '' : 'disabled'} class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white text-sm font-bold">${chosen ? '⭐ Choose ' + escapeHtml(mtgFmtDayShort(chosen.start) + ' ' + mtgFmtTime(chosen.start)) + ' &amp; notify everyone' : 'Tap a ⭐ to choose the time'}</button>`;
-        actions += m.status === 'closed' || (m.deadline && Date.now() > m.deadline)
-          ? (m.status === 'closed' ? '<button type="button" id="btn-mtg-reopen" class="px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-bold text-gray-700">Reopen</button>' : '')
-          : '<button type="button" id="btn-mtg-close" class="px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-bold text-gray-700">Close early</button>';
+        actions += '<button type="button" id="btn-mtg-edit" class="px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-bold text-gray-700">✏️ Edit</button>';
+        if (m.deadline || m.status === 'closed') actions += '<button type="button" id="btn-mtg-extend" class="px-4 py-2.5 rounded-xl bg-amber-100 text-sm font-bold text-amber-900 hover:bg-amber-200">⏱ Extend deadline</button>';
       }
-      if (final && (isAuthor || isAdmin)) actions += '<button type="button" id="btn-mtg-unfinal" class="px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-bold text-gray-700">Change the chosen time</button>';
+      if ((isAuthor || isAdmin) && !final) {
+        actions += m.status === 'closed'
+          ? '<button type="button" id="btn-mtg-reopen" class="px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-bold text-gray-700">Reopen</button>'
+          : (m.deadline && Date.now() > m.deadline) ? '' : '<button type="button" id="btn-mtg-close" class="px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-bold text-gray-700">Close early</button>';
+      }
+      if (final && isAuthor) actions += '<button type="button" id="btn-mtg-unfinal" class="px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-bold text-gray-700">Change the chosen time</button>';
       if (isAuthor || isAdmin) actions += '<button type="button" id="btn-mtg-delete" class="px-4 py-2.5 rounded-xl border border-red-200 text-sm font-bold text-red-600 hover:bg-red-50 sm:ml-auto">Delete</button>';
 
-      const bestHint = (!final && (isAuthor || isAdmin) && st.best >= 0)
+      const bestHint = (!final && isAuthor && st.best >= 0)
         ? `<div class="mx-4 sm:mx-5 mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm"><b class="text-amber-900">⭐ Best time right now:</b> <b>${escapeHtml(mtgFmtFull(slots[st.best]))}</b> <span class="text-gray-500">· ${st.yes[st.best]} yes${st.maybe[st.best] ? ', ' + st.maybe[st.best] + ' if needed' : ''}</span></div>` : '';
       const DAY = 86400000, nudges = m.nudges || {};
       const waitingOthers = waiting.filter(p => p.id !== me);
       const nudgeable = waitingOthers.filter(p => !(Date.now() - (nudges[p.id] || 0) < DAY));
       const ago = (ts) => { const mins = Math.max(1, Math.round((Date.now() - ts) / 60000)); return mins < 60 ? mins + 'm ago' : Math.round(mins / 60) + 'h ago'; };
-      const waitingLine = (!final && !closed && (isAuthor || isAdmin) && waitingOthers.length)
+      const waitingLine = (!final && isAdmin && !isAuthor && waitingOthers.length)
+        ? `<p class="mt-3 text-xs text-amber-800 font-semibold">⏳ Still waiting on: <span class="font-bold">${escapeHtml(waitingOthers.map(p => p.name).join(', '))}</span> <span class="font-normal text-gray-500">(only ${escapeHtml(m.authorName || 'the creator')} can nudge them)</span></p>`
+        : (!final && !closed && isAuthor && waitingOthers.length)
         ? `<div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <p class="text-xs text-amber-900 font-bold">⏳ Still waiting on ${waitingOthers.length} ${waitingOthers.length === 1 ? 'person' : 'people'}</p>
@@ -5213,11 +5321,188 @@ service cloud.firestore {
       body.scrollTop = keepScroll;
     }
 
+
+    // ---- Main-page Meetings card ----
+    function renderMeetingsCard(needsList) {
+      const card = document.getElementById('meetings-card'); if (!card || !state.user) return;
+      const me = mtgMe(), now = Date.now();
+      const rel = state.meetings.filter(m => (mtgIsAuthor(m) || mtgInvitees(m).has(me)) && !mtgIsPast(m));
+      const needs = rel.filter(m => !mtgIsAuthor(m) && m.status === 'open' && !mtgIsClosed(m) && !mtgDone(m, mtgResponses(m), me)).sort(mtgBySoon);
+      const upcoming = rel.filter(m => m.status === 'final').map(m => ({ m, s: mtgSlots(m).find(x => x.id === m.finalSlotId) })).filter(x => x.s && x.s.end > now).sort((a, b) => a.s.start - b.s.start);
+      const org = rel.filter(m => mtgIsAuthor(m) && m.status === 'open').sort(mtgBySoon);
+      if (!needs.length && !upcoming.length && !org.length) { card.classList.add('hidden'); return; }
+      card.classList.remove('hidden');
+      const pill = document.getElementById('meetings-card-pill');
+      pill.textContent = `${needs.length} need${needs.length === 1 ? 's' : ''} you`; pill.classList.toggle('hidden', !needs.length);
+      const sect = (t) => `<p class="text-[10px] font-extrabold uppercase tracking-wider text-gray-500 mt-3 mb-1.5">${t}</p>`;
+      const more = (list, n) => list.length > n ? `<p class="text-[11px] text-gray-500 px-1">＋${list.length - n} more in Meetings</p>` : '';
+      const row = (m, extra, tone) => `<button type="button" data-card-meeting="${escapeHtml(m.id)}" class="w-full text-left flex items-center gap-2 p-2.5 mb-1.5 rounded-xl border ${tone} hover:brightness-95 transition">${extra}</button>`;
+      const titleBlock = (m, sub) => `<span class="flex-1 min-w-0"><span class="block text-[13px] font-bold text-eppl-dark leading-tight">${escapeHtml(m.title)}</span><span class="block text-[11px] text-gray-500 truncate">${sub}</span></span>`;
+      let html = '';
+      if (needs.length) html += sect('Needs your answer') + needs.slice(0, 3).map(m => row(m, titleBlock(m, escapeHtml(m.authorName || '') + ' · ' + mtgSlots(m).length + ' time options') + mtgDeadlineChip(m), 'border-amber-200 bg-amber-50')).join('') + more(needs, 3);
+      if (upcoming.length) html += sect('Coming up') + upcoming.slice(0, 3).map(({ m, s }) => { const d = new Date(s.start); return row(m, `<span class="w-10 rounded-lg overflow-hidden border border-eppl-border text-center bg-white shrink-0"><b class="block bg-eppl-dark text-white text-[9px] tracking-wider py-px">${MTG_MONTHS[d.getMonth()].toUpperCase()}</b><span class="block text-base font-extrabold text-eppl-dark">${d.getDate()}</span></span>` + titleBlock(m, escapeHtml(MTG_DAYS[d.getDay()] + ' ' + mtgFmtRange(s) + (m.place ? ' · ' + m.place : ''))), 'border-eppl-border bg-white'); }).join('') + more(upcoming, 3);
+      if (org.length) html += sect("You're organizing") + org.slice(0, 3).map(m => { const resp = mtgResponses(m), inv = mtgInvitees(m); const n = [...inv].filter(id => mtgDone(m, resp, id)).length; return row(m, titleBlock(m, `${n} of ${inv.size} answered`) + mtgDeadlineChip(m), 'border-eppl-border bg-white'); }).join('') + more(org, 3);
+      document.getElementById('meetings-card-body').innerHTML = html;
+    }
+
+    // ---- Edit meeting (creator only) ----
+    let mtgEdit = null;
+    const mtgDateOptionsFrom = (startTs, days) => { const out = []; const b = new Date(startTs); b.setHours(0, 0, 0, 0); for (let i = 0; i < days; i++) { const d = new Date(b); d.setDate(b.getDate() + i); out.push({ value: mtgYmd(d), label: mtgFmtDay(d.getTime()) }); } return out; };
+    const mtgSnap15 = (ts) => { const d = new Date(ts); return Math.min(22 * 60, Math.max(6 * 60, Math.round((d.getHours() * 60 + d.getMinutes()) / 15) * 15)); };
+    function mtgSetDeadlineSelects(dateSel, timeSel, ts, startTs) {
+      const from = Math.min(Date.now(), ts || Date.now(), startTs || Infinity);
+      dateSel.innerHTML = '<option value="">No deadline</option>' + mtgDateOptionsFrom(from, 120).map(d => `<option value="${d.value}">${escapeHtml(d.label)}</option>`).join('');
+      timeSel.innerHTML = MTG_TIME_OPTS.map(m => `<option value="${m}">${mtgMinLabel(m)}</option>`).join('');
+      dateSel.value = ts ? mtgYmd(new Date(ts)) : '';
+      timeSel.value = String(ts ? mtgSnap15(ts) : 17 * 60);
+    }
+    const mtgReadDeadline = (dateSel, timeSel) => {
+      if (!dateSel.value) return null;
+      const [y, mo, da] = dateSel.value.split('-').map(Number), t = Number(timeSel.value);
+      return new Date(y, mo - 1, da, Math.floor(t / 60), t % 60).getTime();
+    };
+    function openMeetingEdit(id) {
+      const m = state.meetings.find(x => x.id === id);
+      if (!m || !mtgIsAuthor(m) || m.status === 'final') return;
+      const resp = mtgResponses(m);
+      mtgEdit = { id, duration: m.duration, slots: mtgSlots(m).map(s => ({ ...s, yes: [...resp.values()].filter(a => a[s.id] === 'y').length, isNew: false })), invitees: mtgInvitees(m) };
+      mtgEdit.invitees.add(mtgMe());
+      document.getElementById('mte-title').value = m.title || '';
+      document.getElementById('mte-place').value = m.place || '';
+      document.getElementById('mte-notes').value = m.notes || '';
+      mtgSetDeadlineSelects(document.getElementById('mte-dl-date'), document.getElementById('mte-dl-time'), m.deadline, mtgEdit.slots[0]?.start);
+      const first = mtgEdit.slots[0]?.start || Date.now() + 86400000;
+      document.getElementById('mte-add-date').innerHTML = mtgDateOptions(120).map(d => `<option value="${d.value}">${escapeHtml(d.label)}</option>`).join('');
+      document.getElementById('mte-add-date').value = mtgYmd(new Date(Math.max(first, Date.now())));
+      const tOpts = (from) => MTG_TIME_OPTS.filter(x => x >= from).map(x => `<option value="${x}">${mtgMinLabel(x)}</option>`).join('');
+      document.getElementById('mte-add-start').innerHTML = tOpts(0); document.getElementById('mte-add-start').value = String(9 * 60);
+      document.getElementById('mte-add-end').innerHTML = tOpts(6 * 60 + 15); document.getElementById('mte-add-end').value = String(10 * 60);
+      document.getElementById('mte-notify-row').classList.toggle('hidden', ![...resp.keys()].some(k => k !== mtgMe()));
+      renderMeetingEdit();
+      document.getElementById('modal-meeting-edit').classList.remove('hidden');
+    }
+    function renderMeetingEdit() {
+      const e = mtgEdit; if (!e) return;
+      document.getElementById('mte-slot-count').textContent = `(${e.slots.length})`;
+      document.getElementById('mte-slots').innerHTML = e.slots.map((s, i) => `<span class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 mr-1.5 mb-1.5 rounded-lg text-xs font-bold ${s.isNew ? 'bg-blue-100 text-blue-800' : 'bg-eppl-leafLight text-eppl-leafDark'}">${escapeHtml(mtgFmtDayShort(s.start) + ' ' + mtgFmtTime(s.start))}${s.isNew ? ' · new' : `<small class="bg-white rounded px-1.5 text-gray-500">${s.yes} ✓</small>`}<button type="button" data-mte-del="${i}" class="text-gray-400 hover:text-red-600 font-extrabold px-0.5" aria-label="Remove">✕</button></span>`).join('') || '<span class="text-xs text-gray-400">No time options. Add at least one.</span>';
+      document.getElementById('mte-people-count').textContent = `(${e.invitees.size} invited)`;
+      document.getElementById('mte-people').innerHTML = [...STAFF_ROSTER].sort((a, b) => a.name.localeCompare(b.name)).map(x => `<button type="button" data-mte-person="${escapeHtml(x.id)}" ${x.id === mtgMe() ? 'disabled' : ''} class="mtg-chip ${e.invitees.has(x.id) ? 'is-on' : ''}">${escapeHtml(x.name)}${x.id === mtgMe() ? ' (you)' : ''}</button>`).join('');
+    }
+    async function saveMeetingEdit() {
+      const e = mtgEdit; if (!e) return;
+      const m = state.meetings.find(x => x.id === e.id); if (!m || !mtgIsAuthor(m)) return;
+      const title = document.getElementById('mte-title').value.trim();
+      if (!title) { showToast('The meeting needs a name.', 'error'); return; }
+      if (!e.slots.length) { showToast('Keep at least one time option.', 'error'); return; }
+      if (e.invitees.size < 2) { showToast('Choose who should answer.', 'error'); return; }
+      const maxN = Math.max(-1, ...mtgSlots(m).map(s => Number((/^s(\d+)$/.exec(s.id) || [])[1] ?? -1)));
+      let next = maxN + 1;
+      const slots = e.slots.slice().sort((a, b) => a.start - b.start).map(s => ({ id: s.isNew ? 's' + (next++) : s.id, start: s.start, end: s.end }));
+      const deadline = mtgReadDeadline(document.getElementById('mte-dl-date'), document.getElementById('mte-dl-time'));
+      const hadOthers = !document.getElementById('mte-notify-row').classList.contains('hidden');
+      const notify = hadOthers && document.getElementById('mte-notify').checked;
+      const sameInv = e.invitees.size === mtgInvitees(m).size && [...e.invitees].every(id => mtgInvitees(m).has(id));
+      const btn = document.getElementById('btn-mte-save'); btn.disabled = true;
+      const ok = await mtgPatch(m.id, {
+        title: title.slice(0, 90), place: document.getElementById('mte-place').value.trim().slice(0, 80), notes: document.getElementById('mte-notes').value.trim().slice(0, 600),
+        slots, deadline, invitees: [...e.invitees], ...(sameInv ? {} : { inviteLabel: `${e.invitees.size} people` }),
+        editedAt: Date.now(), editNotify: notify
+      }, 'Meeting updated.');
+      btn.disabled = false;
+      if (ok) { document.getElementById('modal-meeting-edit').classList.add('hidden'); mtgEdit = null; }
+    }
+
+    // ---- Extend deadline (creator only) ----
+    let mtgExtendId = null;
+    function openMeetingExtend(id) {
+      const m = state.meetings.find(x => x.id === id);
+      if (!m || !mtgIsAuthor(m) || m.status === 'final') return;
+      mtgExtendId = id;
+      const now = Date.now(), over = m.deadline && m.deadline < now;
+      document.getElementById('mtx-current').textContent = m.deadline ? `${over ? 'Closed' : 'Closes'} ${mtgFmtDay(m.deadline)} at ${mtgFmtTime(m.deadline)}${m.status === 'closed' ? ' (also closed by hand)' : ''}` : 'This poll was closed by hand.';
+      const tom = new Date(); tom.setDate(tom.getDate() + 1); tom.setHours(17, 0, 0, 0);
+      mtgSetDeadlineSelects(document.getElementById('mtx-date'), document.getElementById('mtx-time'), tom.getTime());
+      const resp = mtgResponses(m);
+      const waiting = [...mtgInvitees(m)].filter(x => x !== mtgMe() && !mtgDone(m, resp, x));
+      const row = document.getElementById('mtx-nudge-row'); row.classList.toggle('hidden', !waiting.length);
+      document.getElementById('mtx-nudge-text').textContent = `Nudge the ${waiting.length} ${waiting.length === 1 ? 'person' : 'people'} who haven't answered (${waiting.slice(0, 3).map(personName).join(', ')}${waiting.length > 3 ? '…' : ''})`;
+      document.getElementById('modal-meeting-extend').classList.remove('hidden');
+    }
+    async function saveMeetingExtend() {
+      const m = state.meetings.find(x => x.id === mtgExtendId); if (!m || !mtgIsAuthor(m)) return;
+      const deadline = mtgReadDeadline(document.getElementById('mtx-date'), document.getElementById('mtx-time'));
+      if (!deadline || deadline <= Date.now()) { showToast('Pick a date and time in the future.', 'error'); return; }
+      const patch = { deadline, status: 'open' };
+      if (document.getElementById('mtx-nudge').checked && !document.getElementById('mtx-nudge-row').classList.contains('hidden')) {
+        const resp = mtgResponses(m), now = Date.now(), old = m.nudges || {}, n = {};
+        [...mtgInvitees(m)].filter(x => x !== mtgMe() && !mtgDone(m, resp, x) && now - (old[x] || 0) >= 86400000).forEach(x => { n[x] = now; });
+        if (Object.keys(n).length) patch.nudges = n;
+      }
+      if (await mtgPatch(m.id, patch, 'Deadline extended. The poll is open again.')) { document.getElementById('modal-meeting-extend').classList.add('hidden'); mtgExtendId = null; }
+    }
+
     async function mtgPatch(id, data, okMsg) {
       try { await setDoc(mtgDocRef(id), data, { merge: true }); if (okMsg) showToast(okMsg); return true; }
       catch (err) { console.error(err); showToast('That did not save. Try again.', 'error'); return false; }
     }
     function initMeetings() {
+      setInterval(() => { if (state.user) renderMeetings(); }, 60000); // keeps "closes in 5h" countdowns fresh
+      document.getElementById('btn-meetings-card-open').addEventListener('click', () => switchTab('meetings'));
+      document.getElementById('meetings-card-body').addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-card-meeting]'); if (!b) return;
+        switchTab('meetings'); openMeetingView(b.dataset.cardMeeting);
+      });
+      // edit form
+      const E = (id) => document.getElementById(id);
+      E('mte-dl-quick').addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-mte-dl]'); if (!b) return;
+        const days = Number(b.dataset.mteDl), dSel = E('mte-dl-date'), tSel = E('mte-dl-time');
+        if (!days) { dSel.value = ''; return; }
+        const cur = state.meetings.find(x => x.id === mtgEdit?.id)?.deadline;
+        const base = new Date(Math.max(Date.now(), cur || 0)); base.setDate(base.getDate() + days);
+        const ymd = mtgYmd(base);
+        if (![...dSel.options].some(o => o.value === ymd)) dSel.add(new Option(mtgFmtDay(base.getTime()), ymd));
+        dSel.value = ymd; if (!cur) tSel.value = String(17 * 60);
+      });
+      E('mte-slots').addEventListener('click', async (ev) => {
+        const b = ev.target.closest('[data-mte-del]'); if (!b || !mtgEdit) return;
+        const s = mtgEdit.slots[Number(b.dataset.mteDel)];
+        if (s && !s.isNew && s.yes > 0 && !(await askConfirm('Remove this time?', `${mtgFmtDayShort(s.start)} ${mtgFmtTime(s.start)} has ${s.yes} Yes ${s.yes === 1 ? 'answer' : 'answers'}. Those answers will be dropped.`))) return;
+        mtgEdit.slots.splice(Number(b.dataset.mteDel), 1); renderMeetingEdit();
+      });
+      E('btn-mte-add').addEventListener('click', () => {
+        if (!mtgEdit) return;
+        const [y, mo, da] = E('mte-add-date').value.split('-').map(Number), a = Number(E('mte-add-start').value), z = Number(E('mte-add-end').value);
+        if (!(z > a)) { showToast('“Until” must be later than “from”.', 'error'); return; }
+        const have = new Set(mtgEdit.slots.map(s => s.start)); let added = 0;
+        for (let t = a; t + mtgEdit.duration <= z; t += mtgEdit.duration) {
+          const start = new Date(y, mo - 1, da, Math.floor(t / 60), t % 60).getTime();
+          if (start <= Date.now() || have.has(start) || mtgEdit.slots.length >= 60) continue;
+          mtgEdit.slots.push({ id: '', start, end: start + mtgEdit.duration * 60000, yes: 0, isNew: true }); have.add(start); added++;
+        }
+        mtgEdit.slots.sort((p, q) => p.start - q.start);
+        if (!added) showToast('No new times fit there (already added, in the past, or too short).', 'error');
+        renderMeetingEdit();
+      });
+      E('mte-people').addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-mte-person]'); if (!b || !mtgEdit) return;
+        const id = b.dataset.mtePerson; mtgEdit.invitees.has(id) ? mtgEdit.invitees.delete(id) : mtgEdit.invitees.add(id); renderMeetingEdit();
+      });
+      E('btn-mte-everyone').addEventListener('click', () => { if (mtgEdit) { STAFF_ROSTER.forEach(x => mtgEdit.invitees.add(x.id)); renderMeetingEdit(); } });
+      E('btn-mte-save').addEventListener('click', saveMeetingEdit);
+      // extend form
+      E('mtx-quick').addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-mtx]'); if (!b) return;
+        const m = state.meetings.find(x => x.id === mtgExtendId); if (!m) return;
+        const base = new Date(Math.max(Date.now(), m.deadline || 0));
+        let d, t = m.deadline ? mtgSnap15(m.deadline) : 17 * 60;
+        if (b.dataset.mtx === 'tom') { d = new Date(); d.setDate(d.getDate() + 1); t = 17 * 60; }
+        else { d = new Date(base); d.setDate(d.getDate() + Number(b.dataset.mtx)); }
+        const ymd = mtgYmd(d), dSel = E('mtx-date');
+        if (![...dSel.options].some(o => o.value === ymd)) dSel.add(new Option(mtgFmtDay(d.getTime()), ymd));
+        dSel.value = ymd; E('mtx-time').value = String(t);
+      });
+      E('btn-mtx-save').addEventListener('click', saveMeetingExtend);
       document.getElementById('btn-new-meeting').addEventListener('click', openMeetingCreate);
       document.getElementById('btn-mtg-send').addEventListener('click', submitMeeting);
       document.getElementById('btn-mtg-add-window').addEventListener('click', () => {
@@ -5254,6 +5539,9 @@ service cloud.firestore {
       });
 
       document.getElementById('meetings-mount').addEventListener('click', (e) => {
+        const ed = e.target.closest('[data-edit-meeting]'), ex = e.target.closest('[data-extend-meeting]');
+        if (ed) return openMeetingEdit(ed.dataset.editMeeting);
+        if (ex) return openMeetingExtend(ex.dataset.extendMeeting);
         const b = e.target.closest('[data-open-meeting]'); if (b) openMeetingView(b.dataset.openMeeting);
       });
       document.getElementById('btn-mtg-view-close').addEventListener('click', closeMeetingView);
@@ -5262,8 +5550,9 @@ service cloud.firestore {
         const m = state.meetings.find(x => x.id === mtgView.id); if (!m) return;
         const nud = e.target.closest('[data-mtg-nudge]');
         if (nud) {
+          if (!mtgIsAuthor(m)) return;
           const who = nud.dataset.mtgNudge, now = Date.now(), resp = mtgResponses(m), old = m.nudges || {};
-          const waitingIds = [...mtgInvitees(m)].filter(id => !resp.has(id) && id !== mtgMe());
+          const waitingIds = [...mtgInvitees(m)].filter(id => !mtgDone(m, resp, id) && id !== mtgMe());
           const targets = (who === 'all' ? waitingIds : [who]).filter(id => now - (old[id] || 0) >= 86400000);
           if (!targets.length) return;
           const patch = {}; targets.forEach(id => { patch[id] = now; });
@@ -5282,12 +5571,18 @@ service cloud.firestore {
           const slots = mtgSlots(m), st = mtgStats(m);
           const slot = mtgView.pick ? slots.find(s => s.id === mtgView.pick) : slots[st.best];
           if (!slot) return;
+          if (!mtgIsAuthor(m)) return;
           if (!(await askConfirm('Choose this time?', `${mtgFmtFull(slot)}. Everyone invited will be notified and the poll will close.`))) return;
-          if (await mtgPatch(m.id, { status: 'final', finalSlotId: slot.id, finalAt: Date.now() }, 'Time chosen! Everyone will be notified.')) renderMeetingView();
+          // choosing a time also fills in the creator's own row: Yes on the chosen time, otherwise keep their answers (or No)
+          const base = mtgView.dirty ? mtgView.answers : (mtgResponses(m).get(mtgMe()) || {});
+          const mine = {}; slots.forEach(s => { mine[s.id] = s.id === slot.id ? 'y' : (base[s.id] || 'n'); });
+          if (await mtgPatch(m.id, { status: 'final', finalSlotId: slot.id, finalAt: Date.now(), responses: { [mtgMe()]: mine } }, 'Time chosen! Everyone will be notified.')) { mtgView.answers = { ...mine }; mtgView.dirty = false; renderMeetingView(); }
         } else if (id === 'btn-mtg-close') {
           if (await mtgPatch(m.id, { status: 'closed' }, 'Closed to new answers.')) renderMeetingView();
         } else if (id === 'btn-mtg-reopen') {
           if (await mtgPatch(m.id, { status: 'open' }, 'Reopened.')) renderMeetingView();
+        } else if (id === 'btn-mtg-edit') { openMeetingEdit(m.id);
+        } else if (id === 'btn-mtg-extend') { openMeetingExtend(m.id);
         } else if (id === 'btn-mtg-unfinal') {
           if (await mtgPatch(m.id, { status: 'open', finalSlotId: null }, 'Reopened. Choose a new time when ready.')) renderMeetingView();
         } else if (id === 'btn-mtg-delete') {
