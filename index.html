@@ -292,6 +292,9 @@
       font-size: 0.92em;
       border: 1px solid rgba(0, 104, 119, 0.2);
     }
+    /* While a pop-up window is open the page behind it stays put */
+    html.modal-open, html.modal-open body { overflow: hidden; }
+    [id^="modal-"] .overflow-y-auto, [id^="modal-"] [class*="overflow-y"] { overscroll-behavior: contain; }
     /* Meetings */
     .mtg-lbl { display: block; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #6B7280; margin-bottom: 6px; }
     .mtg-field { width: 100%; padding: 0.55rem 0.75rem; border: 1px solid #D1D5DB; border-radius: 0.65rem; font-size: 0.875rem; background: #fff; }
@@ -2410,7 +2413,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-11.5';
+    const APP_VERSION = '2026-12-11.6';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -5486,6 +5489,28 @@ service cloud.firestore {
       try { await setDoc(mtgDocRef(id), data, { merge: true }); if (okMsg) showToast(okMsg); return true; }
       catch (err) { console.error(err); showToast('That did not save. Try again.', 'error'); return false; }
     }
+    // Lock the page behind any open pop-up (modal-*, the phone create sheet, the lightbox) so only the window scrolls
+    function setupScrollLock() {
+      const root = document.documentElement;
+      const anyOpen = () => [...document.querySelectorAll('[id^="modal-"], #create-sheet')].some(el => !el.classList.contains('hidden'));
+      let locked = false;
+      const sync = () => {
+        const open = anyOpen();
+        if (open === locked) return;
+        locked = open;
+        if (open) {
+          const gap = window.innerWidth - root.clientWidth; // keep the page from jumping sideways when the scrollbar disappears
+          root.classList.add('modal-open');
+          if (gap > 0) document.body.style.paddingRight = gap + 'px';
+        } else {
+          root.classList.remove('modal-open');
+          document.body.style.paddingRight = '';
+        }
+      };
+      new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+      sync();
+    }
+
     function initMeetings() {
       setInterval(() => { if (state.user) renderMeetings(); }, 60000); // keeps "closes in 5h" countdowns fresh
       document.getElementById('btn-meetings-card-open').addEventListener('click', () => switchTab('meetings'));
@@ -7001,6 +7026,7 @@ service cloud.firestore {
       renderCategorySelects();
       renderKudosBadgeSelect();
       bindGlobalEvents();
+      setupScrollLock();
       initMeetings();
       setupLayoutExtras();
       if (window.lucide) window.lucide.createIcons();
