@@ -2317,7 +2317,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-11.1';
+    const APP_VERSION = '2026-12-11.2';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -4624,6 +4624,13 @@ service cloud.firestore {
             items.push({ id: `mtg_inv_${m.id}`, label: `📅 ${m.authorName} needs your availability for "${m.title}"`, meetingId: m.id, ts: m.createdAt || 0 });
           }
         }
+        if (!mine && mtgInvitees(m).has(meNow) && m.status === 'open' && !mtgResponses(m).has(meNow)) {
+          const nts = (m.nudges || {})[meNow];
+          if (nts) items.push({ id: `mtg_nudge_${m.id}_${nts}`, label: `⏰ ${m.authorName} is still waiting for your answer on "${m.title}"`, meetingId: m.id, ts: nts });
+          if (m.deadline && m.deadline > Date.now() && m.deadline - Date.now() < 86400000) {
+            items.push({ id: `mtg_due_${m.id}`, label: `⏰ "${m.title}" closes ${mtgFmtDay(m.deadline)} at ${mtgFmtTime(m.deadline)}. Add your answer`, meetingId: m.id, ts: m.deadline - 86400000 });
+          }
+        }
         if (mine && m.status === 'open') {
           Object.keys(m.responses || {}).forEach(uid => {
             if (canonId(uid) === meNow) return;
@@ -4900,7 +4907,8 @@ service cloud.firestore {
           </div>`;
       }
       const tone = kind === 'needs' ? 'border-amber-200 bg-amber-50/60' : 'border-eppl-border bg-white';
-      const chip = kind === 'needs' ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Waiting on you</span>'
+      const nudgedMe = kind === 'needs' && (m.nudges || {})[me];
+      const chip = kind === 'needs' ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">${nudgedMe ? '🔔 Reminder: waiting on you' : 'Waiting on you'}</span>`
         : mtgIsClosed(m) ? '<span class="px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-bold">Closed to new answers</span>'
         : '<span class="px-2.5 py-0.5 rounded-full bg-eppl-tealLight text-eppl-teal text-[11px] font-bold">Collecting answers</span>';
       let btn;
@@ -5170,8 +5178,20 @@ service cloud.firestore {
 
       const bestHint = (!final && (isAuthor || isAdmin) && st.best >= 0)
         ? `<div class="mx-4 sm:mx-5 mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm"><b class="text-amber-900">⭐ Best time right now:</b> <b>${escapeHtml(mtgFmtFull(slots[st.best]))}</b> <span class="text-gray-500">· ${st.yes[st.best]} yes${st.maybe[st.best] ? ', ' + st.maybe[st.best] + ' if needed' : ''}</span></div>` : '';
-      const waitingLine = (!final && (isAuthor || isAdmin) && waiting.length)
-        ? `<p class="mt-2 text-xs text-amber-800 font-semibold">⏳ Still waiting on: <span class="font-bold">${escapeHtml(waiting.map(p => p.name).join(', '))}</span></p>` : '';
+      const DAY = 86400000, nudges = m.nudges || {};
+      const waitingOthers = waiting.filter(p => p.id !== me);
+      const nudgeable = waitingOthers.filter(p => !(Date.now() - (nudges[p.id] || 0) < DAY));
+      const ago = (ts) => { const mins = Math.max(1, Math.round((Date.now() - ts) / 60000)); return mins < 60 ? mins + 'm ago' : Math.round(mins / 60) + 'h ago'; };
+      const waitingLine = (!final && !closed && (isAuthor || isAdmin) && waitingOthers.length)
+        ? `<div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <p class="text-xs text-amber-900 font-bold">⏳ Still waiting on ${waitingOthers.length} ${waitingOthers.length === 1 ? 'person' : 'people'}</p>
+              <button type="button" data-mtg-nudge="all" ${nudgeable.length ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold">🔔 ${nudgeable.length ? `Nudge ${nudgeable.length === waitingOthers.length ? 'everyone waiting' : nudgeable.length + ' not yet nudged'}` : 'All nudged in the last 24h'}</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mt-2">${waitingOthers.map(p => {
+              const recent = Date.now() - (nudges[p.id] || 0) < DAY;
+              return `<button type="button" ${recent ? 'disabled' : `data-mtg-nudge="${escapeHtml(p.id)}"`} title="${recent ? 'Nudged ' + ago(nudges[p.id]) : 'Send a reminder'}" class="px-2.5 py-1 rounded-full bg-white border border-amber-200 text-[11px] font-semibold text-amber-900 ${recent ? 'opacity-60 cursor-default' : 'hover:bg-amber-100'}">${recent ? '✓' : '🔔'} ${escapeHtml(p.name)}${recent ? ' · nudged ' + ago(nudges[p.id]) : ''}</button>`; }).join('')}</div>
+          </div>` : '';
 
       const keepScroll = body.scrollTop;
       body.innerHTML = `
@@ -5240,6 +5260,16 @@ service cloud.firestore {
       document.getElementById('modal-meeting-view').addEventListener('click', (e) => { if (e.target.id === 'modal-meeting-view') closeMeetingView(); });
       document.getElementById('meeting-view-body').addEventListener('click', async (e) => {
         const m = state.meetings.find(x => x.id === mtgView.id); if (!m) return;
+        const nud = e.target.closest('[data-mtg-nudge]');
+        if (nud) {
+          const who = nud.dataset.mtgNudge, now = Date.now(), resp = mtgResponses(m), old = m.nudges || {};
+          const waitingIds = [...mtgInvitees(m)].filter(id => !resp.has(id) && id !== mtgMe());
+          const targets = (who === 'all' ? waitingIds : [who]).filter(id => now - (old[id] || 0) >= 86400000);
+          if (!targets.length) return;
+          const patch = {}; targets.forEach(id => { patch[id] = now; });
+          if (await mtgPatch(m.id, { nudges: patch }, `Nudged ${targets.length === 1 ? personName(targets[0]) : targets.length + ' people'} 🔔`)) renderMeetingView();
+          return;
+        }
         const cell = e.target.closest('[data-mtg-cell]'), set = e.target.closest('[data-mtg-set]'), pick = e.target.closest('[data-mtg-pick]');
         if (cell) { const id = cell.dataset.mtgCell; mtgView.answers[id] = MTG_NEXT[mtgView.answers[id] || '']; mtgView.dirty = true; renderMeetingView(); return; }
         if (set) { const [id, c] = set.dataset.mtgSet.split(':'); mtgView.answers[id] = mtgView.answers[id] === c ? '' : c; mtgView.dirty = true; renderMeetingView(); return; }
