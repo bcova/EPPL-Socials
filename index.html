@@ -621,17 +621,15 @@
               <div id="composer-avatar" class="shrink-0"></div>
               <input id="btn-open-new-post" type="text" readonly aria-label="Start a new post" placeholder="What's happening at the library?" class="hidden flex-1 min-w-0 cursor-text px-4 py-2.5 rounded-full border-2 border-eppl-dark bg-eppl-bg/60 hover:bg-white text-sm text-eppl-dark placeholder-gray-500 focus:outline-none">
             </div>
-            <div class="flex flex-wrap items-center justify-end gap-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-open-kudos" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition">
-                  <span>🌟</span>
-                  <span>Peer Kudos</span>
-                </button>
-                <button id="btn-open-new-poll" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-eppl-tealLight hover:bg-eppl-teal/20 text-eppl-teal text-xs font-bold transition">
-                  <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
-                  <span>New Poll</span>
-                </button>
-              </div>
+            <div class="grid grid-flow-col auto-cols-fr gap-2 pt-2.5 border-t-2 border-eppl-dark/10">
+              <button id="btn-open-new-poll" type="button" class="hidden inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl hover:bg-eppl-tealLight text-eppl-teal text-sm font-bold transition">
+                <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                <span>Poll</span>
+              </button>
+              <button id="btn-open-kudos" type="button" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl hover:bg-amber-50 text-amber-900 text-sm font-bold transition">
+                <span>🌟</span>
+                <span>Kudos</span>
+              </button>
             </div>
           </div>
 
@@ -2699,7 +2697,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.18';
+    const APP_VERSION = '2026-12-12.19';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
