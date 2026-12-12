@@ -356,7 +356,7 @@
   <!-- Toast Container -->
   <!-- PHONE BOTTOM TAB BAR -->
   <nav id="bottom-bar" class="hidden fixed bottom-0 inset-x-0 z-40 md:hidden bg-white border-t-2 border-eppl-dark" style="padding-bottom: env(safe-area-inset-bottom)">
-    <div class="max-w-md mx-auto grid grid-cols-4 items-end px-2">
+    <div class="max-w-md mx-auto grid grid-cols-5 items-end px-1">
       <button type="button" data-nav-tab="feed" class="bottom-tab-btn is-active flex flex-col items-center gap-0.5 py-2 text-[11px] font-bold">
         <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/></svg><span>Updates</span><span class="bt-dot w-1 h-1 rounded-full bg-eppl-leaf opacity-0"></span>
       </button>
@@ -369,6 +369,9 @@
       </div>
       <button type="button" data-nav-tab="resources" class="bottom-tab-btn flex flex-col items-center gap-0.5 py-2 text-[11px] font-bold">
         <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Resources</span><span class="bt-dot w-1 h-1 rounded-full bg-eppl-leaf opacity-0"></span>
+      </button>
+      <button type="button" id="btn-bottom-me" class="bottom-tab-btn flex flex-col items-center gap-0.5 py-2 text-[11px] font-bold" aria-label="My profile menu">
+        <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Me</span><span class="bt-dot w-1 h-1 rounded-full bg-eppl-leaf opacity-0"></span>
       </button>
     </div>
   </nav>
@@ -2430,7 +2433,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.4';
+    const APP_VERSION = '2026-12-12.5';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -5722,7 +5725,11 @@ service cloud.firestore {
         else if (k === 'kudos') document.getElementById('btn-open-kudos').click();
         else if (k === 'meeting') { switchTab('meetings'); openMeetingCreate(); }
       });
-      document.querySelectorAll('.bottom-tab-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.getElementById('btn-bottom-me').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('btn-profile-menu').click();
+      });
+      document.querySelectorAll('.bottom-tab-btn[data-nav-tab]').forEach(btn => btn.addEventListener('click', () => {
         if (btn.dataset.navTab === state.activeTab) window.scrollTo({ top: 0, behavior: 'smooth' });
       }));
 
