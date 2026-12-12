@@ -772,58 +772,64 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
 
         <!-- Important Links -->
-        <div class="hub-card p-5">
-          <div class="flex items-center justify-between mb-3">
+        <div class="hub-card overflow-hidden">
+          <div class="px-5 py-3 border-b-2 border-eppl-dark bg-[#F6C445] flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <span class="w-8 h-8 rounded-xl bg-eppl-tealLight text-eppl-teal flex items-center justify-center">
+              <span class="w-8 h-8 rounded-xl bg-white text-eppl-dark flex items-center justify-center">
                 <i data-lucide="link-2" class="w-4 h-4"></i>
               </span>
               <div>
                 <h3 class="font-serif text-lg text-eppl-dark leading-none">Important Links</h3>
-                <p class="text-xs text-gray-500 mt-1">Schedules, policies, forms & shared docs</p>
+                <p class="text-xs text-eppl-dark/70 mt-1">Schedules, policies, forms & shared docs</p>
               </div>
             </div>
-            <button type="button" data-edit-sidebar="links" class="admin-only-btn hidden text-xs font-semibold text-eppl-teal hover:underline">Edit Links</button>
+            <button type="button" data-edit-sidebar="links" class="admin-only-btn hidden text-xs font-bold text-eppl-dark underline">Edit Links</button>
           </div>
+          <div class="p-5">
           <input id="links-search" type="text" placeholder="Search links..." class="w-full mb-3 px-3 py-2 rounded-xl border border-gray-200 bg-eppl-bg/60 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
           <div id="resources-links-list" class="space-y-2"></div>
+          </div>
         </div>
 
         <!-- Opening & Communication Guidelines -->
-        <div class="hub-card p-5">
-          <div class="flex items-center justify-between mb-3">
+        <div class="hub-card overflow-hidden">
+          <div class="px-5 py-3 border-b-2 border-eppl-dark bg-[#9AD1E8] flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <span class="w-8 h-8 rounded-xl bg-eppl-leafLight text-eppl-leafDark flex items-center justify-center">
+              <span class="w-8 h-8 rounded-xl bg-white text-eppl-dark flex items-center justify-center">
                 <i data-lucide="clock" class="w-4 h-4"></i>
               </span>
               <div>
                 <h3 class="font-serif text-lg text-eppl-dark leading-none">Opening & Comms Guide</h3>
-                <p class="text-xs text-gray-500 mt-1">Daily channels & shift standards</p>
+                <p class="text-xs text-eppl-dark/70 mt-1">Daily channels & shift standards</p>
               </div>
             </div>
-            <button type="button" data-edit-sidebar="commsGuide" class="admin-only-btn hidden text-xs font-semibold text-eppl-teal hover:underline">Edit</button>
+            <button type="button" data-edit-sidebar="commsGuide" class="admin-only-btn hidden text-xs font-bold text-eppl-dark underline">Edit</button>
           </div>
+          <div class="p-5">
           <ul id="resources-comms-list" class="space-y-2.5 text-xs text-gray-700"></ul>
+          </div>
         </div>
 
         <!-- Where Do I Go For Help? (Searchable 15-Role Directory) -->
-        <div class="hub-card p-5 md:col-span-2">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div class="hub-card overflow-hidden md:col-span-2">
+          <div class="px-5 py-3 border-b-2 border-eppl-dark bg-[#CDEBD3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
+              <span class="w-8 h-8 rounded-xl bg-white text-eppl-dark flex items-center justify-center">
                 <i data-lucide="compass" class="w-4 h-4"></i>
               </span>
               <div>
                 <h3 class="font-serif text-lg text-eppl-dark leading-none">Where Do I Go For Help?</h3>
-                <p class="text-xs text-gray-500 mt-1">Department contacts & language assistance · <span class="font-semibold text-eppl-teal">Tap a card for details, email &amp; phone</span></p>
+                <p class="text-xs text-eppl-dark/70 mt-1">Department contacts & language assistance · <span class="font-bold text-eppl-dark">Tap a card for details, email &amp; phone</span></p>
               </div>
             </div>
             <div class="flex items-center gap-2">
               <input id="help-dir-search" type="text" placeholder="Filter by department or name..." class="px-3 py-1.5 rounded-xl border border-gray-200 bg-eppl-bg/60 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
-              <button type="button" data-edit-sidebar="helpDirectory" class="admin-only-btn hidden text-xs font-semibold text-eppl-teal hover:underline shrink-0">Edit Directory</button>
+              <button type="button" data-edit-sidebar="helpDirectory" class="admin-only-btn hidden text-xs font-bold text-eppl-dark underline shrink-0">Edit Directory</button>
             </div>
           </div>
+          <div class="p-5">
           <div id="resources-help-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+          </div>
         </div>
 
       </div>
@@ -2454,7 +2460,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.8';
+    const APP_VERSION = '2026-12-12.9';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
