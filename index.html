@@ -541,14 +541,14 @@
           <!-- User Profile Dropdown -->
           <div class="relative">
             <button id="btn-profile-menu" type="button" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full border-2 border-eppl-dark bg-white hover:bg-eppl-bg transition">
-              <div id="nav-user-avatar" class="w-7 h-7 rounded-full overflow-hidden shrink-0"></div>
+              <div id="nav-user-avatar" class="w-9 h-9 rounded-full overflow-hidden shrink-0"></div>
               <span id="nav-user-name" class="hidden sm:inline text-xs font-bold text-eppl-dark max-w-[100px] truncate"></span>
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400"></i>
             </button>
 
             <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-64 hub-card p-3 z-50">
               <div class="flex items-center gap-3 pb-3 mb-2 border-b border-gray-100">
-                <div id="menu-user-avatar" class="w-11 h-11 rounded-full overflow-hidden shrink-0"></div>
+                <div id="menu-user-avatar" class="w-14 h-14 rounded-full overflow-hidden shrink-0"></div>
                 <div class="min-w-0">
                   <div id="menu-user-name" class="text-sm font-bold text-eppl-dark truncate"></div>
                   <div id="menu-user-email" class="text-[11px] text-gray-500 truncate"></div>
@@ -1524,6 +1524,10 @@
         <button type="button" data-close-modal="modal-avatar-picker" class="p-1.5 rounded-lg text-eppl-dark" aria-label="Close">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-4">
+        <div id="avatar-current" class="hidden flex items-center gap-3 rounded-xl bg-eppl-bg border border-gray-200 p-2.5">
+          <div id="avatar-current-pic" class="shrink-0"></div>
+          <p class="text-xs text-gray-600">This is your picture right now. Pick a style and face below to make a new one.</p>
+        </div>
         <div>
           <p class="mtg-lbl">1. Pick a style</p>
           <div id="avatar-style-row" class="flex gap-2 overflow-x-auto pb-2"></div>
@@ -2589,6 +2593,33 @@ service cloud.firestore {
       document.querySelectorAll('#avatar-controls [data-av-color=""]').forEach(x => x.classList.add('is-picked'));
       avatarRefreshPreview();
     }
+    function avatarRestore(cfg) {
+      avatarPick.style = cfg.style; avatarFillFaces(); avatarMarkStyle();
+      avatarPick.seeds[0] = cfg.seed;
+      avatarPick.faces[0] = avatarDataUrl(window.EPPLAvatar.svg(cfg.style, cfg.seed));
+      const first = document.querySelector('#avatar-face-grid [data-avatar-face="0"]');
+      first.querySelector('img').src = avatarPick.faces[0];
+      first.classList.add('is-picked');
+      avatarPick.seed = cfg.seed;
+      avatarPick.opts = (cfg.opts && typeof cfg.opts === 'object') ? cfg.opts : {};
+      document.getElementById('btn-avatar-save').disabled = false;
+      avatarBuildControls();
+      avatarPick.controls.forEach(c => {
+        if (c.kind !== 'enum') return;
+        let i = 0;
+        if (avatarPick.opts[c.key + 'Probability'] === 0) i = Math.max(0, c.options.findIndex(o => o.kind === 'none'));
+        else if (avatarPick.opts[c.key]) i = Math.max(0, c.options.findIndex(o => o.kind === 'value' && o.value === avatarPick.opts[c.key][0]));
+        avatarPick.idx[c.key] = i;
+        const btn = document.querySelector(`#avatar-controls [data-av-step][data-av-key="${c.key}"]`);
+        if (btn) btn.parentElement.querySelector('[data-av-label]').textContent = c.options[i].label;
+      });
+      document.querySelectorAll('#avatar-controls [data-av-color]').forEach(x => {
+        const v = (avatarPick.opts[x.dataset.avKey] || [''])[0];
+        x.classList.toggle('is-picked', x.dataset.avColor === v);
+      });
+      avatarRefreshPreview();
+      document.getElementById('avatar-custom').classList.remove('hidden');
+    }
     async function openAvatarPicker() {
       if (!state.user) return;
       document.getElementById('modal-avatar-picker').classList.remove('hidden');
@@ -2605,15 +2636,25 @@ service cloud.firestore {
       if (!row.children.length) {
         row.innerHTML = window.EPPLAvatar.styles.map(st => `<button type="button" data-avatar-style="${escapeHtml(st.id)}" class="avatar-style shrink-0 w-[72px] text-center rounded-xl p-1.5"><img src="${avatarDataUrl(window.EPPLAvatar.svg(st.id, 'elm'))}" alt="" class="w-12 h-12 mx-auto rounded-full bg-white"><span class="block text-[10px] font-bold text-eppl-dark mt-1 leading-tight">${escapeHtml(avatarStyleLabel(st.id))}</span></button>`).join('');
       }
+      let cfg = null;
+      try { cfg = JSON.parse(profileFor(state.user.id, state.user.email).avatarCfg || 'null'); } catch (e) { cfg = null; }
+      const cur = document.getElementById('avatar-current');
+      if (cfg && cfg.seed && window.EPPLAvatar.styles.some(x => x.id === cfg.style)) {
+        cur.classList.add('hidden');
+        avatarRestore(cfg);
+        return;
+      }
+      cur.classList.remove('hidden');
+      document.getElementById('avatar-current-pic').innerHTML = getAvatarHtml(state.user.id, state.user.name, 'w-14 h-14 text-lg');
       if (!avatarPick.style) avatarPick.style = window.EPPLAvatar.styles[0].id;
       avatarMarkStyle(); avatarFillFaces();
     }
-    async function saveAvatar(photoUrl) {
+    async function saveAvatar(photoUrl, cfg) {
       if (!state.user) return;
       if (photoUrl && photoUrl.length > 300000) { showToast('That avatar is too big to save. Try another one.', 'error'); return; }
       try {
         await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'profiles', state.user.id), {
-          name: state.user.name, email: state.user.email, photoUrl, updatedAt: Date.now()
+          name: state.user.name, email: state.user.email, photoUrl, avatarCfg: cfg ? JSON.stringify(cfg) : '', updatedAt: Date.now()
         }, { merge: true });
         document.getElementById('modal-avatar-picker').classList.add('hidden');
         showToast(photoUrl ? 'Picture updated!' : 'Now showing your initials.');
@@ -2623,7 +2664,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.12';
+    const APP_VERSION = '2026-12-12.13';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -6144,7 +6185,7 @@ service cloud.firestore {
         document.getElementById('avatar-upload-input').click();
       });
       document.getElementById('btn-avatar-shuffle').addEventListener('click', () => avatarFillFaces());
-      document.getElementById('btn-avatar-save').addEventListener('click', () => saveAvatar(avatarPick.url));
+      document.getElementById('btn-avatar-save').addEventListener('click', () => saveAvatar(avatarPick.url, { style: avatarPick.style, seed: avatarPick.seed, opts: avatarPick.opts }));
       document.getElementById('btn-avatar-initials').addEventListener('click', () => saveAvatar(''));
       document.getElementById('avatar-style-row').addEventListener('click', (e) => {
         const b = e.target.closest('[data-avatar-style]'); if (!b) return;
@@ -6190,6 +6231,7 @@ service cloud.firestore {
             name: state.user.name,
             email: state.user.email,
             photoUrl: dataUrl,
+            avatarCfg: '',
             updatedAt: Date.now()
           }, { merge: true });
           showToast('Profile photo updated!');
