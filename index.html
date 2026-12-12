@@ -173,6 +173,7 @@
   </script>
 
   <style>
+    #notif-unread-badge.hidden { display: none; }
     body {
       font-family: 'DM Sans', system-ui, sans-serif;
       background-color: #FBF4E4;
@@ -1713,6 +1714,14 @@ service cloud.firestore {
     </div>
   </div>
 
+  <div id="modal-avatar-zoom" class="hidden fixed inset-0 z-[80] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out">
+    <div class="hub-card bg-white p-6 text-center w-full max-w-xs">
+      <div id="avatar-zoom-pic" class="flex justify-center"></div>
+      <div id="avatar-zoom-name" class="font-serif text-lg text-eppl-dark mt-3"></div>
+      <div class="text-[11px] text-gray-400 mt-1">Tap anywhere to close</div>
+    </div>
+  </div>
+
   <div id="modal-lightbox" class="hidden fixed inset-0 z-[80] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out">
     <img id="lightbox-img" src="" alt="Full attachment" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain">
   </div>
@@ -2071,6 +2080,7 @@ service cloud.firestore {
       bdayTimer: null,
       bdayPaused: false,
       dismissedAlertId: '',
+      notifReady: false,
       readNotifIds: new Set(),
       dismissedNotifIds: new Set(),
       notifShowEarlier: false,
@@ -2203,13 +2213,13 @@ service cloud.firestore {
       const staff = getStaffByIdOrEmail(personIdOrEmail, fallbackName);
       const customPhoto = profileFor(staff.id, staff.email).photoUrl;
       if (customPhoto) {
-        return `<img src="${escapeHtml(customPhoto)}" alt="${escapeHtml(staff.name)}" class="${sizeClass} rounded-full object-cover border border-eppl-border shrink-0">`;
+        return `<img src="${escapeHtml(customPhoto)}" alt="${escapeHtml(staff.name)}" data-av-zoom="${escapeHtml(staff.id)}" class="${sizeClass} rounded-full object-cover border border-eppl-border shrink-0">`;
       }
       const parts = staff.name.trim().split(/\s+/);
       const initials = parts.length > 1
         ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
         : staff.name.slice(0, 2).toUpperCase();
-      return `<div class="${sizeClass} rounded-full flex items-center justify-center font-bold text-white shrink-0 select-none" style="background-color:${staff.color || '#1E381B'}">${escapeHtml(initials)}</div>`;
+      return `<div data-av-zoom="${escapeHtml(staff.id)}" class="${sizeClass} rounded-full flex items-center justify-center font-bold text-white shrink-0 select-none" style="background-color:${staff.color || '#1E381B'}">${escapeHtml(initials)}</div>`;
     }
 
     // Serrated Elm Leaf SVG Icon
@@ -2416,7 +2426,8 @@ service cloud.firestore {
           const before = state.readNotifIds.size + state.dismissedNotifIds.size;
           if (Array.isArray(myProf.readNotifs)) myProf.readNotifs.forEach(id => state.readNotifIds.add(id));
           if (Array.isArray(myProf.dismissedNotifs)) myProf.dismissedNotifs.forEach(id => state.dismissedNotifIds.add(id));
-          if (state.readNotifIds.size + state.dismissedNotifIds.size !== before) { renderNotifications(); renderMustReadTracker(); }
+          const wasReady = state.notifReady; state.notifReady = true;
+          if (!wasReady || state.readNotifIds.size + state.dismissedNotifIds.size !== before) { renderNotifications(); renderMustReadTracker(); }
           syncFeed();
           renderKudosCard();
           renderBirthdaysWidget();
@@ -2424,6 +2435,7 @@ service cloud.firestore {
         },
         (err) => {
           console.error('Profiles listener error:', err);
+          if (!state.notifReady) { state.notifReady = true; renderNotifications(); }
         }
       );
 
@@ -2611,7 +2623,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.11';
+    const APP_VERSION = '2026-12-12.12';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -2733,9 +2745,9 @@ service cloud.firestore {
 
     function renderNavProfile() {
       if (!state.user) return;
-      document.getElementById('nav-user-avatar').innerHTML = getAvatarHtml(state.user.id, state.user.name, 'w-7 h-7 text-[11px]');
+      document.getElementById('nav-user-avatar').innerHTML = getAvatarHtml(state.user.id, state.user.name, 'w-9 h-9 text-xs');
       document.getElementById('nav-user-name').textContent = state.user.name;
-      document.getElementById('menu-user-avatar').innerHTML = getAvatarHtml(state.user.id, state.user.name, 'w-11 h-11 text-sm');
+      document.getElementById('menu-user-avatar').innerHTML = getAvatarHtml(state.user.id, state.user.name, 'w-14 h-14 text-base');
       document.getElementById('menu-user-name').textContent = state.user.name;
       document.getElementById('menu-user-email').textContent = state.user.email;
 
@@ -2991,7 +3003,7 @@ service cloud.firestore {
       const newest = [...wishes].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 2);
       return `<button type="button" data-bday-open class="relative block w-full text-left rounded-xl bg-white/90 border border-amber-200 p-2.5 hover:bg-white transition">
         ${people.length ? `<div class="flex items-center gap-2">
-          <div class="flex -space-x-2 shrink-0">${people.slice(0, 6).map(x => getAvatarHtml(x.id, x.name, 'w-7 h-7 text-[10px] ring-2 ring-white')).join('')}</div>
+          <div class="flex -space-x-2 shrink-0">${people.slice(0, 6).map(x => getAvatarHtml(x.id, x.name, 'w-9 h-9 text-xs ring-2 ring-white')).join('')}</div>
           <div class="text-[11px] font-bold text-amber-800 leading-snug">🎉 ${people.length > 6 ? `+${people.length - 6} · ` : ''}${people.length} ${people.length === 1 ? 'person' : 'people'} congratulated you</div>
         </div>` : ''}
         ${newest.length ? `<div class="${people.length ? 'mt-2 pt-2 border-t border-amber-100' : ''} space-y-1">
@@ -3009,9 +3021,9 @@ service cloud.firestore {
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       document.getElementById('bday-love-body').innerHTML =
         (cheers.length ? `<div><div class="text-xs font-bold text-amber-800 mb-2">🎉 Congratulated by (${cheers.length})</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${cheers.map(bdayPerson).map(x => `<div class="flex items-center gap-2 rounded-xl bg-amber-50 px-2 py-1.5">${getAvatarHtml(x.id, x.name, 'w-7 h-7 text-[10px]')}<span class="text-xs font-semibold text-eppl-dark truncate">${escapeHtml(x.name)}</span></div>`).join('')}</div></div>` : '') +
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${cheers.map(bdayPerson).map(x => `<div class="flex items-center gap-2 rounded-xl bg-amber-50 px-2 py-1.5">${getAvatarHtml(x.id, x.name, 'w-9 h-9 text-xs')}<span class="text-xs font-semibold text-eppl-dark truncate">${escapeHtml(x.name)}</span></div>`).join('')}</div></div>` : '') +
         (wishes.length ? `<div><div class="text-xs font-bold text-amber-800 mb-2">${ico('message')} Birthday wishes (${wishes.length})</div>
-          <div class="space-y-2.5">${wishes.map(w => `<div class="flex items-start gap-2">${getAvatarHtml(w.authorId || w.authorName, w.authorName, 'w-8 h-8 text-xs')}
+          <div class="space-y-2.5">${wishes.map(w => `<div class="flex items-start gap-2">${getAvatarHtml(w.authorId || w.authorName, w.authorName, 'w-10 h-10 text-sm')}
             <div class="min-w-0 flex-1 rounded-xl bg-amber-50 px-3 py-2"><div class="text-xs"><span class="font-bold text-eppl-dark">${escapeHtml(w.authorName)}</span> <span class="text-[10px] text-gray-400">${w.createdAt ? formatRelativeTime(w.createdAt) : ''}</span></div>
             <div class="text-xs text-gray-700 mt-0.5 break-words leading-snug">${highlightMentionsInText(escapeHtml(w.text))}</div></div></div>`).join('')}</div></div>` : '') ||
         '<p class="text-xs text-gray-400 italic text-center py-6">Nothing yet. Check back soon!</p>';
@@ -3066,7 +3078,7 @@ service cloud.firestore {
                 <div class="w-full shrink-0 p-1">
                   <div class="relative overflow-hidden rounded-2xl p-3.5 space-y-3 text-center border-2 border-amber-400 bg-gradient-to-b from-amber-100 to-amber-50 shadow-inner">
                     ${confettiHtml()}
-                    <div class="relative flex justify-center">${getAvatarHtml(person.id, person.name, 'w-14 h-14 text-lg')}</div>
+                    <div class="relative flex justify-center">${getAvatarHtml(person.id, person.name, 'w-20 h-20 text-2xl')}</div>
                     <div class="relative">
                       <div class="text-lg font-extrabold text-amber-900 leading-tight">🎂 Happy Birthday, ${escapeHtml(person.name)}! 🎉</div>
                       <p class="text-[11px] text-amber-800 font-semibold mt-0.5">It's YOUR day (${escapeHtml(person.dateStr)})</p>
@@ -3082,7 +3094,7 @@ service cloud.firestore {
               return `
                 <div class="w-full shrink-0 p-1 space-y-2.5">
                   <div class="flex items-center gap-3">
-                    ${getAvatarHtml(person.id, person.name, 'w-11 h-11 text-sm')}
+                    ${getAvatarHtml(person.id, person.name, 'w-14 h-14 text-base')}
                     <div class="min-w-0 flex-1">
                       <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="font-bold text-sm text-eppl-dark">${escapeHtml(person.name)}</span>
@@ -3792,8 +3804,8 @@ service cloud.firestore {
         const st = pp.id ? STAFF_ROSTER.find(x => x.id === pp.id) : null;
         const prof = pp.id ? profileFor(pp.id, st?.email) : {};
         const canEdit = Boolean(pp.id) && (state.user?.id === pp.id || state.user?.isAdmin);
-        const avatar = pp.id ? getAvatarHtml(pp.id, pp.display, 'w-12 h-12 text-base')
-          : `<div class="w-12 h-12 rounded-full bg-gray-300 text-white flex items-center justify-center font-bold shrink-0">${escapeHtml((pp.display || '?').slice(0, 1).toUpperCase())}</div>`;
+        const avatar = pp.id ? getAvatarHtml(pp.id, pp.display, 'w-16 h-16 text-xl')
+          : `<div class="w-16 h-16 rounded-full bg-gray-300 text-white flex items-center justify-center font-bold shrink-0">${escapeHtml((pp.display || '?').slice(0, 1).toUpperCase())}</div>`;
         let inner;
         if (helpPersonEditing && helpPersonEditing === pp.id) {
           inner = `<form data-help-person-form="${pp.id}" class="mt-3 space-y-2">
@@ -3933,7 +3945,7 @@ service cloud.firestore {
       track.innerHTML = slides.length ? slides.map(x => `
         <button type="button" data-goto-post="${escapeHtml(x.p.id)}" class="w-full shrink-0 text-left p-2.5 rounded-xl bg-white/80 border border-amber-100 hover:border-amber-300 transition">
           <div class="flex items-center gap-2">
-            <div class="flex -space-x-2 shrink-0">${x.people.slice(0, 3).map(q => getAvatarHtml(q.id, q.name, 'w-7 h-7 text-[10px] ring-2 ring-white')).join('')}</div>
+            <div class="flex -space-x-2 shrink-0">${x.people.slice(0, 3).map(q => getAvatarHtml(q.id, q.name, 'w-9 h-9 text-xs ring-2 ring-white')).join('')}</div>
             <div class="min-w-0 text-[11px] font-bold text-amber-900 leading-snug line-clamp-2">${escapeHtml(x.kp.badge || '🌟')} · ${escapeHtml(x.names.join(', '))}</div>
           </div>
           <p class="mt-1.5 text-xs text-gray-700 leading-snug line-clamp-3">${escapeHtml(x.note)}</p>
@@ -4023,7 +4035,7 @@ service cloud.firestore {
         const people = e.people.map(pp => ({ ...pp, display: helpPersonName(pp) }));
         const avatars = people.length
           ? people.slice(0, 3).map(pp => pp.id
-              ? getAvatarHtml(pp.id, pp.display, 'w-9 h-9 text-xs ring-2 ring-white')
+              ? getAvatarHtml(pp.id, pp.display, 'w-11 h-11 text-sm ring-2 ring-white')
               : `<div class="w-9 h-9 text-xs rounded-full flex items-center justify-center font-bold text-white bg-gray-400 ring-2 ring-white shrink-0">${escapeHtml((pp.display || '?').slice(0, 1).toUpperCase())}</div>`).join('')
           : '<div class="w-9 h-9 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-xs font-bold shrink-0">?</div>';
         const firstHandles = people.map(pp => profileFor(pp.id, STAFF_ROSTER.find(x => x.id === pp.id)?.email).handles).find(Boolean) || '';
@@ -4317,7 +4329,7 @@ service cloud.firestore {
             <!-- Post Header -->
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-2.5 min-w-0">
-                ${getAvatarHtml(post.authorEmail || post.authorName, post.authorName, 'w-7 h-7 text-[10px]')}
+                ${getAvatarHtml(post.authorEmail || post.authorName, post.authorName, 'w-10 h-10 text-sm')}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-xs font-bold text-eppl-dark">${escapeHtml(post.authorName)}</span>
@@ -4406,7 +4418,7 @@ service cloud.firestore {
                   const canEditComment = isAdmin || c.authorId === myId || (c.authorEmail && c.authorEmail.toLowerCase() === state.user?.email);
                   return `
                     <div class="flex items-start gap-2 bg-eppl-bg/60 rounded-xl px-2.5 py-1.5 text-xs">
-                      ${getAvatarHtml(c.authorId || c.authorEmail, c.authorName, 'w-6 h-6 text-[10px] mt-0.5')}
+                      ${getAvatarHtml(c.authorId || c.authorEmail, c.authorName, 'w-8 h-8 text-xs mt-0.5')}
                       <div class="flex-1 min-w-0">
                         <div class="flex items-center justify-between gap-2">
                           <span class="font-bold text-eppl-dark">${escapeHtml(c.authorName)} <span class="font-normal text-[10px] text-gray-400">${formatRelativeTime(c.createdAt)}</span></span>
@@ -4626,7 +4638,7 @@ service cloud.firestore {
         .filter(x => !q || x.name.toLowerCase().includes(q) || (x.title || '').toLowerCase().includes(q));
       document.getElementById('mustread-modal-body').innerHTML = list.map(x => `
         <div class="flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-eppl-bg/70">
-          ${getAvatarHtml(x.id, x.name, 'w-9 h-9 text-xs')}
+          ${getAvatarHtml(x.id, x.name, 'w-11 h-11 text-sm')}
           <div class="min-w-0">
             <div class="text-sm font-bold text-eppl-dark leading-tight">${escapeHtml(x.name)}</div>
             <div class="text-[11px] text-gray-500 truncate">${escapeHtml(x.title || '')}</div>
@@ -4990,7 +5002,7 @@ service cloud.firestore {
       const earlier = live.filter(i => state.readNotifIds.has(i.id));
 
       const badge = document.getElementById('notif-unread-badge');
-      if (unread.length > 0) {
+      if (unread.length > 0 && state.notifReady) {
         badge.textContent = unread.length;
         badge.classList.remove('hidden');
       } else {
@@ -5493,7 +5505,7 @@ service cloud.firestore {
         return `<td><span class="mtg-star ${on ? 'is-on' : ''} ${canPick ? 'is-pickable' : ''}" ${canPick ? `data-mtg-pick="${escapeHtml(s.id)}"` : ''}>★</span></td>`; }).join('')}</tr>` : '';
       const rows = people.map(p => {
         const isMe = p.id === me;
-        return `<tr><td class="name"><span class="inline-flex align-middle mr-2">${getAvatarHtml(p.id, p.name, 'w-7 h-7 text-[10px]')}</span>${escapeHtml(p.name)}${isMe ? ' <span class="ml-1 px-2 py-0.5 rounded-full bg-eppl-leafLight text-eppl-leafDark text-[10px] font-bold">You</span>' : ''}${!mtgDone(m, resp, p.id) && !(isMe && mtgView.dirty) ? ' <span class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">waiting</span>' : ''}</td>${slots.map((s, i) => {
+        return `<tr><td class="name"><span class="inline-flex align-middle mr-2">${getAvatarHtml(p.id, p.name, 'w-8 h-8 text-xs')}</span>${escapeHtml(p.name)}${isMe ? ' <span class="ml-1 px-2 py-0.5 rounded-full bg-eppl-leafLight text-eppl-leafDark text-[10px] font-bold">You</span>' : ''}${!mtgDone(m, resp, p.id) && !(isMe && mtgView.dirty) ? ' <span class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">waiting</span>' : ''}</td>${slots.map((s, i) => {
           const v = answerOf(p.id, s.id);
           const mineEdit = isMe && editable;
           return `<td class="cell ${v || 'e'} ${mineEdit ? 'mine' : ''} ${i === hiCol ? 'best-col' : ''}" ${mineEdit ? `data-mtg-cell="${escapeHtml(s.id)}"` : ''}>${sym(v)}</td>`; }).join('')}</tr>`;
@@ -5993,6 +6005,15 @@ service cloud.firestore {
         });
       });
 
+      document.addEventListener('click', (e) => {
+        const z = e.target.closest('[data-av-zoom]');
+        if (!z || z.closest('button, a, #modal-avatar-picker')) return;
+        const st = getStaffByIdOrEmail(z.dataset.avZoom, 'Staff');
+        document.getElementById('avatar-zoom-pic').innerHTML = getAvatarHtml(st.id, st.name, 'w-56 h-56 text-6xl').replace(/data-av-zoom="[^"]*"/, '');
+        document.getElementById('avatar-zoom-name').textContent = st.name;
+        document.getElementById('modal-avatar-zoom').classList.remove('hidden');
+      });
+      document.getElementById('modal-avatar-zoom').addEventListener('click', () => document.getElementById('modal-avatar-zoom').classList.add('hidden'));
       document.getElementById('modal-lightbox').addEventListener('click', () => {
         document.getElementById('modal-lightbox').classList.add('hidden');
       });
@@ -6857,7 +6878,7 @@ service cloud.firestore {
             <div class="mt-2 flex flex-wrap items-center gap-1.5">
               ${e.people.map((pp, j) => pp.id ? `
                 <span class="inline-flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 rounded-full bg-eppl-leafLight text-eppl-leafDark text-xs font-semibold">
-                  ${getAvatarHtml(pp.id, helpPersonName(pp), 'w-5 h-5 text-[9px]')}${escapeHtml(helpPersonName(pp))}
+                  ${getAvatarHtml(pp.id, helpPersonName(pp), 'w-7 h-7 text-[10px]')}${escapeHtml(helpPersonName(pp))}
                   <button type="button" data-help-remove-person="${i}:${j}" class="opacity-60 hover:opacity-100" aria-label="Remove person">✕</button>
                 </span>` : `
                 <span class="inline-flex items-center gap-1 pl-2 pr-1.5 py-0.5 rounded-full bg-gray-100 text-gray-700 text-xs font-semibold">
