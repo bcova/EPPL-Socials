@@ -512,6 +512,10 @@
                 <i data-lucide="megaphone" class="w-4 h-4 text-red-600"></i>
                 <span>Urgent Library Alert Banner</span>
               </button>
+              <button type="button" data-edit-sidebar="categories" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-leafLight hover:text-eppl-dark transition">
+                <i data-lucide="tag" class="w-4 h-4 text-eppl-leaf"></i>
+                <span>Edit Post Categories</span>
+              </button>
               <div class="my-1 border-t border-gray-100"></div>
               <button type="button" id="menu-open-setup-modal" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-tealLight hover:text-eppl-teal transition">
                 <i data-lucide="settings-2" class="w-4 h-4 text-eppl-teal"></i>
@@ -519,6 +523,12 @@
               </button>
             </div>
           </div>
+
+          <!-- Search -->
+          <button id="btn-top-search" type="button" aria-label="Search updates" class="relative p-2 rounded-full border-2 border-eppl-dark bg-white hover:bg-eppl-bg text-gray-700 transition" title="Search updates, people, or programs">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <span id="top-search-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-eppl-leaf border border-white"></span>
+          </button>
 
           <!-- Notification Bell -->
           <div class="relative">
@@ -585,7 +595,15 @@
           </div>
         </div>
       </div>
-
+      <div id="top-search-row" class="hidden border-t border-eppl-border bg-eppl-bg">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="feed-search-input" type="text" placeholder="Search updates, people, or programs..." class="w-full pl-9 pr-3 py-2 rounded-xl border-2 border-eppl-dark bg-white text-sm focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
+          </div>
+          <button id="btn-top-search-close" type="button" class="px-3 py-2 rounded-xl border-2 border-eppl-dark bg-white text-xs font-bold text-eppl-dark">Clear</button>
+        </div>
+      </div>
     </header>
 
     <!-- =========================================================
@@ -597,44 +615,24 @@
         <!-- LEFT/MAIN COLUMN (8 cols): COMPACT ACTION BAR + STREAMLINED FEED -->
         <section class="order-3 lg:order-2 min-w-0 space-y-3">
 
-          <!-- Compact Action & Filter Bar -->
+          <!-- Write-a-post box: click it and the editor opens, ready to type -->
           <div class="hub-card p-3 flex flex-col gap-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2.5">
-              <div>
-                <h2 class="font-serif text-base sm:text-lg text-eppl-dark leading-tight">Weekly EPPL Staff Updates</h2>
-                <p class="text-xs text-gray-500">Published Sundays for the week ahead • Elm Leaf to acknowledge</p>
-              </div>
+            <div class="flex items-center gap-3">
+              <div id="composer-avatar" class="shrink-0"></div>
+              <input id="btn-open-new-post" type="text" readonly aria-label="Start a new post" placeholder="What's happening at the library?" class="hidden flex-1 min-w-0 cursor-text px-4 py-2.5 rounded-full border-2 border-eppl-dark bg-eppl-bg/60 hover:bg-white text-sm text-eppl-dark placeholder-gray-500 focus:outline-none">
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-[11px] text-gray-500">Weekly staff updates &bull; Elm Leaf to acknowledge</p>
               <div class="flex flex-wrap items-center gap-2">
-                <!-- Peer Kudos Button (Available to ALL 34 Staff & Admins) -->
-                <button id="btn-open-kudos" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition">
+                <button id="btn-open-kudos" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition">
                   <span>🌟</span>
                   <span>Peer Kudos</span>
                 </button>
-                <!-- Admin-Only Post & Poll Buttons -->
-                <button id="btn-open-new-poll" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-eppl-tealLight hover:bg-eppl-teal/20 text-eppl-teal text-xs font-bold transition">
+                <button id="btn-open-new-poll" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-eppl-tealLight hover:bg-eppl-teal/20 text-eppl-teal text-xs font-bold transition">
                   <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
                   <span>New Poll</span>
                 </button>
-                <button id="btn-open-new-post" type="button" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold shadow-sm transition">
-                  <i data-lucide="plus" class="w-4 h-4"></i>
-                  <span>New Post</span>
-                </button>
               </div>
-            </div>
-
-            <!-- Search & Category Dropdown -->
-            <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-gray-100">
-              <div class="relative flex-1">
-                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input id="feed-search-input" type="text" placeholder="Search updates, people, or programs..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 bg-eppl-bg/60 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
-              </div>
-              <button type="button" data-edit-sidebar="categories" class="admin-only-btn hidden text-xs font-semibold text-eppl-teal hover:underline shrink-0 self-center">Edit Categories</button>
-              <select id="feed-category-select" class="sm:w-56 px-3 py-2 rounded-xl border border-gray-200 bg-eppl-bg/60 text-xs font-semibold text-gray-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
-                <option value="ALL">All Categories</option>
-                <option value="PINNED">Pinned & Must-Read</option>
-                <option value="POLLS">Active & Closed Polls</option>
-                <option value="Peer Kudos">🌟 Peer Kudos</option>
-              </select>
             </div>
           </div>
 
@@ -881,21 +879,22 @@
       <form id="form-post-editor" class="p-5 overflow-y-auto space-y-4">
         <input type="hidden" id="edit-post-id" value="">
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-bold text-gray-700 mb-1">Headline / Topic</label>
-            <input id="post-title-input" type="text" required placeholder="e.g., Winter Reading Challenge Reminders" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
-          </div>
-          <div>
+        <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
+          <div class="w-full sm:w-56">
             <label class="block text-xs font-bold text-gray-700 mb-1">Department / Tag</label>
             <select id="post-category-input" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
             </select>
           </div>
+          <button type="button" id="btn-add-headline" class="text-xs font-bold text-eppl-teal hover:underline pb-2.5">+ Add a headline (optional)</button>
+        </div>
+        <div id="post-headline-wrap" class="hidden">
+          <label class="block text-xs font-bold text-gray-700 mb-1">Headline (optional)</label>
+          <input id="post-title-input" type="text" placeholder="e.g., Winter Reading Challenge Reminders" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
         </div>
 
         <!-- Rich Text Editor Toolbar -->
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Details & Update Message</label>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Your update</label>
           <div class="border border-gray-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-eppl-leaf bg-white">
             <div id="rte-toolbar" class="flex flex-wrap items-center gap-1 px-2.5 py-1.5 bg-gray-50 border-b border-gray-200 text-xs">
               <button type="button" data-rte-cmd="bold" class="px-2 py-1 rounded hover:bg-gray-200 font-bold" title="Bold">B</button>
@@ -2198,6 +2197,22 @@ service cloud.firestore {
       return STAFF_ROSTER.find(s => s.id === c)?.name || state.profiles?.[id]?.name || getStaffByIdOrEmail(id).name;
     }
 
+    // Posts no longer need a headline: fall back to the first few words of what was written
+    const _ptCache = new Map();
+    function postTitle(p) {
+      const t = String(p.title || '').trim();
+      if (t) return t;
+      if (p.poll && p.poll.question) return p.poll.question;
+      const html = p.contentHtml || '';
+      let sn = _ptCache.get(html);
+      if (sn === undefined) {
+        sn = (new DOMParser().parseFromString(html, 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim();
+        if (sn.length > 60) sn = sn.slice(0, 57).replace(/\s+\S*$/, '') + '…';
+        _ptCache.set(html, sn);
+      }
+      return sn || 'Staff update';
+    }
+
     // Peer Kudos: title reads "🌟 Badge — Kudos to @A, @B & @C!" and the body is just the note.
     // Older posts ("Shoutout to A!" + "Kudos to @A! note" body) are converted when displayed.
     function kudosParts(post) {
@@ -2668,7 +2683,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.14';
+    const APP_VERSION = '2026-12-12.15';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -2791,6 +2806,7 @@ service cloud.firestore {
     function renderNavProfile() {
       if (!state.user) return;
       document.getElementById('nav-user-avatar').innerHTML = getAvatarHtml(state.user.id, state.user.name, 'w-9 h-9 text-xs');
+      document.getElementById('composer-avatar').innerHTML = getAvatarHtml(state.user.id, state.user.name, 'w-10 h-10 text-sm').replace(/data-av-zoom="[^"]*"/, '');
       document.getElementById('nav-user-name').textContent = state.user.name;
       document.getElementById('menu-user-avatar').innerHTML = getAvatarHtml(state.user.id, state.user.name, 'w-14 h-14 text-base');
       document.getElementById('menu-user-name').textContent = state.user.name;
@@ -3378,7 +3394,7 @@ service cloud.firestore {
           <ul class="space-y-1 -mx-1">
             ${shown.map(p => `
               <li><button type="button" data-goto-post="${escapeHtml(p.id)}" class="w-full text-left px-2.5 py-2.5 rounded-xl hover:bg-eppl-bg transition">
-                <span class="block text-[13px] font-semibold text-eppl-dark leading-snug">${escapeHtml(p.title || 'Untitled')}</span>
+                <span class="block text-[13px] font-semibold text-eppl-dark leading-snug">${escapeHtml(postTitle(p))}</span>
                 <span class="mt-1.5 flex items-center gap-2 flex-wrap">
                   <span class="px-2 py-0.5 rounded-md bg-eppl-leafLight text-eppl-leafDark font-bold text-[11px] whitespace-nowrap">${escapeHtml(dayChip(p.createdAt || Date.now()))}</span>
                   <span class="text-[11px] text-gray-400">${escapeHtml(p.category || '')} · ${escapeHtml(p.authorName || '')}</span>
@@ -3406,7 +3422,7 @@ service cloud.firestore {
         document.getElementById('mustread-count-pill').textContent = unread.length;
         document.getElementById('sidebar-mustread-list').innerHTML = unread.map(p => `
           <li><button type="button" data-goto-post="${escapeHtml(p.id)}" class="w-full text-left px-3 py-2 rounded-xl bg-white border border-red-200 hover:bg-red-100 hover:border-red-400 transition">
-            <span class="block text-xs font-bold text-red-800 leading-snug">${escapeHtml(p.title || 'Untitled')}</span>
+            <span class="block text-xs font-bold text-red-800 leading-snug">${escapeHtml(postTitle(p))}</span>
             <span class="block text-[10px] text-red-600/80 mt-0.5">${escapeHtml(p.authorName || '')} · tap to read &amp; check off →</span>
           </button></li>`).join('');
       } else {
@@ -3438,7 +3454,7 @@ service cloud.firestore {
           <li class="rounded-xl border ${full ? 'border-emerald-200 bg-emerald-50/60' : 'border-amber-200 bg-amber-50/60'} p-2.5">
             <div class="flex items-start gap-1.5">
               <button type="button" data-goto-post="${escapeHtml(p.id)}" class="flex-1 min-w-0 text-left">
-                <span class="block text-[13px] font-bold text-eppl-dark leading-snug">${escapeHtml(p.title || 'Untitled')}</span>
+                <span class="block text-[13px] font-bold text-eppl-dark leading-snug">${escapeHtml(postTitle(p))}</span>
                 ${who ? `<span class="block text-[10px] text-gray-500 mt-0.5">For ${escapeHtml(who)}</span>` : ''}
               </button>
               <button type="button" data-tracker-dismiss="${escapeHtml(p.id)}" class="shrink-0 w-6 h-6 rounded-lg text-gray-400 hover:bg-white hover:text-gray-700 text-xs font-bold" aria-label="Remove from this list" title="Remove from this list">✕</button>
@@ -4237,7 +4253,7 @@ service cloud.firestore {
           if (p.category !== state.categoryFilter) return false;
         }
         if (q) {
-          const hay = `${p.title} ${p.category} ${p.authorName} ${p.contentHtml || ''}`.toLowerCase();
+          const hay = `${p.title || ''} ${p.category} ${p.authorName} ${p.contentHtml || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -4288,7 +4304,7 @@ service cloud.firestore {
             <div class="mt-3.5 p-3.5 rounded-xl bg-eppl-bg/80 border border-eppl-border space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="text-xs font-bold text-eppl-dark">
-                  ${ico('chart')} ${escapeHtml(post.poll.question || post.title)}
+                  ${ico('chart')} ${escapeHtml(post.poll.question || postTitle(post))}
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="text-[11px] text-gray-500">
@@ -4410,7 +4426,7 @@ service cloud.firestore {
             </div>
 
             <!-- Post Title & Formatted Body -->
-            <h3 class="font-serif text-sm sm:text-[15px] text-eppl-dark mt-1.5 leading-snug">${isKudos ? highlightMentionsInText(escapeHtml(kp.title)) : escapeHtml(post.title)}</h3>
+            ${(isKudos || String(post.title || '').trim()) ? `<h3 class="font-serif text-sm sm:text-[15px] text-eppl-dark mt-1.5 leading-snug">${isKudos ? highlightMentionsInText(escapeHtml(kp.title)) : escapeHtml(post.title || '')}</h3>` : ''}
             <div class="mt-1">
               <div data-post-body="${post.id}" class="post-body rich-content text-[12.5px] sm:text-[13px] text-gray-700 leading-normal ${state.expandedBodies.has(post.id) ? '' : 'is-clamped'}">
                 ${sanitizeRichHtml(isKudos ? kp.bodyHtml : (post.contentHtml || ''))}
@@ -4668,7 +4684,7 @@ service cloud.firestore {
       if (!d) return;
       const total = d.total || 1;
       const pct = Math.round((d.read.length / total) * 100);
-      document.getElementById('mustread-modal-title').textContent = d.post.title || 'Update';
+      document.getElementById('mustread-modal-title').textContent = postTitle(d.post);
       document.getElementById('mustread-progress-text').textContent = `${d.read.length} of ${d.total} have read this${d.label ? ' · ' + d.label : ''}`;
       document.getElementById('mustread-progress-pct').textContent = `${pct}%`;
       document.getElementById('mustread-progress-bar').style.width = `${pct}%`;
@@ -4700,7 +4716,7 @@ service cloud.firestore {
     document.getElementById('btn-mustread-copy').addEventListener('click', () => {
       const d = mrSplit();
       if (!d) return;
-      const text = `Still need to read "${d.post.title}": ` + d.pending.map(x => x.name).join(', ');
+      const text = `Still need to read "${postTitle(d.post)}": ` + d.pending.map(x => x.name).join(', ');
       const done = () => showToast(`Copied ${d.pending.length} names!`);
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, () => showToast('Could not copy.', 'error'));
       else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (err) { showToast('Could not copy.', 'error'); } ta.remove(); }
@@ -5003,16 +5019,16 @@ service cloud.firestore {
           items.push({
             id: `post_${p.id}`,
             label: postAll && !plain.toLowerCase().includes(myNameLower)
-              ? `${p.authorName} tagged everyone in "${p.title}"`
+              ? `${p.authorName} tagged everyone in "${postTitle(p)}"`
               : (postGrp && !plain.toLowerCase().includes(myNameLower))
-                ? `${p.authorName} tagged ${postGrp.name} in "${p.title}"`
-                : `${p.authorName} mentioned you in "${p.title}"`,
+                ? `${p.authorName} tagged ${postGrp.name} in "${postTitle(p)}"`
+                : `${p.authorName} mentioned you in "${postTitle(p)}"`,
             postId: p.id,
             ts: p.createdAt || 0
           });
         }
         if (p.mustRead && inAudience(p, state.user.id) && p.authorEmail?.toLowerCase() !== state.user.email && !canonSet(p.readBy).has(state.user.id)) {
-          items.push({ id: `mr_${p.id}`, label: `Must read: "${p.title}"`, postId: p.id, ts: p.createdAt || 0 });
+          items.push({ id: `mr_${p.id}`, label: `Must read: "${postTitle(p)}"`, postId: p.id, ts: p.createdAt || 0 });
         }
         (p.comments || []).forEach(c => {
           const cAll = hasAtAll(c.text) && isEmailAdmin(c.authorEmail);
@@ -5021,10 +5037,10 @@ service cloud.firestore {
             items.push({
               id: `c_${c.id}`,
               label: (cAll && !(c.text || '').toLowerCase().includes(myNameLower))
-                ? `${c.authorName} tagged everyone on "${p.title}"`
+                ? `${c.authorName} tagged everyone on "${postTitle(p)}"`
                 : (cGrp && !(c.text || '').toLowerCase().includes(myNameLower))
-                  ? `${c.authorName} tagged ${cGrp.name} on "${p.title}"`
-                  : `${c.authorName} tagged you on "${p.title}"`,
+                  ? `${c.authorName} tagged ${cGrp.name} on "${postTitle(p)}"`
+                  : `${c.authorName} tagged you on "${postTitle(p)}"`,
               postId: p.id,
               ts: c.createdAt || 0
             });
@@ -5182,7 +5198,10 @@ service cloud.firestore {
 
       document.getElementById('post-modal-title').textContent = post ? 'Edit Staff Update' : 'New Staff Update';
       document.getElementById('edit-post-id').value = post ? post.id : '';
-      document.getElementById('post-title-input').value = post ? post.title : '';
+      document.getElementById('post-title-input').value = post ? (post.title || '') : '';
+      const hasHeadline = Boolean(post && String(post.title || '').trim());
+      document.getElementById('post-headline-wrap').classList.toggle('hidden', !hasHeadline);
+      document.getElementById('btn-add-headline').classList.toggle('hidden', hasHeadline);
       const catSel = document.getElementById('post-category-input');
       if (post && !Array.from(catSel.options).some(o => o.value === post.category)) {
         catSel.add(new Option(post.category, post.category)); // keep old categories that were removed from the list
@@ -5224,6 +5243,7 @@ service cloud.firestore {
       }
 
       document.getElementById('modal-post-editor').classList.remove('hidden');
+      if (!post && !startWithPoll) document.getElementById('post-rich-editor').focus(); // start typing right away
     }
 
     function downloadFileBlob(filename, blob) {
@@ -6295,10 +6315,25 @@ service cloud.firestore {
       });
 
       // Feed Filters & Closures Toggle
-      document.getElementById('feed-search-input').addEventListener('input', (e) => {
+      const searchRow = document.getElementById('top-search-row');
+      const searchInp = document.getElementById('feed-search-input');
+      const syncSearchDot = () => document.getElementById('top-search-dot').classList.toggle('hidden', !state.searchQuery.trim());
+      searchInp.addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
+        if (state.searchQuery.trim() && state.activeTab !== 'feed') switchTab('feed');
+        syncSearchDot();
         renderFeed();
       });
+      document.getElementById('btn-top-search').addEventListener('click', () => {
+        const open = searchRow.classList.toggle('hidden') === false;
+        if (open) searchInp.focus();
+        else if (state.searchQuery) { searchInp.value = ''; state.searchQuery = ''; syncSearchDot(); renderFeed(); }
+      });
+      document.getElementById('btn-top-search-close').addEventListener('click', () => {
+        searchInp.value = ''; state.searchQuery = ''; syncSearchDot(); renderFeed();
+        searchRow.classList.add('hidden');
+      });
+      searchInp.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('btn-top-search-close').click(); });
       document.getElementById('new-posts-pill').addEventListener('click', () => {
         renderFeed();
         const c = document.getElementById('posts-feed-container');
@@ -6307,10 +6342,6 @@ service cloud.firestore {
       });
       document.getElementById('posts-feed-container').addEventListener('focusout', () => {
         if (state.deferredCards.size) setTimeout(syncFeed, 200);
-      });
-      document.getElementById('feed-category-select').addEventListener('change', (e) => {
-        state.categoryFilter = e.target.value;
-        renderFeed();
       });
       document.getElementById('help-dir-search').addEventListener('input', (e) => {
         state.helpSearchQuery = e.target.value;
@@ -6333,7 +6364,18 @@ service cloud.firestore {
       });
 
       // Open Modals
-      document.getElementById('btn-open-new-post').addEventListener('click', () => openPostEditorModal(null, false));
+      const openComposer = () => {
+        if (!document.getElementById('modal-post-editor').classList.contains('hidden')) return;
+        openPostEditorModal(null, false);
+        document.getElementById('btn-open-new-post').blur();
+      };
+      document.getElementById('btn-open-new-post').addEventListener('focus', openComposer);
+      document.getElementById('btn-open-new-post').addEventListener('click', openComposer);
+      document.getElementById('btn-add-headline').addEventListener('click', () => {
+        document.getElementById('post-headline-wrap').classList.remove('hidden');
+        document.getElementById('btn-add-headline').classList.add('hidden');
+        document.getElementById('post-title-input').focus();
+      });
       document.getElementById('btn-open-new-poll').addEventListener('click', () => openPostEditorModal(null, true));
       // Peer Kudos: multi-select recipients
       let kudosPicked = [];
@@ -6775,6 +6817,9 @@ service cloud.firestore {
         const editId = document.getElementById('edit-post-id').value;
         const existing = editId ? state.posts.find(p => p.id === editId) : null;
         if (existing ? !canManagePost(existing) : !state.user) return;
+        if (!document.getElementById('post-rich-editor').innerText.trim() && !state.draftPhotoDataUrl && !state.draftPollActive) {
+          showToast('Write something first.', 'error'); return;
+        }
         const postId = editId || ('post_' + Date.now());
         if (!(await guardAtAll(document.getElementById('post-rich-editor').innerText))) return;
 
