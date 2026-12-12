@@ -1566,7 +1566,7 @@ service cloud.firestore {
     match /artifacts/{appId}/public/data/sidebar/{docId} {
       allow read: if isSignedIn();
       allow write: if isAdmin() || (
-        isSignedIn() && docId in ['birthdays', 'alertBanner', 'alertPresets']
+        isSignedIn() && docId in ['birthdays']
       );
     }
     match /artifacts/{appId}/public/data/profiles/{profileId} {
@@ -2413,7 +2413,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-11.6';
+    const APP_VERSION = '2026-12-12.1';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -2473,6 +2473,7 @@ service cloud.firestore {
       const on = localStorage.getItem('eppl-preview-staff') === '1';
       const allowed = state.user?.email === PREVIEW_EMAIL;
       btn.classList.toggle('hidden', !allowed);
+      document.getElementById('menu-open-alert-modal-user')?.classList.toggle('hidden', !state.user?.isAdmin); // only admins post alerts
       pill.classList.toggle('hidden', !(allowed && on));
       document.getElementById('menu-toggle-preview-label').textContent = on ? 'Back to admin view' : 'View site as regular staff';
     }
@@ -2555,6 +2556,10 @@ service cloud.firestore {
     }
     window.addEventListener('resize', () => fitBannerMessage());
 
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#banner-gear-menu') && !e.target.closest('#banner-btn-gear')) document.getElementById('banner-gear-menu')?.classList.add('hidden');
+    });
+
     function renderAlertBanner() {
       const el = document.getElementById('urgent-alert-banner');
       if (!el) return;
@@ -2563,8 +2568,7 @@ service cloud.firestore {
       const shouldShow = Boolean(
         b &&
         b.active === true &&
-        (b.message || b.title) &&
-        (!b.id || b.id !== state.dismissedAlertId)
+        (b.message || b.title)
       );
 
       // Strict hide: prevents Tailwind flex/block classes from ever keeping banner visible on PC!
@@ -2581,7 +2585,7 @@ service cloud.firestore {
           ? 'bg-eppl-teal text-white border-eppl-teal'
           : 'bg-red-600 text-white border-red-700';
 
-      el.className = `w-full border-b px-4 py-2.5 transition-all ${palette}`;
+      el.className = `relative w-full border-b px-4 py-2.5 transition-all ${palette}`;
       el.style.display = 'block';
 
       const isAdmin = Boolean(state.user?.isAdmin);
@@ -2595,26 +2599,26 @@ service cloud.firestore {
               <span id="banner-msg-track" class="font-medium leading-snug inline-block whitespace-nowrap">${escapeHtml(b.message || '')}${b.updatedBy ? `<span class="text-[11px] opacity-80"> — ${escapeHtml(b.updatedBy)}</span>` : ''}</span>
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0 ml-auto">
-            <button type="button" id="banner-btn-edit" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 font-bold transition">
-              Edit
+          ${isAdmin ? `
+          <div class="relative shrink-0 ml-auto">
+            <button type="button" id="banner-btn-gear" class="w-8 h-8 rounded-lg bg-black/20 hover:bg-black/35 flex items-center justify-center transition" aria-label="Alert settings" aria-haspopup="true">
+              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
-            <button type="button" id="banner-btn-turn-off-all" class="px-2.5 py-1 rounded-lg bg-black/25 hover:bg-black/40 font-bold transition" title="Removes this banner immediately across all phones and PCs">
-              Turn Off for All ✕
-            </button>
-            <button type="button" id="banner-btn-dismiss-local" class="px-2 py-1 rounded-lg bg-black/15 hover:bg-black/25 font-bold" title="Hide on my screen only">
-              Dismiss
-            </button>
-          </div>
+            <div id="banner-gear-menu" class="hidden absolute right-0 top-full mt-2 w-60 rounded-xl bg-white text-gray-800 shadow-xl border border-gray-200 p-1 z-50">
+              <button type="button" id="banner-btn-edit" class="w-full text-left px-3 py-2 rounded-lg hover:bg-eppl-bg text-xs font-bold">✏️ Edit alert</button>
+              <button type="button" id="banner-btn-turn-off-all" class="w-full text-left px-3 py-2 rounded-lg hover:bg-red-50 text-red-600 text-xs font-bold">🗑️ Dismiss for everyone</button>
+            </div>
+          </div>` : ''}
         </div>
       `;
 
       fitBannerMessage();
-      document.getElementById('banner-btn-edit')?.addEventListener('click', openAlertBannerModal);
-      document.getElementById('banner-btn-turn-off-all')?.addEventListener('click', turnOffAlertBannerForAllDevices);
-      document.getElementById('banner-btn-dismiss-local')?.addEventListener('click', () => {
-        state.dismissedAlertId = b.id || 'dismissed';
-        renderAlertBanner();
+      const gear = document.getElementById('banner-btn-gear'), menu = document.getElementById('banner-gear-menu');
+      gear?.addEventListener('click', (e) => { e.stopPropagation(); menu.classList.toggle('hidden'); });
+      document.getElementById('banner-btn-edit')?.addEventListener('click', () => { menu.classList.add('hidden'); openAlertBannerModal(); });
+      document.getElementById('banner-btn-turn-off-all')?.addEventListener('click', async () => {
+        menu.classList.add('hidden');
+        if (await askConfirm('Dismiss this alert for everyone?', 'The banner will disappear from every phone and computer right away.')) turnOffAlertBannerForAllDevices();
       });
     }
 
@@ -2672,7 +2676,7 @@ service cloud.firestore {
     }
 
     function openAlertBannerModal() {
-      if (!state.user) return;
+      if (!state.user?.isAdmin) return;
       renderAlertPresetChips();
       const b = state.sidebar.alertBanner || {};
       document.getElementById('alert-level-input').value = b.level || 'urgent';
