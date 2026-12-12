@@ -989,7 +989,7 @@
             <span><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Require "Must-Read" Staff Check-off (tracks X/34 roster)</span>
           </label>
           <div id="post-audience-wrap" class="hidden basis-full">
-            <p class="font-bold text-gray-700 mb-1">Who has to read it?</p>
+            <p class="font-bold text-gray-700 mb-1">Who is it for?</p>
             <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Groups</p>
             <div id="post-audience-chips" class="flex flex-wrap gap-1.5"></div>
             <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide mt-2.5 mb-1">Individual staff</p>
@@ -1493,7 +1493,7 @@
       <div class="px-5 pt-4 pb-3 border-b border-gray-100 shrink-0">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
-            <p class="text-[10px] font-bold uppercase tracking-wide text-eppl-teal">Read check-offs</p>
+            <p id="mustread-eyebrow" class="text-[10px] font-bold uppercase tracking-wide text-eppl-teal">Read check-offs</p>
             <h3 id="mustread-modal-title" class="font-serif text-lg text-eppl-dark leading-snug truncate">Must-Read Update</h3>
           </div>
           <button type="button" data-close-modal="modal-mustread-roster" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 shrink-0" aria-label="Close">
@@ -2763,7 +2763,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.20';
+    const APP_VERSION = '2026-12-12.21';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -3559,7 +3559,7 @@ service cloud.firestore {
             saveReadNotifs();
             renderMustReadTracker();
           } else if (w) {
-            mrState = { postId: w.dataset.trackerRoster, tab: 'pending', q: '' };
+            mrState = { postId: w.dataset.trackerRoster, tab: 'pending', q: '', kind: 'read' };
             document.getElementById('mustread-search').value = '';
             renderMustReadRoster();
             document.getElementById('modal-mustread-roster').classList.remove('hidden');
@@ -4383,6 +4383,13 @@ service cloud.firestore {
             totalVotes += Array.isArray(votesMap[opt.id]) ? votesMap[opt.id].length : 0;
           });
 
+          const pAud = audienceSet(post);
+          const pPool = pAud ? STAFF_ROSTER.filter(x => pAud.has(x.id)) : STAFF_ROSTER;
+          const voterIds = canonSet(Object.values(votesMap).flat());
+          const pVoted = pPool.filter(x => voterIds.has(x.id)).length;
+          const pPct = Math.min(100, Math.round((pVoted / (pPool.length || 1)) * 100));
+          const pollNotForMe = Boolean(pAud) && !pAud.has(myId) && !canManage;
+          const pollAudNames = postAudience(post)?.names?.length ? audNamesLabel(postAudience(post).names) : '';
           pollHtml = `
             <div class="mt-3.5 p-3.5 rounded-xl bg-eppl-bg/80 border border-eppl-border space-y-2.5">
               <div class="flex items-center justify-between gap-2">
@@ -4404,13 +4411,20 @@ service cloud.firestore {
                 </div>
               </div>
 
+              <div class="flex items-center gap-2 text-[11px] font-bold text-eppl-dark">
+                <span class="whitespace-nowrap">${pVoted}/${pPool.length} voted${pollAudNames ? ' · ' + escapeHtml(pollAudNames) : ''}</span>
+                <div class="h-1 flex-1 min-w-[2rem] rounded-full bg-black/10 overflow-hidden"><div class="h-full bg-eppl-leaf" style="width:${pPct}%"></div></div>
+                ${canManage ? `<button type="button" data-view-poll-roster="${post.id}" class="px-2 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-bold text-eppl-teal hover:bg-eppl-tealLight whitespace-nowrap">${ico('users')} Who hasn't voted</button>` : ''}
+              </div>
+              ${pollNotForMe ? `<p class="text-[11px] text-gray-500">This poll is for ${escapeHtml(pollAudNames || 'specific people')}.</p>` : ''}
+
               <div class="space-y-2">
                 ${post.poll.options.map(opt => {
                   const voters = Array.isArray(votesMap[opt.id]) ? votesMap[opt.id] : [];
                   const pct = totalVotes > 0 ? Math.round((voters.length / totalVotes) * 100) : 0;
                   const votedThis = voters.includes(myId);
                   return `
-                    <button type="button" data-vote-post="${post.id}" data-vote-opt="${opt.id}" ${post.poll.closed ? 'disabled' : ''} class="w-full text-left relative overflow-hidden rounded-xl border p-2.5 transition ${votedThis ? 'border-eppl-leaf bg-white shadow-sm' : 'border-gray-200 bg-white/80 hover:border-eppl-teal/50'} ${post.poll.closed ? 'opacity-80 cursor-not-allowed' : ''}">
+                    <button type="button" data-vote-post="${post.id}" data-vote-opt="${opt.id}" ${(post.poll.closed || pollNotForMe) ? 'disabled' : ''} class="w-full text-left relative overflow-hidden rounded-xl border p-2.5 transition ${votedThis ? 'border-eppl-leaf bg-white shadow-sm' : 'border-gray-200 bg-white/80 hover:border-eppl-teal/50'} ${post.poll.closed ? 'opacity-80 cursor-not-allowed' : ''}">
                       <div class="absolute inset-y-0 left-0 bg-eppl-leaf/15 transition-all" style="width:${pct}%"></div>
                       <div class="relative flex items-center justify-between gap-2 text-xs">
                         <span class="font-semibold text-eppl-dark flex items-center gap-1.5">
@@ -4745,11 +4759,11 @@ service cloud.firestore {
     document.fonts?.ready?.then(() => measurePostBodies());
 
     // Read check-off roster (who has / hasn't ticked a must-read update)
-    let mrState = { postId: null, tab: 'pending', q: '' };
+    let mrState = { postId: null, tab: 'pending', q: '', kind: 'read' };
     function mrSplit() {
       const post = state.posts.find(p => p.id === mrState.postId);
       if (!post) return null;
-      const readSet = canonSet(post.readBy);
+      const readSet = mrState.kind === 'poll' ? canonSet(Object.values(post.pollVotes || {}).flat()) : canonSet(post.readBy);
       const byName = (a, b) => a.name.localeCompare(b.name);
       const aud = audienceSet(post);
       const pool = aud ? STAFF_ROSTER.filter(x => aud.has(x.id)) : STAFF_ROSTER;
@@ -4768,11 +4782,13 @@ service cloud.firestore {
       if (!d) return;
       const total = d.total || 1;
       const pct = Math.round((d.read.length / total) * 100);
-      document.getElementById('mustread-modal-title').textContent = postTitle(d.post);
-      document.getElementById('mustread-progress-text').textContent = `${d.read.length} of ${d.total} have read this${d.label ? ' · ' + d.label : ''}`;
+      const poll = mrState.kind === 'poll';
+      document.getElementById('mustread-modal-title').textContent = poll ? (d.post.poll?.question || postTitle(d.post)) : postTitle(d.post);
+      document.getElementById('mustread-eyebrow').textContent = poll ? 'Poll participation' : 'Read check-offs';
+      document.getElementById('mustread-progress-text').textContent = `${d.read.length} of ${d.total} have ${poll ? 'voted' : 'read this'}${d.label ? ' · ' + d.label : ''}`;
       document.getElementById('mustread-progress-pct').textContent = `${pct}%`;
       document.getElementById('mustread-progress-bar').style.width = `${pct}%`;
-      const tabs = { pending: `Pending (${d.pending.length})`, read: `Read (${d.read.length})` };
+      const tabs = { pending: `Pending (${d.pending.length})`, read: `${poll ? 'Voted' : 'Read'} (${d.read.length})` };
       document.querySelectorAll('.mr-tab').forEach(t => {
         const on = t.dataset.mrTab === mrState.tab;
         t.textContent = tabs[t.dataset.mrTab];
@@ -4788,7 +4804,7 @@ service cloud.firestore {
             <div class="text-sm font-bold text-eppl-dark leading-tight">${escapeHtml(x.name)}</div>
             <div class="text-[11px] text-gray-500 truncate">${escapeHtml(x.title || '')}</div>
           </div>
-        </div>`).join('') || `<p class="text-xs text-gray-400 text-center py-8">${q ? 'No one matches that search.' : mrState.tab === 'pending' ? '🎉 Everyone has read this!' : 'No one has read this yet.'}</p>`;
+        </div>`).join('') || `<p class="text-xs text-gray-400 text-center py-8">${q ? 'No one matches that search.' : mrState.tab === 'pending' ? (poll ? '🎉 Everyone has voted!' : '🎉 Everyone has read this!') : (poll ? 'No one has voted yet.' : 'No one has read this yet.')}</p>`;
       document.getElementById('mustread-footnote').textContent = mrState.tab === 'pending' ? `${d.pending.length} still to go` : `${d.read.length} done`;
       document.getElementById('btn-mustread-copy').classList.toggle('hidden', mrState.tab !== 'pending' || !d.pending.length);
     }
@@ -4800,7 +4816,7 @@ service cloud.firestore {
     document.getElementById('btn-mustread-copy').addEventListener('click', () => {
       const d = mrSplit();
       if (!d) return;
-      const text = `Still need to read "${postTitle(d.post)}": ` + d.pending.map(x => x.name).join(', ');
+      const text = (mrState.kind === 'poll' ? `Still need to vote on "${d.post.poll?.question || postTitle(d.post)}": ` : `Still need to read "${postTitle(d.post)}": `) + d.pending.map(x => x.name).join(', ');
       const done = () => showToast(`Copied ${d.pending.length} names!`);
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, () => showToast('Could not copy.', 'error'));
       else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (err) { showToast('Could not copy.', 'error'); } ta.remove(); }
@@ -4941,6 +4957,7 @@ service cloud.firestore {
           const optId = btn.dataset.voteOpt;
           const post = state.posts.find(p => p.id === postId);
           if (!post?.poll || post.poll.closed) return;
+          { const a = audienceSet(post); if (a && !a.has(state.user.id) && !canManagePost(post)) { showToast('This poll is for specific people.', 'error'); return; } }
 
           const pollVotes = JSON.parse(JSON.stringify(post.pollVotes || {}));
           if (!Array.isArray(pollVotes[optId])) pollVotes[optId] = [];
@@ -4986,11 +5003,22 @@ service cloud.firestore {
         });
       });
 
+      container.querySelectorAll('[data-view-poll-roster]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const post = state.posts.find(p => p.id === btn.dataset.viewPollRoster);
+          if (!post) return;
+          mrState = { postId: post.id, tab: 'pending', q: '', kind: 'poll' };
+          document.getElementById('mustread-search').value = '';
+          renderMustReadRoster();
+          document.getElementById('modal-mustread-roster').classList.remove('hidden');
+        });
+      });
+
       container.querySelectorAll('[data-view-mustread-roster]').forEach(btn => {
         btn.addEventListener('click', () => {
           const post = state.posts.find(p => p.id === btn.dataset.viewMustreadRoster);
           if (!post) return;
-          mrState = { postId: post.id, tab: 'pending', q: '' };
+          mrState = { postId: post.id, tab: 'pending', q: '', kind: 'read' };
           document.getElementById('mustread-search').value = '';
           renderMustReadRoster();
           document.getElementById('modal-mustread-roster').classList.remove('hidden');
@@ -5110,6 +5138,10 @@ service cloud.firestore {
             postId: p.id,
             ts: p.createdAt || 0
           });
+        }
+        if (p.poll && Array.isArray(p.poll.options) && !p.poll.closed && inAudience(p, state.user.id) && p.authorEmail?.toLowerCase() !== state.user.email
+            && !canonSet(Object.values(p.pollVotes || {}).flat()).has(state.user.id)) {
+          items.push({ id: `poll_${p.id}`, label: `${p.authorName} asked: "${p.poll.question || postTitle(p)}". Cast your vote`, postId: p.id, ts: p.createdAt || 0 });
         }
         if (p.mustRead && inAudience(p, state.user.id) && p.authorEmail?.toLowerCase() !== state.user.email && !canonSet(p.readBy).has(state.user.id)) {
           items.push({ id: `mr_${p.id}`, label: `Must read: "${postTitle(p)}"`, postId: p.id, ts: p.createdAt || 0 });
@@ -5292,7 +5324,7 @@ service cloud.firestore {
           <input type="checkbox" data-audience-group="${escapeHtml(g.id)}" ${picked.has(g.id) ? 'checked' : ''} class="rounded text-eppl-leaf">
           <span>${escapeHtml(g.name)} <span class="text-gray-400">(${g.members.length})</span></span>
         </label>`).join('') : '<span class="text-[11px] text-gray-400">No groups yet. Add some in Admin → Manage Groups.</span>';
-      document.getElementById('post-audience-wrap').classList.toggle('hidden', !document.getElementById('post-mustread-checkbox').checked);
+      refreshAudienceVisibility();
       updateAudienceSummary();
     }
     document.getElementById('post-audience-wrap').addEventListener('change', updateAudienceSummary);
@@ -5302,9 +5334,11 @@ service cloud.firestore {
         l.classList.toggle('hidden', Boolean(q) && !l.dataset.audienceStaffLabel.includes(q));
       });
     });
-    document.getElementById('post-mustread-checkbox').addEventListener('change', () => {
-      document.getElementById('post-audience-wrap').classList.toggle('hidden', !document.getElementById('post-mustread-checkbox').checked);
-    });
+    // the audience picker serves must-read posts and polls
+    function refreshAudienceVisibility() {
+      document.getElementById('post-audience-wrap').classList.toggle('hidden', !(document.getElementById('post-mustread-checkbox').checked || state.draftPollActive));
+    }
+    document.getElementById('post-mustread-checkbox').addEventListener('change', refreshAudienceVisibility);
 
     function openPostEditorModal(editPostId = null, startWithPoll = false) {
       const post = editPostId ? state.posts.find(p => p.id === editPostId) : null;
@@ -5356,6 +5390,7 @@ service cloud.firestore {
         addPollOptionInput('');
       }
 
+      refreshAudienceVisibility();
       document.getElementById('modal-post-editor').classList.remove('hidden');
       if (!post && !startWithPoll) document.getElementById('post-rich-editor').focus(); // start typing right away
     }
@@ -6930,10 +6965,12 @@ service cloud.firestore {
       document.getElementById('btn-toggle-poll-builder').addEventListener('click', () => {
         state.draftPollActive = !state.draftPollActive;
         document.getElementById('poll-builder-box').classList.toggle('hidden', !state.draftPollActive);
+        refreshAudienceVisibility();
       });
       document.getElementById('btn-remove-poll').addEventListener('click', () => {
         state.draftPollActive = false;
         document.getElementById('poll-builder-box').classList.add('hidden');
+        refreshAudienceVisibility();
       });
       document.getElementById('btn-add-poll-option').addEventListener('click', () => addPollOptionInput(''));
 
@@ -6975,7 +7012,7 @@ service cloud.firestore {
           mustRead: state.user?.isAdmin ? document.getElementById('post-mustread-checkbox').checked : Boolean(existing?.mustRead),
           audience: (() => {
             if (!state.user?.isAdmin) return existing?.audience || null;
-            if (!document.getElementById('post-mustread-checkbox').checked) return null;
+            if (!document.getElementById('post-mustread-checkbox').checked && !pollObj) return null;
             const sel = audienceSelection();
             if (!sel.names.length) return null;
             return { groupIds: sel.groups.map(g => g.id), staffIds: sel.staff.map(x => x.id), names: sel.names, ids: [...sel.ids] };
