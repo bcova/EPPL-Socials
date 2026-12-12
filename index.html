@@ -753,6 +753,19 @@
             <button type="button" id="btn-kudos-card-give" class="mt-2.5 w-full py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold transition">🌟 Give Kudos</button>
           </section>
 
+          <!-- POLLS: open polls + recently closed winners, only the ones meant for you -->
+          <section id="polls-card" class="hidden hub-card p-5">
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-eppl-tealLight text-eppl-teal flex items-center justify-center text-sm">📊</span>
+                <h3 class="font-serif text-lg text-eppl-dark leading-none">Polls</h3>
+              </div>
+              <span id="polls-count" class="px-2 py-0.5 rounded-full bg-eppl-tealLight text-eppl-teal text-[10px] font-bold"></span>
+            </div>
+            <div id="polls-list" class="space-y-2.5"></div>
+            <button type="button" id="polls-more" class="hidden mt-2.5 w-full py-1.5 rounded-xl bg-eppl-bg hover:bg-eppl-tealLight border border-eppl-border text-eppl-dark text-xs font-bold transition"></button>
+          </section>
+
           <!-- Librarians Love to Learn! -->
         <div id="fact-card" data-side-panel="right:fact" class="hub-card p-5 bg-gradient-to-r from-eppl-dark to-[#17363A] text-white">
           <div class="flex items-center justify-between gap-3 mb-3">
@@ -2376,6 +2389,7 @@ service cloud.firestore {
         state.posts = loaded;
         syncFeed();
         renderKudosCard();
+        renderPollsCard();
         renderSidebarPostLists();
         renderNotifications();
       };
@@ -2472,6 +2486,7 @@ service cloud.firestore {
           if (!wasReady || state.readNotifIds.size + state.dismissedNotifIds.size !== before) { renderNotifications(); renderMustReadTracker(); }
           syncFeed();
           renderKudosCard();
+          renderPollsCard();
           renderBirthdaysWidget();
           renderResourcesTab(); // keeps profile photos in the help directory up to date
         },
@@ -2763,7 +2778,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.21';
+    const APP_VERSION = '2026-12-12.22';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -4062,6 +4077,123 @@ service cloud.firestore {
       });
     }
 
+    async function castPollVote(postId, optId) {
+      if (!state.user) return;
+      const post = state.posts.find(p => p.id === postId);
+      if (!post?.poll || post.poll.closed) return;
+      { const a = audienceSet(post); if (a && !a.has(state.user.id) && !canManagePost(post)) { showToast('This poll is for specific people.', 'error'); return; } }
+
+      const pollVotes = JSON.parse(JSON.stringify(post.pollVotes || {}));
+      if (!Array.isArray(pollVotes[optId])) pollVotes[optId] = [];
+      const already = pollVotes[optId].includes(state.user.id);
+
+      if (!post.poll.allowMultiple) {
+        Object.keys(pollVotes).forEach(k => {
+          pollVotes[k] = (pollVotes[k] || []).filter(id => id !== state.user.id);
+        });
+      }
+      if (already) {
+        pollVotes[optId] = pollVotes[optId].filter(id => id !== state.user.id);
+      } else {
+        pollVotes[optId].push(state.user.id);
+      }
+
+      await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), { pollVotes }, { merge: true });
+    }
+
+    // ---- Polls card (sidebar): open polls + polls closed in the last 7 days, only ones meant for me ----
+    const POLL_KEEP_MS = 7 * 24 * 3600 * 1000;
+    const pollsUi = { all: false, edit: new Set() };
+    function pollStats(p) {
+      const votes = p.pollVotes || {};
+      const opts = p.poll.options.map(o => ({ o, n: Array.isArray(votes[o.id]) ? canonSet(votes[o.id]).size : 0 }));
+      const total = opts.reduce((a, x) => a + x.n, 0);
+      const max = Math.max(0, ...opts.map(x => x.n));
+      const leaders = max > 0 ? opts.filter(x => x.n === max).map(x => x.o.id) : [];
+      const aud = audienceSet(p);
+      const pool = aud ? STAFF_ROSTER.filter(x => aud.has(x.id)) : STAFF_ROSTER;
+      const voterIds = canonSet(Object.values(votes).flat());
+      const voted = pool.filter(x => voterIds.has(x.id)).length;
+      return { opts, total, max, leaders, pool: pool.length, voted };
+    }
+    function renderPollsCard() {
+      const card = document.getElementById('polls-card');
+      if (!card) return;
+      const me = state.user;
+      const now = Date.now();
+      const mine = me ? state.posts.filter(p => {
+        if (!p.poll || !Array.isArray(p.poll.options) || !p.poll.options.length) return false;
+        if (p.poll.closed && now - (p.poll.closedAt || p.createdAt || 0) > POLL_KEEP_MS) return false;
+        const isAuthor = (p.authorEmail || '').toLowerCase() === (me.email || '').toLowerCase();
+        return isAuthor || inAudience(p, me.id);
+      }) : [];
+      const recency = (x) => x.poll.closed ? (x.poll.closedAt || x.createdAt || 0) : (x.createdAt || 0); // a poll that just closed floats up so its winner is seen
+      mine.sort((a, b) => recency(b) - recency(a));
+      card.classList.toggle('hidden', mine.length === 0);
+      document.getElementById('side-aside')?.dispatchEvent(new Event('scroll')); // refresh the phone dots
+      if (!mine.length) return;
+      const shown = pollsUi.all ? mine : mine.slice(0, 3);
+      document.getElementById('polls-count').textContent = mine.filter(p => !p.poll.closed).length + ' open';
+      document.getElementById('polls-list').innerHTML = shown.map(p => {
+        const st = pollStats(p);
+        const closed = Boolean(p.poll.closed);
+        const myVotes = new Set(p.poll.options.filter(o => canonSet(p.pollVotes?.[o.id] || []).has(me.id)).map(o => o.id));
+        const canVote = !closed && inAudience(p, me.id);
+        const showVote = canVote && (!myVotes.size || pollsUi.edit.has(p.id));
+        const q = p.poll.question || postTitle(p);
+        let status;
+        if (closed) {
+          if (!st.leaders.length) status = '🔒 Closed · no votes';
+          else if (st.leaders.length === 1) status = '🏆 Winner: ' + p.poll.options.find(o => o.id === st.leaders[0]).text;
+          else status = '🏆 Tie: ' + st.leaders.map(id => p.poll.options.find(o => o.id === id).text).join(' & ');
+        }
+        const body = showVote
+          ? `<div class="mt-2 space-y-1.5">${p.poll.options.map(o => `
+              <button type="button" data-card-vote="${escapeHtml(p.id)}" data-card-opt="${escapeHtml(o.id)}" class="w-full text-left px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition ${myVotes.has(o.id) ? 'border-eppl-leaf bg-eppl-leafLight text-eppl-dark' : 'border-gray-200 bg-white hover:border-eppl-leaf text-eppl-dark'}">${myVotes.has(o.id) ? '✓ ' : ''}${escapeHtml(o.text)}</button>`).join('')}
+              ${myVotes.size ? `<button type="button" data-card-done="${escapeHtml(p.id)}" class="text-[11px] font-bold text-eppl-teal hover:underline">Done</button>` : ''}
+            </div>`
+          : `<div class="mt-2 space-y-1.5">${st.opts.slice().sort((a, b) => b.n - a.n).slice(0, 4).map(x => {
+              const pct = st.total ? Math.round(x.n / st.total * 100) : 0;
+              const lead = st.leaders.includes(x.o.id);
+              return `<div class="relative overflow-hidden rounded-lg border ${lead ? 'border-eppl-leaf' : 'border-gray-200'} bg-white">
+                <div class="absolute inset-y-0 left-0 ${lead ? 'bg-eppl-leaf/30' : 'bg-eppl-leaf/10'}" style="width:${pct}%"></div>
+                <div class="relative flex items-center justify-between gap-2 px-2.5 py-1 text-xs">
+                  <span class="truncate ${lead ? 'font-extrabold' : 'font-semibold'} text-eppl-dark">${myVotes.has(x.o.id) ? '✓ ' : ''}${escapeHtml(x.o.text)}</span>
+                  <span class="shrink-0 font-bold text-gray-600">${pct}%</span>
+                </div></div>`;
+            }).join('')}
+            ${st.opts.length > 4 ? `<div class="text-[10px] text-gray-400">+${st.opts.length - 4} more options (tap the question)</div>` : ''}
+            ${canVote && myVotes.size ? `<button type="button" data-card-change="${escapeHtml(p.id)}" class="text-[11px] font-bold text-eppl-teal hover:underline">Change vote</button>` : ''}
+          </div>`;
+        return `<div class="p-3 rounded-xl bg-eppl-bg/80 border border-eppl-border">
+          <button type="button" data-goto-post="${escapeHtml(p.id)}" class="w-full text-left"><div class="text-[13px] font-extrabold text-eppl-dark leading-snug line-clamp-2">${escapeHtml(q)}</div></button>
+          <div class="mt-0.5 text-[10px] ${closed ? 'font-bold text-eppl-leafDark' : 'text-gray-500'}">${closed ? status + ' · ' : ''}${st.voted}/${st.pool} voted${closed ? '' : ' · ' + (st.leaders.length ? (st.leaders.length > 1 ? 'tied: ' : 'leading: ') + escapeHtml(st.leaders.map(id => p.poll.options.find(o => o.id === id).text).join(' & ')) : 'no votes yet')}</div>
+          ${body}
+        </div>`;
+      }).join('');
+      const more = document.getElementById('polls-more');
+      more.classList.toggle('hidden', mine.length <= 3);
+      more.textContent = pollsUi.all ? 'Show fewer' : `See all polls (${mine.length})`;
+    }
+    function initPollsCard() {
+      document.getElementById('polls-more').addEventListener('click', () => { pollsUi.all = !pollsUi.all; renderPollsCard(); });
+      document.getElementById('polls-card').addEventListener('click', async (e) => {
+        const v = e.target.closest('[data-card-vote]');
+        if (v) {
+          const id = v.dataset.cardVote;
+          const post = state.posts.find(p => p.id === id);
+          await castPollVote(id, v.dataset.cardOpt);
+          if (post && !post.poll.allowMultiple) pollsUi.edit.delete(id); // single choice: one tap and you see results
+          renderPollsCard();
+          return;
+        }
+        const c = e.target.closest('[data-card-change]');
+        if (c) { pollsUi.edit.add(c.dataset.cardChange); renderPollsCard(); return; }
+        const d = e.target.closest('[data-card-done]');
+        if (d) { pollsUi.edit.delete(d.dataset.cardDone); renderPollsCard(); }
+      });
+    }
+
     // ---- Kudos slider (last 10 shout-outs) ----
     const kudosUi = { i: 0, sig: '', paused: false, n: 0 };
     function renderKudosCard() {
@@ -4951,31 +5083,7 @@ service cloud.firestore {
 
       // Poll Voting & Closing
       container.querySelectorAll('[data-vote-post]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          if (!state.user) return;
-          const postId = btn.dataset.votePost;
-          const optId = btn.dataset.voteOpt;
-          const post = state.posts.find(p => p.id === postId);
-          if (!post?.poll || post.poll.closed) return;
-          { const a = audienceSet(post); if (a && !a.has(state.user.id) && !canManagePost(post)) { showToast('This poll is for specific people.', 'error'); return; } }
-
-          const pollVotes = JSON.parse(JSON.stringify(post.pollVotes || {}));
-          if (!Array.isArray(pollVotes[optId])) pollVotes[optId] = [];
-          const already = pollVotes[optId].includes(state.user.id);
-
-          if (!post.poll.allowMultiple) {
-            Object.keys(pollVotes).forEach(k => {
-              pollVotes[k] = (pollVotes[k] || []).filter(id => id !== state.user.id);
-            });
-          }
-          if (already) {
-            pollVotes[optId] = pollVotes[optId].filter(id => id !== state.user.id);
-          } else {
-            pollVotes[optId].push(state.user.id);
-          }
-
-          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), { pollVotes }, { merge: true });
-        });
+        btn.addEventListener('click', () => castPollVote(btn.dataset.votePost, btn.dataset.voteOpt));
       });
 
       container.querySelectorAll('[data-toggle-poll-close]').forEach(btn => {
@@ -4983,7 +5091,7 @@ service cloud.firestore {
           const postId = btn.dataset.togglePollClose;
           const post = state.posts.find(p => p.id === postId);
           if (!post?.poll || !canManagePost(post)) return;
-          const updatedPoll = { ...post.poll, closed: !post.poll.closed };
+          const updatedPoll = { ...post.poll, closed: !post.poll.closed, closedAt: post.poll.closed ? null : Date.now() };
           await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), { poll: updatedPoll }, { merge: true });
         });
       });
@@ -7796,6 +7904,7 @@ service cloud.firestore {
     initHelpPersonModal();
     initScrollTop();
     initKudosCard();
+    initPollsCard();
     initUpdateCheck();
     initClosuresEditor();
     initBirthdayToggles();
