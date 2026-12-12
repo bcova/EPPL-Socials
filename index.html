@@ -988,8 +988,13 @@
           </label>
           <div id="post-audience-wrap" class="hidden basis-full">
             <p class="font-bold text-gray-700 mb-1">Who has to read it?</p>
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Groups</p>
             <div id="post-audience-chips" class="flex flex-wrap gap-1.5"></div>
-            <p class="text-[10px] text-gray-400 mt-1">Leave every group unticked to send it to all staff.</p>
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide mt-2.5 mb-1">Individual staff</p>
+            <input id="post-audience-search" type="text" placeholder="Search staff to add…" class="w-full mb-1.5 px-3 py-1.5 rounded-lg border border-gray-300 text-xs focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
+            <div id="post-audience-staff" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
+            <p id="post-audience-summary" class="text-[11px] font-bold text-eppl-dark mt-2"></p>
+            <p class="text-[10px] text-gray-400 mt-0.5">Pick groups, individual people, or both. Leave everything unticked to send it to all staff.</p>
           </div>
         </div>
 
@@ -2695,7 +2700,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.16';
+    const APP_VERSION = '2026-12-12.17';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -4295,7 +4300,7 @@ service cloud.firestore {
         const audSet = audienceSet(post);
         const audCount = audSet ? readBy.filter(id => audSet.has(id)).length : readBy.length;
         const audTotal = audSet ? audSet.size : STAFF_ROSTER.length;
-        const audNames = postAudience(post)?.names?.length ? postAudience(post).names.join(', ') : '';
+        const audNames = postAudience(post)?.names?.length ? audNamesLabel(postAudience(post).names) : '';
         const isKudos = post.category === 'Peer Kudos';
         const kp = isKudos ? kudosParts(post) : null;
         const isMyPost = Boolean(post.authorEmail && state.user?.email && post.authorEmail.toLowerCase() === state.user.email);
@@ -5194,16 +5199,46 @@ service cloud.firestore {
       return Boolean(post.authorEmail && post.authorEmail.toLowerCase() === state.user.email);
     }
 
+    function audienceSelection() {
+      const groups = getGroups().filter(g => document.querySelector(`[data-audience-group="${g.id}"]`)?.checked);
+      const staff = STAFF_ROSTER.filter(x => document.querySelector(`[data-audience-staff="${x.id}"]`)?.checked);
+      const ids = new Set([...groups.flatMap(g => [...canonSet(g.members)]), ...staff.map(x => x.id)]);
+      return { groups, staff, ids, names: [...groups.map(g => g.name), ...staff.map(x => x.name)] };
+    }
+    function audNamesLabel(names) {
+      return names.length > 3 ? names.slice(0, 3).join(', ') + ` +${names.length - 3} more` : names.join(', ');
+    }
+    function updateAudienceSummary() {
+      const sel = audienceSelection();
+      document.getElementById('post-audience-summary').textContent = sel.names.length
+        ? `${sel.ids.size} ${sel.ids.size === 1 ? 'person' : 'people'}: ${audNamesLabel(sel.names)}`
+        : `Everyone (${STAFF_ROSTER.length} staff)`;
+    }
     function renderAudienceChips(post) {
       const groups = getGroups();
       const picked = new Set(post?.audience?.groupIds || []);
+      const pickedStaff = new Set(post?.audience?.staffIds || []);
+      document.getElementById('post-audience-search').value = '';
+      document.getElementById('post-audience-staff').innerHTML = STAFF_ROSTER.slice().sort((a, b) => a.name.localeCompare(b.name)).map(x => `
+        <label data-audience-staff-label="${escapeHtml(x.name.toLowerCase())}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-gray-200 bg-white cursor-pointer has-[:checked]:bg-eppl-leafLight has-[:checked]:border-eppl-leaf">
+          <input type="checkbox" data-audience-staff="${escapeHtml(x.id)}" ${pickedStaff.has(x.id) ? 'checked' : ''} class="rounded text-eppl-leaf">
+          <span>${escapeHtml(x.name)}</span>
+        </label>`).join('');
       document.getElementById('post-audience-chips').innerHTML = groups.length ? groups.map(g => `
         <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-gray-200 bg-white cursor-pointer has-[:checked]:bg-eppl-leafLight has-[:checked]:border-eppl-leaf">
           <input type="checkbox" data-audience-group="${escapeHtml(g.id)}" ${picked.has(g.id) ? 'checked' : ''} class="rounded text-eppl-leaf">
           <span>${escapeHtml(g.name)} <span class="text-gray-400">(${g.members.length})</span></span>
         </label>`).join('') : '<span class="text-[11px] text-gray-400">No groups yet. Add some in Admin → Manage Groups.</span>';
       document.getElementById('post-audience-wrap').classList.toggle('hidden', !document.getElementById('post-mustread-checkbox').checked);
+      updateAudienceSummary();
     }
+    document.getElementById('post-audience-wrap').addEventListener('change', updateAudienceSummary);
+    document.getElementById('post-audience-search').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('#post-audience-staff [data-audience-staff-label]').forEach(l => {
+        l.classList.toggle('hidden', Boolean(q) && !l.dataset.audienceStaffLabel.includes(q));
+      });
+    });
     document.getElementById('post-mustread-checkbox').addEventListener('change', () => {
       document.getElementById('post-audience-wrap').classList.toggle('hidden', !document.getElementById('post-mustread-checkbox').checked);
     });
@@ -6866,9 +6901,9 @@ service cloud.firestore {
           audience: (() => {
             if (!state.user?.isAdmin) return existing?.audience || null;
             if (!document.getElementById('post-mustread-checkbox').checked) return null;
-            const chosen = getGroups().filter(g => document.querySelector(`[data-audience-group="${g.id}"]`)?.checked);
-            if (!chosen.length) return null;
-            return { groupIds: chosen.map(g => g.id), names: chosen.map(g => g.name), ids: [...new Set(chosen.flatMap(g => [...canonSet(g.members)]))] };
+            const sel = audienceSelection();
+            if (!sel.names.length) return null;
+            return { groupIds: sel.groups.map(g => g.id), staffIds: sel.staff.map(x => x.id), names: sel.names, ids: [...sel.ids] };
           })(),
           poll: pollObj,
           pollVotes: pollObj ? (existing?.pollVotes || {}) : {},
