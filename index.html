@@ -571,6 +571,10 @@
                 <i data-lucide="download" class="w-4 h-4 text-eppl-teal"></i>
                 <span>Install App on Phone / PC</span>
               </button>
+              <button id="btn-desktop-notif" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-leafLight hover:text-eppl-dark transition">
+                <i data-lucide="bell" class="w-4 h-4 text-eppl-leaf"></i>
+                <span id="desktop-notif-label">Desktop notifications: Off</span>
+              </button>
               <div class="my-1.5 border-t border-gray-100"></div>
               <button id="btn-sign-out" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-red-600 hover:bg-red-50 transition">
                 <i data-lucide="log-out" class="w-4 h-4"></i>
@@ -2664,7 +2668,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.13';
+    const APP_VERSION = '2026-12-12.14';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -4953,6 +4957,39 @@ service cloud.firestore {
         .catch(err => console.warn('Could not sync notifications:', err));
     }
 
+    // ---- Desktop (Windows) pop-ups: only while the app is open in a tab or window ----
+    const desktopNotif = { announced: new Set(), baselineUntil: 0 };
+    function desktopNotifOn() {
+      return 'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('eppl_desktop_notifs') === '1';
+    }
+    function updateDesktopNotifLabel() {
+      const el = document.getElementById('desktop-notif-label');
+      if (!el) return;
+      el.textContent = 'Desktop notifications: ' + (desktopNotifOn() ? 'On' : 'Off');
+    }
+    function desktopNotifyNew(unread) {
+      const quiet = (i) => i.isBday || /^mtg_resp_/.test(i.id);
+      if (!desktopNotif.baselineUntil) desktopNotif.baselineUntil = Date.now() + 6000;
+      const fresh = unread.filter(i => !desktopNotif.announced.has(i.id));
+      fresh.forEach(i => desktopNotif.announced.add(i.id));
+      if (Date.now() < desktopNotif.baselineUntil || !desktopNotifOn()) return; // first few seconds = what was already waiting
+      const toShow = fresh.filter(i => !quiet(i));
+      if (!toShow.length || !document.hidden && document.hasFocus()) return; // you're looking at the app: the bell is enough
+      toShow.slice(0, 3).forEach(i => {
+        try {
+          const n = new Notification('EPPL Staff Hub', { body: i.label.replace(/^[^\w"@]+/, ''), icon: './icon-192.png', tag: i.id });
+          n.onclick = () => {
+            window.focus(); n.close();
+            if (i.meetingId) { switchTab('meetings'); openMeetingView(i.meetingId); }
+            else if (i.postId) openPostModal(i.postId);
+            else switchTab('feed');
+          };
+        } catch (e) { /* some browsers block constructor notifications */ }
+      });
+      if (toShow.length > 3) {
+        try { new Notification('EPPL Staff Hub', { body: `+${toShow.length - 3} more waiting for you`, tag: 'eppl-more', icon: './icon-192.png' }); } catch (e) {}
+      }
+    }
     function renderNotifications() {
       if (!state.user) return;
       const myNameLower = `@${state.user.name.toLowerCase()}`;
@@ -5042,6 +5079,7 @@ service cloud.firestore {
       const unread = live.filter(i => !state.readNotifIds.has(i.id));
       const earlier = live.filter(i => state.readNotifIds.has(i.id));
 
+      if (state.notifReady) desktopNotifyNew(unread);
       const badge = document.getElementById('notif-unread-badge');
       if (unread.length > 0 && state.notifReady) {
         badge.textContent = unread.length;
@@ -6173,6 +6211,21 @@ service cloud.firestore {
         }
         document.getElementById('app-shell').classList.add('hidden');
         document.getElementById('auth-screen').classList.remove('hidden');
+      });
+
+      // Desktop notifications switch
+      updateDesktopNotifLabel();
+      document.getElementById('btn-desktop-notif').addEventListener('click', async () => {
+        document.getElementById('profile-dropdown').classList.add('hidden');
+        if (!('Notification' in window)) { showToast('This browser can\'t show desktop notifications.', 'error'); return; }
+        if (desktopNotifOn()) { localStorage.setItem('eppl_desktop_notifs', '0'); updateDesktopNotifLabel(); showToast('Desktop notifications are off.'); return; }
+        if (Notification.permission === 'denied') { showToast('Notifications are blocked for this site. Click the lock icon next to the web address to allow them.', 'error'); return; }
+        const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+        if (perm === 'granted') {
+          localStorage.setItem('eppl_desktop_notifs', '1'); updateDesktopNotifLabel();
+          try { new Notification('EPPL Staff Hub', { body: 'Desktop notifications are on. Keep the Hub open and you\'ll see pop-ups like this.', icon: './icon-192.png' }); } catch (e) {}
+          showToast('Desktop notifications are on.');
+        } else { showToast('No problem. Notifications stay off.'); }
       });
 
       // Profile Photo Upload
