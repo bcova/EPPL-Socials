@@ -322,6 +322,11 @@
     .av-swatch { width: 22px; height: 22px; border-radius: 9999px; border: 2px solid #D9CDB0; }
     .av-swatch.is-picked { border-color: #16301F; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #16301F; }
     .av-auto { background: conic-gradient(#f6c445, #f2694b, #9ad1e8, #2fa05a, #f6c445); }
+    label.av-swatch { position: relative; overflow: hidden; display: inline-block; cursor: pointer; }
+    label.av-swatch input[type=color] { position: absolute; inset: -6px; width: 150%; height: 150%; opacity: 0; cursor: pointer; }
+    .av-rand { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 9999px; border: 2px solid #D9CDB0; background: #fff; color: #16301F; line-height: 18px; }
+    .av-rand.is-picked { border-color: #16301F; background: #F6C445; }
+    .av-row-off { opacity: .55; }
     /* Meetings */
     .mtg-lbl { display: block; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #6B7280; margin-bottom: 6px; }
     .mtg-field { width: 100%; padding: 0.55rem 0.75rem; border: 1px solid #D1D5DB; border-radius: 0.65rem; font-size: 0.875rem; background: #fff; }
@@ -2605,6 +2610,66 @@ service cloud.firestore {
       const opts = Object.assign({}, avatarPick.opts);
       avatarPick.url = avatarDataUrl(window.EPPLAvatar.svg(avatarPick.style, avatarPick.seed, opts));
       document.getElementById('avatar-preview').src = avatarPick.url;
+      avatarMarkInactive();
+    }
+    // highlight the picked color in a row (preset dot, custom picker dot, or the Random/Default button)
+    function avatarMarkColor(key, hex) {
+      hex = String(hex || '').toLowerCase();
+      let matched = false;
+      document.querySelectorAll(`#avatar-controls [data-av-key="${key}"][data-av-color]`).forEach(x => {
+        const on = String(x.dataset.avColor).toLowerCase() === hex;
+        if (on) matched = true;
+        x.classList.toggle('is-picked', on);
+      });
+      const cu = document.querySelector(`#avatar-controls [data-av-custom="${key}"]`);
+      if (cu) {
+        const custom = Boolean(hex) && !matched;
+        cu.classList.toggle('is-picked', custom);
+        cu.style.background = custom ? '#' + hex : '';
+        if (custom) cu.querySelector('input').value = '#' + hex;
+      }
+    }
+    // dim the color rows whose part isn't visible on this face right now
+    function avatarMarkInactive() {
+      const st = avatarPick.style, seed = avatarPick.seed;
+      if (!avatarPick.controls) return;
+      const cur = window.EPPLAvatar.svg(st, seed, Object.assign({}, avatarPick.opts));
+      avatarPick.controls.forEach(c => {
+        if (c.kind !== 'color') return;
+        const row = document.querySelector(`#avatar-controls [data-av-row="${c.key}"]`);
+        if (!row) return;
+        const now = (avatarPick.opts[c.key] || [''])[0];
+        const alts = c.values.filter(v => v.toLowerCase() !== String(now).toLowerCase()).slice(0, 3);
+        const off = alts.length > 0 && alts.every(alt => window.EPPLAvatar.svg(st, seed, Object.assign({}, avatarPick.opts, { [c.key]: [alt] })) === cur);
+        row.classList.toggle('av-row-off', off);
+        row.querySelector('[data-av-note]').classList.toggle('hidden', !off);
+      });
+    }
+    // A color was chosen for a part: if that part isn't on the face, switch it on so the tap does something
+    function avatarEnsurePart(colorKey) {
+      if (colorKey === 'backgroundColor' || !avatarPick.opts[colorKey]) return;
+      const st = avatarPick.style, seed = avatarPick.seed;
+      const ctl = (avatarPick.controls || []).find(x => x.key === colorKey);
+      const others = ctl ? ctl.values.slice(0, 3) : [];
+      const noColor = () => { const o = Object.assign({}, avatarPick.opts); delete o[colorKey]; return window.EPPLAvatar.svg(st, seed, o); };
+      // the part is showing if some color (the chosen one, or a couple of others) changes the picture
+      const withColor = () => {
+        const base = noColor();
+        return [avatarPick.opts[colorKey][0], ...others].some(v => window.EPPLAvatar.svg(st, seed, Object.assign({}, avatarPick.opts, { [colorKey]: [v] })) !== base) ? 'seen' : base;
+      };
+      if (withColor() !== noColor()) return;
+      const base = colorKey.replace(/Color$/, '');
+      const c = (avatarPick.controls || []).find(x => x.kind === 'enum' && [base, base + 's', base.replace(/s$/, '')].includes(x.key));
+      const vi = c ? c.options.findIndex(o => o.kind === 'value') : -1;
+      if (c && vi >= 0) {
+        avatarPick.idx[c.key] = vi;
+        avatarPick.opts[c.key] = [c.options[vi].value];
+        if (c.optional) avatarPick.opts[c.key + 'Probability'] = 100;
+        const btn = document.querySelector(`#avatar-controls [data-av-step][data-av-key="${c.key}"]`);
+        if (btn) btn.parentElement.querySelector('[data-av-label]').textContent = c.options[vi].label;
+        if (withColor() !== noColor()) return;
+      }
+      showToast(`${avatarPartLabel(base)} isn't showing on this face right now.`);
     }
     function avatarBuildControls() {
       const ctls = window.EPPLAvatar.controls(avatarPick.style);
@@ -2617,11 +2682,14 @@ service cloud.firestore {
         avatarPick.idx[c.key] = 0;
       });
       avatarPick.controls = ctls;
-      const colorChip = (key, hex) => `<button type="button" data-av-key="${escapeHtml(key)}" data-av-color="${escapeHtml(hex)}" aria-label="${hex ? '#' + escapeHtml(hex) : 'Random'}" class="av-swatch${hex ? '' : ' av-auto'}" ${hex ? 'style="background:#' + escapeHtml(hex) + '"' : ''}></button>`;
+      const colorChip = (key, hex) => `<button type="button" data-av-key="${escapeHtml(key)}" data-av-color="${escapeHtml(hex)}" aria-label="#${escapeHtml(hex)}" class="av-swatch" style="background:#${escapeHtml(hex)}"></button>`;
+      const customChip = (key) => `<label class="av-swatch av-auto" data-av-custom="${escapeHtml(key)}" title="Pick any color"><input type="color" data-av-custom-input="${escapeHtml(key)}" value="#f6c445" aria-label="Pick any color"></label>`;
+      const randBtn = (key, label) => `<button type="button" data-av-key="${escapeHtml(key)}" data-av-color="" class="av-rand">${label}</button>`;
+      const rowLabel = (text) => `<span class="w-24 shrink-0 text-xs font-bold text-eppl-dark">${escapeHtml(text)}<span data-av-note class="hidden block text-[9px] font-semibold text-gray-400 leading-tight">not showing on this face</span></span>`;
       let html = ctls.map(c => c.kind === 'enum'
         ? `<div class="flex items-center gap-2"><span class="w-24 shrink-0 text-xs font-bold text-eppl-dark">${escapeHtml(avatarPartLabel(c.key))}</span><div class="flex items-center gap-1 flex-1 min-w-0"><button type="button" data-av-step="-1" data-av-key="${escapeHtml(c.key)}" class="av-step" aria-label="Previous ${escapeHtml(c.key)}">‹</button><span data-av-label class="flex-1 text-center text-xs font-semibold text-gray-700 truncate">Random</span><button type="button" data-av-step="1" data-av-key="${escapeHtml(c.key)}" class="av-step" aria-label="Next ${escapeHtml(c.key)}">›</button></div></div>`
-        : `<div class="flex items-center gap-2"><span class="w-24 shrink-0 text-xs font-bold text-eppl-dark">${escapeHtml(avatarPartLabel(c.key))}</span><div class="flex flex-wrap gap-1.5">${colorChip(c.key, '')}${c.values.map(v => colorChip(c.key, v)).join('')}</div></div>`).join('');
-      html += `<div class="flex items-center gap-2"><span class="w-24 shrink-0 text-xs font-bold text-eppl-dark">Background</span><div class="flex flex-wrap gap-1.5">${AVATAR_BG.map(h => colorChip('backgroundColor', h)).join('')}</div></div>`;
+        : `<div class="flex items-center gap-2" data-av-row="${escapeHtml(c.key)}">${rowLabel(avatarPartLabel(c.key))}<div class="flex flex-wrap items-center gap-1.5">${customChip(c.key)}${c.values.map(v => colorChip(c.key, v)).join('')}${randBtn(c.key, 'Random')}</div></div>`).join('');
+      html += `<div class="flex items-center gap-2" data-av-row="backgroundColor"><span class="w-24 shrink-0 text-xs font-bold text-eppl-dark">Background</span><div class="flex flex-wrap items-center gap-1.5">${customChip('backgroundColor')}${AVATAR_BG.filter(h => h).map(h => colorChip('backgroundColor', h)).join('')}${randBtn('backgroundColor', 'Default')}</div></div>`;
       document.getElementById('avatar-controls').innerHTML = html;
       document.querySelectorAll('#avatar-controls [data-av-color=""]').forEach(x => x.classList.add('is-picked'));
       avatarRefreshPreview();
@@ -2646,10 +2714,8 @@ service cloud.firestore {
         const btn = document.querySelector(`#avatar-controls [data-av-step][data-av-key="${c.key}"]`);
         if (btn) btn.parentElement.querySelector('[data-av-label]').textContent = c.options[i].label;
       });
-      document.querySelectorAll('#avatar-controls [data-av-color]').forEach(x => {
-        const v = (avatarPick.opts[x.dataset.avKey] || [''])[0];
-        x.classList.toggle('is-picked', x.dataset.avColor === v);
-      });
+      new Set([...document.querySelectorAll('#avatar-controls [data-av-key][data-av-color]')].map(x => x.dataset.avKey))
+        .forEach(k => avatarMarkColor(k, (avatarPick.opts[k] || [''])[0]));
       avatarRefreshPreview();
       document.getElementById('avatar-custom').classList.remove('hidden');
     }
@@ -2697,7 +2763,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.19';
+    const APP_VERSION = '2026-12-12.20';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -6322,6 +6388,17 @@ service cloud.firestore {
         document.getElementById('avatar-custom').classList.remove('hidden');
         setTimeout(() => document.getElementById('avatar-custom').scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 50);
       });
+      document.getElementById('avatar-controls').addEventListener('input', (e) => {
+        const inp = e.target.closest('[data-av-custom-input]'); if (!inp) return;
+        const key = inp.dataset.avCustomInput, hex = inp.value.replace('#', '').toLowerCase();
+        avatarPick.opts[key] = [hex];
+        avatarMarkColor(key, hex);
+        avatarRefreshPreview();
+      });
+      document.getElementById('avatar-controls').addEventListener('change', (e) => {
+        const inp = e.target.closest('[data-av-custom-input]'); if (!inp) return;
+        avatarEnsurePart(inp.dataset.avCustomInput); avatarRefreshPreview();
+      });
       document.getElementById('btn-avatar-reset').addEventListener('click', () => { avatarPick.opts = {}; avatarBuildControls(); });
       document.getElementById('avatar-controls').addEventListener('click', (e) => {
         const step = e.target.closest('[data-av-step]');
@@ -6339,8 +6416,9 @@ service cloud.firestore {
         } else if (sw) {
           const key = sw.dataset.avKey, v = sw.dataset.avColor;
           if (v) avatarPick.opts[key] = [v]; else delete avatarPick.opts[key];
-          sw.parentElement.querySelectorAll('[data-av-color]').forEach(x => x.classList.toggle('is-picked', x === sw));
+          avatarMarkColor(key, v);
           avatarRefreshPreview();
+          avatarEnsurePart(key); avatarRefreshPreview();
         }
       });
       document.getElementById('avatar-upload-input').addEventListener('change', async (e) => {
