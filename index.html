@@ -140,10 +140,10 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Marcellus & Plus Jakarta Sans -->
+  <!-- Google Fonts: Bricolage Grotesque & DM Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
@@ -154,20 +154,20 @@
         extend: {
           colors: {
             eppl: {
-              dark: '#1E381B',
-              leaf: '#009624',
-              leafDark: '#086E0B',
+              dark: '#16301F',
+              leaf: '#28944F',
+              leafDark: '#1B7A3E',
               sage: '#43A05A',
               teal: '#006877',
               tealLight: '#E6F2F4',
-              leafLight: '#E8F6EC',
-              bg: '#F4F7F4',
-              border: '#DCE5DC'
+              leafLight: '#CDEBD3',
+              bg: '#FBF4E4',
+              border: '#D9CDB0'
             }
           },
           fontFamily: {
-            serif: ['Marcellus', 'Georgia', 'serif'],
-            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif']
+            serif: ['Bricolage Grotesque', 'system-ui', 'sans-serif'],
+            sans: ['DM Sans', 'system-ui', 'sans-serif']
           }
         }
       }
@@ -176,11 +176,12 @@
 
   <style>
     body {
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      background-color: #048634;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 40' width='80' height='40'%3E%3Cpath fill='%23000000' fill-opacity='0.11' d='M0 40a19.96 19.96 0 0 1 5.9-14.11 20.17 20.17 0 0 1 19.44-5.2A20 20 0 0 1 20.2 40H0zM65.32.75A20.02 20.02 0 0 1 40.8 25.26 20.02 20.02 0 0 1 65.32.76zM.07 0h20.1l-.08.07A20.02 20.02 0 0 1 .75 5.25 20.08 20.08 0 0 1 .07 0zm1.94 40h2.53l4.26-4.24v-9.78A17.96 17.96 0 0 0 2 40zm5.38 0h9.8a17.98 17.98 0 0 0 6.67-16.42L7.4 40zm3.43-15.42v9.17l11.62-11.59c-3.97-.5-8.08.3-11.62 2.42zm32.86-.78A18 18 0 0 0 63.85 3.63L43.68 23.8zm7.2-19.17v9.15L62.43 2.22c-3.96-.5-8.05.3-11.57 2.4zm-3.49 2.72c-4.1 4.1-5.81 9.69-5.13 15.03l6.61-6.6V6.02c-.51.41-1 .85-1.48 1.33zM17.18 0H7.42L3.64 3.78A18 18 0 0 0 17.18 0zM2.08 0c-.01.8.04 1.58.14 2.37L4.59 0H2.07z'%3E%3C/path%3E%3C/svg%3E");
-      color: #1A2B19;
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background-color: #FBF4E4;
+      color: #16301F;
     }
+    /* Headings use the chunky display face */
+    .font-serif { font-weight: 800; letter-spacing: -0.015em; }
 
     @keyframes leafPop {
       0% { transform: scale(1) rotate(0deg); }
@@ -199,9 +200,9 @@
 
     .hub-card {
       background-color: #FFFFFF;
-      border: 1px solid #DCE5DC;
-      border-radius: 1rem;
-      box-shadow: 0 1px 3px rgba(30, 56, 27, 0.04), 0 4px 12px rgba(30, 56, 27, 0.03);
+      border: 2px solid #16301F;
+      border-radius: 14px;
+      box-shadow: 4px 4px 0 #16301F;
     }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -218,15 +219,15 @@
     .rich-content ul, .rich-editor-area ul { list-style-type: disc; padding-left: 1.4rem; margin: 0.35rem 0; }
     .rich-content ol, .rich-editor-area ol { list-style-type: decimal; padding-left: 1.4rem; margin: 0.35rem 0; }
     .rich-content h3, .rich-editor-area h3 {
-      font-family: 'Marcellus', Georgia, serif;
-      font-size: 1.15rem; font-weight: 700; color: #1E381B; margin: 0.4rem 0 0.2rem; line-height: 1.35;
+      font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+      font-size: 1.15rem; font-weight: 800; color: #16301F; margin: 0.4rem 0 0.2rem; line-height: 1.35;
     }
     .rich-content h4, .rich-editor-area h4 {
       font-size: 0.98rem; font-weight: 700; margin: 0.3rem 0 0.15rem; line-height: 1.4;
     }
     .rich-content a, .rich-editor-area a { color: #006877; text-decoration: underline; font-weight: 600; }
     .rich-content blockquote, .rich-editor-area blockquote {
-      border-left: 3px solid #009624; padding-left: 0.75rem; margin: 0.4rem 0; color: #4B5563; font-style: italic;
+      border-left: 3px solid #28944F; padding-left: 0.75rem; margin: 0.4rem 0; color: #4B5563; font-style: italic;
     }
     .rich-content p, .rich-content div { margin-bottom: 0.25rem; }
     .rich-content p:last-child, .rich-content div:last-child { margin-bottom: 0; }
@@ -267,11 +268,11 @@
     #side-aside .w-8.h-8 { width: 1.85rem; height: 1.85rem; font-size: 0.9rem; }
     .side-tabs { gap: 0.25rem; padding: 0.25rem; border-radius: 0.9rem; background: rgba(255,255,255,0.92); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
     .side-tab { flex: 1; padding: 0.45rem 0.5rem; border-radius: 0.7rem; font-size: 0.8rem; font-weight: 700; color: #6B7280; white-space: nowrap; transition: background .15s, color .15s; }
-    .side-tab:hover { background: #F0F7EF; color: #1E381B; }
-    .side-tab.is-active { background: #086E0B; color: #fff; }
+    .side-tab:hover { background: #E9F5EC; color: #16301F; }
+    .side-tab.is-active { background: #1B7A3E; color: #fff; }
     @media (min-width: 1024px) { [data-side-panel].tab-off { display: none; } }
     .bottom-tab-btn { color: #6B7280; }
-    .bottom-tab-btn.is-active { color: #086E0B; }
+    .bottom-tab-btn.is-active { color: #1B7A3E; }
     .bottom-tab-btn.is-active .bt-dot { opacity: 1; }
     @keyframes mustReadPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.7); opacity: .45; } }
     .mustread-pulse { animation: mustReadPulse 1.4s ease-in-out infinite; }
@@ -298,15 +299,15 @@
     /* Meetings */
     .mtg-lbl { display: block; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #6B7280; margin-bottom: 6px; }
     .mtg-field { width: 100%; padding: 0.55rem 0.75rem; border: 1px solid #D1D5DB; border-radius: 0.65rem; font-size: 0.875rem; background: #fff; }
-    .mtg-field:focus { outline: none; box-shadow: 0 0 0 2px #00962466; border-color: #009624; }
+    .mtg-field:focus { outline: none; box-shadow: 0 0 0 2px #28944F66; border-color: #28944F; }
     .mtg-chip { padding: 0.4rem 0.8rem; border-radius: 9999px; border: 1px solid #D1D5DB; font-size: 0.75rem; font-weight: 600; background: #fff; color: #374151; transition: all .12s; }
     .mtg-chip:hover { background: #F4F7F4; }
-    .mtg-chip.is-on { background: #009624; border-color: #009624; color: #fff; }
-    .mtg-slotp { padding: 0.25rem 0.6rem; border-radius: 0.5rem; background: #E8F6EC; color: #086E0B; font-size: 0.75rem; font-weight: 700; }
+    .mtg-chip.is-on { background: #28944F; border-color: #28944F; color: #fff; }
+    .mtg-slotp { padding: 0.25rem 0.6rem; border-radius: 0.5rem; background: #CDEBD3; color: #1B7A3E; font-size: 0.75rem; font-weight: 700; }
     .mtg-gridwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table.mtg-grid { border-collapse: separate; border-spacing: 0; width: 100%; min-width: max-content; }
     .mtg-grid th, .mtg-grid td { padding: 0; text-align: center; }
-    .mtg-grid th.day { background: #1E381B; color: #fff; font-size: 12px; font-weight: 700; padding: 9px 8px; border-left: 3px solid #fff; white-space: nowrap; }
+    .mtg-grid th.day { background: #16301F; color: #fff; font-size: 12px; font-weight: 700; padding: 9px 8px; border-left: 3px solid #fff; white-space: nowrap; }
     .mtg-grid th.day:nth-child(2) { border-left: 0; }
     .mtg-grid th.t { font-size: 12px; font-weight: 700; color: #374151; padding: 8px 6px; background: #F9FAFB; border-bottom: 1px solid #DCE5DC; min-width: 64px; white-space: nowrap; }
     .mtg-grid th.t small { display: block; font-weight: 500; color: #9CA3AF; font-size: 10px; }
@@ -820,10 +821,10 @@
     <section id="view-meetings" class="hidden flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5">
       <div class="flex items-end justify-between gap-3 mb-4">
         <div>
-          <h1 class="font-serif text-2xl sm:text-3xl text-white">Meetings</h1>
-          <p class="text-sm text-white/80 mt-1">Find a time that works for everyone, without the email chain.</p>
+          <h1 class="font-serif text-3xl sm:text-4xl text-eppl-dark">Meetings</h1>
+          <p class="text-sm text-eppl-dark/70 mt-1">Find a time that works for everyone, without the email chain.</p>
         </div>
-        <button id="btn-new-meeting" type="button" class="shrink-0 px-4 py-2.5 rounded-xl bg-white text-eppl-leafDark text-sm font-bold shadow-sm hover:bg-eppl-leafLight transition">＋ New Meeting</button>
+        <button id="btn-new-meeting" type="button" class="shrink-0 px-4 py-2.5 rounded-full bg-eppl-leaf text-white text-sm font-bold border-2 border-eppl-dark hover:bg-eppl-leafDark transition" style="box-shadow:3px 3px 0 #16301F">＋ New Meeting</button>
       </div>
       <div id="meetings-mount" class="space-y-4"></div>
     </section>
@@ -2413,7 +2414,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.1';
+    const APP_VERSION = '2026-12-12.2';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
