@@ -376,10 +376,10 @@
   <div id="create-sheet" class="hidden fixed inset-0 z-[60] bg-black/50 md:hidden">
     <div class="absolute inset-x-0 bottom-0 bg-white rounded-t-3xl p-4 space-y-2" style="padding-bottom: calc(1rem + env(safe-area-inset-bottom))">
       <div class="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-2"></div>
-      <button type="button" data-create="post" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-eppl-leafLight text-eppl-dark font-bold text-sm"><span class="text-xl">📝</span>New Post</button>
-      <button type="button" data-create="poll" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-eppl-tealLight text-eppl-dark font-bold text-sm"><span class="text-xl">📊</span>New Poll</button>
+      <button type="button" data-create="post" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-eppl-leafLight text-eppl-dark font-bold text-sm"><span class="text-xl"><svg viewBox="0 0 24 24" class="w-5 h-5 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></span>New Post</button>
+      <button type="button" data-create="poll" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-eppl-tealLight text-eppl-dark font-bold text-sm"><span class="text-xl"><svg viewBox="0 0 24 24" class="w-5 h-5 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg></span>New Poll</button>
       <button type="button" data-create="kudos" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-amber-50 text-eppl-dark font-bold text-sm"><span class="text-xl">🌟</span>Give Peer Kudos</button>
-      <button type="button" data-create="meeting" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-blue-50 text-eppl-dark font-bold text-sm"><span class="text-xl">📅</span>New Meeting</button>
+      <button type="button" data-create="meeting" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-blue-50 text-eppl-dark font-bold text-sm"><span class="text-xl"><svg viewBox="0 0 24 24" class="w-5 h-5 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>New Meeting</button>
       <button type="button" data-create="cancel" class="w-full px-4 py-3 rounded-2xl border border-gray-200 text-gray-500 font-bold text-sm">Cancel</button>
     </div>
   </div>
@@ -548,7 +548,7 @@
                 <span>Post an Alert Banner</span>
               </button>
               <button id="menu-toggle-preview" type="button" class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-amber-50 transition">
-                <span class="w-4 text-center">👀</span>
+                <span class="w-4 text-center"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
                 <span id="menu-toggle-preview-label">View site as regular staff</span>
               </button>
               <button id="btn-upload-avatar" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-leafLight hover:text-eppl-dark transition">
@@ -615,8 +615,8 @@
               <button type="button" data-edit-sidebar="categories" class="admin-only-btn hidden text-xs font-semibold text-eppl-teal hover:underline shrink-0 self-center">Edit Categories</button>
               <select id="feed-category-select" class="sm:w-56 px-3 py-2 rounded-xl border border-gray-200 bg-eppl-bg/60 text-xs font-semibold text-gray-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
                 <option value="ALL">All Categories</option>
-                <option value="PINNED">📌 Pinned & Must-Read</option>
-                <option value="POLLS">📊 Active & Closed Polls</option>
+                <option value="PINNED">Pinned & Must-Read</option>
+                <option value="POLLS">Active & Closed Polls</option>
                 <option value="Peer Kudos">🌟 Peer Kudos</option>
               </select>
             </div>
@@ -644,7 +644,7 @@
           <!-- YOUR MUST-READS: live read progress for must-read posts I wrote (stays until I X it off) -->
           <section id="mustread-tracker-card" class="hidden hub-card p-5">
             <div class="flex items-center gap-2.5 mb-3">
-              <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-sm">📊</span>
+              <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-sm"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg></span>
               <h3 class="font-serif text-lg text-eppl-dark">Your Must-Reads</h3>
             </div>
             <ul id="mustread-tracker-list" class="space-y-3"></ul>
@@ -653,14 +653,14 @@
           <!-- MEETINGS: what needs my answer, what is coming up, what I am organizing -->
           <section id="meetings-card" class="hidden hub-card p-4 border-2 !border-amber-400">
             <div class="flex items-center justify-between gap-2 mb-1">
-              <h3 class="font-serif text-lg text-eppl-dark">📅 Meetings</h3>
+              <h3 class="font-serif text-lg text-eppl-dark"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Meetings</h3>
               <span id="meetings-card-pill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold"></span>
             </div>
             <div id="meetings-card-body"></div>
             <button type="button" id="btn-meetings-card-open" class="mt-3 w-full py-2 rounded-xl bg-eppl-tealLight hover:bg-eppl-teal/15 text-eppl-teal text-xs font-bold">Open Meetings →</button>
           </section>
 
-          <div class="side-tabs hidden lg:flex" role="tablist"><button type="button" role="tab" data-side-tab="left:week" class="side-tab">📅 This Week</button><button type="button" role="tab" data-side-tab="left:closures" class="side-tab">🔒 Closures</button></div>
+          <div class="side-tabs hidden lg:flex" role="tablist"><button type="button" role="tab" data-side-tab="left:week" class="side-tab"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> This Week</button><button type="button" role="tab" data-side-tab="left:closures" class="side-tab"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Closures</button></div>
 
           <!-- CARD 1: THIS WEEK -->
           <section data-side-panel="left:week" class="hub-card p-5">
@@ -681,7 +681,7 @@
           <section id="closures-card" data-side-panel="left:closures" class="hub-card p-5">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-xl bg-red-50 text-red-700 flex items-center justify-center text-base">🔒</span>
+                <span class="w-8 h-8 rounded-xl bg-red-50 text-red-700 flex items-center justify-center text-base"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
                 <h3 class="font-serif text-lg text-eppl-dark">Library Closures</h3>
               </div>
               <button type="button" data-edit-sidebar="closures" class="admin-only-btn hidden text-xs font-semibold text-eppl-teal hover:underline">Edit</button>
@@ -718,7 +718,7 @@
             <div id="birthday-carousel-mount"></div>
           </section>
 
-          <div class="side-tabs hidden lg:flex" role="tablist"><button type="button" role="tab" data-side-tab="right:kudos" class="side-tab">🌟 Kudos</button><button type="button" role="tab" data-side-tab="right:fact" class="side-tab">📖 Library Fact</button></div>
+          <div class="side-tabs hidden lg:flex" role="tablist"><button type="button" role="tab" data-side-tab="right:kudos" class="side-tab">🌟 Kudos</button><button type="button" role="tab" data-side-tab="right:fact" class="side-tab"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Library Fact</button></div>
 
           <!-- KUDOS SLIDER: the last 10 shout-outs -->
           <section id="kudos-card" data-side-panel="right:kudos" class="hub-card p-5 bg-gradient-to-br from-white via-white to-amber-50/40">
@@ -740,7 +740,7 @@
           <!-- Librarians Love to Learn! -->
         <div id="fact-card" data-side-panel="right:fact" class="hub-card p-5 bg-gradient-to-r from-eppl-dark to-[#17363A] text-white">
           <div class="flex items-center justify-between gap-3 mb-3">
-            <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-300">📖 Librarians Love to Learn!</span>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-300"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Librarians Love to Learn!</span>
             <span class="relative admin-only-btn hidden">
               <button id="btn-fact-gear" type="button" class="w-7 h-7 rounded-lg text-emerald-200 hover:bg-white/10 text-base leading-none" aria-label="Fact settings" title="Fact settings">⚙</button>
               <div id="fact-gear-menu" class="hidden absolute right-0 mt-1 w-44 rounded-xl bg-white text-gray-700 shadow-xl p-1 z-20 text-xs font-semibold">
@@ -753,7 +753,7 @@
           <p id="resources-fun-fact" class="text-sm text-emerald-50 leading-relaxed"></p>
           <div class="flex items-center justify-between gap-3 mt-3">
             <a id="fun-fact-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-[11px] font-semibold text-emerald-200 underline">Read more on Wikipedia ↗</a>
-            <button id="btn-fun-fact-next" type="button" class="hidden ml-auto text-[11px] font-semibold text-emerald-200 hover:underline">🔄 Another fact</button>
+            <button id="btn-fun-fact-next" type="button" class="hidden ml-auto text-[11px] font-semibold text-emerald-200 hover:underline"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg> Another fact</button>
           </div>
           <p class="text-[11px] text-emerald-300/80 mt-4">Elmwood Park Public Library • Peter N. Silvestri Cultural and Learning Center</p>
         </div>
@@ -895,9 +895,9 @@
               <button type="button" data-rte-color="#7C3AED" class="w-4 h-4 rounded-full bg-violet-600 border border-white shadow-sm" title="Purple"></button>
               <input id="rte-custom-color" type="color" value="#009624" class="w-5 h-5 p-0 border-0 bg-transparent cursor-pointer" title="Custom Text Color">
               <!-- Highlight Markers -->
-              <button type="button" data-rte-hilite="#FEF08A" class="px-1.5 py-0.5 rounded bg-yellow-200 text-[10px] font-bold" title="Yellow Highlight">🖍️</button>
-              <button type="button" data-rte-hilite="#BBF7D0" class="px-1.5 py-0.5 rounded bg-green-200 text-[10px] font-bold" title="Green Highlight">🖍️</button>
-              <button type="button" id="btn-rte-link" class="px-2 py-1 rounded hover:bg-gray-200 font-semibold text-eppl-teal" title="Insert Link">🔗</button>
+              <button type="button" data-rte-hilite="#FEF08A" class="px-1.5 py-0.5 rounded bg-yellow-200 text-[10px] font-bold" title="Yellow Highlight"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
+              <button type="button" data-rte-hilite="#BBF7D0" class="px-1.5 py-0.5 rounded bg-green-200 text-[10px] font-bold" title="Green Highlight"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
+              <button type="button" id="btn-rte-link" class="px-2 py-1 rounded hover:bg-gray-200 font-semibold text-eppl-teal" title="Insert Link"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
               <button type="button" data-rte-cmd="removeFormat" class="px-1.5 py-1 rounded hover:bg-gray-200 text-gray-500 text-[11px]" title="Clear Formatting">Clear</button>
             </div>
 
@@ -937,7 +937,7 @@
         <!-- Interactive Poll Builder -->
         <div id="poll-builder-box" class="hidden p-3.5 rounded-xl bg-eppl-tealLight/50 border border-eppl-teal/25 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-eppl-teal">📊 Staff Poll Builder</span>
+            <span class="text-xs font-bold text-eppl-teal"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg> Staff Poll Builder</span>
             <button type="button" id="btn-remove-poll" class="text-[11px] font-semibold text-red-600 hover:underline">Remove Poll</button>
           </div>
           <input id="poll-question-input" type="text" placeholder="Poll question (optional if headline asks it)" class="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs bg-white">
@@ -959,11 +959,11 @@
         <div id="post-admin-options" class="flex flex-wrap gap-4 pt-2 border-t border-gray-100 text-xs font-semibold text-gray-700">
           <label class="inline-flex items-center gap-2 cursor-pointer">
             <input id="post-pin-checkbox" type="checkbox" class="rounded text-eppl-leaf">
-            <span>📌 Pin to top of feed</span>
+            <span><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg> Pin to top of feed</span>
           </label>
           <label class="inline-flex items-center gap-2 cursor-pointer">
             <input id="post-mustread-checkbox" type="checkbox" class="rounded text-eppl-leaf">
-            <span>✅ Require "Must-Read" Staff Check-off (tracks X/34 roster)</span>
+            <span><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Require "Must-Read" Staff Check-off (tracks X/34 roster)</span>
           </label>
           <div id="post-audience-wrap" class="hidden basis-full">
             <p class="font-bold text-gray-700 mb-1">Who has to read it?</p>
@@ -986,13 +986,13 @@
   <button type="button" id="btn-scroll-top" aria-label="Back to top" class="hidden fixed right-4 bottom-24 md:bottom-6 z-[44] w-11 h-11 rounded-full bg-eppl-dark text-white text-lg font-bold shadow-xl ring-2 ring-white hover:bg-eppl-leafDark transition animate-fade-up">↑</button>
 
   <div id="update-bar" class="hidden fixed left-1/2 -translate-x-1/2 bottom-24 md:bottom-5 z-[70] w-[92vw] max-w-sm px-4 py-3 rounded-2xl bg-eppl-dark text-white shadow-2xl ring-2 ring-white flex items-center gap-3">
-    <span class="text-xs font-semibold flex-1">✨ A new version of the app is ready.</span>
+    <span class="text-xs font-semibold flex-1"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></svg> A new version of the app is ready.</span>
     <button type="button" id="btn-update-app" class="px-3.5 py-1.5 rounded-xl bg-white text-eppl-dark text-xs font-extrabold">Update</button>
     <button type="button" id="btn-update-later" class="text-white/70 hover:text-white text-sm font-bold" aria-label="Later">✕</button>
   </div>
 
   <div id="preview-pill" class="hidden fixed left-1/2 -translate-x-1/2 bottom-20 md:bottom-4 z-[60] px-4 py-2 rounded-full bg-amber-500 text-white text-xs font-bold shadow-xl flex items-center gap-2">
-    <span>👀 Staff view (preview)</span>
+    <span><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Staff view (preview)</span>
     <button type="button" id="preview-exit" class="underline">Back to admin</button>
   </div>
 
@@ -1039,7 +1039,7 @@
   <div id="modal-alert-banner" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="hub-card w-full max-w-lg overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
-        <h3 class="font-serif text-lg text-eppl-dark">🚨 Urgent Library Alert Banner</h3>
+        <h3 class="font-serif text-lg text-eppl-dark"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg> Urgent Library Alert Banner</h3>
         <button type="button" data-close-modal="modal-alert-banner" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -1049,7 +1049,7 @@
           <span class="text-[11px] font-bold text-gray-500 block mb-1">1-Click Chips (tap to fill the form, ✕ to remove, shared with all staff):</span>
           <div id="alert-chips-mount" class="flex flex-wrap gap-1.5"></div>
           <div class="flex gap-1.5 mt-2">
-            <input id="alert-chip-label-input" type="text" maxlength="40" placeholder="Chip name, e.g. 🔥 Fire Drill" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-300 text-[11px]">
+            <input id="alert-chip-label-input" type="text" maxlength="40" placeholder="Chip name, e.g. Fire Drill" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-300 text-[11px]">
             <button type="button" id="btn-save-alert-chip" class="px-2.5 py-1.5 rounded-lg bg-eppl-tealLight text-eppl-teal border border-eppl-teal/20 text-[11px] font-bold whitespace-nowrap">＋ Save form as chip</button>
           </div>
           <p class="text-[10px] text-gray-400 mt-1">Same name as an existing chip replaces it, so that's how you edit one.</p>
@@ -1059,8 +1059,8 @@
           <div>
             <label class="block text-xs font-bold text-gray-700 mb-1">Alert Level</label>
             <select id="alert-level-input" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold bg-white">
-              <option value="urgent">🚨 Urgent (Red)</option>
-              <option value="warning">⚠️ Notice (Amber)</option>
+              <option value="urgent">Urgent (Red)</option>
+              <option value="warning">Notice (Amber)</option>
               <option value="info">ℹ️ Info (EPPL Teal)</option>
             </select>
           </div>
@@ -1095,7 +1095,7 @@
     <div class="hub-card w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
         <div>
-          <h3 class="font-serif text-lg text-eppl-dark">👥 Manage Staff</h3>
+          <h3 class="font-serif text-lg text-eppl-dark"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Manage Staff</h3>
           <p id="staff-count-text" class="text-xs text-gray-500"></p>
         </div>
         <button type="button" data-close-modal="modal-bday-roster" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close">
@@ -1121,7 +1121,7 @@
     <div class="hub-card w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
         <div>
-          <h3 class="font-serif text-lg text-eppl-dark">🧭 Where Do I Go For Help?</h3>
+          <h3 class="font-serif text-lg text-eppl-dark"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg> Where Do I Go For Help?</h3>
           <p class="text-xs text-gray-500">Pick who to see for each topic. Their profile photos show up automatically.</p>
         </div>
         <button type="button" data-close-modal="modal-help-editor" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close">
@@ -1147,7 +1147,7 @@
     <div class="hub-card w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
         <div>
-          <h3 class="font-serif text-lg text-eppl-dark">🔒 Upcoming Closures</h3>
+          <h3 class="font-serif text-lg text-eppl-dark"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Upcoming Closures</h3>
           <p class="text-xs text-gray-500">Pick a date and say why. Past dates disappear on their own.</p>
         </div>
         <button type="button" data-close-modal="modal-closures-editor" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -1229,7 +1229,7 @@
   <div id="modal-meeting-view" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-start sm:items-center justify-center p-2 sm:p-4">
     <div class="hub-card w-full max-w-6xl max-h-[96vh] flex flex-col overflow-hidden">
       <div class="px-4 sm:px-5 py-2.5 border-b border-gray-100 flex items-center justify-between gap-3">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">📅 Meeting</span>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Meeting</span>
         <button type="button" id="btn-mtg-view-close" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div id="meeting-view-body" class="flex-1 overflow-y-auto"></div>
@@ -1324,7 +1324,7 @@
     <div class="hub-card w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
         <div>
-          <h3 class="font-serif text-lg text-eppl-dark">👥 Staff Groups</h3>
+          <h3 class="font-serif text-lg text-eppl-dark"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Staff Groups</h3>
           <p class="text-xs text-gray-500">Tag a group with @Name, or send a must-read to just a group.</p>
         </div>
         <button type="button" data-close-modal="modal-groups-editor" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close">
@@ -1350,7 +1350,7 @@
     <div class="hub-card w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
         <div>
-          <h3 class="font-serif text-lg text-eppl-dark">🏷️ Post Categories</h3>
+          <h3 class="font-serif text-lg text-eppl-dark"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg> Post Categories</h3>
           <p class="text-xs text-gray-500">These fill the filter dropdown and the category choice when writing an update.</p>
         </div>
         <button type="button" data-close-modal="modal-cat-editor" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close">
@@ -1384,7 +1384,7 @@
     <div class="hub-card w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
         <div>
-          <h3 class="font-serif text-lg text-eppl-dark">🔗 Important Links</h3>
+          <h3 class="font-serif text-lg text-eppl-dark"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Important Links</h3>
           <p id="links-editor-count" class="text-xs text-gray-500"></p>
         </div>
         <button type="button" data-close-modal="modal-links-editor" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close">
@@ -1393,7 +1393,7 @@
       </div>
       <div class="px-5 py-2.5 border-b border-gray-100 flex flex-wrap items-center gap-2">
         <button type="button" id="btn-links-add-group" class="px-3.5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold whitespace-nowrap">＋ Add Group</button>
-        <button type="button" id="btn-links-import-toggle" class="px-3.5 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600 hover:bg-gray-50 whitespace-nowrap">📥 Import from text</button>
+        <button type="button" id="btn-links-import-toggle" class="px-3.5 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600 hover:bg-gray-50 whitespace-nowrap"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg> Import from text</button>
       </div>
       <div id="links-import-panel" class="hidden px-5 py-3 border-b border-gray-100 bg-eppl-bg/50 space-y-2">
         <p class="text-[11px] text-gray-600">Paste lines like this. <code class="font-mono"># Group name</code> starts a group; <code class="font-mono">Label | https://link</code> adds a link; put 🔒 after the label to mark a password doc.</p>
@@ -1490,7 +1490,7 @@
       <div id="mustread-modal-body" class="flex-1 overflow-y-auto px-3 py-2 mt-1 min-h-[8rem]"></div>
       <div class="px-5 py-3 border-t border-gray-100 flex items-center justify-between gap-2 shrink-0">
         <span id="mustread-footnote" class="text-[11px] text-gray-500"></span>
-        <button type="button" id="btn-mustread-copy" class="px-3.5 py-2 rounded-xl border border-eppl-leaf text-eppl-leafDark hover:bg-eppl-leafLight text-xs font-bold whitespace-nowrap">📋 Copy pending names</button>
+        <button type="button" id="btn-mustread-copy" class="px-3.5 py-2 rounded-xl border border-eppl-leaf text-eppl-leafDark hover:bg-eppl-leafLight text-xs font-bold whitespace-nowrap"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Copy pending names</button>
       </div>
     </div>
   </div>
@@ -1522,7 +1522,7 @@
   <div id="modal-setup-info" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="hub-card w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
-        <h3 class="font-serif text-lg text-eppl-dark">📲 Phone App Install & GitHub / Firebase Setup</h3>
+        <h3 class="font-serif text-lg text-eppl-dark"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg> Phone App Install & GitHub / Firebase Setup</h3>
         <button type="button" data-close-modal="modal-setup-info" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -1531,7 +1531,7 @@
 
         <!-- Android & iPhone Install Helper -->
         <div class="p-4 rounded-xl bg-eppl-leafLight/70 border border-eppl-leaf/30 space-y-2.5">
-          <div class="font-bold text-sm text-eppl-dark">📲 Why Android Chrome Said "This app cannot be installed" (& 1-Click Fix)</div>
+          <div class="font-bold text-sm text-eppl-dark"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg> Why Android Chrome Said "This app cannot be installed" (& 1-Click Fix)</div>
           <p class="leading-relaxed">
             Chrome on Android requires 3 companion files (<code class="font-mono bg-white px-1 rounded">manifest.json</code>, <code class="font-mono bg-white px-1 rounded">icon-192.png</code>, and <code class="font-mono bg-white px-1 rounded">icon-512.png</code>) uploaded right next to <code class="font-mono bg-white px-1 rounded">index.html</code> in your GitHub repository so Google's Android WebAPK server can build the installable phone app.
           </p>
@@ -1551,7 +1551,7 @@
         <!-- Firestore Security Rules (Case-Insensitive .lower() Admin Lock) -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-sm text-eppl-dark">🔒 Firestore Security Rules for <code class="font-mono text-eppl-teal">eppl-socials</code></span>
+            <span class="font-bold text-sm text-eppl-dark"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Firestore Security Rules for <code class="font-mono text-eppl-teal">eppl-socials</code></span>
             <button type="button" id="btn-copy-rules" class="px-3 py-1 rounded-lg bg-eppl-teal text-white font-bold hover:opacity-90">Copy Rules</button>
           </div>
           <p class="text-[11px] text-gray-500">Paste into Firebase Console → Firestore Database → Rules → Publish. Uses <code class="font-mono">.lower()</code> so uppercase/lowercase emails never block Admin banner or post updates!</p>
@@ -2407,8 +2407,8 @@ service cloud.firestore {
         const prev = feed.value || 'ALL';
         feed.innerHTML = `
           <option value="ALL">All Categories</option>
-          <option value="PINNED">📌 Pinned & Must-Read</option>
-          <option value="POLLS">📊 Active & Closed Polls</option>
+          <option value="PINNED">Pinned & Must-Read</option>
+          <option value="POLLS">Active & Closed Polls</option>
           <option value="Peer Kudos">🌟 Peer Kudos</option>${opts}`;
         feed.value = Array.from(feed.options).some(o => o.value === prev) ? prev : 'ALL';
         state.categoryFilter = feed.value;
@@ -2430,10 +2430,10 @@ service cloud.firestore {
       const staff = STAFF_ROSTER.filter(s => !isEmailAdmin(s.email)).sort((a, b) => a.name.localeCompare(b.name));
 
       loginSelect.innerHTML = `
-        <optgroup label="🛡️ Administrators (Full Edit Access)">
+        <optgroup label="Administrators (Full Edit Access)">
           ${admins.map(s => `<option value="${s.id}">${escapeHtml(s.name)} — ${escapeHtml(s.title)}</option>`).join('')}
         </optgroup>
-        <optgroup label="🌿 Library Staff (Like, Vote, Kudos & Comment)">
+        <optgroup label="Library Staff (Like, Vote, Kudos & Comment)">
           ${staff.map(s => `<option value="${s.id}">${escapeHtml(s.name)} — ${escapeHtml(s.title)}</option>`).join('')}
         </optgroup>
       `;
@@ -2446,8 +2446,15 @@ service cloud.firestore {
       }
     }
 
+    // Small line icons (inline SVG, same style as the rest of the app)
+    const ICON_PATHS = {"pencil": "<path d=\"M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z\"/><path d=\"m15 5 4 4\"/>", "trash": "<path d=\"M3 6h18\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "pin": "<path d=\"M12 17v5\"/><path d=\"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z\"/>", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>", "unlock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>", "calendar": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/><path d=\"M12 15V3\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "eye": "<path d=\"M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4M12 17h.01\"/>", "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\"/>", "tag": "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>", "phone": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z\"/>", "mail": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"/>", "megaphone": "<path d=\"m3 11 18-5v12L3 14v-3z\"/><path d=\"M11.6 16.8a3 3 0 1 1-5.8-1.6\"/>", "message": "<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/>", "star": "<polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/>", "leaf": "<path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z\"/><path d=\"M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12\"/>", "book": "<path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/>", "refresh": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>", "sparkles": "<path d=\"m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z\"/>", "clipboard": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/>", "phoneapp": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\"/><path d=\"M12 18h.01\"/>", "highlighter": "<path d=\"m9 11-6 6v3h9l3-3\"/><path d=\"m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4\"/>"};
+    function ico(name, cls = 'w-3.5 h-3.5') {
+      const p = ICON_PATHS[name]; if (!p) return '';
+      return `<svg viewBox="0 0 24 24" class="${cls} inline-block align-[-2px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+    }
+
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.7';
+    const APP_VERSION = '2026-12-12.8';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -2578,10 +2585,10 @@ service cloud.firestore {
       const badge = document.getElementById('menu-user-badge');
       if (state.user.isAdmin) {
         badge.className = 'inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900';
-        badge.textContent = '🛡️ Administrator';
+        badge.textContent = 'Administrator';
       } else {
         badge.className = 'inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-eppl-leafLight text-eppl-leafDark';
-        badge.textContent = '🌿 Library Staff';
+        badge.textContent = 'Library Staff';
       }
     }
 
@@ -2651,8 +2658,8 @@ service cloud.firestore {
               <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
             <div id="banner-gear-menu" class="hidden absolute right-0 top-full mt-2 w-60 hub-card text-gray-800 p-1 z-50">
-              <button type="button" id="banner-btn-edit" class="w-full text-left px-3 py-2 rounded-lg hover:bg-eppl-bg text-xs font-bold">✏️ Edit alert</button>
-              <button type="button" id="banner-btn-turn-off-all" class="w-full text-left px-3 py-2 rounded-lg hover:bg-red-50 text-red-600 text-xs font-bold">🗑️ Dismiss for everyone</button>
+              <button type="button" id="banner-btn-edit" class="w-full text-left px-3 py-2 rounded-lg hover:bg-eppl-bg text-xs font-bold">${ico('pencil')} Edit alert</button>
+              <button type="button" id="banner-btn-turn-off-all" class="w-full text-left px-3 py-2 rounded-lg hover:bg-red-50 text-red-600 text-xs font-bold">${ico('trash')} Dismiss for everyone</button>
             </div>
           </div>` : ''}
         </div>
@@ -2833,7 +2840,7 @@ service cloud.firestore {
         ${newest.length ? `<div class="${people.length ? 'mt-2 pt-2 border-t border-amber-100' : ''} space-y-1">
           ${newest.map(w => `<div class="text-[11px] leading-snug truncate"><span class="font-bold text-eppl-dark">${escapeHtml(w.authorName)}:</span> <span class="text-gray-600">${escapeHtml(w.text)}</span></div>`).join('')}
         </div>` : ''}
-        <div class="mt-1.5 text-[11px] font-bold text-eppl-teal">${wishes.length ? `💬 ${wishes.length} ${wishes.length === 1 ? 'wish' : 'wishes'} · ` : ''}Tap to see everyone</div>
+        <div class="mt-1.5 text-[11px] font-bold text-eppl-teal">${wishes.length ? `${ico('message')} ${wishes.length} ${wishes.length === 1 ? 'wish' : 'wishes'} · ` : ''}Tap to see everyone</div>
       </button>`;
     }
 
@@ -2846,7 +2853,7 @@ service cloud.firestore {
       document.getElementById('bday-love-body').innerHTML =
         (cheers.length ? `<div><div class="text-xs font-bold text-amber-800 mb-2">🎉 Congratulated by (${cheers.length})</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${cheers.map(bdayPerson).map(x => `<div class="flex items-center gap-2 rounded-xl bg-amber-50 px-2 py-1.5">${getAvatarHtml(x.id, x.name, 'w-7 h-7 text-[10px]')}<span class="text-xs font-semibold text-eppl-dark truncate">${escapeHtml(x.name)}</span></div>`).join('')}</div></div>` : '') +
-        (wishes.length ? `<div><div class="text-xs font-bold text-amber-800 mb-2">💬 Birthday wishes (${wishes.length})</div>
+        (wishes.length ? `<div><div class="text-xs font-bold text-amber-800 mb-2">${ico('message')} Birthday wishes (${wishes.length})</div>
           <div class="space-y-2.5">${wishes.map(w => `<div class="flex items-start gap-2">${getAvatarHtml(w.authorId || w.authorName, w.authorName, 'w-8 h-8 text-xs')}
             <div class="min-w-0 flex-1 rounded-xl bg-amber-50 px-3 py-2"><div class="text-xs"><span class="font-bold text-eppl-dark">${escapeHtml(w.authorName)}</span> <span class="text-[10px] text-gray-400">${w.createdAt ? formatRelativeTime(w.createdAt) : ''}</span></div>
             <div class="text-xs text-gray-700 mt-0.5 break-words leading-snug">${highlightMentionsInText(escapeHtml(w.text))}</div></div></div>`).join('')}</div></div>` : '') ||
@@ -2935,7 +2942,7 @@ service cloud.firestore {
                       ${cheers.length ? `<span class="px-1.5 py-0.2 rounded-full bg-black/10 text-[10px]">${cheers.length}</span>` : ''}
                     </button>
                     <button type="button" data-bday-toggle-wish="${person.id}" class="inline-flex items-center gap-1 py-1.5 px-2.5 rounded-xl border border-amber-200 bg-white hover:bg-amber-50 text-amber-900 text-xs font-bold transition" title="Leave a birthday comment">
-                      <span>💬</span>
+                      <span>${ico('message')}</span>
                       <span>${wishes.length}</span>
                     </button>
                   </div>
@@ -3224,11 +3231,11 @@ service cloud.firestore {
             </div>
             <div class="mt-1.5 flex items-center gap-2">
               <div class="h-2 flex-1 rounded-full bg-black/10 overflow-hidden"><div class="h-full ${full ? 'bg-eppl-leaf' : 'bg-amber-500'} transition-all duration-500" style="width:${pct}%"></div></div>
-              <span class="text-[11px] font-extrabold ${full ? 'text-eppl-leafDark' : 'text-amber-900'} whitespace-nowrap">${full ? '✅ ' : ''}${pct}%</span>
+              <span class="text-[11px] font-extrabold ${full ? 'text-eppl-leafDark' : 'text-amber-900'} whitespace-nowrap">${full ? ico('check') + ' ' : ''}${pct}%</span>
             </div>
             <div class="mt-1 flex items-center justify-between gap-2">
               <span class="text-[11px] text-gray-500">${done} of ${total} read</span>
-              <button type="button" data-tracker-roster="${escapeHtml(p.id)}" class="px-2 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-bold text-eppl-teal hover:bg-eppl-tealLight whitespace-nowrap">👥 Who?</button>
+              <button type="button" data-tracker-roster="${escapeHtml(p.id)}" class="px-2 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-bold text-eppl-teal hover:bg-eppl-tealLight whitespace-nowrap">${ico('users')} Who?</button>
             </div>
           </li>`;
       }).join('');
@@ -3537,9 +3544,9 @@ service cloud.firestore {
         const open = q ? true : state.linkOpen.has(g.name);
         const rows = links.map(l => {
           const k = linkKind(l.url);
-          const lock = l.lock ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold shrink-0" title="Contains passwords or sensitive info">🔒 Private</span>' : '';
+          const lock = l.lock ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold shrink-0" title="Contains passwords or sensitive info">${ico('lock')} Private</span>` : '';
           if (!l.url) {
-            return `<div class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-gray-400"><span>🕒</span><span class="flex-1 truncate">${escapeHtml(l.label)}</span><span class="text-[10px] font-bold uppercase">Soon</span></div>`;
+            return `<div class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-gray-400"><span>${ico('clock')}</span><span class="flex-1 truncate">${escapeHtml(l.label)}</span><span class="text-[10px] font-bold uppercase">Soon</span></div>`;
           }
           if (k.copy) {
             return `<button type="button" data-copy-text="${escapeHtml(l.url)}" class="w-full text-left flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-eppl-tealLight/60 text-xs font-semibold text-eppl-dark transition" title="Copy to clipboard">
@@ -3645,9 +3652,9 @@ service cloud.firestore {
           const tel = String(prof.phone || '').replace(/[^0-9+]/g, '');
           inner = `<div class="mt-2 text-xs text-gray-700 leading-snug">${prof.handles ? `<div class="text-[11px] font-bold text-gray-500 mb-0.5">What I handle</div>${escapeHtml(prof.handles)}` : '<span class="text-gray-400 italic">No details added yet.</span>'}</div>
             <div class="mt-2.5 flex flex-wrap gap-2">
-              ${st?.email ? `<a href="mailto:${escapeHtml(st.email)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-eppl-teal text-white text-xs font-bold">✉️ ${escapeHtml(st.email)}</a>` : ''}
-              ${prof.phone ? `<a href="tel:${escapeHtml(tel)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-eppl-leafLight text-eppl-dark text-xs font-bold">📞 ${escapeHtml(prof.phone)}</a>` : ''}
-              ${canEdit ? `<button type="button" data-help-person-edit="${pp.id}" class="px-3 py-1.5 rounded-xl border border-gray-300 text-xs font-bold text-gray-600 hover:bg-gray-50">✏️ Edit${state.user?.id === pp.id ? ' mine' : ''}</button>` : ''}
+              ${st?.email ? `<a href="mailto:${escapeHtml(st.email)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-eppl-teal text-white text-xs font-bold">${ico('mail')} ${escapeHtml(st.email)}</a>` : ''}
+              ${prof.phone ? `<a href="tel:${escapeHtml(tel)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-eppl-leafLight text-eppl-dark text-xs font-bold">${ico('phone')} ${escapeHtml(prof.phone)}</a>` : ''}
+              ${canEdit ? `<button type="button" data-help-person-edit="${pp.id}" class="px-3 py-1.5 rounded-xl border border-gray-300 text-xs font-bold text-gray-600 hover:bg-gray-50">${ico('pencil')} Edit${state.user?.id === pp.id ? ' mine' : ''}</button>` : ''}
             </div>`;
         }
         return `<div class="rounded-xl border border-gray-200 p-3"><div class="flex items-center gap-3">${avatar}<div class="min-w-0"><div class="text-sm font-bold text-eppl-dark">${escapeHtml(pp.display || 'TBD')}</div><div class="text-[11px] text-gray-500">${escapeHtml(st?.title || '')}</div></div></div>${inner}</div>`;
@@ -3932,7 +3939,7 @@ service cloud.firestore {
         wrap.className = 'fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4';
         wrap.innerHTML = `
           <div class="hub-card bg-white w-full max-w-sm p-5 space-y-3" role="dialog" aria-modal="true">
-            <div class="flex items-center gap-2 text-red-700 font-extrabold text-sm">📣 Notify everyone?</div>
+            <div class="flex items-center gap-2 text-red-700 font-extrabold text-sm">${ico('megaphone')} Notify everyone?</div>
             <p class="text-xs text-gray-700 leading-relaxed">You used <strong>@all</strong>. This will send a notification to <strong>all ${STAFF_ROSTER.length} staff members</strong>. Are you sure you want to send this?</p>
             <div class="flex justify-end gap-2 pt-1">
               <button type="button" data-atall="no" class="px-3.5 py-1.5 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Go back</button>
@@ -4067,18 +4074,18 @@ service cloud.firestore {
             <div class="mt-3.5 p-3.5 rounded-xl bg-eppl-bg/80 border border-eppl-border space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="text-xs font-bold text-eppl-dark">
-                  📊 ${escapeHtml(post.poll.question || post.title)}
+                  ${ico('chart')} ${escapeHtml(post.poll.question || post.title)}
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="text-[11px] text-gray-500">
                     ${totalVotes} vote${totalVotes === 1 ? '' : 's'}
                     ${post.poll.allowMultiple ? ' • Multi-choice' : ''}
                     ${post.poll.anonymous ? ' • Anonymous' : ''}
-                    ${post.poll.closed ? ' • 🔒 Closed' : ''}
+                    ${post.poll.closed ? ' • ' + ico('lock') + ' Closed' : ''}
                   </span>
                   ${canManage ? `
                     <button type="button" data-toggle-poll-close="${post.id}" class="text-[11px] font-bold text-eppl-teal hover:underline">
-                      ${post.poll.closed ? '🔓 Reopen' : '🔒 Close'}
+                      ${post.poll.closed ? ico('unlock') + ' Reopen' : ico('lock') + ' Close'}
                     </button>
                   ` : ''}
                 </div>
@@ -4116,19 +4123,19 @@ service cloud.firestore {
         let mustReadHtml = '';
         if (post.mustRead) {
           const pct = Math.min(100, Math.round((audCount / (audTotal || 1)) * 100));
-          const rosterBtn = isAdmin ? `<button type="button" data-view-mustread-roster="${post.id}" class="px-2 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-bold text-eppl-teal hover:bg-eppl-tealLight whitespace-nowrap">👥 Roster</button>` : '';
+          const rosterBtn = isAdmin ? `<button type="button" data-view-mustread-roster="${post.id}" class="px-2 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-bold text-eppl-teal hover:bg-eppl-tealLight whitespace-nowrap">${ico('users')} Roster</button>` : '';
           const isMine = (post.authorEmail || '').toLowerCase() === (state.user?.email || '').toLowerCase();
           const notForMe = Boolean(audSet) && !audSet.has(myId);
           mustReadHtml = (notForMe && !isMine && !isAdmin) ? '' : (isMine || notForMe) ? `
             <div class="mt-2.5 flex items-center gap-2 text-[11px] font-bold text-amber-900">
-              <span class="whitespace-nowrap">📌 Must-read${audNames ? ' · ' + escapeHtml(audNames) : ''}</span>
+              <span class="whitespace-nowrap">${ico('pin')} Must-read${audNames ? ' · ' + escapeHtml(audNames) : ''}</span>
               <div class="h-1 flex-1 min-w-[2rem] rounded-full bg-black/10 overflow-hidden"><div class="h-full bg-eppl-leaf" style="width:${pct}%"></div></div>
               <span class="text-gray-500 whitespace-nowrap">${audCount}/${audTotal} read</span>
               ${rosterBtn}
             </div>
           ` : hasRead ? `
             <div class="mt-2.5 flex items-center gap-2 text-[11px] font-bold text-eppl-leafDark">
-              <span class="whitespace-nowrap">✅ You read this</span>
+              <span class="whitespace-nowrap">${ico('check')} You read this</span>
               <div class="h-1 flex-1 min-w-[2rem] rounded-full bg-black/10 overflow-hidden"><div class="h-full bg-eppl-leaf" style="width:${pct}%"></div></div>
               <span class="text-gray-500 whitespace-nowrap">${audCount}/${audTotal}</span>
               <button type="button" data-toggle-mustread="${post.id}" class="px-2 py-1 rounded-lg text-[11px] font-bold text-gray-500 hover:bg-gray-100">Undo</button>
@@ -4137,7 +4144,7 @@ service cloud.firestore {
           ` : `
             <div class="mt-2.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold text-amber-900">📌 Must-read${audNames ? ' · ' + escapeHtml(audNames) : ''} · ${audCount}/${audTotal}${audNames ? '' : ' staff'}</span>
+                <span class="text-[11px] font-bold text-amber-900">${ico('pin')} Must-read${audNames ? ' · ' + escapeHtml(audNames) : ''} · ${audCount}/${audTotal}${audNames ? '' : ' staff'}</span>
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-toggle-mustread="${post.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-eppl-leaf hover:bg-eppl-leafDark text-white">Mark as Read</button>
                   ${rosterBtn}
@@ -4158,7 +4165,7 @@ service cloud.firestore {
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-xs font-bold text-eppl-dark">${escapeHtml(post.authorName)}</span>
                     <span class="text-[11px] text-gray-400">• ${formatRelativeTime(post.createdAt)}</span>
-                    ${post.pinned ? `<span class="px-2 py-0.5 rounded-full bg-eppl-leafLight text-eppl-dark border-2 border-eppl-dark text-[10px] font-extrabold">📌 Pinned</span>` : ''}
+                    ${post.pinned ? `<span class="px-2 py-0.5 rounded-full bg-eppl-leafLight text-eppl-dark border-2 border-eppl-dark text-[10px] font-extrabold">${ico('pin')} Pinned</span>` : ''}
                     <span class="px-2 py-0.5 rounded-full ${isKudos ? 'bg-[#F6C445]' : 'bg-white'} text-eppl-dark border-2 border-eppl-dark text-[10px] font-bold">
                       ${escapeHtml(post.category)}
                     </span>
@@ -4175,13 +4182,13 @@ service cloud.firestore {
                   </button>
                   <div id="post-menu-${post.id}" class="post-admin-dropdown hidden absolute right-0 mt-1 w-40 hub-card p-1 z-30 shadow-lg text-xs">
                     ${isAdmin ? `<button type="button" data-pin-post="${post.id}" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-eppl-bg font-semibold">
-                      ${post.pinned ? 'Unpin Post' : '📌 Pin to Top'}
+                      ${post.pinned ? 'Unpin Post' : ico('pin') + ' Pin to Top'}
                     </button>` : ''}
                     <button type="button" ${isKudos ? 'data-edit-kudos' : 'data-edit-post'}="${post.id}" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-eppl-bg font-semibold">
-                      ✏️ Edit Post
+                      ${ico('pencil')} Edit Post
                     </button>
                     <button type="button" data-delete-post="${post.id}" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-red-50 text-red-600 font-semibold">
-                      🗑️ Delete Post
+                      ${ico('trash')} Delete Post
                     </button>
                   </div>
                 </div>
@@ -4225,7 +4232,7 @@ service cloud.firestore {
 
               ${likes.length > 0 ? `
                 <div class="text-[11px] text-gray-400 truncate max-w-[180px] sm:max-w-xs" title="${escapeHtml(likerNames)}">
-                  🌿 ${escapeHtml(likerNames)}
+                  ${ico('leaf')} ${escapeHtml(likerNames)}
                 </div>
               ` : ''}
             </div>
@@ -4268,7 +4275,7 @@ service cloud.firestore {
                   <input type="text" required placeholder="Write a comment... Use @Name to tag coworkers" class="comment-text-input w-full px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
                   <select data-mention-picker="${post.id}" class="w-8 px-1 py-2 rounded-xl border border-gray-200 bg-gray-50 text-xs font-bold text-eppl-teal cursor-pointer" title="Quick @Mention Coworker">
                     <option value="">@</option>
-                    ${state.user?.isAdmin ? '<option value="@all ">📣 all (everyone)</option>' : ''}
+                    ${state.user?.isAdmin ? '<option value="@all ">all (everyone)</option>' : ''}
                     ${STAFF_ROSTER.map(s => `<option value="@${escapeHtml(s.name)} ">${escapeHtml(s.name)}</option>`).join('')}
                   </select>
                 </div>
@@ -4321,7 +4328,7 @@ service cloud.firestore {
       pill.style.top = ((hdr ? hdr.getBoundingClientRect().height : 60) + 10) + 'px';
       const n = state.pendingNew.size;
       if (n === 0 && !state.pendingReorder) { pill.classList.add('hidden'); return; }
-      pill.textContent = n > 0 ? `⬆ ${n} new update${n === 1 ? '' : 's'}` : '⬆ Feed updated';
+      pill.textContent = n > 0 ? `${n} new update${n === 1 ? '' : 's'}` : 'Feed updated';
       pill.classList.remove('hidden');
     }
 
@@ -4451,7 +4458,7 @@ service cloud.firestore {
       document.getElementById('mustread-progress-text').textContent = `${d.read.length} of ${d.total} have read this${d.label ? ' · ' + d.label : ''}`;
       document.getElementById('mustread-progress-pct').textContent = `${pct}%`;
       document.getElementById('mustread-progress-bar').style.width = `${pct}%`;
-      const tabs = { pending: `⏳ Pending (${d.pending.length})`, read: `✅ Read (${d.read.length})` };
+      const tabs = { pending: `Pending (${d.pending.length})`, read: `Read (${d.read.length})` };
       document.querySelectorAll('.mr-tab').forEach(t => {
         const on = t.dataset.mrTab === mrState.tab;
         t.textContent = tabs[t.dataset.mrTab];
@@ -4749,16 +4756,16 @@ service cloud.firestore {
           items.push({
             id: `post_${p.id}`,
             label: postAll && !plain.toLowerCase().includes(myNameLower)
-              ? `📣 ${p.authorName} tagged everyone in "${p.title}"`
+              ? `${p.authorName} tagged everyone in "${p.title}"`
               : (postGrp && !plain.toLowerCase().includes(myNameLower))
-                ? `👥 ${p.authorName} tagged ${postGrp.name} in "${p.title}"`
+                ? `${p.authorName} tagged ${postGrp.name} in "${p.title}"`
                 : `${p.authorName} mentioned you in "${p.title}"`,
             postId: p.id,
             ts: p.createdAt || 0
           });
         }
         if (p.mustRead && inAudience(p, state.user.id) && p.authorEmail?.toLowerCase() !== state.user.email && !canonSet(p.readBy).has(state.user.id)) {
-          items.push({ id: `mr_${p.id}`, label: `📌 Must read: "${p.title}"`, postId: p.id, ts: p.createdAt || 0 });
+          items.push({ id: `mr_${p.id}`, label: `Must read: "${p.title}"`, postId: p.id, ts: p.createdAt || 0 });
         }
         (p.comments || []).forEach(c => {
           const cAll = hasAtAll(c.text) && isEmailAdmin(c.authorEmail);
@@ -4767,9 +4774,9 @@ service cloud.firestore {
             items.push({
               id: `c_${c.id}`,
               label: (cAll && !(c.text || '').toLowerCase().includes(myNameLower))
-                ? `📣 ${c.authorName} tagged everyone on "${p.title}"`
+                ? `${c.authorName} tagged everyone on "${p.title}"`
                 : (cGrp && !(c.text || '').toLowerCase().includes(myNameLower))
-                  ? `👥 ${c.authorName} tagged ${cGrp.name} on "${p.title}"`
+                  ? `${c.authorName} tagged ${cGrp.name} on "${p.title}"`
                   : `${c.authorName} tagged you on "${p.title}"`,
               postId: p.id,
               ts: c.createdAt || 0
@@ -4796,25 +4803,25 @@ service cloud.firestore {
         if (!mine && mtgInvitees(m).has(meNow)) {
           if (m.status === 'final') {
             const fs = mtgSlots(m).find(s => s.id === m.finalSlotId);
-            if (fs) items.push({ id: `mtg_fin_${m.id}`, label: `✅ "${m.title}" is set for ${mtgFmtFull(fs)}`, meetingId: m.id, ts: m.finalAt || m.createdAt || 0 });
+            if (fs) items.push({ id: `mtg_fin_${m.id}`, label: `"${m.title}" is set for ${mtgFmtFull(fs)}`, meetingId: m.id, ts: m.finalAt || m.createdAt || 0 });
           } else if (m.status === 'open') {
-            items.push({ id: `mtg_inv_${m.id}`, label: `📅 ${m.authorName} needs your availability for "${m.title}"`, meetingId: m.id, ts: m.createdAt || 0 });
+            items.push({ id: `mtg_inv_${m.id}`, label: `${m.authorName} needs your availability for "${m.title}"`, meetingId: m.id, ts: m.createdAt || 0 });
           }
         }
         if (!mine && mtgInvitees(m).has(meNow) && m.status === 'open' && !mtgDone(m, mtgResponses(m), meNow)) {
           const nts = (m.nudges || {})[meNow];
-          if (nts) items.push({ id: `mtg_nudge_${m.id}_${nts}`, label: `⏰ ${m.authorName} is still waiting for your answer on "${m.title}"`, meetingId: m.id, ts: nts });
+          if (nts) items.push({ id: `mtg_nudge_${m.id}_${nts}`, label: `${m.authorName} is still waiting for your answer on "${m.title}"`, meetingId: m.id, ts: nts });
           if (m.deadline && m.deadline > Date.now() && m.deadline - Date.now() < 86400000) {
-            items.push({ id: `mtg_due_${m.id}`, label: `⏰ "${m.title}" closes ${mtgFmtDay(m.deadline)} at ${mtgFmtTime(m.deadline)}. Add your answer`, meetingId: m.id, ts: m.deadline - 86400000 });
+            items.push({ id: `mtg_due_${m.id}`, label: `"${m.title}" closes ${mtgFmtDay(m.deadline)} at ${mtgFmtTime(m.deadline)}. Add your answer`, meetingId: m.id, ts: m.deadline - 86400000 });
           }
         }
         if (!mine && m.editNotify && m.editedAt && m.status === 'open' && mtgInvitees(m).has(meNow) && mtgResponses(m).has(meNow)) {
-          items.push({ id: `mtg_edit_${m.id}_${m.editedAt}`, label: `✏️ ${m.authorName} updated "${m.title}". Take a look at the changes`, meetingId: m.id, ts: m.editedAt });
+          items.push({ id: `mtg_edit_${m.id}_${m.editedAt}`, label: `${m.authorName} updated "${m.title}". Take a look at the changes`, meetingId: m.id, ts: m.editedAt });
         }
         if (mine && m.status === 'open') {
           Object.keys(m.responses || {}).forEach(uid => {
             if (canonId(uid) === meNow) return;
-            items.push({ id: `mtg_resp_${m.id}_${canonId(uid)}`, label: `📅 ${personName(canonId(uid))} answered "${m.title}"`, meetingId: m.id, ts: m.createdAt || 0 });
+            items.push({ id: `mtg_resp_${m.id}_${canonId(uid)}`, label: `${personName(canonId(uid))} answered "${m.title}"`, meetingId: m.id, ts: m.createdAt || 0 });
           });
         }
       });
@@ -4843,11 +4850,11 @@ service cloud.firestore {
           <button type="button" data-notif-dismiss="${item.id}" aria-label="Dismiss" class="px-2 rounded-xl text-gray-300 hover:text-red-500 hover:bg-red-50 text-sm font-bold shrink-0">✕</button>
         </div>`;
       if (live.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-gray-400 py-4 text-center">You're all caught up 🌿</p>`;
+        listEl.innerHTML = `<p class="text-xs text-gray-400 py-4 text-center">You're all caught up </p>`;
         return;
       }
       listEl.innerHTML =
-        (unread.length ? unread.slice(0, 15).map(row).join('') : `<p class="text-xs text-gray-400 py-2 text-center">You're all caught up 🌿</p>`) +
+        (unread.length ? unread.slice(0, 15).map(row).join('') : `<p class="text-xs text-gray-400 py-2 text-center">You're all caught up </p>`) +
         (earlier.length ? `<button type="button" data-notif-earlier class="w-full text-left px-2.5 py-1.5 text-[11px] font-bold text-eppl-teal hover:underline">${state.notifShowEarlier ? '▾ Hide earlier' : `▸ Earlier (${earlier.length})`}</button>` +
           (state.notifShowEarlier ? earlier.slice(0, 15).map(row).join('') : '') : '');
 
@@ -5047,7 +5054,7 @@ service cloud.firestore {
       if (!m.deadline || m.status === 'final') return '';
       const ms = m.deadline - Date.now(), base = 'px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap';
       if (ms <= 0) return `<span class="${base} bg-red-100 text-red-700">deadline passed</span>`;
-      if (ms < 86400000) return `<span class="${base} bg-red-100 text-red-700">⏰ closes in ${ms < 3600000 ? '<1' : Math.ceil(ms / 3600000)}h</span>`;
+      if (ms < 86400000) return `<span class="${base} bg-red-100 text-red-700">${ico('clock')} closes in ${ms < 3600000 ? '<1' : Math.ceil(ms / 3600000)}h</span>`;
       const tom = new Date(); tom.setDate(tom.getDate() + 1);
       if (mtgYmd(new Date(m.deadline)) === mtgYmd(tom)) return `<span class="${base} bg-amber-100 text-amber-800">closes tomorrow</span>`;
       return `<span class="${base} bg-eppl-tealLight text-eppl-teal">closes ${escapeHtml(mtgFmtDayShort(m.deadline))}</span>`;
@@ -5110,7 +5117,7 @@ service cloud.firestore {
       if (kind === 'created') {
         const canExtend = m.status === 'closed' || (m.deadline && Date.now() > m.deadline);
         btn = btn.replace('class="mt-3 w-full', 'class="flex-1')
-        btn = `<div class="mt-3 flex gap-2">${btn}${canExtend ? `<button type="button" data-extend-meeting="${escapeHtml(m.id)}" class="px-3 py-2.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200">⏱ Extend</button>` : ''}<button type="button" data-edit-meeting="${escapeHtml(m.id)}" class="px-3 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-xs font-bold hover:bg-gray-50">✏️ Edit</button></div>`;
+        btn = `<div class="mt-3 flex gap-2">${btn}${canExtend ? `<button type="button" data-extend-meeting="${escapeHtml(m.id)}" class="px-3 py-2.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200">${ico('clock')} Extend</button>` : ''}<button type="button" data-edit-meeting="${escapeHtml(m.id)}" class="px-3 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-xs font-bold hover:bg-gray-50">${ico('pencil')} Edit</button></div>`;
       }
       const bestLine = (kind === 'created' && st.best >= 0)
         ? `<p class="text-xs text-eppl-dark mt-1"><b>Best so far:</b> ${escapeHtml(mtgFmtDayShort(slots[st.best].start))} at ${escapeHtml(mtgFmtTime(slots[st.best].start))} <span class="text-gray-500">(${st.score[st.best]} available)</span></p>` : '';
@@ -5161,7 +5168,7 @@ service cloud.firestore {
         </details>`;
       }
       if (!html) {
-        html = `<div class="hub-card p-8 text-center"><p class="text-4xl mb-2">📅</p><h2 class="font-serif text-xl text-eppl-dark">No meetings yet</h2><p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">Press “New Meeting”, say when you're free, and pick who should answer. We'll find the time that works for the most people.</p></div>`;
+        html = `<div class="hub-card p-8 text-center"><p class="text-4xl mb-2">${ico('calendar')}</p><h2 class="font-serif text-xl text-eppl-dark">No meetings yet</h2><p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">Press “New Meeting”, say when you're free, and pick who should answer. We'll find the time that works for the most people.</p></div>`;
       }
       mount.innerHTML = html;
       renderMeetingsCard(needs);
@@ -5215,7 +5222,7 @@ service cloud.firestore {
       const groups = getGroups();
       document.getElementById('mtg-invite-chips').innerHTML =
         `<button type="button" data-mtg-mode="all" class="mtg-chip ${f.mode === 'all' ? 'is-on' : ''}">Everyone</button>`
-        + groups.map(g => `<button type="button" data-mtg-group="${escapeHtml(g.id)}" class="mtg-chip ${f.mode === 'custom' && f.groupIds.has(g.id) ? 'is-on' : ''}">👥 ${escapeHtml(g.name)} (${g.members.length})</button>`).join('')
+        + groups.map(g => `<button type="button" data-mtg-group="${escapeHtml(g.id)}" class="mtg-chip ${f.mode === 'custom' && f.groupIds.has(g.id) ? 'is-on' : ''}">${ico('users')} ${escapeHtml(g.name)} (${g.members.length})</button>`).join('')
         + `<button type="button" data-mtg-people-toggle class="mtg-chip ${f.mode === 'custom' && (f.peopleIds.size || f.peopleOpen) ? 'is-on' : ''}">Pick people…</button>`;
       const picker = document.getElementById('mtg-people-picker');
       picker.classList.toggle('hidden', !(f.mode === 'custom' && f.peopleOpen));
@@ -5349,7 +5356,7 @@ service cloud.firestore {
               <div class="mtg-tri">${['y', 'm', 'n'].map(c => `<button type="button" data-mtg-set="${escapeHtml(s.id)}:${c}" class="${v === c ? c : ''}">${c === 'y' ? '✓' : c === 'm' ? '(✓)' : '✕'}</button>`).join('')}</div></div>`; }).join('')}</div>`).join('')}
         </div>` : '';
 
-      const statusPill = final ? '<span class="px-2.5 py-0.5 rounded-full bg-eppl-leafLight text-eppl-leafDark text-[11px] font-bold">✅ Time chosen</span>'
+      const statusPill = final ? `<span class="px-2.5 py-0.5 rounded-full bg-eppl-leafLight text-eppl-leafDark text-[11px] font-bold">${ico('check')} Time chosen</span>`
         : closed ? '<span class="px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-bold">Closed to new answers</span>'
         : (editable && !mtgDone(m, resp, me)) ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Waiting on you</span>'
         : '<span class="px-2.5 py-0.5 rounded-full bg-eppl-tealLight text-eppl-teal text-[11px] font-bold">Collecting answers</span>';
@@ -5368,9 +5375,9 @@ service cloud.firestore {
       if (editable) actions += `<button type="button" id="btn-mtg-save" class="px-5 py-2.5 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-sm font-bold">${mtgDone(m, resp, me) && !mtgView.dirty ? 'Answers saved ✓ (update)' : 'Save my answers'}</button>`;
       if (isAuthor && !final) {
         const chosen = pickIdx >= 0 ? slots[pickIdx] : null;
-        actions += `<button type="button" id="btn-mtg-final" ${chosen ? '' : 'disabled'} class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white text-sm font-bold">${chosen ? '⭐ Choose ' + escapeHtml(mtgFmtDayShort(chosen.start) + ' ' + mtgFmtTime(chosen.start)) + ' &amp; notify everyone' : 'Tap a ⭐ to choose the time'}</button>`;
-        actions += '<button type="button" id="btn-mtg-edit" class="px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-bold text-gray-700">✏️ Edit</button>';
-        if (m.deadline || m.status === 'closed') actions += '<button type="button" id="btn-mtg-extend" class="px-4 py-2.5 rounded-xl bg-amber-100 text-sm font-bold text-amber-900 hover:bg-amber-200">⏱ Extend deadline</button>';
+        actions += `<button type="button" id="btn-mtg-final" ${chosen ? '' : 'disabled'} class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white text-sm font-bold">${chosen ? ico('star') + ' Choose ' + escapeHtml(mtgFmtDayShort(chosen.start) + ' ' + mtgFmtTime(chosen.start)) + ' &amp; notify everyone' : 'Tap a ★ to choose the time'}</button>`;
+        actions += `<button type="button" id="btn-mtg-edit" class="px-4 py-2.5 rounded-xl border border-gray-300 text-sm font-bold text-gray-700">${ico('pencil')} Edit</button>`;
+        if (m.deadline || m.status === 'closed') actions += `<button type="button" id="btn-mtg-extend" class="px-4 py-2.5 rounded-xl bg-amber-100 text-sm font-bold text-amber-900 hover:bg-amber-200">${ico('clock')} Extend deadline</button>`;
       }
       if ((isAuthor || isAdmin) && !final) {
         actions += m.status === 'closed'
@@ -5381,22 +5388,22 @@ service cloud.firestore {
       if (isAuthor || isAdmin) actions += '<button type="button" id="btn-mtg-delete" class="px-4 py-2.5 rounded-xl border border-red-200 text-sm font-bold text-red-600 hover:bg-red-50 sm:ml-auto">Delete</button>';
 
       const bestHint = (!final && isAuthor && st.best >= 0)
-        ? `<div class="mx-4 sm:mx-5 mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm"><b class="text-amber-900">⭐ Best time right now:</b> <b>${escapeHtml(mtgFmtFull(slots[st.best]))}</b> <span class="text-gray-500">· ${st.yes[st.best]} yes${st.maybe[st.best] ? ', ' + st.maybe[st.best] + ' if needed' : ''}</span></div>` : '';
+        ? `<div class="mx-4 sm:mx-5 mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm"><b class="text-amber-900">${ico('star')} Best time right now:</b> <b>${escapeHtml(mtgFmtFull(slots[st.best]))}</b> <span class="text-gray-500">· ${st.yes[st.best]} yes${st.maybe[st.best] ? ', ' + st.maybe[st.best] + ' if needed' : ''}</span></div>` : '';
       const DAY = 86400000, nudges = m.nudges || {};
       const waitingOthers = waiting.filter(p => p.id !== me);
       const nudgeable = waitingOthers.filter(p => !(Date.now() - (nudges[p.id] || 0) < DAY));
       const ago = (ts) => { const mins = Math.max(1, Math.round((Date.now() - ts) / 60000)); return mins < 60 ? mins + 'm ago' : Math.round(mins / 60) + 'h ago'; };
       const waitingLine = (!final && isAdmin && !isAuthor && waitingOthers.length)
-        ? `<p class="mt-3 text-xs text-amber-800 font-semibold">⏳ Still waiting on: <span class="font-bold">${escapeHtml(waitingOthers.map(p => p.name).join(', '))}</span> <span class="font-normal text-gray-500">(only ${escapeHtml(m.authorName || 'the creator')} can nudge them)</span></p>`
+        ? `<p class="mt-3 text-xs text-amber-800 font-semibold">Still waiting on: <span class="font-bold">${escapeHtml(waitingOthers.map(p => p.name).join(', '))}</span> <span class="font-normal text-gray-500">(only ${escapeHtml(m.authorName || 'the creator')} can nudge them)</span></p>`
         : (!final && !closed && isAuthor && waitingOthers.length)
         ? `<div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <p class="text-xs text-amber-900 font-bold">⏳ Still waiting on ${waitingOthers.length} ${waitingOthers.length === 1 ? 'person' : 'people'}</p>
-              <button type="button" data-mtg-nudge="all" ${nudgeable.length ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold">🔔 ${nudgeable.length ? `Nudge ${nudgeable.length === waitingOthers.length ? 'everyone waiting' : nudgeable.length + ' not yet nudged'}` : 'All nudged in the last 24h'}</button>
+              <p class="text-xs text-amber-900 font-bold">Still waiting on ${waitingOthers.length} ${waitingOthers.length === 1 ? 'person' : 'people'}</p>
+              <button type="button" data-mtg-nudge="all" ${nudgeable.length ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold">${ico('bell')} ${nudgeable.length ? `Nudge ${nudgeable.length === waitingOthers.length ? 'everyone waiting' : nudgeable.length + ' not yet nudged'}` : 'All nudged in the last 24h'}</button>
             </div>
             <div class="flex flex-wrap gap-1.5 mt-2">${waitingOthers.map(p => {
               const recent = Date.now() - (nudges[p.id] || 0) < DAY;
-              return `<button type="button" ${recent ? 'disabled' : `data-mtg-nudge="${escapeHtml(p.id)}"`} title="${recent ? 'Nudged ' + ago(nudges[p.id]) : 'Send a reminder'}" class="px-2.5 py-1 rounded-full bg-white border border-amber-200 text-[11px] font-semibold text-amber-900 ${recent ? 'opacity-60 cursor-default' : 'hover:bg-amber-100'}">${recent ? '✓' : '🔔'} ${escapeHtml(p.name)}${recent ? ' · nudged ' + ago(nudges[p.id]) : ''}</button>`; }).join('')}</div>
+              return `<button type="button" ${recent ? 'disabled' : `data-mtg-nudge="${escapeHtml(p.id)}"`} title="${recent ? 'Nudged ' + ago(nudges[p.id]) : 'Send a reminder'}" class="px-2.5 py-1 rounded-full bg-white border border-amber-200 text-[11px] font-semibold text-amber-900 ${recent ? 'opacity-60 cursor-default' : 'hover:bg-amber-100'}">${recent ? '✓' : ico('bell')} ${escapeHtml(p.name)}${recent ? ' · nudged ' + ago(nudges[p.id]) : ''}</button>`; }).join('')}</div>
           </div>` : '';
 
       const keepScroll = body.scrollTop;
@@ -5410,7 +5417,7 @@ service cloud.firestore {
           </div>
           ${m.notes ? `<div class="mt-3 p-3 rounded-xl bg-eppl-bg border border-eppl-border text-sm text-gray-700 whitespace-pre-line">${escapeHtml(m.notes)}</div>` : ''}
           ${waitingLine}
-          ${editable ? '<p class="mt-3 text-xs inline-block px-3 py-1.5 rounded-lg bg-eppl-tealLight text-eppl-teal hidden sm:inline-block">👆 Tap a box in your row to switch it: ✓ Yes → (✓) If needed → ✕ No</p>' : ''}
+          ${editable ? '<p class="mt-3 text-xs inline-block px-3 py-1.5 rounded-lg bg-eppl-tealLight text-eppl-teal hidden sm:inline-block">Tap a box in your row to switch it: ✓ Yes → (✓) If needed → ✕ No</p>' : ''}
         </div>
         ${finalBanner}${bestHint}
         ${phoneList}
@@ -5676,7 +5683,7 @@ service cloud.firestore {
           const targets = (who === 'all' ? waitingIds : [who]).filter(id => now - (old[id] || 0) >= 86400000);
           if (!targets.length) return;
           const patch = {}; targets.forEach(id => { patch[id] = now; });
-          if (await mtgPatch(m.id, { nudges: patch }, `Nudged ${targets.length === 1 ? personName(targets[0]) : targets.length + ' people'} 🔔`)) renderMeetingView();
+          if (await mtgPatch(m.id, { nudges: patch }, `Nudged ${targets.length === 1 ? personName(targets[0]) : targets.length + ' people'} `)) renderMeetingView();
           return;
         }
         const cell = e.target.closest('[data-mtg-cell]'), set = e.target.closest('[data-mtg-set]'), pick = e.target.closest('[data-mtg-pick]');
@@ -6045,7 +6052,7 @@ service cloud.firestore {
       let kudosEditId = null;
       const setKudosMode = (editing) => {
         document.getElementById('kudos-recip-wrap').classList.toggle('hidden', editing);
-        document.getElementById('kudos-modal-title').textContent = editing ? '✏️ Edit Peer Kudos' : '🌟 Give Peer Kudos';
+        document.getElementById('kudos-modal-title').textContent = editing ? 'Edit Peer Kudos' : '🌟 Give Peer Kudos';
         document.getElementById('kudos-submit-label').textContent = editing ? 'Save Changes' : 'Post Kudos 🌟';
       };
       document.addEventListener('edit-kudos', (ev) => {
@@ -6127,7 +6134,7 @@ service cloud.firestore {
                 <span class="min-w-0 flex-1">
                   <span class="flex items-center gap-1.5">
                     <span class="text-sm font-bold text-eppl-dark truncate">${escapeHtml(p.name)}</span>
-                    ${isAdm ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">🛡️ Admin</span>' : ''}
+                    ${isAdm ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">${ico('shield')} Admin</span>` : ''}
                   </span>
                   <span class="block text-[11px] text-gray-500 truncate">${escapeHtml(p.title || '')}</span>
                 </span>
@@ -6646,7 +6653,7 @@ service cloud.firestore {
               <input data-help-field="role" data-i="${i}" type="text" value="${escapeHtml(e.role)}" placeholder="Topic or department (e.g. Teen Services)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold bg-white">
               <button type="button" data-help-move="up" data-i="${i}" ${i === 0 ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-500 hover:bg-gray-50 disabled:opacity-30" aria-label="Move up">▲</button>
               <button type="button" data-help-move="down" data-i="${i}" ${i === helpDraft.length - 1 ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-500 hover:bg-gray-50 disabled:opacity-30" aria-label="Move down">▼</button>
-              <button type="button" data-help-delete="${i}" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold" aria-label="Delete contact">🗑</button>
+              <button type="button" data-help-delete="${i}" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold" aria-label="Delete contact">${ico('trash')}</button>
             </div>
             <div class="mt-2 flex flex-wrap items-center gap-1.5">
               ${e.people.map((pp, j) => pp.id ? `
@@ -6791,21 +6798,21 @@ service cloud.firestore {
               <input data-lk="gname" data-g="${gi}" type="text" value="${escapeHtml(g.name)}" placeholder="Group name (e.g. Programming)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs font-bold bg-white">
               <button type="button" data-lk-act="gup" data-g="${gi}" ${gi === 0 ? 'disabled' : ''} class="${btn}" aria-label="Move group up">▲</button>
               <button type="button" data-lk-act="gdown" data-g="${gi}" ${gi === linksDraft.length - 1 ? 'disabled' : ''} class="${btn}" aria-label="Move group down">▼</button>
-              <button type="button" data-lk-act="gdel" data-g="${gi}" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold" aria-label="Delete group">🗑</button>
+              <button type="button" data-lk-act="gdel" data-g="${gi}" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold" aria-label="Delete group">${ico('trash')}</button>
             </div>
             <div class="p-2.5 space-y-2">
               ${g.links.map((l, li) => `
                 <div class="flex flex-wrap items-center gap-1.5 p-2 rounded-lg border border-gray-100 bg-gray-50/60">
                   <input data-lk="label" data-g="${gi}" data-l="${li}" type="text" value="${escapeHtml(l.label)}" placeholder="Label" class="flex-1 min-w-[8rem] px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs bg-white">
                   <input data-lk="url" data-g="${gi}" data-l="${li}" type="text" value="${escapeHtml(l.url)}" placeholder="https://… (or text to copy)" class="flex-[2] min-w-[10rem] px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs bg-white">
-                  <button type="button" data-lk-act="lock" data-g="${gi}" data-l="${li}" class="px-2 py-1.5 rounded-lg border text-xs ${l.lock ? 'bg-amber-100 border-amber-300 text-amber-900 font-bold' : 'border-gray-200 text-gray-400'}" title="Mark as private/password doc" aria-label="Toggle private">🔒</button>
+                  <button type="button" data-lk-act="lock" data-g="${gi}" data-l="${li}" class="px-2 py-1.5 rounded-lg border text-xs ${l.lock ? 'bg-amber-100 border-amber-300 text-amber-900 font-bold' : 'border-gray-200 text-gray-400'}" title="Mark as private/password doc" aria-label="Toggle private">${ico('lock')}</button>
                   <button type="button" data-lk-act="lup" data-g="${gi}" data-l="${li}" ${li === 0 ? 'disabled' : ''} class="${btn}" aria-label="Move link up">▲</button>
                   <button type="button" data-lk-act="ldown" data-g="${gi}" data-l="${li}" ${li === g.links.length - 1 ? 'disabled' : ''} class="${btn}" aria-label="Move link down">▼</button>
                   <button type="button" data-lk-act="ldel" data-g="${gi}" data-l="${li}" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold" aria-label="Delete link">✕</button>
                 </div>`).join('')}
               <button type="button" data-lk-act="ladd" data-g="${gi}" class="px-3 py-1.5 rounded-lg border border-dashed border-eppl-leaf text-xs font-bold text-eppl-leafDark hover:bg-eppl-leafLight/50">＋ Add link</button>
             </div>
-          </div>`).join('') || '<p class="text-xs text-gray-400 text-center py-10">No links yet. Tap “＋ Add Group” or “📥 Import from text”.</p>';
+          </div>`).join('') || '<p class="text-xs text-gray-400 text-center py-10">No links yet. Tap “＋ Add Group” or “Import from text”.</p>';
         list.scrollTop = keep;
       }
       const linksListEl = document.getElementById('links-editor-list');
@@ -6928,7 +6935,7 @@ service cloud.firestore {
               <input data-cat-field="value" data-i="${i}" type="text" value="${escapeHtml(c.value)}" placeholder="Category name (e.g. Circulation)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
               <button type="button" data-cat-move="up" data-i="${i}" ${i === 0 ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-500 hover:bg-gray-50 disabled:opacity-30" aria-label="Move up">▲</button>
               <button type="button" data-cat-move="down" data-i="${i}" ${i === catDraft.length - 1 ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-500 hover:bg-gray-50 disabled:opacity-30" aria-label="Move down">▼</button>
-              <button type="button" data-cat-delete="${i}" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold" aria-label="Delete category">🗑</button>
+              <button type="button" data-cat-delete="${i}" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold" aria-label="Delete category">${ico('trash')}</button>
             </div>
             <div class="mt-2 flex items-center gap-2">
               <input data-cat-field="label" data-i="${i}" type="text" value="${escapeHtml(c.label)}" placeholder="Shown as… (optional, e.g. Programming &amp; AppSheet)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
@@ -7227,9 +7234,9 @@ service cloud.firestore {
           .slice(0, 6);
         const wordStart = (n) => n.toLowerCase().split(/[\s-]+/).some(w => w.startsWith(query));
         getGroups().filter(g => wordStart(g.name) || g.name.toLowerCase().startsWith(query)).slice(0, 3).reverse()
-          .forEach(g => matches.unshift({ name: g.name, title: `👥 Group · ${g.members.length} ${g.members.length === 1 ? 'person' : 'people'}` }));
+          .forEach(g => matches.unshift({ name: g.name, title: `Group · ${g.members.length} ${g.members.length === 1 ? 'person' : 'people'}` }));
         if (state.user?.isAdmin && 'all'.startsWith(query) && query.length) {
-          matches.unshift({ name: 'all', title: '📣 Notify EVERYONE (admins only)' });
+          matches.unshift({ name: 'all', title: 'Notify EVERYONE (admins only)' });
         }
         if (!matches.length) { hide(); return; }
         ctx = { el, atIndex, matches, active: 0 };
