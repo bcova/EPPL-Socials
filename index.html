@@ -2455,6 +2455,7 @@ service cloud.firestore {
           state.sidebar = freshSidebar;
           announceUpdate(freshSidebar.appVersion?.version); // instant signal published by the GitHub Action
           renderKudosBadgeSelect();
+          renderPollsCard(); // the roster may have just arrived, which changes who counts as voted
           renderSidebarPostLists();
           renderCategorySelects();
           renderAlertPresetChips();
@@ -2778,7 +2779,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.22';
+    const APP_VERSION = '2026-12-12.23';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -4137,7 +4138,8 @@ service cloud.firestore {
       document.getElementById('polls-list').innerHTML = shown.map(p => {
         const st = pollStats(p);
         const closed = Boolean(p.poll.closed);
-        const myVotes = new Set(p.poll.options.filter(o => canonSet(p.pollVotes?.[o.id] || []).has(me.id)).map(o => o.id));
+        const meC = canonId(me.id); // votes are matched by canonical id, so an older/alternate id for me still counts
+        const myVotes = new Set(p.poll.options.filter(o => { const v = canonSet(p.pollVotes?.[o.id] || []); return v.has(me.id) || v.has(meC); }).map(o => o.id));
         const canVote = !closed && inAudience(p, me.id);
         const showVote = canVote && (!myVotes.size || pollsUi.edit.has(p.id));
         const q = p.poll.question || postTitle(p);
