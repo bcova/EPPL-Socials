@@ -879,19 +879,6 @@
       <form id="form-post-editor" class="p-5 overflow-y-auto space-y-4">
         <input type="hidden" id="edit-post-id" value="">
 
-        <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
-          <div class="w-full sm:w-56">
-            <label class="block text-xs font-bold text-gray-700 mb-1">Department / Tag</label>
-            <select id="post-category-input" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
-            </select>
-          </div>
-          <button type="button" id="btn-add-headline" class="text-xs font-bold text-eppl-teal hover:underline pb-2.5">+ Add a headline (optional)</button>
-        </div>
-        <div id="post-headline-wrap" class="hidden">
-          <label class="block text-xs font-bold text-gray-700 mb-1">Headline (optional)</label>
-          <input id="post-title-input" type="text" placeholder="e.g., Winter Reading Challenge Reminders" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
-        </div>
-
         <!-- Rich Text Editor Toolbar -->
         <div>
           <label class="block text-xs font-bold text-gray-700 mb-1">Your update</label>
@@ -931,6 +918,19 @@
 
             <div id="post-rich-editor" contenteditable="true" data-placeholder="Write your staff update here... Use @Name to notify coworkers!" class="rich-editor-area min-h-[130px] max-h-60 overflow-y-auto p-3.5 text-sm focus:outline-none"></div>
           </div>
+        </div>
+
+        <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
+          <div class="w-full sm:w-56">
+            <label class="block text-xs font-bold text-gray-700 mb-1">Department / Tag (optional)</label>
+            <select id="post-category-input" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
+            </select>
+          </div>
+          <button type="button" id="btn-add-headline" class="text-xs font-bold text-eppl-teal hover:underline pb-2.5">+ Add a headline (optional)</button>
+        </div>
+        <div id="post-headline-wrap" class="hidden">
+          <label class="block text-xs font-bold text-gray-700 mb-1">Headline (optional)</label>
+          <input id="post-title-input" type="text" placeholder="e.g., Winter Reading Challenge Reminders" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
         </div>
 
         <!-- Photo Attachment & Poll Toggles -->
@@ -2232,6 +2232,18 @@ service cloud.firestore {
       return { badge, title, bodyHtml, rest: title.includes(' — ') ? title.slice(title.indexOf(' — ') + 3) : title };
     }
 
+    function kudosRecipients(kp) {
+      const names = (kp.title.match(/Kudos to (.*?)!?$/)?.[1] || '').split(/, | & /).map(x => x.replace(/^@/, '').trim()).filter(Boolean);
+      const people = names.map(n => STAFF_ROSTER.find(s => s.name.toLowerCase() === n.toLowerCase()) || { id: n, name: n });
+      return { names, people };
+    }
+    function kudosToRow(kp, size = 'w-6 h-6 text-[9px]') {
+      const r = kudosRecipients(kp);
+      if (!r.people.length) return '';
+      const nameStr = r.names.length > 1 ? r.names.slice(0, -1).join(', ') + ' & ' + r.names[r.names.length - 1] : r.names[0];
+      return `<div class="mt-2.5 pt-2 border-t border-amber-100 flex items-center gap-2"><span class="text-[10px] font-bold text-gray-400 uppercase tracking-wide">To</span><div class="flex -space-x-1.5 shrink-0">${r.people.slice(0, 4).map(q => getAvatarHtml(q.id, q.name, size + ' ring-2 ring-white')).join('')}</div><span class="text-[11px] font-bold text-amber-900 leading-snug min-w-0">${escapeHtml(nameStr)}</span></div>`;
+    }
+
     function getAvatarHtml(personIdOrEmail, fallbackName = 'Staff', sizeClass = 'w-8 h-8 text-xs') {
       const staff = getStaffByIdOrEmail(personIdOrEmail, fallbackName);
       const customPhoto = profileFor(staff.id, staff.email).photoUrl;
@@ -2511,7 +2523,7 @@ service cloud.firestore {
       const editor = document.getElementById('post-category-input');
       if (editor) {
         const prev = editor.value;
-        editor.innerHTML = opts;
+        editor.innerHTML = '<option value="">No tag</option>' + opts;
         if (prev && Array.from(editor.options).some(o => o.value === prev)) editor.value = prev;
       }
     }
@@ -2683,7 +2695,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.15';
+    const APP_VERSION = '2026-12-12.16';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -3397,7 +3409,7 @@ service cloud.firestore {
                 <span class="block text-[13px] font-semibold text-eppl-dark leading-snug">${escapeHtml(postTitle(p))}</span>
                 <span class="mt-1.5 flex items-center gap-2 flex-wrap">
                   <span class="px-2 py-0.5 rounded-md bg-eppl-leafLight text-eppl-leafDark font-bold text-[11px] whitespace-nowrap">${escapeHtml(dayChip(p.createdAt || Date.now()))}</span>
-                  <span class="text-[11px] text-gray-400">${escapeHtml(p.category || '')} · ${escapeHtml(p.authorName || '')}</span>
+                  <span class="text-[11px] text-gray-400">${p.category ? escapeHtml(p.category) + ' · ' : ''}${escapeHtml(p.authorName || '')}</span>
                 </span>
               </button></li>`).join('')}
           </ul>
@@ -3991,11 +4003,10 @@ service cloud.firestore {
       const slides = list.map(p => {
         const kp = kudosParts(p);
         const note = kp.bodyHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-        const names = (kp.title.match(/Kudos to (.*?)!?$/)?.[1] || '').split(/, | & /).map(x => x.replace(/^@/, '').trim()).filter(Boolean);
-        const people = names.map(n => STAFF_ROSTER.find(s => s.name.toLowerCase() === n.toLowerCase()) || { id: n, name: n });
+        const { names, people } = kudosRecipients(kp);
         return { p, kp, note, names, people };
       });
-      const sig = slides.map(x => x.p.id + '|' + x.kp.title + '|' + x.note + '|' + x.p.authorName + '|' + x.people.map(q => getAvatarHtml(q.id, q.name, 'x').length).join(',')).join('~');
+      const sig = slides.map(x => x.p.id + '|' + x.kp.title + '|' + x.note + '|' + x.p.authorName + '|' + getAvatarHtml(x.p.authorId || x.p.authorEmail || x.p.authorName, x.p.authorName || 'Staff', 'x').length + '|' + x.people.map(q => getAvatarHtml(q.id, q.name, 'x').length).join(',')).join('~');
       if (sig === kudosUi.sig) return;
       kudosUi.sig = sig;
       kudosUi.n = slides.length;
@@ -4004,13 +4015,17 @@ service cloud.firestore {
       document.getElementById('kudos-next').classList.toggle('invisible', slides.length < 2);
       track.style.transition = 'none';
       track.innerHTML = slides.length ? slides.map(x => `
-        <button type="button" data-goto-post="${escapeHtml(x.p.id)}" class="w-full shrink-0 text-left p-2.5 rounded-xl bg-white/80 border border-amber-100 hover:border-amber-300 transition">
-          <div class="flex items-center gap-2">
-            <div class="flex -space-x-2 shrink-0">${x.people.slice(0, 3).map(q => getAvatarHtml(q.id, q.name, 'w-9 h-9 text-xs ring-2 ring-white')).join('')}</div>
-            <div class="min-w-0 text-[11px] font-bold text-amber-900 leading-snug line-clamp-2">${escapeHtml(x.kp.badge || '🌟')} · ${escapeHtml(x.names.join(', '))}</div>
+        <button type="button" data-goto-post="${escapeHtml(x.p.id)}" class="w-full shrink-0 text-left p-3 rounded-xl bg-white/80 border border-amber-100 hover:border-amber-300 transition">
+          <div class="flex items-center gap-2.5">
+            ${getAvatarHtml(x.p.authorId || x.p.authorEmail || x.p.authorName, x.p.authorName || 'Staff', 'w-10 h-10 text-sm')}
+            <div class="min-w-0">
+              <div class="text-[13px] font-extrabold text-eppl-dark leading-tight truncate">${escapeHtml(x.p.authorName || 'Someone')}</div>
+              <div class="text-[10px] text-gray-400">gave kudos · ${formatRelativeTime(x.p.createdAt || 0)}</div>
+            </div>
           </div>
-          <p class="mt-1.5 text-xs text-gray-700 leading-snug line-clamp-3">${escapeHtml(x.note)}</p>
-          <div class="mt-1.5 text-[10px] text-gray-400">from ${escapeHtml(x.p.authorName || '')} · ${formatRelativeTime(x.p.createdAt || 0)}</div>
+          <span class="inline-block mt-2 px-2 py-0.5 rounded-full bg-[#F6C445] text-eppl-dark border-2 border-eppl-dark text-[10px] font-bold">${escapeHtml(x.kp.badge || '🌟 Kudos')}</span>
+          <p class="mt-1.5 text-xs text-gray-700 leading-snug line-clamp-3">“${escapeHtml(x.note)}”</p>
+          ${kudosToRow(x.kp)}
         </button>`).join('') : '<div class="w-full shrink-0 p-3 text-center text-xs text-gray-400 italic">No kudos yet. Be the first to say thanks! 🌟</div>';
       showKudosSlide(false);
     }
@@ -4253,7 +4268,7 @@ service cloud.firestore {
           if (p.category !== state.categoryFilter) return false;
         }
         if (q) {
-          const hay = `${p.title || ''} ${p.category} ${p.authorName} ${p.contentHtml || ''}`.toLowerCase();
+          const hay = `${p.title || ''} ${p.category || ''} ${p.authorName} ${p.contentHtml || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -4396,9 +4411,9 @@ service cloud.firestore {
                     <span class="text-xs font-bold text-eppl-dark">${escapeHtml(post.authorName)}</span>
                     <span class="text-[11px] text-gray-400">• ${formatRelativeTime(post.createdAt)}</span>
                     ${post.pinned ? `<span class="px-2 py-0.5 rounded-full bg-eppl-leafLight text-eppl-dark border-2 border-eppl-dark text-[10px] font-extrabold">${ico('pin')} Pinned</span>` : ''}
-                    <span class="px-2 py-0.5 rounded-full ${isKudos ? 'bg-[#F6C445]' : 'bg-white'} text-eppl-dark border-2 border-eppl-dark text-[10px] font-bold">
-                      ${escapeHtml(post.category)}
-                    </span>
+                    ${(isKudos || post.category) ? `<span class="px-2 py-0.5 rounded-full ${isKudos ? 'bg-[#F6C445]' : 'bg-white'} text-eppl-dark border-2 border-eppl-dark text-[10px] font-bold">
+                      ${escapeHtml(isKudos ? (kp.badge || 'Peer Kudos') : post.category)}
+                    </span>` : ''}
                   </div>
                   <div class="text-[11px] text-gray-500 truncate">${escapeHtml(post.authorTitle || 'Library Staff')}</div>
                 </div>
@@ -4426,13 +4441,14 @@ service cloud.firestore {
             </div>
 
             <!-- Post Title & Formatted Body -->
-            ${(isKudos || String(post.title || '').trim()) ? `<h3 class="font-serif text-sm sm:text-[15px] text-eppl-dark mt-1.5 leading-snug">${isKudos ? highlightMentionsInText(escapeHtml(kp.title)) : escapeHtml(post.title || '')}</h3>` : ''}
+            ${(!isKudos && String(post.title || '').trim()) ? `<h3 class="font-serif text-sm sm:text-[15px] text-eppl-dark mt-1.5 leading-snug">${escapeHtml(post.title || '')}</h3>` : ''}
             <div class="mt-1">
               <div data-post-body="${post.id}" class="post-body rich-content text-[12.5px] sm:text-[13px] text-gray-700 leading-normal ${state.expandedBodies.has(post.id) ? '' : 'is-clamped'}">
                 ${sanitizeRichHtml(isKudos ? kp.bodyHtml : (post.contentHtml || ''))}
               </div>
               <button type="button" data-toggle-body="${post.id}" class="post-more ${state.expandedBodies.has(post.id) ? '' : 'hidden'} mt-1 text-xs font-bold text-eppl-teal hover:underline">${state.expandedBodies.has(post.id) ? 'Show less ▴' : 'Show more ▾'}</button>
             </div>
+            ${isKudos ? kudosToRow(kp, 'w-7 h-7 text-[10px]') : ''}
 
             <!-- Optional HD Compressed Photo -->
             ${post.imageUrl ? `
@@ -5203,10 +5219,10 @@ service cloud.firestore {
       document.getElementById('post-headline-wrap').classList.toggle('hidden', !hasHeadline);
       document.getElementById('btn-add-headline').classList.toggle('hidden', hasHeadline);
       const catSel = document.getElementById('post-category-input');
-      if (post && !Array.from(catSel.options).some(o => o.value === post.category)) {
+      if (post && post.category && !Array.from(catSel.options).some(o => o.value === post.category)) {
         catSel.add(new Option(post.category, post.category)); // keep old categories that were removed from the list
       }
-      catSel.value = post ? post.category : (catSel.options[0]?.value || '');
+      catSel.value = post ? (post.category || '') : '';
       document.getElementById('post-rich-editor').innerHTML = post ? (post.contentHtml || '') : '';
       document.getElementById('post-pin-checkbox').checked = Boolean(post?.pinned);
       document.getElementById('post-mustread-checkbox').checked = Boolean(post?.mustRead);
