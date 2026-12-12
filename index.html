@@ -564,6 +564,7 @@
                 <i data-lucide="log-out" class="w-4 h-4"></i>
                 <span>Sign Out / Switch Account</span>
               </button>
+              <div class="mt-1.5 pt-1.5 border-t border-gray-100 text-center text-[10px] text-gray-400">Version <span id="menu-app-version"></span></div>
             </div>
           </div>
         </div>
@@ -2446,7 +2447,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.6';
+    const APP_VERSION = '2026-12-12.7';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -2473,14 +2474,26 @@ service cloud.firestore {
       let snoozed = null;
       try { snoozed = JSON.parse(localStorage.getItem('eppl-update-snooze') || 'null'); } catch (e) {}
       if (snoozed && snoozed.v === v && Date.now() < snoozed.until) return; // dismissed with the X: stay quiet for a while
+      // You already tapped Update but the browser handed back an old saved copy: quietly fetch the fresh one (once), no nagging.
+      try {
+        const asked = JSON.parse(localStorage.getItem('eppl-update-target') || 'null');
+        if (asked && Date.now() - asked.at < 15 * 60 * 1000 && versionNewer(asked.v, APP_VERSION) && sessionStorage.getItem('eppl-auto-refresh') !== String(v)) {
+          sessionStorage.setItem('eppl-auto-refresh', String(v));
+          location.replace(location.pathname + '?v=' + encodeURIComponent(v) + '&r=' + Date.now());
+          return;
+        }
+      } catch (e) {}
       const bar = document.getElementById('update-bar');
       if (!bar) return;
       bar.dataset.version = v;
       bar.classList.remove('hidden');
     }
     function initUpdateCheck() {
+      const verEl = document.getElementById('menu-app-version');
+      if (verEl) verEl.textContent = APP_VERSION;
       document.getElementById('btn-update-app').addEventListener('click', () => {
         const v = document.getElementById('update-bar').dataset.version || Date.now();
+        try { localStorage.setItem('eppl-update-target', JSON.stringify({ v: String(v), at: Date.now() })); } catch (e) {}
         location.href = location.pathname + '?v=' + encodeURIComponent(v);
       });
       document.getElementById('btn-update-later').addEventListener('click', () => {
