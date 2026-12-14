@@ -266,6 +266,10 @@
     #side-aside h3.font-serif { font-size: 1.1rem; line-height: 1.25; }
     #resources-help-grid button.border { border-radius: 14px; box-shadow: 3px 3px 0 #16301F; background: #fff; }
     #side-aside .w-8.h-8 { width: 1.85rem; height: 1.85rem; font-size: 0.9rem; }
+    .chip-btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.8rem; border-radius: 999px; border: 2px solid #16301F; background: #fff; font-size: 0.75rem; font-weight: 700; color: #16301F; box-shadow: 2px 2px 0 #16301F; transition: background .15s, transform .1s; }
+    .chip-btn:hover { background: #E9F5EC; }
+    .chip-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #16301F; }
+    .chip-btn.is-on { background: #F6C445; }
     .side-tabs { gap: 0.25rem; padding: 0.25rem; border-radius: 0.9rem; background: rgba(255,255,255,0.92); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
     .side-tab { flex: 1; padding: 0.45rem 0.5rem; border-radius: 0.7rem; font-size: 0.8rem; font-weight: 700; color: #6B7280; white-space: nowrap; transition: background .15s, color .15s; }
     .side-tab:hover { background: #E9F5EC; color: #16301F; }
@@ -904,10 +908,11 @@
         </button>
       </div>
 
-      <form id="form-post-editor" class="p-5 overflow-y-auto space-y-4">
+      <form id="form-post-editor" class="flex flex-col min-h-0 flex-1">
         <input type="hidden" id="edit-post-id" value="">
+        <div class="flex-1 overflow-y-auto p-5 space-y-4">
 
-        <!-- Rich Text Editor Toolbar -->
+        <!-- Rich Text Editor -->
         <div>
           <label class="block text-xs font-bold text-gray-700 mb-1">Your update</label>
           <div class="border border-gray-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-eppl-leaf bg-white">
@@ -915,27 +920,33 @@
               <button type="button" data-rte-cmd="bold" class="px-2 py-1 rounded hover:bg-gray-200 font-bold" title="Bold">B</button>
               <button type="button" data-rte-cmd="italic" class="px-2 py-1 rounded hover:bg-gray-200 italic" title="Italic">I</button>
               <button type="button" data-rte-cmd="underline" class="px-2 py-1 rounded hover:bg-gray-200 underline" title="Underline">U</button>
-              <button type="button" data-rte-cmd="strikeThrough" class="px-2 py-1 rounded hover:bg-gray-200 line-through" title="Strikethrough">S</button>
               <span class="h-4 w-px bg-gray-300 mx-0.5"></span>
-              <button type="button" data-rte-block="H3" class="px-2 py-1 rounded hover:bg-gray-200 font-bold" title="Heading">H1</button>
-              <button type="button" data-rte-block="H4" class="px-2 py-1 rounded hover:bg-gray-200 font-semibold" title="Subheading">H2</button>
-              <button type="button" data-rte-cmd="insertUnorderedList" class="px-2 py-1 rounded hover:bg-gray-200" title="Bullet List">• List</button>
-              <button type="button" data-rte-cmd="insertOrderedList" class="px-2 py-1 rounded hover:bg-gray-200" title="Numbered List">1. List</button>
-              <button type="button" data-rte-block="BLOCKQUOTE" class="px-2 py-1 rounded hover:bg-gray-200" title="Callout Quote">❝</button>
+              <button type="button" data-rte-cmd="insertUnorderedList" class="px-2 py-1 rounded hover:bg-gray-200" title="Bullet list">• List</button>
+              <button type="button" data-rte-cmd="insertOrderedList" class="px-2 py-1 rounded hover:bg-gray-200" title="Numbered list">1. List</button>
               <span class="h-4 w-px bg-gray-300 mx-0.5"></span>
-              <!-- Quick EPPL Color Swatches -->
+              <button type="button" id="btn-rte-link" class="px-2 py-1 rounded hover:bg-gray-200 font-semibold text-eppl-teal" title="Add a link">🔗 Link</button>
+              <button type="button" data-at-btn data-at-target="#post-rich-editor" class="px-2 py-1 rounded hover:bg-gray-200 font-bold text-eppl-teal" title="Tag a coworker or a group">@ Tag</button>
+              <span class="flex-1"></span>
+              <button type="button" id="btn-rte-more" aria-expanded="false" class="px-2 py-1 rounded hover:bg-gray-200 font-semibold text-gray-500" title="More formatting">More ▾</button>
+            </div>
+            <div id="rte-more-panel" class="hidden flex-wrap items-center gap-1.5 px-2.5 py-2 bg-[#FBF9F2] border-b border-gray-200 text-[11px] text-gray-600">
+              <span class="font-bold text-gray-500">More:</span>
+              <button type="button" data-rte-block="H3" class="px-2 py-0.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 font-bold" title="Big heading">Big heading</button>
+              <button type="button" data-rte-block="H4" class="px-2 py-0.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 font-semibold" title="Small heading">Small heading</button>
+              <button type="button" data-rte-block="BLOCKQUOTE" class="px-2 py-0.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100" title="Callout quote">❝ Quote</button>
+              <button type="button" data-rte-cmd="strikeThrough" class="px-2 py-0.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 line-through" title="Strikethrough">Strikethrough</button>
+              <span class="h-4 w-px bg-gray-300 mx-0.5"></span>
+              <span>Text color</span>
               <button type="button" data-rte-color="#1E381B" class="w-4 h-4 rounded-full bg-[#1E381B] border border-white shadow-sm" title="EPPL Forest"></button>
               <button type="button" data-rte-color="#009624" class="w-4 h-4 rounded-full bg-[#009624] border border-white shadow-sm" title="Elm Leaf Green"></button>
               <button type="button" data-rte-color="#006877" class="w-4 h-4 rounded-full bg-[#006877] border border-white shadow-sm" title="EPPL Teal"></button>
               <button type="button" data-rte-color="#DC2626" class="w-4 h-4 rounded-full bg-red-600 border border-white shadow-sm" title="Urgent Red"></button>
               <button type="button" data-rte-color="#7C3AED" class="w-4 h-4 rounded-full bg-violet-600 border border-white shadow-sm" title="Purple"></button>
-              <input id="rte-custom-color" type="color" value="#009624" class="w-5 h-5 p-0 border-0 bg-transparent cursor-pointer" title="Custom Text Color">
-              <!-- Highlight Markers -->
-              <button type="button" data-rte-hilite="#FEF08A" class="px-1.5 py-0.5 rounded bg-yellow-200 text-[10px] font-bold" title="Yellow Highlight"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
-              <button type="button" data-rte-hilite="#BBF7D0" class="px-1.5 py-0.5 rounded bg-green-200 text-[10px] font-bold" title="Green Highlight"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
-              <button type="button" data-at-btn data-at-target="#post-rich-editor" class="px-2 py-1 rounded hover:bg-gray-200 font-bold text-eppl-teal" title="Tag a coworker or a group">@ Tag</button>
-              <button type="button" id="btn-rte-link" class="px-2 py-1 rounded hover:bg-gray-200 font-semibold text-eppl-teal" title="Insert Link"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
-              <button type="button" data-rte-cmd="removeFormat" class="px-1.5 py-1 rounded hover:bg-gray-200 text-gray-500 text-[11px]" title="Clear Formatting">Clear</button>
+              <input id="rte-custom-color" type="color" value="#009624" class="w-5 h-5 p-0 border-0 bg-transparent cursor-pointer" title="Pick any text color">
+              <span class="h-4 w-px bg-gray-300 mx-0.5"></span>
+              <button type="button" data-rte-hilite="#FEF08A" class="px-2 py-0.5 rounded-lg bg-yellow-200 font-bold" title="Yellow highlight">Highlight</button>
+              <button type="button" data-rte-hilite="#BBF7D0" class="px-2 py-0.5 rounded-lg bg-green-200 font-bold" title="Green highlight">Highlight</button>
+              <button type="button" data-rte-cmd="removeFormat" class="px-2 py-0.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100" title="Clear formatting">Clear formatting</button>
             </div>
 
             <!-- Inline Link Bar -->
@@ -945,34 +956,29 @@
               <button type="button" id="btn-cancel-rte-link" class="text-xs text-gray-500 hover:underline">Cancel</button>
             </div>
 
-            <div id="post-rich-editor" contenteditable="true" data-placeholder="Write your staff update here... Use @Name to notify coworkers!" class="rich-editor-area min-h-[130px] max-h-60 overflow-y-auto p-3.5 text-sm focus:outline-none"></div>
+            <div id="post-rich-editor" contenteditable="true" data-placeholder="What do you want staff to know? Type @ to tag someone." class="rich-editor-area min-h-[130px] max-h-60 overflow-y-auto p-3.5 text-sm focus:outline-none"></div>
           </div>
+          <p class="mt-1 text-[10px] text-gray-400">Tip: type <b>@</b> (or tap <b>@ Tag</b>) to tag a coworker or a group. They'll get a notification.</p>
         </div>
 
-        <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
-          <div class="w-full sm:w-56">
-            <label class="block text-xs font-bold text-gray-700 mb-1">Department / Tag (optional)</label>
-            <select id="post-category-input" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
-            </select>
+        <!-- Add to your post -->
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-1.5">Add to your post</p>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label class="chip-btn cursor-pointer">📷 <span>Photo</span><input id="post-photo-input" type="file" accept="image/*" class="hidden"></label>
+            <button type="button" id="btn-toggle-poll-builder" class="chip-btn">📊 <span id="poll-toggle-label">Poll</span></button>
+            <button type="button" id="btn-add-headline" class="chip-btn">🔤 <span id="headline-toggle-label">Headline</span></button>
+            <label class="chip-btn">🏷️ <span>Tag:</span>
+              <select id="post-category-input" class="bg-transparent text-xs font-bold focus:outline-none max-w-[9rem]"></select>
+            </label>
           </div>
-          <button type="button" id="btn-add-headline" class="text-xs font-bold text-eppl-teal hover:underline pb-2.5">+ Add a headline (optional)</button>
         </div>
         <div id="post-headline-wrap" class="hidden">
-          <label class="block text-xs font-bold text-gray-700 mb-1">Headline (optional)</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-gray-700">Headline</label>
+            <button type="button" id="btn-remove-headline" class="text-xs font-bold text-red-600 hover:underline">✕ Remove headline</button>
+          </div>
           <input id="post-title-input" type="text" placeholder="e.g., Winter Reading Challenge Reminders" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
-        </div>
-
-        <!-- Photo Attachment & Poll Toggles -->
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 cursor-pointer transition">
-            <i data-lucide="image-plus" class="w-4 h-4 text-eppl-leaf"></i>
-            <span>Attach Photo / Flyer (HD Compressed)</span>
-            <input id="post-photo-input" type="file" accept="image/*" class="hidden">
-          </label>
-          <button type="button" id="btn-toggle-poll-builder" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-eppl-teal/30 bg-eppl-tealLight/60 hover:bg-eppl-tealLight text-xs font-semibold text-eppl-teal transition">
-            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-            <span id="poll-toggle-label">Add Staff Poll</span>
-          </button>
         </div>
 
         <!-- Compressed Photo Preview -->
@@ -1005,17 +1011,7 @@
           </div>
         </div>
 
-        <!-- Pin & Must-Read Options -->
-        <div id="post-admin-options" class="flex flex-wrap gap-4 pt-2 border-t border-gray-100 text-xs font-semibold text-gray-700">
-          <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input id="post-pin-checkbox" type="checkbox" class="rounded text-eppl-leaf">
-            <span><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg> Pin to top of feed</span>
-          </label>
-          <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input id="post-mustread-checkbox" type="checkbox" class="rounded text-eppl-leaf">
-            <span><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Require "Must-Read" Staff Check-off (tracks X/34 roster)</span>
-          </label>
-          <div id="post-audience-wrap" class="hidden basis-full">
+          <div id="post-audience-wrap" class="hidden rounded-xl border border-gray-200 bg-white p-3">
             <p class="font-bold text-gray-700 mb-1">Who is it for?</p>
             <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Groups</p>
             <div id="post-audience-chips" class="flex flex-wrap gap-1.5"></div>
@@ -1025,9 +1021,24 @@
             <p id="post-audience-summary" class="text-[11px] font-bold text-eppl-dark mt-2"></p>
             <p class="text-[10px] text-gray-400 mt-0.5">Pick groups, individual people, or both. Leave everything unticked to send it to all staff.</p>
           </div>
+
+        <!-- Admin options -->
+        <div id="post-admin-options" class="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+          <p class="text-[11px] font-bold uppercase tracking-wide text-amber-800 mb-1.5">Admin options</p>
+          <div class="flex flex-wrap gap-4 text-xs font-semibold text-gray-700">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="post-pin-checkbox" type="checkbox" class="rounded text-eppl-leaf">
+            <span><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg> Pin to top of feed</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="post-mustread-checkbox" type="checkbox" class="rounded text-eppl-leaf">
+            <span><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Require "Must-Read" Staff Check-off (tracks X/34 roster)</span>
+          </label>
+          </div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2">
+        </div>
+        <div class="px-5 py-3 border-t border-gray-100 bg-white flex justify-end gap-2">
           <button type="button" data-close-modal="modal-post-editor" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600 hover:bg-gray-50">Cancel</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold shadow-sm">Publish Update</button>
         </div>
@@ -2808,7 +2819,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-14.2';
+    const APP_VERSION = '2026-12-14.3';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -5566,7 +5577,16 @@ service cloud.firestore {
       });
     });
     // the audience picker serves must-read posts and polls
+    function setHeadlineUi(on, focus = false) {
+      document.getElementById('post-headline-wrap').classList.toggle('hidden', !on);
+      document.getElementById('btn-add-headline').classList.toggle('is-on', on);
+      document.getElementById('headline-toggle-label').textContent = on ? 'Headline ✓' : 'Headline';
+      if (!on) document.getElementById('post-title-input').value = '';
+      else if (focus) document.getElementById('post-title-input').focus();
+    }
     function refreshAudienceVisibility() {
+      document.getElementById('btn-toggle-poll-builder').classList.toggle('is-on', Boolean(state.draftPollActive));
+      document.getElementById('poll-toggle-label').textContent = state.draftPollActive ? 'Poll ✓' : 'Poll';
       document.getElementById('post-audience-wrap').classList.toggle('hidden', !(document.getElementById('post-mustread-checkbox').checked || state.draftPollActive));
     }
     document.getElementById('post-mustread-checkbox').addEventListener('change', refreshAudienceVisibility);
@@ -5579,8 +5599,7 @@ service cloud.firestore {
       document.getElementById('edit-post-id').value = post ? post.id : '';
       document.getElementById('post-title-input').value = post ? (post.title || '') : '';
       const hasHeadline = Boolean(post && String(post.title || '').trim());
-      document.getElementById('post-headline-wrap').classList.toggle('hidden', !hasHeadline);
-      document.getElementById('btn-add-headline').classList.toggle('hidden', hasHeadline);
+      setHeadlineUi(hasHeadline);
       const catSel = document.getElementById('post-category-input');
       if (post && post.category && !Array.from(catSel.options).some(o => o.value === post.category)) {
         catSel.add(new Option(post.category, post.category)); // keep old categories that were removed from the list
@@ -6764,9 +6783,16 @@ service cloud.firestore {
       document.getElementById('btn-open-new-post').addEventListener('focus', openComposer);
       document.getElementById('btn-open-new-post').addEventListener('click', openComposer);
       document.getElementById('btn-add-headline').addEventListener('click', () => {
-        document.getElementById('post-headline-wrap').classList.remove('hidden');
-        document.getElementById('btn-add-headline').classList.add('hidden');
-        document.getElementById('post-title-input').focus();
+        const on = document.getElementById('post-headline-wrap').classList.contains('hidden');
+        setHeadlineUi(on, true); // tap once to add a headline, tap again to take it away
+      });
+      document.getElementById('btn-remove-headline').addEventListener('click', () => setHeadlineUi(false));
+      document.getElementById('btn-rte-more').addEventListener('click', () => {
+        const panel = document.getElementById('rte-more-panel');
+        const open = panel.classList.toggle('hidden') === false;
+        panel.classList.toggle('flex', open);
+        const b = document.getElementById('btn-rte-more');
+        b.textContent = open ? 'More ▴' : 'More ▾'; b.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
       document.getElementById('btn-open-new-poll').addEventListener('click', () => openPostEditorModal(null, true));
       // Peer Kudos: multi-select recipients
