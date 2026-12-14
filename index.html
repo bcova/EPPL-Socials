@@ -266,6 +266,11 @@
     #side-aside h3.font-serif { font-size: 1.1rem; line-height: 1.25; }
     #resources-help-grid button.border { border-radius: 14px; box-shadow: 3px 3px 0 #16301F; background: #fff; }
     #side-aside .w-8.h-8 { width: 1.85rem; height: 1.85rem; font-size: 0.9rem; }
+    .chip-btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.8rem; border-radius: 999px; border: 2px solid #16301F; background: #fff; font-size: 0.75rem; font-weight: 700; color: #16301F; box-shadow: 2px 2px 0 #16301F; transition: background .15s, transform .1s; }
+    .chip-btn:hover { background: #E9F5EC; }
+    .chip-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #16301F; }
+    .chip-btn.is-on { background: #F6C445; }
+    .chip-btn.sm { padding: 0.25rem 0.65rem; font-size: 0.7rem; border-width: 1.5px; box-shadow: 1px 1px 0 #16301F; }
     .side-tabs { gap: 0.25rem; padding: 0.25rem; border-radius: 0.9rem; background: rgba(255,255,255,0.92); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
     .side-tab { flex: 1; padding: 0.45rem 0.5rem; border-radius: 0.7rem; font-size: 0.8rem; font-weight: 700; color: #6B7280; white-space: nowrap; transition: background .15s, color .15s; }
     .side-tab:hover { background: #E9F5EC; color: #16301F; }
@@ -753,19 +758,6 @@
             <button type="button" id="btn-kudos-card-give" class="mt-2.5 w-full py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold transition">🌟 Give Kudos</button>
           </section>
 
-          <!-- POLLS: open polls + recently closed winners, only the ones meant for you -->
-          <section id="polls-card" class="hidden hub-card p-5">
-            <div class="flex items-center justify-between mb-2.5">
-              <div class="flex items-center gap-2">
-                <span class="w-8 h-8 rounded-xl bg-eppl-tealLight text-eppl-teal flex items-center justify-center text-sm">📊</span>
-                <h3 class="font-serif text-lg text-eppl-dark leading-none">Polls</h3>
-              </div>
-              <span id="polls-count" class="px-2 py-0.5 rounded-full bg-eppl-tealLight text-eppl-teal text-[10px] font-bold"></span>
-            </div>
-            <div id="polls-list" class="space-y-2.5"></div>
-            <button type="button" id="polls-more" class="hidden mt-2.5 w-full py-1.5 rounded-xl bg-eppl-bg hover:bg-eppl-tealLight border border-eppl-border text-eppl-dark text-xs font-bold transition"></button>
-          </section>
-
           <!-- Librarians Love to Learn! -->
         <div id="fact-card" data-side-panel="right:fact" class="hub-card p-5 bg-gradient-to-r from-eppl-dark to-[#17363A] text-white">
           <div class="flex items-center justify-between gap-3 mb-3">
@@ -786,6 +778,32 @@
           </div>
           <p class="text-[11px] text-emerald-300/80 mt-4">Elmwood Park Public Library • Peter N. Silvestri Cultural and Learning Center</p>
         </div>
+
+          <!-- POLLS: open polls + recently closed winners, only the ones meant for you -->
+          <section id="polls-card" class="hidden hub-card p-5">
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-eppl-tealLight text-eppl-teal flex items-center justify-center text-sm">📊</span>
+                <h3 class="font-serif text-lg text-eppl-dark leading-none">Polls</h3>
+              </div>
+              <span id="polls-count" class="px-2 py-0.5 rounded-full bg-eppl-tealLight text-eppl-teal text-[10px] font-bold"></span>
+            </div>
+            <div id="polls-list" class="space-y-2.5"></div>
+            <button type="button" id="polls-more" class="hidden mt-2.5 w-full py-1.5 rounded-xl bg-eppl-bg hover:bg-eppl-tealLight border border-eppl-border text-eppl-dark text-xs font-bold transition"></button>
+          </section>
+
+          <!-- WEEKLY TRIVIA: one multiple-choice question a week, answers revealed Friday 9 AM -->
+          <section id="trivia-card" class="hidden hub-card p-5 bg-gradient-to-br from-white via-white to-sky-50/60">
+            <div class="flex items-center justify-between mb-2.5 gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-sm">🧠</span>
+                <h3 class="font-serif text-lg text-eppl-dark leading-none">Weekly Trivia</h3>
+              </div>
+              <span id="trivia-cat" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold truncate"></span>
+            </div>
+            <div id="trivia-body"></div>
+            <p class="mt-2.5 text-[9px] leading-snug text-gray-400">Questions from <a href="https://opentdb.com" target="_blank" rel="noopener noreferrer" class="underline">Open Trivia DB</a> (CC BY-SA 4.0)</p>
+          </section>
 
 
         </aside>
@@ -891,10 +909,11 @@
         </button>
       </div>
 
-      <form id="form-post-editor" class="p-5 overflow-y-auto space-y-4">
+      <form id="form-post-editor" class="flex flex-col min-h-0 flex-1">
         <input type="hidden" id="edit-post-id" value="">
+        <div class="flex-1 overflow-y-auto p-5 space-y-4">
 
-        <!-- Rich Text Editor Toolbar -->
+        <!-- Rich Text Editor -->
         <div>
           <label class="block text-xs font-bold text-gray-700 mb-1">Your update</label>
           <div class="border border-gray-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-eppl-leaf bg-white">
@@ -902,26 +921,33 @@
               <button type="button" data-rte-cmd="bold" class="px-2 py-1 rounded hover:bg-gray-200 font-bold" title="Bold">B</button>
               <button type="button" data-rte-cmd="italic" class="px-2 py-1 rounded hover:bg-gray-200 italic" title="Italic">I</button>
               <button type="button" data-rte-cmd="underline" class="px-2 py-1 rounded hover:bg-gray-200 underline" title="Underline">U</button>
-              <button type="button" data-rte-cmd="strikeThrough" class="px-2 py-1 rounded hover:bg-gray-200 line-through" title="Strikethrough">S</button>
               <span class="h-4 w-px bg-gray-300 mx-0.5"></span>
-              <button type="button" data-rte-block="H3" class="px-2 py-1 rounded hover:bg-gray-200 font-bold" title="Heading">H1</button>
-              <button type="button" data-rte-block="H4" class="px-2 py-1 rounded hover:bg-gray-200 font-semibold" title="Subheading">H2</button>
-              <button type="button" data-rte-cmd="insertUnorderedList" class="px-2 py-1 rounded hover:bg-gray-200" title="Bullet List">• List</button>
-              <button type="button" data-rte-cmd="insertOrderedList" class="px-2 py-1 rounded hover:bg-gray-200" title="Numbered List">1. List</button>
-              <button type="button" data-rte-block="BLOCKQUOTE" class="px-2 py-1 rounded hover:bg-gray-200" title="Callout Quote">❝</button>
+              <button type="button" data-rte-cmd="insertUnorderedList" class="px-2 py-1 rounded hover:bg-gray-200" title="Bullet list">• List</button>
+              <button type="button" data-rte-cmd="insertOrderedList" class="px-2 py-1 rounded hover:bg-gray-200" title="Numbered list">1. List</button>
               <span class="h-4 w-px bg-gray-300 mx-0.5"></span>
-              <!-- Quick EPPL Color Swatches -->
+              <button type="button" id="btn-rte-link" class="px-2 py-1 rounded hover:bg-gray-200 font-semibold text-eppl-teal" title="Add a link">🔗 Link</button>
+              <button type="button" data-at-btn data-at-target="#post-rich-editor" class="px-2 py-1 rounded hover:bg-gray-200 font-bold text-eppl-teal" title="Tag a coworker or a group">@ Tag</button>
+              <span class="flex-1"></span>
+              <button type="button" id="btn-rte-more" aria-expanded="false" class="px-2 py-1 rounded hover:bg-gray-200 font-semibold text-gray-500" title="More formatting">More ▾</button>
+            </div>
+            <div id="rte-more-panel" class="hidden flex-wrap items-center gap-1.5 px-2.5 py-2 bg-[#FBF9F2] border-b border-gray-200 text-[11px] text-gray-600">
+              <span class="font-bold text-gray-500">More:</span>
+              <button type="button" data-rte-block="H3" class="px-2 py-0.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 font-bold" title="Big heading">Big heading</button>
+              <button type="button" data-rte-block="H4" class="px-2 py-0.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 font-semibold" title="Small heading">Small heading</button>
+              <button type="button" data-rte-block="BLOCKQUOTE" class="px-2 py-0.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100" title="Callout quote">❝ Quote</button>
+              <button type="button" data-rte-cmd="strikeThrough" class="px-2 py-0.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 line-through" title="Strikethrough">Strikethrough</button>
+              <span class="h-4 w-px bg-gray-300 mx-0.5"></span>
+              <span>Text color</span>
               <button type="button" data-rte-color="#1E381B" class="w-4 h-4 rounded-full bg-[#1E381B] border border-white shadow-sm" title="EPPL Forest"></button>
               <button type="button" data-rte-color="#009624" class="w-4 h-4 rounded-full bg-[#009624] border border-white shadow-sm" title="Elm Leaf Green"></button>
               <button type="button" data-rte-color="#006877" class="w-4 h-4 rounded-full bg-[#006877] border border-white shadow-sm" title="EPPL Teal"></button>
               <button type="button" data-rte-color="#DC2626" class="w-4 h-4 rounded-full bg-red-600 border border-white shadow-sm" title="Urgent Red"></button>
               <button type="button" data-rte-color="#7C3AED" class="w-4 h-4 rounded-full bg-violet-600 border border-white shadow-sm" title="Purple"></button>
-              <input id="rte-custom-color" type="color" value="#009624" class="w-5 h-5 p-0 border-0 bg-transparent cursor-pointer" title="Custom Text Color">
-              <!-- Highlight Markers -->
-              <button type="button" data-rte-hilite="#FEF08A" class="px-1.5 py-0.5 rounded bg-yellow-200 text-[10px] font-bold" title="Yellow Highlight"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
-              <button type="button" data-rte-hilite="#BBF7D0" class="px-1.5 py-0.5 rounded bg-green-200 text-[10px] font-bold" title="Green Highlight"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
-              <button type="button" id="btn-rte-link" class="px-2 py-1 rounded hover:bg-gray-200 font-semibold text-eppl-teal" title="Insert Link"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
-              <button type="button" data-rte-cmd="removeFormat" class="px-1.5 py-1 rounded hover:bg-gray-200 text-gray-500 text-[11px]" title="Clear Formatting">Clear</button>
+              <input id="rte-custom-color" type="color" value="#009624" class="w-5 h-5 p-0 border-0 bg-transparent cursor-pointer" title="Pick any text color">
+              <span class="h-4 w-px bg-gray-300 mx-0.5"></span>
+              <button type="button" data-rte-hilite="#FEF08A" class="px-2 py-0.5 rounded-lg bg-yellow-200 font-bold" title="Yellow highlight">Highlight</button>
+              <button type="button" data-rte-hilite="#BBF7D0" class="px-2 py-0.5 rounded-lg bg-green-200 font-bold" title="Green highlight">Highlight</button>
+              <button type="button" data-rte-cmd="removeFormat" class="px-2 py-0.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100" title="Clear formatting">Clear formatting</button>
             </div>
 
             <!-- Inline Link Bar -->
@@ -931,34 +957,29 @@
               <button type="button" id="btn-cancel-rte-link" class="text-xs text-gray-500 hover:underline">Cancel</button>
             </div>
 
-            <div id="post-rich-editor" contenteditable="true" data-placeholder="Write your staff update here... Use @Name to notify coworkers!" class="rich-editor-area min-h-[130px] max-h-60 overflow-y-auto p-3.5 text-sm focus:outline-none"></div>
+            <div id="post-rich-editor" contenteditable="true" data-placeholder="What do you want staff to know? Type @ to tag someone." class="rich-editor-area min-h-[130px] max-h-60 overflow-y-auto p-3.5 text-sm focus:outline-none"></div>
           </div>
+          <p class="mt-1 text-[10px] text-gray-400">Tip: type <b>@</b> (or tap <b>@ Tag</b>) to tag a coworker or a group. They'll get a notification.</p>
         </div>
 
-        <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
-          <div class="w-full sm:w-56">
-            <label class="block text-xs font-bold text-gray-700 mb-1">Department / Tag (optional)</label>
-            <select id="post-category-input" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
-            </select>
+        <!-- Add to your post -->
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-1.5">Add to your post</p>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label class="chip-btn cursor-pointer">📷 <span>Photo</span><input id="post-photo-input" type="file" accept="image/*" class="hidden"></label>
+            <button type="button" id="btn-toggle-poll-builder" class="chip-btn">📊 <span id="poll-toggle-label">Poll</span></button>
+            <button type="button" id="btn-add-headline" class="chip-btn">🔤 <span id="headline-toggle-label">Headline</span></button>
+            <label class="chip-btn">🏷️ <span>Tag:</span>
+              <select id="post-category-input" class="bg-transparent text-xs font-bold focus:outline-none max-w-[9rem]"></select>
+            </label>
           </div>
-          <button type="button" id="btn-add-headline" class="text-xs font-bold text-eppl-teal hover:underline pb-2.5">+ Add a headline (optional)</button>
         </div>
         <div id="post-headline-wrap" class="hidden">
-          <label class="block text-xs font-bold text-gray-700 mb-1">Headline (optional)</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-gray-700">Headline</label>
+            <button type="button" id="btn-remove-headline" class="text-xs font-bold text-red-600 hover:underline">✕ Remove headline</button>
+          </div>
           <input id="post-title-input" type="text" placeholder="e.g., Winter Reading Challenge Reminders" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
-        </div>
-
-        <!-- Photo Attachment & Poll Toggles -->
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 cursor-pointer transition">
-            <i data-lucide="image-plus" class="w-4 h-4 text-eppl-leaf"></i>
-            <span>Attach Photo / Flyer (HD Compressed)</span>
-            <input id="post-photo-input" type="file" accept="image/*" class="hidden">
-          </label>
-          <button type="button" id="btn-toggle-poll-builder" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-eppl-teal/30 bg-eppl-tealLight/60 hover:bg-eppl-tealLight text-xs font-semibold text-eppl-teal transition">
-            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-            <span id="poll-toggle-label">Add Staff Poll</span>
-          </button>
         </div>
 
         <!-- Compressed Photo Preview -->
@@ -991,17 +1012,7 @@
           </div>
         </div>
 
-        <!-- Pin & Must-Read Options -->
-        <div id="post-admin-options" class="flex flex-wrap gap-4 pt-2 border-t border-gray-100 text-xs font-semibold text-gray-700">
-          <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input id="post-pin-checkbox" type="checkbox" class="rounded text-eppl-leaf">
-            <span><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg> Pin to top of feed</span>
-          </label>
-          <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input id="post-mustread-checkbox" type="checkbox" class="rounded text-eppl-leaf">
-            <span><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Require "Must-Read" Staff Check-off (tracks X/34 roster)</span>
-          </label>
-          <div id="post-audience-wrap" class="hidden basis-full">
+          <div id="post-audience-wrap" class="hidden rounded-xl border border-gray-200 bg-white p-3">
             <p class="font-bold text-gray-700 mb-1">Who is it for?</p>
             <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Groups</p>
             <div id="post-audience-chips" class="flex flex-wrap gap-1.5"></div>
@@ -1011,9 +1022,24 @@
             <p id="post-audience-summary" class="text-[11px] font-bold text-eppl-dark mt-2"></p>
             <p class="text-[10px] text-gray-400 mt-0.5">Pick groups, individual people, or both. Leave everything unticked to send it to all staff.</p>
           </div>
+
+        <!-- Admin options -->
+        <div id="post-admin-options" class="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+          <p class="text-[11px] font-bold uppercase tracking-wide text-amber-800 mb-1.5">Admin options</p>
+          <div class="flex flex-wrap gap-4 text-xs font-semibold text-gray-700">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="post-pin-checkbox" type="checkbox" class="rounded text-eppl-leaf">
+            <span><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg> Pin to top of feed</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="post-mustread-checkbox" type="checkbox" class="rounded text-eppl-leaf">
+            <span><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Require "Must-Read" Staff Check-off (tracks X/34 roster)</span>
+          </label>
+          </div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2">
+        </div>
+        <div class="px-5 py-3 border-t border-gray-100 bg-white flex justify-end gap-2">
           <button type="button" data-close-modal="modal-post-editor" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600 hover:bg-gray-50">Cancel</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold shadow-sm">Publish Update</button>
         </div>
@@ -1038,36 +1064,47 @@
   </div>
 
   <div id="modal-kudos" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="hub-card w-full max-w-md overflow-hidden">
+    <div class="hub-card w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between bg-amber-50/60">
         <h3 id="kudos-modal-title" class="font-serif text-lg text-eppl-dark">🌟 Give Peer Kudos</h3>
         <button type="button" data-close-modal="modal-kudos" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form id="form-kudos" class="p-5 space-y-3.5">
+      <form id="form-kudos" class="flex flex-col min-h-0 flex-1">
+        <div class="flex-1 overflow-y-auto p-5 space-y-4">
         <div id="kudos-recip-wrap">
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-bold text-gray-700">Shoutout To (pick one or more)</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-400">Who is it for? (groups, people, or both)</label>
             <span id="kudos-picked-count" class="text-[11px] font-semibold text-gray-400"></span>
           </div>
+          <div id="kudos-groups-wrap" class="hidden mb-2.5">
+            <p class="text-xs font-bold text-gray-700 mb-1">Groups <span class="font-semibold text-gray-400">(everyone in the group is notified)</span></p>
+            <div id="kudos-groups" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <p class="text-xs font-bold text-gray-700 mb-1">Individual staff</p>
           <div id="kudos-picked" class="flex flex-wrap gap-1.5 mb-1.5"></div>
           <input id="kudos-search" type="text" autocomplete="off" placeholder="Search coworkers..." class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
           <div id="kudos-picker" class="mt-1.5 max-h-40 overflow-y-auto rounded-xl border border-gray-200 divide-y divide-gray-100 bg-white"></div>
         </div>
         <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-bold text-gray-700">Appreciation Badge</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-400">Pick a badge</label>
             <button type="button" data-edit-sidebar="kudosBadges" class="admin-only-btn hidden text-xs font-semibold text-eppl-teal hover:underline">Edit Badges</button>
           </div>
           <select id="kudos-badge-select" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white"></select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Thank-You Note</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-400">Your thank-you note</label>
+            <button type="button" data-at-btn data-at-target="#kudos-message-input" class="chip-btn sm" title="Tag a coworker or a group">@ Tag</button>
+          </div>
           <textarea id="kudos-message-input" rows="3" required placeholder="Share how they helped out this week..." class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+          <p class="mt-1 text-[10px] text-gray-400">Tip: type <b>@</b> (or tap <b>@ Tag</b>) to tag a coworker or a group. They'll get a notification.</p>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" data-close-modal="modal-kudos" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+        </div>
+        <div class="px-5 py-3 border-t border-gray-100 bg-white flex justify-end gap-2">
+          <button type="button" data-close-modal="modal-kudos" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600 hover:bg-gray-50">Cancel</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm"><span id="kudos-submit-label">Post Kudos 🌟</span></button>
         </div>
       </form>
@@ -2241,27 +2278,33 @@ service cloud.firestore {
       const badge = sep >= 0 ? t.slice(0, sep) : '';
       const rest = sep >= 0 ? t.slice(sep + 3) : t;
       const m = rest.match(/^(?:Shoutout|Kudos) to (.*?)!?$/);
+      const groups = Array.isArray(post.kudosGroups) ? post.kudosGroups.map(String) : [];
       let title = t;
-      if (m) {
+      if (m && !groups.length) {
         const names = m[1].split(/(, | & )/).map(x => (x === ', ' || x === ' & ') ? x : '@' + x.replace(/^@/, '')).join('');
         title = `${badge ? badge + ' — ' : ''}Kudos to ${names}!`;
       }
       const html = String(post.contentHtml || '');
       const b = html.match(/^<p>Kudos to (.*?)!(?:<\/p><p>| )([\s\S]*)<\/p>$/);
       const bodyHtml = b ? `<p>${b[2]}</p>` : html;
-      return { badge, title, bodyHtml, rest: title.includes(' — ') ? title.slice(title.indexOf(' — ') + 3) : title };
+      return { badge, title, bodyHtml, groups, rest: title.includes(' — ') ? title.slice(title.indexOf(' — ') + 3) : title };
     }
 
     function kudosRecipients(kp) {
-      const names = (kp.title.match(/Kudos to (.*?)!?$/)?.[1] || '').split(/, | & /).map(x => x.replace(/^@/, '').trim()).filter(Boolean);
+      let list = kp.title.match(/Kudos to (.*?)!?$/)?.[1] || '';
+      const groups = Array.isArray(kp.groups) ? kp.groups : [];
+      groups.forEach(g => { list = list.split('@' + g).join(''); }); // group names are shown as group chips, not as people
+      const names = list.split(/, | & /).map(x => x.replace(/^@/, '').trim()).filter(Boolean);
       const people = names.map(n => STAFF_ROSTER.find(s => s.name.toLowerCase() === n.toLowerCase()) || { id: n, name: n });
-      return { names, people };
+      return { names, people, groups };
     }
     function kudosToRow(kp, size = 'w-6 h-6 text-[9px]') {
       const r = kudosRecipients(kp);
-      if (!r.people.length) return '';
-      const nameStr = r.names.length > 1 ? r.names.slice(0, -1).join(', ') + ' & ' + r.names[r.names.length - 1] : r.names[0];
-      return `<div class="mt-2.5 pt-2 border-t border-amber-100 flex items-center gap-2"><span class="text-[10px] font-bold text-gray-400 uppercase tracking-wide">To</span><div class="flex -space-x-1.5 shrink-0">${r.people.slice(0, 4).map(q => getAvatarHtml(q.id, q.name, size + ' ring-2 ring-white')).join('')}</div><span class="text-[11px] font-bold text-amber-900 leading-snug min-w-0">${escapeHtml(nameStr)}</span></div>`;
+      if (!r.people.length && !r.groups.length) return '';
+      const nameStr = r.names.length > 1 ? r.names.slice(0, -1).join(', ') + ' & ' + r.names[r.names.length - 1] : (r.names[0] || '');
+      const chips = r.groups.map(g => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">👥 ${escapeHtml(g)}</span>`).join('');
+      const who = r.people.length ? `<div class="flex -space-x-1.5 shrink-0">${r.people.slice(0, 4).map(q => getAvatarHtml(q.id, q.name, size + ' ring-2 ring-white')).join('')}</div><span class="text-[11px] font-bold text-amber-900 leading-snug min-w-0">${escapeHtml(nameStr)}</span>` : '';
+      return `<div class="mt-2.5 pt-2 border-t border-amber-100 flex flex-wrap items-center gap-2"><span class="text-[10px] font-bold text-gray-400 uppercase tracking-wide">To</span>${chips}${who}</div>`;
     }
 
     function getAvatarHtml(personIdOrEmail, fallbackName = 'Staff', sizeClass = 'w-8 h-8 text-xs') {
@@ -2455,6 +2498,7 @@ service cloud.firestore {
           state.sidebar = freshSidebar;
           announceUpdate(freshSidebar.appVersion?.version); // instant signal published by the GitHub Action
           renderKudosBadgeSelect();
+          renderPollsCard(); // the roster may have just arrived, which changes who counts as voted
           renderSidebarPostLists();
           renderCategorySelects();
           renderAlertPresetChips();
@@ -2487,6 +2531,7 @@ service cloud.firestore {
           syncFeed();
           renderKudosCard();
           renderPollsCard();
+          renderTriviaCard();
           renderBirthdaysWidget();
           renderResourcesTab(); // keeps profile photos in the help directory up to date
         },
@@ -2778,7 +2823,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.22';
+    const APP_VERSION = '2026-12-14.4';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -4137,7 +4182,8 @@ service cloud.firestore {
       document.getElementById('polls-list').innerHTML = shown.map(p => {
         const st = pollStats(p);
         const closed = Boolean(p.poll.closed);
-        const myVotes = new Set(p.poll.options.filter(o => canonSet(p.pollVotes?.[o.id] || []).has(me.id)).map(o => o.id));
+        const meC = canonId(me.id); // votes are matched by canonical id, so an older/alternate id for me still counts
+        const myVotes = new Set(p.poll.options.filter(o => { const v = canonSet(p.pollVotes?.[o.id] || []); return v.has(me.id) || v.has(meC); }).map(o => o.id));
         const canVote = !closed && inAudience(p, me.id);
         const showVote = canVote && (!myVotes.size || pollsUi.edit.has(p.id));
         const q = p.poll.question || postTitle(p);
@@ -4192,6 +4238,114 @@ service cloud.firestore {
         const d = e.target.closest('[data-card-done]');
         if (d) { pollsUi.edit.delete(d.dataset.cardDone); renderPollsCard(); }
       });
+    }
+
+    // ---- Weekly Trivia: one question per week from a built-in bank (trivia-bank.js, questions from Open Trivia DB, CC BY-SA 4.0) ----
+    // Mon 12:00 AM: new question. Everyone locks in one answer. Fri 9:00 AM: answer revealed and a winner is drawn from the correct answers.
+    // Each person's pick lives in their own profile doc (trivia: {w, pick, at}), so no Firestore rules change is needed.
+    const TRIVIA_ENABLED = false; // flip to true when trivia-bank.js (the real question bank) is added
+    const triviaUi = { bank: null, loading: false, failed: false, sel: null, busy: false };
+    const TRIVIA_EPOCH = Date.UTC(2026, 0, 5); // a Monday
+    function triviaWeek(now = new Date()) {
+      const mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+      const pad = (n) => String(n).padStart(2, '0');
+      const key = mon.getFullYear() + '-' + pad(mon.getMonth() + 1) + '-' + pad(mon.getDate());
+      const reveal = new Date(mon); reveal.setDate(reveal.getDate() + 4); reveal.setHours(9, 0, 0, 0);
+      const num = Math.round((Date.UTC(mon.getFullYear(), mon.getMonth(), mon.getDate()) - TRIVIA_EPOCH) / 604800000);
+      return { key, reveal: reveal.getTime(), num };
+    }
+    function triviaHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+    function triviaOptions(item, key) { // same order on every phone, but the right answer isn't always in the same spot
+      const opts = [item.a, ...item.w];
+      let seed = triviaHash(key + '|' + item.q);
+      const rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return seed / 4294967296; };
+      for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+      return opts;
+    }
+    function loadTriviaBank() {
+      if (triviaUi.bank || triviaUi.loading) return;
+      triviaUi.loading = true;
+      const sc = document.createElement('script');
+      sc.src = './trivia-bank.js?v=' + encodeURIComponent(APP_VERSION);
+      sc.onload = () => { triviaUi.loading = false; triviaUi.bank = Array.isArray(window.EPPL_TRIVIA) ? window.EPPL_TRIVIA : null; triviaUi.failed = !triviaUi.bank; renderTriviaCard(); };
+      sc.onerror = () => { triviaUi.loading = false; triviaUi.failed = true; };
+      document.head.appendChild(sc);
+    }
+    function renderTriviaCard() {
+      const card = document.getElementById('trivia-card');
+      if (!card || !TRIVIA_ENABLED) return;
+      if (!state.user) { card.classList.add('hidden'); return; }
+      if (!triviaUi.bank) { card.classList.add('hidden'); if (!triviaUi.failed) loadTriviaBank(); return; }
+      const wk = triviaWeek();
+      const bank = triviaUi.bank;
+      const item = bank[((wk.num % bank.length) + bank.length) % bank.length];
+      const opts = triviaOptions(item, wk.key);
+      const revealed = Date.now() >= wk.reveal;
+      const mine = (state.profiles?.[state.user.id] || {}).trivia;
+      const myPick = mine && mine.w === wk.key ? mine.pick : null;
+      const q = `<p class="text-[13px] font-extrabold text-eppl-dark leading-snug">${escapeHtml(item.q)}</p>`;
+      let html;
+      if (!revealed) {
+        if (myPick) {
+          html = `${q}<div class="mt-2.5 space-y-1.5">${opts.map(o => `<div class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold ${o === myPick ? 'border-sky-400 bg-sky-50 text-eppl-dark' : 'border-gray-200 bg-white/70 text-gray-400'}">${o === myPick ? '🔒 ' : ''}${escapeHtml(o)}</div>`).join('')}</div>
+            <p class="mt-2.5 text-xs font-bold text-sky-800">You're locked in! Come back Friday at 9 AM to see the answer.</p>`;
+        } else {
+          html = `${q}<div class="mt-2.5 space-y-1.5">${opts.map((o, i) => `<button type="button" data-trivia-pick="${i}" class="w-full text-left px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition ${triviaUi.sel === o ? 'border-sky-500 bg-sky-50 text-eppl-dark' : 'border-gray-200 bg-white hover:border-sky-300 text-eppl-dark'}">${escapeHtml(o)}</button>`).join('')}</div>
+            <button type="button" id="btn-trivia-lock" ${triviaUi.sel && opts.includes(triviaUi.sel) && !triviaUi.busy ? '' : 'disabled'} class="mt-2.5 w-full py-1.5 rounded-xl bg-eppl-dark text-white text-xs font-bold transition disabled:opacity-40">🔒 Lock it in</button>
+            <p class="mt-1.5 text-[10px] text-gray-500 text-center">One try. Answer is revealed Friday at 9 AM.</p>`;
+        }
+      } else {
+        const players = new Map(); // canonical id -> pick
+        Object.entries(state.profiles || {}).forEach(([id, pr]) => { if (pr?.trivia && pr.trivia.w === wk.key) players.set(canonId(id), pr.trivia.pick); });
+        const winners = [...players.entries()].filter(([, pick]) => pick === item.a).map(([id]) => id).sort();
+        const champ = winners.length ? winners[triviaHash(wk.key) % winners.length] : null;
+        const me = canonId(state.user.id);
+        const verdict = myPick == null ? 'You sat this one out.' : myPick === item.a ? '✅ You got it!' : `❌ You picked "${escapeHtml(myPick)}".`;
+        html = `${q}<div class="mt-2 px-2.5 py-1.5 rounded-lg border-2 border-eppl-leaf bg-eppl-leafLight text-xs font-extrabold text-eppl-dark">✅ ${escapeHtml(item.a)}</div>
+          <p class="mt-1.5 text-xs font-bold text-gray-600">${verdict}</p>
+          <p class="mt-1 text-[11px] text-gray-500">${winners.length} of ${players.size} ${players.size === 1 ? 'player' : 'players'} got it right.</p>
+          ${champ ? `<div class="mt-2 flex items-center gap-2 p-2 rounded-xl bg-amber-50 border border-amber-200">
+              ${getAvatarHtml(champ, personName(champ), 'w-9 h-9 text-xs')}
+              <div class="min-w-0"><div class="text-[10px] font-bold uppercase tracking-wider text-amber-700">🏆 This week's winner</div>
+              <div class="text-[13px] font-extrabold text-eppl-dark truncate">${champ === me ? 'You! 🎉' : escapeHtml(personName(champ))}</div>
+              <div class="text-[10px] text-gray-500">drawn from ${winners.length} correct ${winners.length === 1 ? 'answer' : 'answers'}</div></div></div>`
+            : '<p class="mt-2 text-xs italic text-gray-500">Nobody got this one. New question Monday!</p>'}
+          <p class="mt-1.5 text-[10px] text-gray-400">New question Monday.</p>`;
+      }
+      card.classList.remove('hidden');
+      document.getElementById('trivia-cat').textContent = item.c;
+      const body = document.getElementById('trivia-body');
+      if (body.innerHTML !== html) body.innerHTML = html;
+      document.getElementById('side-aside')?.dispatchEvent(new Event('scroll'));
+    }
+    function initTriviaCard() {
+      document.getElementById('trivia-card').addEventListener('click', async (e) => {
+        const pick = e.target.closest('[data-trivia-pick]');
+        if (pick) {
+          const wk = triviaWeek(); const bank = triviaUi.bank; if (!bank) return;
+          const item = bank[((wk.num % bank.length) + bank.length) % bank.length];
+          triviaUi.sel = triviaOptions(item, wk.key)[Number(pick.dataset.triviaPick)];
+          renderTriviaCard();
+          return;
+        }
+        if (e.target.closest('#btn-trivia-lock')) {
+          if (!state.user || !triviaUi.sel || triviaUi.busy) return;
+          const wk = triviaWeek();
+          if (Date.now() >= wk.reveal) { renderTriviaCard(); return; }
+          const mine = (state.profiles?.[state.user.id] || {}).trivia;
+          if (mine && mine.w === wk.key) return; // already locked in this week
+          triviaUi.busy = true; renderTriviaCard();
+          try {
+            await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'profiles', state.user.id),
+              { name: state.user.name, email: state.user.email, trivia: { w: wk.key, pick: triviaUi.sel, at: Date.now() } }, { merge: true });
+            triviaUi.sel = null;
+          } catch (err) {
+            showToast('Could not lock in your answer. Try again.', 'error');
+          }
+          triviaUi.busy = false; renderTriviaCard();
+        }
+      });
+      setInterval(() => { if (document.visibilityState === 'visible') renderTriviaCard(); }, 60000); // flips to the reveal at Friday 9 AM and to a new question on Monday
     }
 
     // ---- Kudos slider (last 10 shout-outs) ----
@@ -4730,16 +4884,15 @@ service cloud.firestore {
 
             <!-- On-Demand Reply Box (Hidden until Comment clicked for clutter-free UI!) -->
             ${isReplyOpen ? `
-              <form data-comment-form="${post.id}" class="mt-3 pt-2 border-t border-gray-100 flex items-center gap-2">
-                <div class="relative flex-1 flex items-center gap-1.5">
-                  <input type="text" required placeholder="Write a comment... Use @Name to tag coworkers" class="comment-text-input w-full px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
-                  <select data-mention-picker="${post.id}" class="w-8 px-1 py-2 rounded-xl border border-gray-200 bg-gray-50 text-xs font-bold text-eppl-teal cursor-pointer" title="Quick @Mention Coworker">
-                    <option value="">@</option>
-                    ${state.user?.isAdmin ? '<option value="@all ">all (everyone)</option>' : ''}
-                    ${STAFF_ROSTER.map(s => `<option value="@${escapeHtml(s.name)} ">${escapeHtml(s.name)}</option>`).join('')}
-                  </select>
+              <form data-comment-form="${post.id}" class="mt-3 pt-2 border-t border-gray-100">
+                <div class="flex items-center gap-2">
+                  <div class="relative flex-1 flex items-center gap-1.5">
+                    <input type="text" required placeholder="Write a comment..." class="comment-text-input w-full px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
+                    <button type="button" data-at-btn class="chip-btn sm shrink-0" title="Tag a coworker or a group">@ Tag</button>
+                  </div>
+                  <button type="submit" class="px-4 py-2 rounded-full bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold shadow-sm shrink-0">Reply</button>
                 </div>
-                <button type="submit" class="px-3.5 py-2 rounded-xl bg-eppl-dark hover:bg-eppl-leafDark text-white text-xs font-bold shrink-0">Reply</button>
+                <p class="mt-1 text-[10px] text-gray-400">Type <b>@</b> (or tap <b>@ Tag</b>) to tag a coworker or a group. They'll get a notification.</p>
               </form>
             ` : ''}
           </article>
@@ -5013,20 +5166,6 @@ service cloud.firestore {
         });
       });
 
-      // Quick @Mention Picker
-      container.querySelectorAll('[data-mention-picker]').forEach(sel => {
-        sel.addEventListener('change', () => {
-          if (!sel.value) return;
-          const postId = sel.dataset.mentionPicker;
-          const input = container.querySelector(`[data-comment-form="${postId}"] .comment-text-input`);
-          if (input) {
-            input.value += sel.value;
-            input.focus();
-          }
-          sel.value = '';
-        });
-      });
-
       // Submit Comment
       container.querySelectorAll('[data-comment-form]').forEach(form => {
         form.addEventListener('submit', async (e) => {
@@ -5241,7 +5380,7 @@ service cloud.firestore {
             label: postAll && !plain.toLowerCase().includes(myNameLower)
               ? `${p.authorName} tagged everyone in "${postTitle(p)}"`
               : (postGrp && !plain.toLowerCase().includes(myNameLower))
-                ? `${p.authorName} tagged ${postGrp.name} in "${postTitle(p)}"`
+                ? (p.category === 'Peer Kudos' ? `${p.authorName} gave your group ${postGrp.name} kudos 🌟` : `${p.authorName} tagged ${postGrp.name} in "${postTitle(p)}"`)
                 : `${p.authorName} mentioned you in "${postTitle(p)}"`,
             postId: p.id,
             ts: p.createdAt || 0
@@ -5443,7 +5582,16 @@ service cloud.firestore {
       });
     });
     // the audience picker serves must-read posts and polls
+    function setHeadlineUi(on, focus = false) {
+      document.getElementById('post-headline-wrap').classList.toggle('hidden', !on);
+      document.getElementById('btn-add-headline').classList.toggle('is-on', on);
+      document.getElementById('headline-toggle-label').textContent = on ? 'Headline ✓' : 'Headline';
+      if (!on) document.getElementById('post-title-input').value = '';
+      else if (focus) document.getElementById('post-title-input').focus();
+    }
     function refreshAudienceVisibility() {
+      document.getElementById('btn-toggle-poll-builder').classList.toggle('is-on', Boolean(state.draftPollActive));
+      document.getElementById('poll-toggle-label').textContent = state.draftPollActive ? 'Poll ✓' : 'Poll';
       document.getElementById('post-audience-wrap').classList.toggle('hidden', !(document.getElementById('post-mustread-checkbox').checked || state.draftPollActive));
     }
     document.getElementById('post-mustread-checkbox').addEventListener('change', refreshAudienceVisibility);
@@ -5456,8 +5604,7 @@ service cloud.firestore {
       document.getElementById('edit-post-id').value = post ? post.id : '';
       document.getElementById('post-title-input').value = post ? (post.title || '') : '';
       const hasHeadline = Boolean(post && String(post.title || '').trim());
-      document.getElementById('post-headline-wrap').classList.toggle('hidden', !hasHeadline);
-      document.getElementById('btn-add-headline').classList.toggle('hidden', hasHeadline);
+      setHeadlineUi(hasHeadline);
       const catSel = document.getElementById('post-category-input');
       if (post && post.category && !Array.from(catSel.options).some(o => o.value === post.category)) {
         catSel.add(new Option(post.category, post.category)); // keep old categories that were removed from the list
@@ -6641,14 +6788,25 @@ service cloud.firestore {
       document.getElementById('btn-open-new-post').addEventListener('focus', openComposer);
       document.getElementById('btn-open-new-post').addEventListener('click', openComposer);
       document.getElementById('btn-add-headline').addEventListener('click', () => {
-        document.getElementById('post-headline-wrap').classList.remove('hidden');
-        document.getElementById('btn-add-headline').classList.add('hidden');
-        document.getElementById('post-title-input').focus();
+        const on = document.getElementById('post-headline-wrap').classList.contains('hidden');
+        setHeadlineUi(on, true); // tap once to add a headline, tap again to take it away
+      });
+      document.getElementById('btn-remove-headline').addEventListener('click', () => setHeadlineUi(false));
+      document.getElementById('btn-rte-more').addEventListener('click', () => {
+        const panel = document.getElementById('rte-more-panel');
+        const open = panel.classList.toggle('hidden') === false;
+        panel.classList.toggle('flex', open);
+        const b = document.getElementById('btn-rte-more');
+        b.textContent = open ? 'More ▴' : 'More ▾'; b.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
       document.getElementById('btn-open-new-poll').addEventListener('click', () => openPostEditorModal(null, true));
       // Peer Kudos: multi-select recipients
       let kudosPicked = [];
+      let kudosGroupsPicked = [];
       function renderKudosPicker() {
+        const kGroups = getGroups().filter(g => g.members.length);
+        document.getElementById('kudos-groups-wrap').classList.toggle('hidden', !kGroups.length);
+        document.getElementById('kudos-groups').innerHTML = kGroups.map(g => { const on = kudosGroupsPicked.includes(g.id); return `<button type="button" data-kudos-group="${escapeHtml(g.id)}" class="px-2.5 py-1 rounded-full border text-xs font-bold transition ${on ? 'bg-amber-500 border-amber-500 text-white' : 'border-gray-300 bg-white text-gray-700 hover:border-amber-400'}">${on ? '✓ ' : ''}👥 ${escapeHtml(g.name)} <span class="opacity-70 font-semibold">${g.members.length}</span></button>`; }).join('');
         const q = document.getElementById('kudos-search').value.trim().toLowerCase();
         const people = [...STAFF_ROSTER].filter(x => x.id !== state.user?.id).sort((a, b) => a.name.localeCompare(b.name))
           .filter(x => !q || x.name.toLowerCase().includes(q) || (x.title || '').toLowerCase().includes(q));
@@ -6664,12 +6822,14 @@ service cloud.firestore {
           const x = STAFF_ROSTER.find(r => r.id === id);
           return x ? `<span class="inline-flex items-center gap-1 pl-2.5 pr-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">${escapeHtml(x.name)}<button type="button" data-kudos-unpick="${escapeHtml(id)}" class="opacity-60 hover:opacity-100" aria-label="Remove ${escapeHtml(x.name)}">✕</button></span>` : '';
         }).join('');
-        document.getElementById('kudos-picked-count').textContent = kudosPicked.length ? `${kudosPicked.length} selected` : 'none selected';
+        { const bits = []; if (kudosGroupsPicked.length) bits.push(`${kudosGroupsPicked.length} group${kudosGroupsPicked.length === 1 ? '' : 's'}`); if (kudosPicked.length) bits.push(`${kudosPicked.length} ${kudosPicked.length === 1 ? 'person' : 'people'}`); document.getElementById('kudos-picked-count').textContent = bits.length ? bits.join(' + ') + ' selected' : 'none selected'; }
       }
       document.getElementById('kudos-search').addEventListener('input', renderKudosPicker);
       document.getElementById('modal-kudos').addEventListener('click', (e) => {
         const on = e.target.closest('[data-kudos-pick]');
         const off = e.target.closest('[data-kudos-unpick]');
+        const grp = e.target.closest('[data-kudos-group]');
+        if (grp) { const id = grp.dataset.kudosGroup; kudosGroupsPicked = kudosGroupsPicked.includes(id) ? kudosGroupsPicked.filter(x => x !== id) : [...kudosGroupsPicked, id]; renderKudosPicker(); return; }
         if (on) { const id = on.dataset.kudosPick; kudosPicked = kudosPicked.includes(id) ? kudosPicked.filter(x => x !== id) : [...kudosPicked, id]; renderKudosPicker(); }
         else if (off) { kudosPicked = kudosPicked.filter(x => x !== off.dataset.kudosUnpick); renderKudosPicker(); }
       });
@@ -6698,7 +6858,7 @@ service cloud.firestore {
       });
       document.getElementById('btn-open-kudos').addEventListener('click', () => {
         kudosEditId = null; setKudosMode(false);
-        kudosPicked = [];
+        kudosPicked = []; kudosGroupsPicked = [];
         document.getElementById('kudos-search').value = '';
         renderKudosPicker();
         document.getElementById('modal-kudos').classList.remove('hidden');
@@ -7166,7 +7326,8 @@ service cloud.firestore {
           return;
         }
         const recipients = kudosPicked.map(id => STAFF_ROSTER.find(s => s.id === id)).filter(Boolean);
-        if (!recipients.length) { showToast('Pick at least one coworker to thank.', 'error'); return; }
+        const groupsPicked = kudosGroupsPicked.map(id => getGroups().find(g => g.id === id)).filter(Boolean);
+        if (!recipients.length && !groupsPicked.length) { showToast('Pick at least one coworker or group to thank.', 'error'); return; }
         const nameList = (arr) => arr.length === 1 ? arr[0] : arr.slice(0, -1).join(', ') + ' & ' + arr[arr.length - 1];
         const badge = document.getElementById('kudos-badge-select').value;
         const msg = document.getElementById('kudos-message-input').value.trim();
@@ -7176,7 +7337,8 @@ service cloud.firestore {
         const postId = 'kudos_' + Date.now();
         await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), {
           id: postId,
-          title: `${badge} — Kudos to ${nameList(recipients.map(r => '@' + r.name))}!`,
+          title: `${badge} — Kudos to ${nameList([...groupsPicked.map(g => '@' + g.name), ...recipients.map(r => '@' + r.name)])}!`,
+          kudosGroups: groupsPicked.map(g => g.name),
           category: 'Peer Kudos',
           contentHtml: `<p>${escapeHtml(msg)}</p>`,
           imageUrl: '',
@@ -7192,8 +7354,8 @@ service cloud.firestore {
         });
         document.getElementById('kudos-message-input').value = '';
         document.getElementById('modal-kudos').classList.add('hidden');
-        kudosPicked = [];
-        showToast(recipients.length === 1 ? `Peer Kudos posted for ${recipients[0].name}! 🌟` : `Peer Kudos posted for ${recipients.length} coworkers! 🌟`);
+        kudosPicked = []; kudosGroupsPicked = [];
+        if (groupsPicked.length) showToast(`Peer Kudos posted for ${groupsPicked.map(g => g.name).join(' & ')}! 🌟`); else showToast(recipients.length === 1 ? `Peer Kudos posted for ${recipients[0].name}! 🌟` : `Peer Kudos posted for ${recipients.length} coworkers! 🌟`);
       });
 
       // Alert Banner Chips (shared & editable), Publish & Multi-Device Clear
@@ -7802,6 +7964,32 @@ service cloud.firestore {
 
       function hide() { box.classList.add('hidden'); ctx = null; }
 
+      // "@ Tag" buttons: put an @ where the cursor is and open the same pop-up list as typing it
+      function insertAtSign(el) {
+        if (!el) return;
+        if (el.isContentEditable) {
+          el.focus();
+          const sel = window.getSelection();
+          if (!sel.rangeCount || !el.contains(sel.anchorNode)) { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
+          const n = sel.anchorNode;
+          const before = n && n.nodeType === Node.TEXT_NODE ? n.textContent.slice(0, sel.anchorOffset) : '';
+          document.execCommand('insertText', false, before && !/\s$/.test(before) ? ' @' : '@');
+          return;
+        }
+        el.focus();
+        const st = el.selectionStart == null ? el.value.length : el.selectionStart;
+        const en = el.selectionEnd == null ? st : el.selectionEnd;
+        const pre = el.value.slice(0, st);
+        el.setRangeText(pre && !/\s$/.test(pre) ? ' @' : '@', st, en, 'end');
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      document.addEventListener('mousedown', (e) => { if (e.target.closest('[data-at-btn]')) e.preventDefault(); }); // keep the cursor in the box
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-at-btn]');
+        if (!b) return;
+        insertAtSign(b.dataset.atTarget ? document.querySelector(b.dataset.atTarget) : b.closest('form')?.querySelector('.comment-text-input'));
+      });
+
       function render() {
         box.innerHTML = ctx.matches.map((m, i) => `
           <button type="button" data-mention-idx="${i}" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left ${i === ctx.active ? 'bg-eppl-leafLight' : 'hover:bg-eppl-bg'}">
@@ -7905,6 +8093,7 @@ service cloud.firestore {
     initScrollTop();
     initKudosCard();
     initPollsCard();
+    initTriviaCard();
     initUpdateCheck();
     initClosuresEditor();
     initBirthdayToggles();
