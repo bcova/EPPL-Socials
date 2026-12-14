@@ -766,6 +766,19 @@
             <button type="button" id="polls-more" class="hidden mt-2.5 w-full py-1.5 rounded-xl bg-eppl-bg hover:bg-eppl-tealLight border border-eppl-border text-eppl-dark text-xs font-bold transition"></button>
           </section>
 
+          <!-- WEEKLY TRIVIA: one multiple-choice question a week, answers revealed Friday 9 AM -->
+          <section id="trivia-card" class="hidden hub-card p-5 bg-gradient-to-br from-white via-white to-sky-50/60">
+            <div class="flex items-center justify-between mb-2.5 gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-sm">🧠</span>
+                <h3 class="font-serif text-lg text-eppl-dark leading-none">Weekly Trivia</h3>
+              </div>
+              <span id="trivia-cat" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold truncate"></span>
+            </div>
+            <div id="trivia-body"></div>
+            <p class="mt-2.5 text-[9px] leading-snug text-gray-400">Questions from <a href="https://opentdb.com" target="_blank" rel="noopener noreferrer" class="underline">Open Trivia DB</a> (CC BY-SA 4.0)</p>
+          </section>
+
           <!-- Librarians Love to Learn! -->
         <div id="fact-card" data-side-panel="right:fact" class="hub-card p-5 bg-gradient-to-r from-eppl-dark to-[#17363A] text-white">
           <div class="flex items-center justify-between gap-3 mb-3">
@@ -2488,6 +2501,7 @@ service cloud.firestore {
           syncFeed();
           renderKudosCard();
           renderPollsCard();
+          renderTriviaCard();
           renderBirthdaysWidget();
           renderResourcesTab(); // keeps profile photos in the help directory up to date
         },
@@ -2779,7 +2793,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-12.23';
+    const APP_VERSION = '2026-12-14.1';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -4194,6 +4208,113 @@ service cloud.firestore {
         const d = e.target.closest('[data-card-done]');
         if (d) { pollsUi.edit.delete(d.dataset.cardDone); renderPollsCard(); }
       });
+    }
+
+    // ---- Weekly Trivia: one question per week from a built-in bank (trivia-bank.js, questions from Open Trivia DB, CC BY-SA 4.0) ----
+    // Mon 12:00 AM: new question. Everyone locks in one answer. Fri 9:00 AM: answer revealed and a winner is drawn from the correct answers.
+    // Each person's pick lives in their own profile doc (trivia: {w, pick, at}), so no Firestore rules change is needed.
+    const triviaUi = { bank: null, loading: false, failed: false, sel: null, busy: false };
+    const TRIVIA_EPOCH = Date.UTC(2026, 0, 5); // a Monday
+    function triviaWeek(now = new Date()) {
+      const mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+      const pad = (n) => String(n).padStart(2, '0');
+      const key = mon.getFullYear() + '-' + pad(mon.getMonth() + 1) + '-' + pad(mon.getDate());
+      const reveal = new Date(mon); reveal.setDate(reveal.getDate() + 4); reveal.setHours(9, 0, 0, 0);
+      const num = Math.round((Date.UTC(mon.getFullYear(), mon.getMonth(), mon.getDate()) - TRIVIA_EPOCH) / 604800000);
+      return { key, reveal: reveal.getTime(), num };
+    }
+    function triviaHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+    function triviaOptions(item, key) { // same order on every phone, but the right answer isn't always in the same spot
+      const opts = [item.a, ...item.w];
+      let seed = triviaHash(key + '|' + item.q);
+      const rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return seed / 4294967296; };
+      for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+      return opts;
+    }
+    function loadTriviaBank() {
+      if (triviaUi.bank || triviaUi.loading) return;
+      triviaUi.loading = true;
+      const sc = document.createElement('script');
+      sc.src = './trivia-bank.js?v=' + encodeURIComponent(APP_VERSION);
+      sc.onload = () => { triviaUi.loading = false; triviaUi.bank = Array.isArray(window.EPPL_TRIVIA) ? window.EPPL_TRIVIA : null; triviaUi.failed = !triviaUi.bank; renderTriviaCard(); };
+      sc.onerror = () => { triviaUi.loading = false; triviaUi.failed = true; };
+      document.head.appendChild(sc);
+    }
+    function renderTriviaCard() {
+      const card = document.getElementById('trivia-card');
+      if (!card) return;
+      if (!state.user) { card.classList.add('hidden'); return; }
+      if (!triviaUi.bank) { card.classList.add('hidden'); if (!triviaUi.failed) loadTriviaBank(); return; }
+      const wk = triviaWeek();
+      const bank = triviaUi.bank;
+      const item = bank[((wk.num % bank.length) + bank.length) % bank.length];
+      const opts = triviaOptions(item, wk.key);
+      const revealed = Date.now() >= wk.reveal;
+      const mine = (state.profiles?.[state.user.id] || {}).trivia;
+      const myPick = mine && mine.w === wk.key ? mine.pick : null;
+      const q = `<p class="text-[13px] font-extrabold text-eppl-dark leading-snug">${escapeHtml(item.q)}</p>`;
+      let html;
+      if (!revealed) {
+        if (myPick) {
+          html = `${q}<div class="mt-2.5 space-y-1.5">${opts.map(o => `<div class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold ${o === myPick ? 'border-sky-400 bg-sky-50 text-eppl-dark' : 'border-gray-200 bg-white/70 text-gray-400'}">${o === myPick ? '🔒 ' : ''}${escapeHtml(o)}</div>`).join('')}</div>
+            <p class="mt-2.5 text-xs font-bold text-sky-800">You're locked in! Come back Friday at 9 AM to see the answer.</p>`;
+        } else {
+          html = `${q}<div class="mt-2.5 space-y-1.5">${opts.map((o, i) => `<button type="button" data-trivia-pick="${i}" class="w-full text-left px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition ${triviaUi.sel === o ? 'border-sky-500 bg-sky-50 text-eppl-dark' : 'border-gray-200 bg-white hover:border-sky-300 text-eppl-dark'}">${escapeHtml(o)}</button>`).join('')}</div>
+            <button type="button" id="btn-trivia-lock" ${triviaUi.sel && opts.includes(triviaUi.sel) && !triviaUi.busy ? '' : 'disabled'} class="mt-2.5 w-full py-1.5 rounded-xl bg-eppl-dark text-white text-xs font-bold transition disabled:opacity-40">🔒 Lock it in</button>
+            <p class="mt-1.5 text-[10px] text-gray-500 text-center">One try. Answer is revealed Friday at 9 AM.</p>`;
+        }
+      } else {
+        const players = new Map(); // canonical id -> pick
+        Object.entries(state.profiles || {}).forEach(([id, pr]) => { if (pr?.trivia && pr.trivia.w === wk.key) players.set(canonId(id), pr.trivia.pick); });
+        const winners = [...players.entries()].filter(([, pick]) => pick === item.a).map(([id]) => id).sort();
+        const champ = winners.length ? winners[triviaHash(wk.key) % winners.length] : null;
+        const me = canonId(state.user.id);
+        const verdict = myPick == null ? 'You sat this one out.' : myPick === item.a ? '✅ You got it!' : `❌ You picked "${escapeHtml(myPick)}".`;
+        html = `${q}<div class="mt-2 px-2.5 py-1.5 rounded-lg border-2 border-eppl-leaf bg-eppl-leafLight text-xs font-extrabold text-eppl-dark">✅ ${escapeHtml(item.a)}</div>
+          <p class="mt-1.5 text-xs font-bold text-gray-600">${verdict}</p>
+          <p class="mt-1 text-[11px] text-gray-500">${winners.length} of ${players.size} ${players.size === 1 ? 'player' : 'players'} got it right.</p>
+          ${champ ? `<div class="mt-2 flex items-center gap-2 p-2 rounded-xl bg-amber-50 border border-amber-200">
+              ${getAvatarHtml(champ, personName(champ), 'w-9 h-9 text-xs')}
+              <div class="min-w-0"><div class="text-[10px] font-bold uppercase tracking-wider text-amber-700">🏆 This week's winner</div>
+              <div class="text-[13px] font-extrabold text-eppl-dark truncate">${champ === me ? 'You! 🎉' : escapeHtml(personName(champ))}</div>
+              <div class="text-[10px] text-gray-500">drawn from ${winners.length} correct ${winners.length === 1 ? 'answer' : 'answers'}</div></div></div>`
+            : '<p class="mt-2 text-xs italic text-gray-500">Nobody got this one. New question Monday!</p>'}
+          <p class="mt-1.5 text-[10px] text-gray-400">New question Monday.</p>`;
+      }
+      card.classList.remove('hidden');
+      document.getElementById('trivia-cat').textContent = item.c;
+      const body = document.getElementById('trivia-body');
+      if (body.innerHTML !== html) body.innerHTML = html;
+      document.getElementById('side-aside')?.dispatchEvent(new Event('scroll'));
+    }
+    function initTriviaCard() {
+      document.getElementById('trivia-card').addEventListener('click', async (e) => {
+        const pick = e.target.closest('[data-trivia-pick]');
+        if (pick) {
+          const wk = triviaWeek(); const bank = triviaUi.bank; if (!bank) return;
+          const item = bank[((wk.num % bank.length) + bank.length) % bank.length];
+          triviaUi.sel = triviaOptions(item, wk.key)[Number(pick.dataset.triviaPick)];
+          renderTriviaCard();
+          return;
+        }
+        if (e.target.closest('#btn-trivia-lock')) {
+          if (!state.user || !triviaUi.sel || triviaUi.busy) return;
+          const wk = triviaWeek();
+          if (Date.now() >= wk.reveal) { renderTriviaCard(); return; }
+          const mine = (state.profiles?.[state.user.id] || {}).trivia;
+          if (mine && mine.w === wk.key) return; // already locked in this week
+          triviaUi.busy = true; renderTriviaCard();
+          try {
+            await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'profiles', state.user.id),
+              { name: state.user.name, email: state.user.email, trivia: { w: wk.key, pick: triviaUi.sel, at: Date.now() } }, { merge: true });
+            triviaUi.sel = null;
+          } catch (err) {
+            showToast('Could not lock in your answer. Try again.', 'error');
+          }
+          triviaUi.busy = false; renderTriviaCard();
+        }
+      });
+      setInterval(() => { if (document.visibilityState === 'visible') renderTriviaCard(); }, 60000); // flips to the reveal at Friday 9 AM and to a new question on Monday
     }
 
     // ---- Kudos slider (last 10 shout-outs) ----
@@ -7907,6 +8028,7 @@ service cloud.firestore {
     initScrollTop();
     initKudosCard();
     initPollsCard();
+    initTriviaCard();
     initUpdateCheck();
     initClosuresEditor();
     initBirthdayToggles();
