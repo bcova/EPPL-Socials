@@ -753,6 +753,27 @@
             <button type="button" id="btn-kudos-card-give" class="mt-2.5 w-full py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold transition">🌟 Give Kudos</button>
           </section>
 
+          <!-- Librarians Love to Learn! -->
+        <div id="fact-card" data-side-panel="right:fact" class="hub-card p-5 bg-gradient-to-r from-eppl-dark to-[#17363A] text-white">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-300"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Librarians Love to Learn!</span>
+            <span class="relative admin-only-btn hidden">
+              <button id="btn-fact-gear" type="button" class="w-7 h-7 rounded-lg text-emerald-200 hover:bg-white/10 text-base leading-none" aria-label="Fact settings" title="Fact settings">⚙</button>
+              <div id="fact-gear-menu" class="hidden absolute right-0 mt-1 w-44 rounded-xl bg-white text-gray-700 shadow-xl p-1 z-20 text-xs font-semibold">
+                <button type="button" data-edit-sidebar="factCategories" class="w-full text-left px-3 py-2 rounded-lg hover:bg-eppl-leafLight">Fact categories…</button>
+                <button type="button" data-edit-sidebar="funFact" class="w-full text-left px-3 py-2 rounded-lg hover:bg-eppl-leafLight">Backup fact…</button>
+              </div>
+            </span>
+          </div>
+          <p id="fun-fact-title" class="hidden text-sm font-bold text-white mb-1"></p>
+          <p id="resources-fun-fact" class="text-sm text-emerald-50 leading-relaxed"></p>
+          <div class="flex items-center justify-between gap-3 mt-3">
+            <a id="fun-fact-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-[11px] font-semibold text-emerald-200 underline">Read more on Wikipedia ↗</a>
+            <button id="btn-fun-fact-next" type="button" class="hidden ml-auto text-[11px] font-semibold text-emerald-200 hover:underline"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg> Another fact</button>
+          </div>
+          <p class="text-[11px] text-emerald-300/80 mt-4">Elmwood Park Public Library • Peter N. Silvestri Cultural and Learning Center</p>
+        </div>
+
           <!-- POLLS: open polls + recently closed winners, only the ones meant for you -->
           <section id="polls-card" class="hidden hub-card p-5">
             <div class="flex items-center justify-between mb-2.5">
@@ -778,27 +799,6 @@
             <div id="trivia-body"></div>
             <p class="mt-2.5 text-[9px] leading-snug text-gray-400">Questions from <a href="https://opentdb.com" target="_blank" rel="noopener noreferrer" class="underline">Open Trivia DB</a> (CC BY-SA 4.0)</p>
           </section>
-
-          <!-- Librarians Love to Learn! -->
-        <div id="fact-card" data-side-panel="right:fact" class="hub-card p-5 bg-gradient-to-r from-eppl-dark to-[#17363A] text-white">
-          <div class="flex items-center justify-between gap-3 mb-3">
-            <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-300"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Librarians Love to Learn!</span>
-            <span class="relative admin-only-btn hidden">
-              <button id="btn-fact-gear" type="button" class="w-7 h-7 rounded-lg text-emerald-200 hover:bg-white/10 text-base leading-none" aria-label="Fact settings" title="Fact settings">⚙</button>
-              <div id="fact-gear-menu" class="hidden absolute right-0 mt-1 w-44 rounded-xl bg-white text-gray-700 shadow-xl p-1 z-20 text-xs font-semibold">
-                <button type="button" data-edit-sidebar="factCategories" class="w-full text-left px-3 py-2 rounded-lg hover:bg-eppl-leafLight">Fact categories…</button>
-                <button type="button" data-edit-sidebar="funFact" class="w-full text-left px-3 py-2 rounded-lg hover:bg-eppl-leafLight">Backup fact…</button>
-              </div>
-            </span>
-          </div>
-          <p id="fun-fact-title" class="hidden text-sm font-bold text-white mb-1"></p>
-          <p id="resources-fun-fact" class="text-sm text-emerald-50 leading-relaxed"></p>
-          <div class="flex items-center justify-between gap-3 mt-3">
-            <a id="fun-fact-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-[11px] font-semibold text-emerald-200 underline">Read more on Wikipedia ↗</a>
-            <button id="btn-fun-fact-next" type="button" class="hidden ml-auto text-[11px] font-semibold text-emerald-200 hover:underline"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg> Another fact</button>
-          </div>
-          <p class="text-[11px] text-emerald-300/80 mt-4">Elmwood Park Public Library • Peter N. Silvestri Cultural and Learning Center</p>
-        </div>
 
 
         </aside>
@@ -933,6 +933,7 @@
               <!-- Highlight Markers -->
               <button type="button" data-rte-hilite="#FEF08A" class="px-1.5 py-0.5 rounded bg-yellow-200 text-[10px] font-bold" title="Yellow Highlight"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
               <button type="button" data-rte-hilite="#BBF7D0" class="px-1.5 py-0.5 rounded bg-green-200 text-[10px] font-bold" title="Green Highlight"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
+              <button type="button" data-at-btn data-at-target="#post-rich-editor" class="px-2 py-1 rounded hover:bg-gray-200 font-bold text-eppl-teal" title="Tag a coworker or a group">@ Tag</button>
               <button type="button" id="btn-rte-link" class="px-2 py-1 rounded hover:bg-gray-200 font-semibold text-eppl-teal" title="Insert Link"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
               <button type="button" data-rte-cmd="removeFormat" class="px-1.5 py-1 rounded hover:bg-gray-200 text-gray-500 text-[11px]" title="Clear Formatting">Clear</button>
             </div>
@@ -1061,9 +1062,14 @@
       <form id="form-kudos" class="p-5 space-y-3.5">
         <div id="kudos-recip-wrap">
           <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-bold text-gray-700">Shoutout To (pick one or more)</label>
+            <label class="block text-xs font-bold text-gray-700">Shoutout To (groups, people, or both)</label>
             <span id="kudos-picked-count" class="text-[11px] font-semibold text-gray-400"></span>
           </div>
+          <div id="kudos-groups-wrap" class="hidden mb-2">
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Groups (everyone in the group is notified)</p>
+            <div id="kudos-groups" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Individual staff</p>
           <div id="kudos-picked" class="flex flex-wrap gap-1.5 mb-1.5"></div>
           <input id="kudos-search" type="text" autocomplete="off" placeholder="Search coworkers..." class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
           <div id="kudos-picker" class="mt-1.5 max-h-40 overflow-y-auto rounded-xl border border-gray-200 divide-y divide-gray-100 bg-white"></div>
@@ -1076,7 +1082,10 @@
           <select id="kudos-badge-select" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white"></select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Thank-You Note</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-gray-700">Thank-You Note</label>
+            <button type="button" data-at-btn data-at-target="#kudos-message-input" class="px-2 py-0.5 rounded-lg border border-eppl-teal/40 bg-eppl-tealLight text-eppl-teal text-[11px] font-extrabold" title="Tag a coworker or a group">@ Tag</button>
+          </div>
           <textarea id="kudos-message-input" rows="3" required placeholder="Share how they helped out this week..." class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -2254,27 +2263,33 @@ service cloud.firestore {
       const badge = sep >= 0 ? t.slice(0, sep) : '';
       const rest = sep >= 0 ? t.slice(sep + 3) : t;
       const m = rest.match(/^(?:Shoutout|Kudos) to (.*?)!?$/);
+      const groups = Array.isArray(post.kudosGroups) ? post.kudosGroups.map(String) : [];
       let title = t;
-      if (m) {
+      if (m && !groups.length) {
         const names = m[1].split(/(, | & )/).map(x => (x === ', ' || x === ' & ') ? x : '@' + x.replace(/^@/, '')).join('');
         title = `${badge ? badge + ' — ' : ''}Kudos to ${names}!`;
       }
       const html = String(post.contentHtml || '');
       const b = html.match(/^<p>Kudos to (.*?)!(?:<\/p><p>| )([\s\S]*)<\/p>$/);
       const bodyHtml = b ? `<p>${b[2]}</p>` : html;
-      return { badge, title, bodyHtml, rest: title.includes(' — ') ? title.slice(title.indexOf(' — ') + 3) : title };
+      return { badge, title, bodyHtml, groups, rest: title.includes(' — ') ? title.slice(title.indexOf(' — ') + 3) : title };
     }
 
     function kudosRecipients(kp) {
-      const names = (kp.title.match(/Kudos to (.*?)!?$/)?.[1] || '').split(/, | & /).map(x => x.replace(/^@/, '').trim()).filter(Boolean);
+      let list = kp.title.match(/Kudos to (.*?)!?$/)?.[1] || '';
+      const groups = Array.isArray(kp.groups) ? kp.groups : [];
+      groups.forEach(g => { list = list.split('@' + g).join(''); }); // group names are shown as group chips, not as people
+      const names = list.split(/, | & /).map(x => x.replace(/^@/, '').trim()).filter(Boolean);
       const people = names.map(n => STAFF_ROSTER.find(s => s.name.toLowerCase() === n.toLowerCase()) || { id: n, name: n });
-      return { names, people };
+      return { names, people, groups };
     }
     function kudosToRow(kp, size = 'w-6 h-6 text-[9px]') {
       const r = kudosRecipients(kp);
-      if (!r.people.length) return '';
-      const nameStr = r.names.length > 1 ? r.names.slice(0, -1).join(', ') + ' & ' + r.names[r.names.length - 1] : r.names[0];
-      return `<div class="mt-2.5 pt-2 border-t border-amber-100 flex items-center gap-2"><span class="text-[10px] font-bold text-gray-400 uppercase tracking-wide">To</span><div class="flex -space-x-1.5 shrink-0">${r.people.slice(0, 4).map(q => getAvatarHtml(q.id, q.name, size + ' ring-2 ring-white')).join('')}</div><span class="text-[11px] font-bold text-amber-900 leading-snug min-w-0">${escapeHtml(nameStr)}</span></div>`;
+      if (!r.people.length && !r.groups.length) return '';
+      const nameStr = r.names.length > 1 ? r.names.slice(0, -1).join(', ') + ' & ' + r.names[r.names.length - 1] : (r.names[0] || '');
+      const chips = r.groups.map(g => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">👥 ${escapeHtml(g)}</span>`).join('');
+      const who = r.people.length ? `<div class="flex -space-x-1.5 shrink-0">${r.people.slice(0, 4).map(q => getAvatarHtml(q.id, q.name, size + ' ring-2 ring-white')).join('')}</div><span class="text-[11px] font-bold text-amber-900 leading-snug min-w-0">${escapeHtml(nameStr)}</span>` : '';
+      return `<div class="mt-2.5 pt-2 border-t border-amber-100 flex flex-wrap items-center gap-2"><span class="text-[10px] font-bold text-gray-400 uppercase tracking-wide">To</span>${chips}${who}</div>`;
     }
 
     function getAvatarHtml(personIdOrEmail, fallbackName = 'Staff', sizeClass = 'w-8 h-8 text-xs') {
@@ -2793,7 +2808,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-14.1';
+    const APP_VERSION = '2026-12-14.2';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -4853,16 +4868,15 @@ service cloud.firestore {
 
             <!-- On-Demand Reply Box (Hidden until Comment clicked for clutter-free UI!) -->
             ${isReplyOpen ? `
-              <form data-comment-form="${post.id}" class="mt-3 pt-2 border-t border-gray-100 flex items-center gap-2">
-                <div class="relative flex-1 flex items-center gap-1.5">
-                  <input type="text" required placeholder="Write a comment... Use @Name to tag coworkers" class="comment-text-input w-full px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
-                  <select data-mention-picker="${post.id}" class="w-8 px-1 py-2 rounded-xl border border-gray-200 bg-gray-50 text-xs font-bold text-eppl-teal cursor-pointer" title="Quick @Mention Coworker">
-                    <option value="">@</option>
-                    ${state.user?.isAdmin ? '<option value="@all ">all (everyone)</option>' : ''}
-                    ${STAFF_ROSTER.map(s => `<option value="@${escapeHtml(s.name)} ">${escapeHtml(s.name)}</option>`).join('')}
-                  </select>
+              <form data-comment-form="${post.id}" class="mt-3 pt-2 border-t border-gray-100">
+                <div class="flex items-center gap-2">
+                  <div class="relative flex-1 flex items-center gap-1.5">
+                    <input type="text" required placeholder="Write a comment..." class="comment-text-input w-full px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
+                    <button type="button" data-at-btn class="shrink-0 px-2.5 py-2 rounded-xl border border-eppl-teal/40 bg-eppl-tealLight text-eppl-teal text-xs font-extrabold hover:bg-white" title="Tag a coworker or a group">@ Tag</button>
+                  </div>
+                  <button type="submit" class="px-3.5 py-2 rounded-xl bg-eppl-dark hover:bg-eppl-leafDark text-white text-xs font-bold shrink-0">Reply</button>
                 </div>
-                <button type="submit" class="px-3.5 py-2 rounded-xl bg-eppl-dark hover:bg-eppl-leafDark text-white text-xs font-bold shrink-0">Reply</button>
+                <p class="mt-1 text-[10px] text-gray-400">Type <b>@</b> (or tap <b>@ Tag</b>) to tag a coworker or a group. They'll get a notification.</p>
               </form>
             ` : ''}
           </article>
@@ -5136,20 +5150,6 @@ service cloud.firestore {
         });
       });
 
-      // Quick @Mention Picker
-      container.querySelectorAll('[data-mention-picker]').forEach(sel => {
-        sel.addEventListener('change', () => {
-          if (!sel.value) return;
-          const postId = sel.dataset.mentionPicker;
-          const input = container.querySelector(`[data-comment-form="${postId}"] .comment-text-input`);
-          if (input) {
-            input.value += sel.value;
-            input.focus();
-          }
-          sel.value = '';
-        });
-      });
-
       // Submit Comment
       container.querySelectorAll('[data-comment-form]').forEach(form => {
         form.addEventListener('submit', async (e) => {
@@ -5364,7 +5364,7 @@ service cloud.firestore {
             label: postAll && !plain.toLowerCase().includes(myNameLower)
               ? `${p.authorName} tagged everyone in "${postTitle(p)}"`
               : (postGrp && !plain.toLowerCase().includes(myNameLower))
-                ? `${p.authorName} tagged ${postGrp.name} in "${postTitle(p)}"`
+                ? (p.category === 'Peer Kudos' ? `${p.authorName} gave your group ${postGrp.name} kudos 🌟` : `${p.authorName} tagged ${postGrp.name} in "${postTitle(p)}"`)
                 : `${p.authorName} mentioned you in "${postTitle(p)}"`,
             postId: p.id,
             ts: p.createdAt || 0
@@ -6771,7 +6771,11 @@ service cloud.firestore {
       document.getElementById('btn-open-new-poll').addEventListener('click', () => openPostEditorModal(null, true));
       // Peer Kudos: multi-select recipients
       let kudosPicked = [];
+      let kudosGroupsPicked = [];
       function renderKudosPicker() {
+        const kGroups = getGroups().filter(g => g.members.length);
+        document.getElementById('kudos-groups-wrap').classList.toggle('hidden', !kGroups.length);
+        document.getElementById('kudos-groups').innerHTML = kGroups.map(g => { const on = kudosGroupsPicked.includes(g.id); return `<button type="button" data-kudos-group="${escapeHtml(g.id)}" class="px-2.5 py-1 rounded-full border text-xs font-bold transition ${on ? 'bg-amber-500 border-amber-500 text-white' : 'border-gray-300 bg-white text-gray-700 hover:border-amber-400'}">${on ? '✓ ' : ''}👥 ${escapeHtml(g.name)} <span class="opacity-70 font-semibold">${g.members.length}</span></button>`; }).join('');
         const q = document.getElementById('kudos-search').value.trim().toLowerCase();
         const people = [...STAFF_ROSTER].filter(x => x.id !== state.user?.id).sort((a, b) => a.name.localeCompare(b.name))
           .filter(x => !q || x.name.toLowerCase().includes(q) || (x.title || '').toLowerCase().includes(q));
@@ -6787,12 +6791,14 @@ service cloud.firestore {
           const x = STAFF_ROSTER.find(r => r.id === id);
           return x ? `<span class="inline-flex items-center gap-1 pl-2.5 pr-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">${escapeHtml(x.name)}<button type="button" data-kudos-unpick="${escapeHtml(id)}" class="opacity-60 hover:opacity-100" aria-label="Remove ${escapeHtml(x.name)}">✕</button></span>` : '';
         }).join('');
-        document.getElementById('kudos-picked-count').textContent = kudosPicked.length ? `${kudosPicked.length} selected` : 'none selected';
+        { const bits = []; if (kudosGroupsPicked.length) bits.push(`${kudosGroupsPicked.length} group${kudosGroupsPicked.length === 1 ? '' : 's'}`); if (kudosPicked.length) bits.push(`${kudosPicked.length} ${kudosPicked.length === 1 ? 'person' : 'people'}`); document.getElementById('kudos-picked-count').textContent = bits.length ? bits.join(' + ') + ' selected' : 'none selected'; }
       }
       document.getElementById('kudos-search').addEventListener('input', renderKudosPicker);
       document.getElementById('modal-kudos').addEventListener('click', (e) => {
         const on = e.target.closest('[data-kudos-pick]');
         const off = e.target.closest('[data-kudos-unpick]');
+        const grp = e.target.closest('[data-kudos-group]');
+        if (grp) { const id = grp.dataset.kudosGroup; kudosGroupsPicked = kudosGroupsPicked.includes(id) ? kudosGroupsPicked.filter(x => x !== id) : [...kudosGroupsPicked, id]; renderKudosPicker(); return; }
         if (on) { const id = on.dataset.kudosPick; kudosPicked = kudosPicked.includes(id) ? kudosPicked.filter(x => x !== id) : [...kudosPicked, id]; renderKudosPicker(); }
         else if (off) { kudosPicked = kudosPicked.filter(x => x !== off.dataset.kudosUnpick); renderKudosPicker(); }
       });
@@ -6821,7 +6827,7 @@ service cloud.firestore {
       });
       document.getElementById('btn-open-kudos').addEventListener('click', () => {
         kudosEditId = null; setKudosMode(false);
-        kudosPicked = [];
+        kudosPicked = []; kudosGroupsPicked = [];
         document.getElementById('kudos-search').value = '';
         renderKudosPicker();
         document.getElementById('modal-kudos').classList.remove('hidden');
@@ -7289,7 +7295,8 @@ service cloud.firestore {
           return;
         }
         const recipients = kudosPicked.map(id => STAFF_ROSTER.find(s => s.id === id)).filter(Boolean);
-        if (!recipients.length) { showToast('Pick at least one coworker to thank.', 'error'); return; }
+        const groupsPicked = kudosGroupsPicked.map(id => getGroups().find(g => g.id === id)).filter(Boolean);
+        if (!recipients.length && !groupsPicked.length) { showToast('Pick at least one coworker or group to thank.', 'error'); return; }
         const nameList = (arr) => arr.length === 1 ? arr[0] : arr.slice(0, -1).join(', ') + ' & ' + arr[arr.length - 1];
         const badge = document.getElementById('kudos-badge-select').value;
         const msg = document.getElementById('kudos-message-input').value.trim();
@@ -7299,7 +7306,8 @@ service cloud.firestore {
         const postId = 'kudos_' + Date.now();
         await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), {
           id: postId,
-          title: `${badge} — Kudos to ${nameList(recipients.map(r => '@' + r.name))}!`,
+          title: `${badge} — Kudos to ${nameList([...groupsPicked.map(g => '@' + g.name), ...recipients.map(r => '@' + r.name)])}!`,
+          kudosGroups: groupsPicked.map(g => g.name),
           category: 'Peer Kudos',
           contentHtml: `<p>${escapeHtml(msg)}</p>`,
           imageUrl: '',
@@ -7315,8 +7323,8 @@ service cloud.firestore {
         });
         document.getElementById('kudos-message-input').value = '';
         document.getElementById('modal-kudos').classList.add('hidden');
-        kudosPicked = [];
-        showToast(recipients.length === 1 ? `Peer Kudos posted for ${recipients[0].name}! 🌟` : `Peer Kudos posted for ${recipients.length} coworkers! 🌟`);
+        kudosPicked = []; kudosGroupsPicked = [];
+        if (groupsPicked.length) showToast(`Peer Kudos posted for ${groupsPicked.map(g => g.name).join(' & ')}! 🌟`); else showToast(recipients.length === 1 ? `Peer Kudos posted for ${recipients[0].name}! 🌟` : `Peer Kudos posted for ${recipients.length} coworkers! 🌟`);
       });
 
       // Alert Banner Chips (shared & editable), Publish & Multi-Device Clear
@@ -7924,6 +7932,32 @@ service cloud.firestore {
       }
 
       function hide() { box.classList.add('hidden'); ctx = null; }
+
+      // "@ Tag" buttons: put an @ where the cursor is and open the same pop-up list as typing it
+      function insertAtSign(el) {
+        if (!el) return;
+        if (el.isContentEditable) {
+          el.focus();
+          const sel = window.getSelection();
+          if (!sel.rangeCount || !el.contains(sel.anchorNode)) { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
+          const n = sel.anchorNode;
+          const before = n && n.nodeType === Node.TEXT_NODE ? n.textContent.slice(0, sel.anchorOffset) : '';
+          document.execCommand('insertText', false, before && !/\s$/.test(before) ? ' @' : '@');
+          return;
+        }
+        el.focus();
+        const st = el.selectionStart == null ? el.value.length : el.selectionStart;
+        const en = el.selectionEnd == null ? st : el.selectionEnd;
+        const pre = el.value.slice(0, st);
+        el.setRangeText(pre && !/\s$/.test(pre) ? ' @' : '@', st, en, 'end');
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      document.addEventListener('mousedown', (e) => { if (e.target.closest('[data-at-btn]')) e.preventDefault(); }); // keep the cursor in the box
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-at-btn]');
+        if (!b) return;
+        insertAtSign(b.dataset.atTarget ? document.querySelector(b.dataset.atTarget) : b.closest('form')?.querySelector('.comment-text-input'));
+      });
 
       function render() {
         box.innerHTML = ctx.matches.map((m, i) => `
