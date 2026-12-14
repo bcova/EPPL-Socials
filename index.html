@@ -2823,7 +2823,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-14.4';
+    const APP_VERSION = '2026-12-14.5';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -4243,7 +4243,7 @@ service cloud.firestore {
     // ---- Weekly Trivia: one question per week from a built-in bank (trivia-bank.js, questions from Open Trivia DB, CC BY-SA 4.0) ----
     // Mon 12:00 AM: new question. Everyone locks in one answer. Fri 9:00 AM: answer revealed and a winner is drawn from the correct answers.
     // Each person's pick lives in their own profile doc (trivia: {w, pick, at}), so no Firestore rules change is needed.
-    const TRIVIA_ENABLED = false; // flip to true when trivia-bank.js (the real question bank) is added
+    const TRIVIA_ENABLED = true; // set to false to hide the Weekly Trivia card
     const triviaUi = { bank: null, loading: false, failed: false, sel: null, busy: false };
     const TRIVIA_EPOCH = Date.UTC(2026, 0, 5); // a Monday
     function triviaWeek(now = new Date()) {
