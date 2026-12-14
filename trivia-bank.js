@@ -1,1 +1,0 @@
-window.EPPL_TRIVIA = [{"c":"Books","q":"Who wrote Dracula?","a":"Bram Stoker","w":["Mary Shelley","Edgar Allan Poe","Oscar Wilde"]},{"c":"Film","q":"Which film won the first Best Picture Oscar?","a":"Wings","w":["Sunrise","Ben-Hur","Casablanca"]},{"c":"Science & Nature","q":"How many legs does a spider have?","a":"Eight","w":["Six","Ten","Twelve"]}];
