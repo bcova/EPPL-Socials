@@ -270,6 +270,9 @@
     .chip-btn:hover { background: #E9F5EC; }
     .chip-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #16301F; }
     .chip-btn.is-on { background: #F6C445; }
+    /* people who are covered by a group you picked: shown in yellow with an "in Group" tag, view-only */
+    #post-audience-staff label.is-via-group { background: #FFF4CC; border-color: #E5B73B; cursor: default; }
+    #post-audience-staff label.is-via-group input { display: none; }
     .chip-btn.sm { padding: 0.25rem 0.65rem; font-size: 0.7rem; border-width: 1.5px; box-shadow: 1px 1px 0 #16301F; }
     .side-tabs { gap: 0.25rem; padding: 0.25rem; border-radius: 0.9rem; background: rgba(255,255,255,0.92); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
     .side-tab { flex: 1; padding: 0.45rem 0.5rem; border-radius: 0.7rem; font-size: 0.8rem; font-weight: 700; color: #6B7280; white-space: nowrap; transition: background .15s, color .15s; }
@@ -1027,6 +1030,7 @@
             <p class="font-bold text-gray-700 mb-1">Who is it for?</p>
             <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Groups</p>
             <div id="post-audience-chips" class="flex flex-wrap gap-1.5"></div>
+            <div id="post-audience-groupinfo" class="hidden mt-2 space-y-1.5"></div>
             <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide mt-2.5 mb-1">Individual staff</p>
             <input id="post-audience-search" type="text" placeholder="Search staff to add…" class="w-full mb-1.5 px-3 py-1.5 rounded-lg border border-gray-300 text-xs focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
             <div id="post-audience-staff" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
@@ -1092,6 +1096,7 @@
           <div id="kudos-groups-wrap" class="hidden mb-2.5">
             <p class="text-xs font-bold text-gray-700 mb-1">Groups <span class="font-semibold text-gray-400">(everyone in the group is notified)</span></p>
             <div id="kudos-groups" class="flex flex-wrap gap-1.5"></div>
+            <div id="kudos-group-info" class="hidden mt-2 space-y-1.5"></div>
           </div>
           <p class="text-xs font-bold text-gray-700 mb-1">Individual staff</p>
           <div id="kudos-picked" class="flex flex-wrap gap-1.5 mb-1.5"></div>
@@ -2869,7 +2874,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-15.1';
+    const APP_VERSION = '2026-12-15.2';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -4574,6 +4579,21 @@ service cloud.firestore {
         .filter(g => g && g.id && g.name)
         .map(g => ({ id: String(g.id), name: String(g.name), members: Array.isArray(g.members) ? g.members.map(String) : [] }));
     }
+    // Everyone in a group, by name (sorted, the full list) so staff can see exactly who a group covers before they pick it
+    function groupMemberList(g) {
+      const ids = canonSet(g.members);
+      return STAFF_ROSTER.filter(x => ids.has(x.id)).map(x => ({ id: x.id, name: x.name })).sort((a, b) => a.name.localeCompare(b.name));
+    }
+    // a yellow box that spells out who is in each of these groups (used under the group chips in the pickers)
+    function groupInfoHtml(groups) {
+      return groups.map(g => {
+        const m = groupMemberList(g);
+        return `<div class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed">
+          <div class="font-extrabold text-eppl-dark">👥 ${escapeHtml(g.name)} · ${m.length} ${m.length === 1 ? 'person' : 'people'}</div>
+          <div class="text-gray-700">${m.length ? m.map(x => escapeHtml(x.name)).join(', ') : '<span class="text-gray-400">No members yet.</span>'}</div>
+        </div>`;
+      }).join('');
+    }
     const escRe = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     // the first of MY groups that is @tagged in this text (or null)
     function myGroupTagged(plain) {
@@ -5636,7 +5656,26 @@ service cloud.firestore {
     function audNamesLabel(names) {
       return names.length > 3 ? names.slice(0, 3).join(', ') + ` +${names.length - 3} more` : names.join(', ');
     }
+    // spells out who is in each picked group, and marks those people in the staff list (view-only: you can't untick them one by one)
+    function updateAudienceGroupInfo() {
+      const picked = getGroups().filter(g => document.querySelector(`[data-audience-group="${g.id}"]`)?.checked);
+      const via = new Map(); // staff id -> names of the picked groups they are in
+      picked.forEach(g => groupMemberList(g).forEach(m => via.set(m.id, [...(via.get(m.id) || []), g.name])));
+      const info = document.getElementById('post-audience-groupinfo');
+      info.innerHTML = groupInfoHtml(picked);
+      info.classList.toggle('hidden', !picked.length);
+      document.querySelectorAll('#post-audience-staff [data-audience-staff]').forEach(cb => {
+        const label = cb.closest('label'), g = via.get(cb.dataset.audienceStaff);
+        if (g) cb.checked = false; // already covered by the group, so no need to add them again
+        cb.disabled = Boolean(g);
+        label.classList.toggle('is-via-group', Boolean(g));
+        label.classList.toggle('opacity-100', Boolean(g));
+        label.querySelector('.via-tag')?.remove();
+        if (g) label.insertAdjacentHTML('beforeend', `<span class="via-tag text-[9px] font-extrabold text-amber-700">in ${escapeHtml(g.join(', '))}</span>`);
+      });
+    }
     function updateAudienceSummary() {
+      updateAudienceGroupInfo();
       const sel = audienceSelection();
       document.getElementById('post-audience-summary').textContent = sel.names.length
         ? `${sel.ids.size} ${sel.ids.size === 1 ? 'person' : 'people'}: ${audNamesLabel(sel.names)}`
@@ -6896,12 +6935,23 @@ service cloud.firestore {
       function renderKudosPicker() {
         const kGroups = getGroups().filter(g => g.members.length);
         document.getElementById('kudos-groups-wrap').classList.toggle('hidden', !kGroups.length);
+        // spell out everyone in the picked groups, and mark them in the people list (view-only)
+        const pickedGroups = kGroups.filter(g => kudosGroupsPicked.includes(g.id));
+        const via = new Map();
+        pickedGroups.forEach(g => groupMemberList(g).forEach(m => via.set(m.id, [...(via.get(m.id) || []), g.name])));
+        kudosPicked = kudosPicked.filter(id => !via.has(id)); // already covered by the group
+        { const info = document.getElementById('kudos-group-info'); info.innerHTML = groupInfoHtml(pickedGroups); info.classList.toggle('hidden', !pickedGroups.length); }
         document.getElementById('kudos-groups').innerHTML = kGroups.map(g => { const on = kudosGroupsPicked.includes(g.id); return `<button type="button" data-kudos-group="${escapeHtml(g.id)}" class="px-2.5 py-1 rounded-full border text-xs font-bold transition ${on ? 'bg-amber-500 border-amber-500 text-white' : 'border-gray-300 bg-white text-gray-700 hover:border-amber-400'}">${on ? '✓ ' : ''}👥 ${escapeHtml(g.name)} <span class="opacity-70 font-semibold">${g.members.length}</span></button>`; }).join('');
         const q = document.getElementById('kudos-search').value.trim().toLowerCase();
         const people = [...STAFF_ROSTER].filter(x => x.id !== state.user?.id).sort((a, b) => a.name.localeCompare(b.name))
           .filter(x => !q || x.name.toLowerCase().includes(q) || (x.title || '').toLowerCase().includes(q));
         document.getElementById('kudos-picker').innerHTML = people.map(x => {
           const on = kudosPicked.includes(x.id);
+          if (via.has(x.id)) return `<div data-kudos-ingroup="${escapeHtml(x.id)}" class="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs bg-amber-100/70">
+            <span class="w-4 h-4 rounded border bg-amber-500 border-amber-500 text-white flex items-center justify-center text-[10px] leading-none">✓</span>
+            <span class="font-bold text-eppl-dark">${escapeHtml(x.name)}</span>
+            <span class="text-[10px] font-extrabold text-amber-700 truncate">in ${escapeHtml(via.get(x.id).join(', '))}</span>
+          </div>`;
           return `<button type="button" data-kudos-pick="${escapeHtml(x.id)}" class="w-full flex items-center gap-2 px-2.5 py-1.5 text-left text-xs ${on ? 'bg-amber-50' : 'hover:bg-gray-50'}">
             <span class="w-4 h-4 rounded border ${on ? 'bg-amber-500 border-amber-500 text-white' : 'border-gray-300'} flex items-center justify-center text-[10px] leading-none">${on ? '✓' : ''}</span>
             <span class="font-bold text-eppl-dark">${escapeHtml(x.name)}</span>
@@ -7377,7 +7427,7 @@ service cloud.firestore {
           pinned: state.user?.isAdmin ? document.getElementById('post-pin-checkbox').checked : Boolean(existing?.pinned),
           mustRead: state.user?.isAdmin ? document.getElementById('post-mustread-checkbox').checked : Boolean(existing?.mustRead),
           audience: (() => {
-            if (!state.user?.isAdmin) return existing?.audience || null;
+            if (!state.user?.isAdmin && !pollObj) return existing?.audience || null; // anyone can choose who a poll is for; must-read audiences are admin-only
             if (!document.getElementById('post-mustread-checkbox').checked && !pollObj) return null;
             const sel = audienceSelection();
             if (!sel.names.length) return null;
@@ -8089,7 +8139,12 @@ service cloud.firestore {
       });
 
       function render() {
-        box.innerHTML = ctx.matches.map((m, i) => `
+        box.innerHTML = ctx.matches.map((m, i) => m.members ? `
+          <button type="button" data-mention-idx="${i}" class="w-full block px-2.5 py-1.5 rounded-lg text-left ${i === ctx.active ? 'bg-eppl-leafLight' : 'hover:bg-eppl-bg'}">
+            <span class="font-bold text-eppl-dark">👥 ${escapeHtml(m.name)}</span>
+            <span class="text-[10px] font-bold text-amber-700 ml-1">${escapeHtml(m.title || '')}</span>
+            <span class="block mt-0.5 text-[11px] leading-snug text-gray-600 whitespace-normal">${m.members.length ? m.members.map(escapeHtml).join(', ') : 'No members yet'}</span>
+          </button>` : `
           <button type="button" data-mention-idx="${i}" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left ${i === ctx.active ? 'bg-eppl-leafLight' : 'hover:bg-eppl-bg'}">
             <span class="font-bold text-eppl-dark">${escapeHtml(m.name)}</span>
             <span class="text-[10px] text-gray-400 truncate">${escapeHtml(m.title || '')}</span>
@@ -8105,7 +8160,7 @@ service cloud.firestore {
             if (cr) r = cr;
           }
         }
-        const boxH = Math.min(256, ctx.matches.length * 34 + 8); // matches the box's max height (max-h-64)
+        const boxH = Math.min(256, ctx.matches.reduce((h, m) => h + (m.members ? 30 + Math.ceil(m.members.join(', ').length / 36) * 15 : 34), 8)); // matches the box's max height (max-h-64)
         const below = r.bottom + 4 + boxH < window.innerHeight;
         box.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 248)) + 'px';
         box.style.top = (below ? r.bottom + 4 : Math.max(8, r.top - boxH - 4)) + 'px';
@@ -8151,7 +8206,7 @@ service cloud.firestore {
           .slice(0, 8);
         const wordStart = (n) => n.toLowerCase().split(/[\s-]+/).some(w => w.startsWith(query));
         getGroups().filter(g => wordStart(g.name) || g.name.toLowerCase().startsWith(query)).slice(0, 3).reverse()
-          .forEach(g => matches.unshift({ name: g.name, title: `Group · ${g.members.length} ${g.members.length === 1 ? 'person' : 'people'}` }));
+          .forEach(g => { const mem = groupMemberList(g).map(x => x.name); matches.unshift({ name: g.name, title: `Group · ${mem.length} ${mem.length === 1 ? 'person' : 'people'}`, members: mem }); });
         if (state.user?.isAdmin && 'all'.startsWith(query) && query.length) {
           matches.unshift({ name: 'all', title: 'Notify EVERYONE (admins only)' });
         }
