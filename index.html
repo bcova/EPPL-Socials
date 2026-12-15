@@ -133,6 +133,7 @@
       e.preventDefault();
       window.__deferredInstallPrompt = e;
     });
+    window.addEventListener('appinstalled', () => { try { localStorage.setItem('eppl_installed', '1'); } catch (e) {} });
   </script>
 
   <!-- Tailwind CSS CDN -->
@@ -627,6 +628,19 @@
 
         <!-- LEFT/MAIN COLUMN (8 cols): COMPACT ACTION BAR + STREAMLINED FEED -->
         <section class="order-3 lg:order-2 min-w-0 space-y-3">
+
+          <!-- Install-on-PC banner (computers only; gone once installed with pop-ups on, or when dismissed) -->
+          <div id="install-banner" class="hidden hub-card p-3.5 relative" style="background:#FFF8E1">
+            <button type="button" id="btn-install-banner-x" class="absolute right-2.5 top-1.5 p-1 text-gray-400 hover:text-gray-700 font-bold" aria-label="Hide this">✕</button>
+            <div class="flex items-center gap-3 pr-6">
+              <div class="text-3xl shrink-0">💻</div>
+              <div class="min-w-0">
+                <div id="install-banner-title" class="font-extrabold text-sm text-eppl-dark">Get Hub pop-ups on your PC</div>
+                <div id="install-banner-text" class="text-xs text-gray-600 mt-0.5 leading-snug">One click installs the Hub as an app and turns on pop-ups for mentions, polls and kudos.</div>
+                <button type="button" id="btn-install-banner-go" class="mt-2 px-4 py-1.5 rounded-full bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold border-2 border-eppl-dark" style="box-shadow:2px 2px 0 #16301F">Install the Hub</button>
+              </div>
+            </div>
+          </div>
 
           <!-- Write-a-post box: click it and the editor opens, ready to type -->
           <div class="hub-card p-3 flex flex-col gap-2.5">
@@ -1656,6 +1670,76 @@
           <ol class="list-decimal pl-5 space-y-1"><li>Open the browser menu (<b>⋮</b> or <b>…</b>).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm.</li></ol>
         </div>
         <button type="button" data-close-modal="modal-install-help" class="w-full py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-sm font-bold">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install the Hub on a PC: one button, then the browser's two boxes (Install, then Allow notifications) -->
+  <div id="modal-install-pc" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hub-card w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 border-b-2 border-eppl-dark bg-[#F6C445] flex items-center justify-between">
+        <h3 class="font-serif text-lg text-eppl-dark">💻 Install the Hub</h3>
+        <button type="button" data-close-modal="modal-install-pc" class="p-1.5 rounded-lg text-eppl-dark" aria-label="Close">✕</button>
+      </div>
+      <div class="p-5 text-sm text-gray-700 space-y-3">
+
+        <!-- waiting on the browser's boxes -->
+        <div data-pc-state="working" class="space-y-2.5">
+          <p class="text-[15px] leading-snug">Your browser is showing you <b>two quick boxes</b>. Just say yes to both.</p>
+          <div id="pc-box1" class="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
+            <span><span class="block text-[10px] font-extrabold uppercase tracking-wide text-gray-400">Box 1 of 2</span>Install <b>EPPL Hub</b>?</span>
+            <span class="pointer-events-none select-none px-2.5 py-1 rounded-md bg-blue-600 text-white font-bold text-[11px]">Install</span>
+          </div>
+          <div id="pc-box2" class="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
+            <span><span class="block text-[10px] font-extrabold uppercase tracking-wide text-gray-400">Box 2 of 2</span>Allow <b>notifications</b>?</span>
+            <span class="pointer-events-none select-none px-2.5 py-1 rounded-md bg-blue-600 text-white font-bold text-[11px]">Allow</span>
+          </div>
+          <p class="text-xs text-gray-500">If you see a "Pin to taskbar" tickbox, tick it.</p>
+        </div>
+
+        <!-- said no to the install box -->
+        <div data-pc-state="retry" class="hidden space-y-2.5">
+          <p class="text-[15px] leading-snug">No problem. The Hub wasn't installed.</p>
+          <button type="button" id="btn-pc-retry" class="w-full py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-sm font-bold">Try again</button>
+        </div>
+
+        <!-- the browser has no install box to show -->
+        <div data-pc-state="manual" class="hidden space-y-2.5">
+          <p class="text-[15px] leading-snug">Your browser didn't show an install box. You can still install by hand:</p>
+          <ol class="list-decimal pl-5 space-y-1 text-xs"><li>Open the browser menu (<b>⋯</b> in Edge, <b>⋮</b> in Chrome).</li><li>Look for <b>Apps → Install this site as an app</b> (Edge) or <b>Install EPPL Hub</b> / <b>Cast, save and share → Install page as app</b> (Chrome).</li><li>Confirm, then come back and tap the button below.</li></ol>
+          <button type="button" id="btn-pc-continue" class="w-full py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-sm font-bold">I'm done, turn on pop-ups</button>
+        </div>
+
+        <!-- pop-ups still need a tap -->
+        <div data-pc-state="allow" class="hidden space-y-2.5">
+          <p class="text-[15px] leading-snug">Almost done. One more tap to allow pop-ups.</p>
+          <button type="button" id="btn-pc-allow" class="w-full py-2 rounded-xl bg-[#F6C445] hover:bg-amber-400 text-eppl-dark text-sm font-bold border-2 border-eppl-dark">Allow pop-ups</button>
+        </div>
+
+        <!-- pop-ups are blocked in the browser -->
+        <div data-pc-state="blocked" class="hidden space-y-2.5">
+          <p class="text-[15px] leading-snug">Pop-ups are blocked for this site right now.</p>
+          <ol class="list-decimal pl-5 space-y-1 text-xs"><li>Click the <b>🔒 icon</b> next to the web address (top left).</li><li>Find <b>Notifications</b> and change it to <b>Allow</b>.</li><li>Come back and tap <b>Try again</b>.</li></ol>
+          <button type="button" id="btn-pc-allow-again" class="w-full py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-sm font-bold">Try again</button>
+        </div>
+
+        <!-- all done -->
+        <div data-pc-state="done" class="hidden space-y-3">
+          <div class="text-center"><div class="text-4xl">🎉</div><p class="font-extrabold text-eppl-dark text-base mt-1">You're all set!</p><p id="pc-done-text" class="text-xs text-gray-600 mt-0.5">The Hub is installed and pop-ups are on. Look for the Hub in your Start menu.</p></div>
+          <div class="rounded-xl bg-eppl-leafLight px-3 py-2.5 text-xs space-y-1.5">
+            <p>💡 <b>Keep the Hub minimized, not closed.</b> If you close it, pop-ups pause until you open it again.</p>
+            <p>📌 <b>Pin it:</b> right-click the Hub icon on your taskbar and choose <b>Pin to taskbar</b>. It stays there even if you close the Hub, so one click brings it back.</p>
+          </div>
+          <button type="button" data-close-modal="modal-install-pc" class="w-full py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-sm font-bold">Got it</button>
+        </div>
+
+        <!-- this browser can't do pop-ups -->
+        <div data-pc-state="nonotif" class="hidden space-y-2.5">
+          <p class="text-[15px] leading-snug">The Hub is installed, but this browser can't show pop-ups. Try Edge or Chrome for pop-ups.</p>
+          <button type="button" data-close-modal="modal-install-pc" class="w-full py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-sm font-bold">Got it</button>
+        </div>
+
+        <p id="pc-footer-tip" class="text-[11px] text-gray-500 border-t border-gray-100 pt-2.5">💡 Keep the Hub minimized, not closed. If you close it, pop-ups pause until you open it again.</p>
       </div>
     </div>
   </div>
@@ -2874,7 +2958,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-15.2';
+    const APP_VERSION = '2026-12-15.3';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -5434,9 +5518,79 @@ service cloud.firestore {
       return 'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('eppl_desktop_notifs') === '1';
     }
     function updateDesktopNotifLabel() {
+      refreshInstallBanner();
       const el = document.getElementById('desktop-notif-label');
       if (!el) return;
       el.textContent = 'Desktop notifications: ' + (desktopNotifOn() ? 'On' : 'Off');
+    }
+
+    // ---- Install the Hub on a PC: one button -> the browser's two boxes (Install, then Allow notifications) ----
+    const isDesktopBrowser = () => !/android|iphone|ipad|ipod/i.test(navigator.userAgent) && window.matchMedia('(pointer: fine)').matches;
+    const isStandaloneApp = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const pcInstalled = () => isStandaloneApp() || localStorage.getItem('eppl_installed') === '1';
+    function refreshInstallBanner() {
+      const el = document.getElementById('install-banner');
+      if (!el) return;
+      const show = Boolean(state.user) && isDesktopBrowser() && 'Notification' in window
+        && localStorage.getItem('eppl_install_banner_x') !== '1' && !(pcInstalled() && desktopNotifOn());
+      el.classList.toggle('hidden', !show);
+      if (!show) return;
+      const popupsOnly = pcInstalled(); // already installed, just the pop-ups are missing
+      document.getElementById('install-banner-title').textContent = popupsOnly ? 'Turn on Hub pop-ups' : 'Get Hub pop-ups on your PC';
+      document.getElementById('install-banner-text').textContent = popupsOnly
+        ? 'One click and Windows will show a pop-up when someone mentions you, asks for your vote, or sends you kudos.'
+        : 'One click installs the Hub as an app and turns on pop-ups for mentions, polls and kudos.';
+      document.getElementById('btn-install-banner-go').textContent = popupsOnly ? 'Turn on pop-ups' : 'Install the Hub';
+    }
+    function pcInstallShow(name) {
+      document.querySelectorAll('#modal-install-pc [data-pc-state]').forEach(d => d.classList.toggle('hidden', d.dataset.pcState !== name));
+      document.getElementById('pc-footer-tip').classList.toggle('hidden', name === 'done' || name === 'nonotif');
+      document.getElementById('modal-install-pc').classList.remove('hidden');
+    }
+    function pcInstallBox(n) { // lights up the box the browser is asking right now
+      [1, 2].forEach(i => document.getElementById('pc-box' + i).classList.toggle('ring-2', i === n));
+      [1, 2].forEach(i => document.getElementById('pc-box' + i).classList.toggle('ring-eppl-leaf', i === n));
+    }
+    async function pcAskNotifications() {
+      if (!('Notification' in window)) { pcInstallShow('nonotif'); return; }
+      if (Notification.permission === 'denied') { pcInstallShow('blocked'); return; }
+      let perm = Notification.permission;
+      if (perm !== 'granted') { pcInstallBox(2); pcInstallShow('working'); perm = await Notification.requestPermission(); }
+      if (perm === 'granted') {
+        localStorage.setItem('eppl_desktop_notifs', '1'); updateDesktopNotifLabel();
+        try { new Notification('EPPL Staff Hub', { body: 'Pop-ups are on. You\'ll see one like this when something needs you.', icon: './icon-192.png' }); } catch (e) {}
+        document.getElementById('pc-done-text').textContent = pcInstalled() ? 'The Hub is installed and pop-ups are on. Look for the Hub in your Start menu.' : 'Pop-ups are on.';
+        pcInstallShow('done');
+      } else if (perm === 'denied') pcInstallShow('blocked');
+      else pcInstallShow('allow'); // the box was closed without an answer, so ask again with a fresh tap
+    }
+    async function startPcInstall() {
+      if (!pcInstalled()) {
+        const p = window.__deferredInstallPrompt;
+        if (!p) { pcInstallShow('manual'); return; }
+        pcInstallBox(1); pcInstallShow('working');
+        window.__deferredInstallPrompt = null;
+        let choice;
+        try { p.prompt(); choice = await p.userChoice; } catch (e) { pcInstallShow('manual'); return; }
+        if (choice.outcome !== 'accepted') { pcInstallShow('retry'); return; }
+        localStorage.setItem('eppl_installed', '1');
+        refreshInstallBanner();
+      }
+      await pcAskNotifications();
+    }
+    function initPcInstall() {
+      document.getElementById('btn-install-banner-go').addEventListener('click', () => {
+        if (pcInstalled()) { pcInstallBox(2); pcInstallShow('working'); pcAskNotifications(); } else startPcInstall();
+      });
+      document.getElementById('btn-install-banner-x').addEventListener('click', () => { localStorage.setItem('eppl_install_banner_x', '1'); refreshInstallBanner(); });
+      document.getElementById('btn-pc-retry').addEventListener('click', () => {
+        // the browser only offers its install box once per page load, so a retry may need the menu route
+        startPcInstall();
+      });
+      document.getElementById('btn-pc-continue').addEventListener('click', () => { localStorage.setItem('eppl_installed', '1'); pcAskNotifications(); });
+      document.getElementById('btn-pc-allow').addEventListener('click', pcAskNotifications);
+      document.getElementById('btn-pc-allow-again').addEventListener('click', pcAskNotifications);
+      refreshInstallBanner();
     }
     function desktopNotifyNew(unread) {
       const quiet = (i) => i.isBday || /^mtg_resp_/.test(i.id);
@@ -5463,6 +5617,7 @@ service cloud.firestore {
     }
     function renderNotifications() {
       if (!state.user) return;
+      refreshInstallBanner(); // the install banner appears once someone is signed in
       const myNameLower = `@${state.user.name.toLowerCase()}`;
       const items = [];
 
@@ -6697,8 +6852,10 @@ service cloud.firestore {
       }
       document.getElementById('btn-mobile-install-menu').addEventListener('click', () => {
         document.getElementById('profile-dropdown').classList.add('hidden');
-        triggerInstallFlow();
+        if (isDesktopBrowser()) startPcInstall(); else triggerInstallFlow(); // computers get the one-button install + pop-ups flow
       });
+      if (isDesktopBrowser()) document.querySelector('#btn-mobile-install-menu span').textContent = 'Install the Hub on this PC';
+      initPcInstall();
       document.getElementById('btn-download-pwa-kit').addEventListener('click', downloadAndroidPwaKit);
 
       // Copy Firestore Rules
