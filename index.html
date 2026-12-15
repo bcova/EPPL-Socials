@@ -249,6 +249,33 @@
     }
     .confetti-bit { position: absolute; top: 0; width: 6px; height: 10px; border-radius: 1px; opacity: 0; pointer-events: none; animation: confettiFall var(--d, 5s) linear var(--dl, 0s) infinite both; }
     @media (prefers-reduced-motion: reduce) { .confetti-bit { animation: none; opacity: .55; top: var(--y, 20%); } }
+    /* ---- Printable birthday card (drawn at 1920x1080, scaled down to fit) ---- */
+    .bc-card { width: 1920px; height: 1080px; background: #FBF4E4; padding: 26px; box-sizing: border-box; font-family: 'DM Sans', system-ui, sans-serif; color: #16301F; }
+    .bc-card * { box-sizing: border-box; }
+    .bc-frame { height: 100%; border: 8px double #16301F; border-radius: 34px; display: flex; flex-direction: column; overflow: hidden; background: #FFFDF6; }
+    .bc-head { background: linear-gradient(90deg, #FDEFC4, #FFF6DD); border-bottom: 8px double #16301F; display: flex; align-items: center; gap: 30px; padding: 16px 44px; height: 150px; flex: none; position: relative; }
+    .bc-hl { flex: 1; min-width: 0; }
+    .bc-big { font-family: 'Bricolage Grotesque', 'DM Sans', system-ui; font-weight: 800; line-height: 1.05; font-size: 66px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bc-date { font-weight: 700; font-size: 28px; color: #6b7c70; margin-top: 2px; }
+    .bc-ribbon { background: #F2694B; color: #fff; font-weight: 800; font-size: 17px; letter-spacing: .14em; padding: 8px 20px; border-radius: 10px; text-transform: uppercase; text-align: center; line-height: 1.25; }
+    .bc-body { flex: 1; padding: 34px 56px 20px; display: flex; flex-direction: column; min-height: 0; }
+    .bc-sect { font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #8a6a00; font-size: 26px; }
+    .bc-faces { display: flex; flex-wrap: wrap; }
+    .bc-f { text-align: center; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .bc-av { display: flex; margin: 0 auto 6px; align-items: center; justify-content: center; border-radius: 50%; color: #fff; font-weight: 800; object-fit: cover; }
+    .bc-bubbles { display: grid; grid-auto-rows: min-content; align-content: start; flex: 1; min-height: 0; }
+    .bc-bub { background: #fff; border: 4px solid #16301F; border-radius: 20px; box-shadow: 5px 5px 0 #16301F; overflow: hidden; line-height: 1.3; word-break: break-word; }
+    .bc-bub b { color: #28944F; }
+    .bc-clamp { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+    .bc-foot { text-align: right; font-weight: 700; color: #6b7c70; font-size: 20px; margin-top: 12px; }
+    #bday-print-layer { display: none; }
+    @media print {
+      @page { size: letter landscape; margin: 0.3in; }
+      body.printing-bday > *:not(#bday-print-layer) { display: none !important; }
+      body.printing-bday { background: #fff !important; }
+      body.printing-bday #bday-print-layer { display: flex !important; justify-content: center; align-items: center; height: 7.7in; }
+      body.printing-bday * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
     html, body { overscroll-behavior-y: none; }
     .post-body.is-clamped { max-height: 6.2rem; overflow: hidden; }
     @media (min-width: 640px) { .post-body.is-clamped { max-height: 7.8rem; } }
@@ -594,6 +621,10 @@
               <button id="btn-mobile-install-menu" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-tealLight hover:text-eppl-teal transition">
                 <i data-lucide="download" class="w-4 h-4 text-eppl-teal"></i>
                 <span>Install App on Phone / PC</span>
+              </button>
+              <button id="btn-bday-card-menu" type="button" class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 transition">
+                <span class="w-4 text-center">🎂</span>
+                <span>My birthday card · ready to print</span>
               </button>
               <button id="btn-desktop-notif" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-leafLight hover:text-eppl-dark transition">
                 <i data-lucide="bell" class="w-4 h-4 text-eppl-leaf"></i>
@@ -1567,6 +1598,24 @@
       <div id="bday-love-body" class="p-4 space-y-5 overflow-y-auto"></div>
     </div>
   </div>
+
+  <div id="modal-bday-print" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="hub-card w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-amber-100 bg-amber-50/70 flex items-center justify-between shrink-0">
+        <h3 class="font-serif text-lg text-eppl-dark">🎂 Birthday card</h3>
+        <button type="button" data-close-modal="modal-bday-print" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto">
+        <div id="bday-print-preview" class="w-full overflow-hidden rounded-xl shadow border border-amber-100"></div>
+        <p class="text-[11px] text-gray-500 mt-3 leading-snug">It prints on one page, sideways (landscape). If your print window asks, pick <b>Landscape</b> and turn off <b>Headers and footers</b>. Use "Save as PDF" if you'd rather keep a copy.</p>
+      </div>
+      <div class="px-4 py-3 border-t border-gray-100 flex justify-end gap-2 shrink-0">
+        <button type="button" data-close-modal="modal-bday-print" class="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50">Close</button>
+        <button type="button" id="btn-bday-print-go" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">🖨 Print</button>
+      </div>
+    </div>
+  </div>
+  <div id="bday-print-layer" aria-hidden="true"></div>
 
   <div id="modal-mustread-roster" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="hub-card w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden">
@@ -2600,7 +2649,8 @@ service cloud.firestore {
               freshSidebar.birthdays = {
                 dates: { ...freshSidebar.birthdays.dates, ...(data.dates || {}) },
                 cheers: data.cheers || {},
-                wishes: data.wishes || {}
+                wishes: data.wishes || {},
+                seasons: data.seasons || {}
               };
             } else if (d.id === 'alertBanner') {
               freshSidebar.alertBanner = {
@@ -2958,7 +3008,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-15.3';
+    const APP_VERSION = '2026-12-15.4';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -3256,29 +3306,72 @@ service cloud.firestore {
       return { month, day };
     }
 
+    // ---- Birthday "seasons": each year's birthday gets its own clean page of congrats + wishes ----
+    const BDAY_GRACE = 3; // days after the birthday it still shows (belated), then the card can be printed
+    function bdayKey(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    // The live season for a "M/D" date = the latest birthday whose 7-day lead-up has started.
+    function bdaySeason(raw) {
+      const p = parseBirthdayMonthDay(raw);
+      if (!p) return null;
+      const now = new Date();
+      const t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let best = null;
+      [t.getFullYear() - 1, t.getFullYear(), t.getFullYear() + 1].forEach(y => {
+        const occ = new Date(y, p.month - 1, p.day);
+        const da = Math.round((occ - t) / 86400000);
+        if (da <= 7) best = { occ, daysAway: da };
+      });
+      return best && { key: bdayKey(best.occ), occ: best.occ, daysAway: best.daysAway, month: p.month, day: p.day };
+    }
+    // Only this season's congrats + wishes (older years are hidden, never mixed in).
+    function bdayView(personId) {
+      const b = state.sidebar?.birthdays || {};
+      const s = bdaySeason(b.dates?.[personId]);
+      const cheers0 = Array.isArray(b.cheers?.[personId]) ? b.cheers[personId] : [];
+      const wishes0 = Array.isArray(b.wishes?.[personId]) ? b.wishes[personId] : [];
+      if (!s) return { season: null, cheers: [], wishes: [] };
+      const stored = b.seasons?.[personId];
+      if (stored === s.key) return { season: s, cheers: cheers0, wishes: wishes0 };
+      if (stored) return { season: s, cheers: [], wishes: [] }; // belongs to an older year, or the date was changed
+      // saved before seasons existed: keep only wishes written around this birthday
+      const lo = s.occ.getTime() - 8 * 86400000, hi = s.occ.getTime() + 5 * 86400000;
+      const wishes = wishes0.filter(w => (w.createdAt || 0) >= lo && (w.createdAt || 0) <= hi);
+      const authors = new Set(wishes.map(w => canonId(w.authorId || '')));
+      return { season: s, cheers: cheers0.filter(c => authors.has(canonId(c))), wishes };
+    }
+    // A copy of the birthdays doc, stamped with this season, ready to add a cheer or wish to.
+    function bdayDocFor(personId) {
+      const v = bdayView(personId);
+      const d = JSON.parse(JSON.stringify(state.sidebar.birthdays || {}));
+      d.dates = d.dates || {}; d.cheers = d.cheers || {}; d.wishes = d.wishes || {}; d.seasons = d.seasons || {};
+      if (v.season) {
+        d.cheers[personId] = JSON.parse(JSON.stringify(v.cheers));
+        d.wishes[personId] = JSON.parse(JSON.stringify(v.wishes));
+        d.seasons[personId] = v.season.key;
+      }
+      return d;
+    }
+    // Printing opens once the 3 extra days are over, and stays until the next birthday week begins.
+    function bdayPrintable(personId) {
+      const v = bdayView(personId);
+      if (!v.season || v.season.daysAway > -(BDAY_GRACE + 1)) return null;
+      if (!v.cheers.length && !v.wishes.length) return null;
+      return v;
+    }
+
     function getUpcomingBirthdays() {
       const datesMap = state.sidebar?.birthdays?.dates || {};
-      const now = new Date();
-      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const upcoming = [];
 
       STAFF_ROSTER.forEach(person => {
-        const parsed = parseBirthdayMonthDay(datesMap[person.id]);
-        if (!parsed) return;
-        let nextDate = new Date(todayStart.getFullYear(), parsed.month - 1, parsed.day);
-        const diffMs = nextDate - todayStart;
-        let daysAway = Math.round(diffMs / 86400000);
-        if (daysAway < 0) {
-          nextDate = new Date(todayStart.getFullYear() + 1, parsed.month - 1, parsed.day);
-          daysAway = Math.round((nextDate - todayStart) / 86400000);
-        }
-        if (daysAway >= 0 && daysAway <= 7) {
-          upcoming.push({
-            ...person,
-            dateStr: `${parsed.month}/${parsed.day}`,
-            daysAway
-          });
-        }
+        const s = bdaySeason(datesMap[person.id]);
+        if (!s || s.daysAway < -BDAY_GRACE) return;
+        upcoming.push({
+          ...person,
+          dateStr: `${s.month}/${s.day}`,
+          daysAway: s.daysAway,
+          season: s.key
+        });
       });
 
       upcoming.sort((a, b) => a.daysAway - b.daysAway || a.name.localeCompare(b.name));
@@ -3352,9 +3445,9 @@ service cloud.firestore {
     function renderBdayLoveModal() {
       const modal = document.getElementById('modal-bday-love');
       const myId = state.user?.id;
-      const cheers = Array.isArray(state.sidebar.birthdays?.cheers?.[myId]) ? state.sidebar.birthdays.cheers[myId] : [];
-      const wishes = [...(Array.isArray(state.sidebar.birthdays?.wishes?.[myId]) ? state.sidebar.birthdays.wishes[myId] : [])]
-        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const view = bdayView(myId);
+      const cheers = view.cheers;
+      const wishes = [...view.wishes].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       document.getElementById('bday-love-body').innerHTML =
         (cheers.length ? `<div><div class="text-xs font-bold text-amber-800 mb-2">🎉 Congratulated by (${cheers.length})</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${cheers.map(bdayPerson).map(x => `<div class="flex items-center gap-2 rounded-xl bg-amber-50 px-2 py-1.5">${getAvatarHtml(x.id, x.name, 'w-9 h-9 text-xs')}<span class="text-xs font-semibold text-eppl-dark truncate">${escapeHtml(x.name)}</span></div>`).join('')}</div></div>` : '') +
@@ -3389,26 +3482,24 @@ service cloud.firestore {
       if (state.bdaySlideIndex >= list.length) state.bdaySlideIndex = 0;
 
       // On your own birthday: open on your card first and hold there until you tap Next
-      const myBdayIdx = list.findIndex(x => x.id === state.user?.id && x.daysAway === 0);
+      const myBdayIdx = list.findIndex(x => x.id === state.user?.id && x.daysAway <= 0);
       state.bdayHoldIndex = myBdayIdx;
       if (myBdayIdx >= 0 && state.bdayJumpedFor !== state.user.id) {
         state.bdaySlideIndex = myBdayIdx;
         state.bdayJumpedFor = state.user.id;
       }
 
-      const cheersMap = state.sidebar.birthdays?.cheers || {};
-      const wishesMap = state.sidebar.birthdays?.wishes || {};
       const myId = state.user?.id || '';
 
       mount.innerHTML = `
         <div class="overflow-hidden relative rounded-xl">
           <div id="bday-slides-track" class="flex transition-transform duration-500 ease-out" style="transform: translateX(-${state.bdaySlideIndex * 100}%);">
             ${list.map(person => {
-              const cheers = Array.isArray(cheersMap[person.id]) ? cheersMap[person.id] : [];
-              const wishes = Array.isArray(wishesMap[person.id]) ? wishesMap[person.id] : [];
+              const { cheers, wishes } = bdayView(person.id);
+              const belated = person.daysAway < 0;
               const hasCheered = cheers.some(x => canonId(x) === myId);
               const isWishOpen = state.openBdayWishBoxId === person.id;
-              const isMine = person.id === myId && person.daysAway === 0;
+              const isMine = person.id === myId && person.daysAway <= 0;
               if (isMine) {
                 return `
                 <div class="w-full shrink-0 p-1">
@@ -3416,14 +3507,17 @@ service cloud.firestore {
                     ${confettiHtml()}
                     <div class="relative flex justify-center">${getAvatarHtml(person.id, person.name, 'w-20 h-20 text-2xl')}</div>
                     <div class="relative">
-                      <div class="text-lg font-extrabold text-amber-900 leading-tight">🎂 Happy Birthday, ${escapeHtml(person.name)}! 🎉</div>
-                      <p class="text-[11px] text-amber-800 font-semibold mt-0.5">It's YOUR day (${escapeHtml(person.dateStr)})</p>
+                      <div class="text-lg font-extrabold text-amber-900 leading-tight">🎂 Happy ${belated ? 'belated ' : ''}Birthday, ${escapeHtml(person.name)}! 🎉</div>
+                      <p class="text-[11px] text-amber-800 font-semibold mt-0.5">${belated ? `Your day was ${escapeHtml(person.dateStr)}. People can still wish you well!` : `It's YOUR day (${escapeHtml(person.dateStr)})`}</p>
+                      <p class="text-[11px] text-amber-700 mt-1">🖨 Your printable birthday card unlocks in ${BDAY_GRACE + 1 + person.daysAway} day${BDAY_GRACE + 1 + person.daysAway === 1 ? '' : 's'}.</p>
                     </div>
                     ${myBirthdayDetailsHtml(cheers, wishes)}
                   </div>
                 </div>`;
               }
-              const dayBadge = person.daysAway === 0
+              const dayBadge = person.daysAway < 0
+                ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">🎈 ${-person.daysAway} day${person.daysAway === -1 ? '' : 's'} ago (${person.dateStr})</span>`
+                : person.daysAway === 0
                 ? `<span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold">🎉 TODAY (${person.dateStr})</span>`
                 : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">${person.dateStr} • in ${person.daysAway}d</span>`;
 
@@ -3466,8 +3560,8 @@ service cloud.firestore {
                   ${isWishOpen ? `
                     <form data-bday-wish-form="${person.id}" class="space-y-1.5 pt-1">
                       <div class="flex flex-wrap gap-1">
-                        <button type="button" data-quick-wish="${person.id}" data-wish-text="Happy Birthday! 🎂🎉" class="px-2 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-semibold">Happy Birthday! 🎂</button>
-                        <button type="button" data-quick-wish="${person.id}" data-wish-text="Have the best day!! 🥳🎈" class="px-2 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-semibold">Have the best day! 🥳</button>
+                        <button type="button" data-quick-wish="${person.id}" data-wish-text="${belated ? 'Happy belated birthday! 🎈🎂' : 'Happy Birthday! 🎂🎉'}" class="px-2 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-semibold">${belated ? 'Happy belated birthday! 🎈' : 'Happy Birthday! 🎂'}</button>
+                        <button type="button" data-quick-wish="${person.id}" data-wish-text="${belated ? 'Hope it was a great one! 🥳' : 'Have the best day!! 🥳🎈'}" class="px-2 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-semibold">${belated ? 'Hope it was a great one! 🥳' : 'Have the best day! 🥳'}</button>
                       </div>
                       <div class="flex gap-1.5">
                         <input type="text" required placeholder="Write a birthday wish for ${escapeHtml(person.name)}..." class="bday-wish-input flex-1 px-2.5 py-1.5 rounded-xl border border-amber-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
@@ -3516,7 +3610,7 @@ service cloud.firestore {
         btn.addEventListener('click', async () => {
           if (!state.user) return;
           const targetId = btn.dataset.bdayCongratulate;
-          const bdayDoc = JSON.parse(JSON.stringify(state.sidebar.birthdays || { dates: {}, cheers: {}, wishes: {} }));
+          const bdayDoc = bdayDocFor(targetId);
           const arr = Array.isArray(bdayDoc.cheers[targetId]) ? bdayDoc.cheers[targetId] : [];
           const idx = arr.indexOf(state.user.id);
           if (idx === -1) {
@@ -3559,7 +3653,7 @@ service cloud.firestore {
           const text = input?.value.trim();
           if (!text) return;
 
-          const bdayDoc = JSON.parse(JSON.stringify(state.sidebar.birthdays || { dates: {}, cheers: {}, wishes: {} }));
+          const bdayDoc = bdayDocFor(targetId);
           if (!Array.isArray(bdayDoc.wishes[targetId])) bdayDoc.wishes[targetId] = [];
           if (!Array.isArray(bdayDoc.cheers[targetId])) bdayDoc.cheers[targetId] = [];
           if (!bdayDoc.cheers[targetId].includes(state.user.id)) {
@@ -3580,6 +3674,98 @@ service cloud.firestore {
 
       startBirthdayAutoScroll(list.length);
     }
+
+    // ---- Printable birthday card (one wide page, 1920x1080 look) ----
+    const BC_TIERS = [
+      { fa: 120, fw: 170, fn: 24, fgapX: 34, fgapY: 22, sg: 20, bigGap: 40, cols: 3, bgap: 30, bp: '26px 34px', fs: 34, lines: 3 },
+      { fa: 68, fw: 112, fn: 18, fgapX: 16, fgapY: 8, sg: 14, bigGap: 24, cols: 5, bgap: 18, bp: '12px 20px', fs: 25, lines: 2 },
+      { fa: 54, fw: 90, fn: 15, fgapX: 10, fgapY: 8, sg: 14, bigGap: 22, cols: 6, bgap: 14, bp: '10px 16px', fs: 21, lines: 2, inline: true },
+      { fa: 48, fw: 80, fn: 14, fgapX: 8, fgapY: 6, sg: 12, bigGap: 18, cols: 7, bgap: 12, bp: '8px 12px', fs: 18, lines: 2, inline: true }
+    ];
+    function bcAvatar(id, name, size) {
+      const st = getStaffByIdOrEmail(id, name);
+      const photo = profileFor(st.id, st.email).photoUrl;
+      const st0 = 'width:' + size + 'px;height:' + size + 'px;';
+      if (photo) return '<img class="bc-av" src="' + escapeHtml(photo) + '" alt="" style="' + st0 + '">';
+      const parts = st.name.trim().split(/\s+/);
+      const ini = (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : st.name.slice(0, 2)).toUpperCase();
+      return '<span class="bc-av" style="' + st0 + 'font-size:' + Math.round(size * 0.34) + 'px;background:' + escapeHtml(st.color || '#1E381B') + '">' + escapeHtml(ini) + '</span>';
+    }
+    function bdayCardHtml(personId) {
+      const v = bdayView(personId);
+      if (!v.season) return '';
+      const person = getStaffByIdOrEmail(personId, 'Staff');
+      const firstOf = (n) => String(n || '').trim().split(/\s+/)[0] || 'Someone';
+      const people = v.cheers.map(c => ({ id: c, name: personName(canonId(c)) === 'Staff' ? 'A coworker' : personName(canonId(c)) }));
+      v.wishes.forEach(w => {
+        if (!people.some(x => canonId(x.id) === canonId(w.authorId || ''))) people.push({ id: w.authorId || w.authorName, name: w.authorName });
+      });
+      const wishes = [...v.wishes].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      // first names only, unless two people share one (then the full name tells them apart)
+      const seen = {};
+      people.forEach(x => { const k = firstOf(x.name).toLowerCase(); seen[k] = (seen[k] || new Set()).add(canonId(x.id)); });
+      const first = (n) => (seen[firstOf(n).toLowerCase()]?.size || 0) > 1 ? String(n).trim() : firstOf(n);
+      const P = people.length, W = wishes.length;
+      const tp = P <= 8 ? 0 : P <= 20 ? 1 : P <= 36 ? 2 : 3;
+      const tw = W <= 6 ? 0 : W <= 15 ? 1 : W <= 30 ? 2 : 3;
+      const c = BC_TIERS[Math.max(tp, tw)];
+      const CAP = 56, shown = wishes.slice(0, CAP), more = W - shown.length;
+      const month = ['January','February','March','April','May','June','July','August','September','October','November','December'][v.season.month - 1];
+      const dateTxt = month + ' ' + v.season.day;
+      const faces = people.map(x => '<div class="bc-f" style="width:' + c.fw + 'px;font-size:' + c.fn + 'px">' + bcAvatar(x.id, x.name, c.fa) + escapeHtml(first(x.name)) + '</div>').join('');
+      const bubbles = shown.map(w => {
+        const nm = escapeHtml(first(w.authorName)), tx = escapeHtml(w.text || '');
+        const inner = c.inline
+          ? '<span class="bc-clamp" style="-webkit-line-clamp:' + c.lines + '"><b style="margin-right:8px">' + nm + '</b>' + tx + '</span>'
+          : '<b style="display:block;margin-bottom:4px;font-size:' + (c.fs - 4) + 'px">' + nm + '</b><span class="bc-clamp" style="-webkit-line-clamp:' + c.lines + '">' + tx + '</span>';
+        return '<div class="bc-bub" style="padding:' + c.bp + ';font-size:' + c.fs + 'px">' + inner + '</div>';
+      }).join('');
+      return '<div class="bc-card"><div class="bc-frame">' +
+        '<div class="bc-head">' + bcAvatar(person.id, person.name, 104).replace('class="bc-av"', 'class="bc-av" data-ring="1"').replace('style="', 'style="flex:none;border:7px solid #F6C445;box-shadow:0 0 0 4px #fff,0 0 0 8px #16301F;') +
+        '<div class="bc-hl"><div class="bc-big">Happy Birthday, <span style="color:#28944F">' + escapeHtml(person.name) + '!</span></div><div class="bc-date">🎂 ' + escapeHtml(dateTxt) + '</div></div>' +
+        '<div class="bc-ribbon">Elmwood Park<br>Public Library</div></div>' +
+        '<div class="bc-body">' +
+        '<div class="bc-sect">🎉 Congratulated by ' + P + '</div>' +
+        '<div class="bc-faces" style="gap:' + c.fgapY + 'px ' + c.fgapX + 'px;margin-top:' + c.sg + 'px">' + faces + '</div>' +
+        (W ? '<div class="bc-sect" style="margin-top:' + c.bigGap + 'px">💌 Birthday wishes ' + W + '</div>' +
+          '<div class="bc-bubbles" style="grid-template-columns:repeat(' + c.cols + ',1fr);gap:' + c.bgap + 'px;margin-top:' + c.sg + 'px">' + bubbles + '</div>' : '<div style="flex:1"></div>') +
+        '<div class="bc-foot">' + (more > 0 ? '+' + more + ' more wishes in the Hub · ' : '') + 'Printed from the EPPL Staff Hub</div>' +
+        '</div></div></div>';
+    }
+    let bdayPrintFor = null;
+    function fitBdayPreview() {
+      const box = document.getElementById('bday-print-preview');
+      const card = box?.firstElementChild;
+      if (!card || box.clientWidth === 0) return;
+      const k = box.clientWidth / 1920;
+      card.style.transform = 'scale(' + k + ')';
+      card.style.transformOrigin = '0 0';
+      box.style.height = (1080 * k) + 'px';
+    }
+    function openBdayPrint(personId) {
+      const html = bdayCardHtml(personId);
+      if (!html) { showToast('No birthday card to print yet.'); return; }
+      bdayPrintFor = personId;
+      document.getElementById('bday-print-preview').innerHTML = html;
+      document.getElementById('modal-bday-print').classList.remove('hidden');
+      fitBdayPreview();
+    }
+    window.addEventListener('resize', fitBdayPreview);
+    document.getElementById('btn-bday-print-go').addEventListener('click', () => {
+      if (!bdayPrintFor) return;
+      const html = bdayCardHtml(bdayPrintFor);
+      if (!html) return;
+      const layer = document.getElementById('bday-print-layer');
+      layer.innerHTML = '<div style="width:979px;height:551px;overflow:hidden"><div style="transform:scale(0.51);transform-origin:0 0;width:1920px;height:1080px">' + html + '</div></div>';
+      document.body.classList.add('printing-bday');
+      const done = () => { document.body.classList.remove('printing-bday'); layer.innerHTML = ''; window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done);
+      setTimeout(() => window.print(), 150);
+    });
+    document.getElementById('btn-bday-card-menu').addEventListener('click', () => {
+      document.getElementById('profile-dropdown')?.classList.add('hidden');
+      if (state.user) openBdayPrint(state.user.id);
+    });
 
     function startOfThisWeek() {
       const d = new Date();
@@ -5662,7 +5848,18 @@ service cloud.firestore {
         });
       });
 
-      const myWishes = state.sidebar?.birthdays?.wishes?.[state.user.id] || [];
+      const myWishes = bdayView(state.user.id).wishes;
+      const myPrint = bdayPrintable(state.user.id);
+      document.getElementById('btn-bday-card-menu')?.classList.toggle('hidden', !myPrint);
+      if (myPrint) {
+        const n = myPrint.cheers.length || myPrint.wishes.length;
+        items.push({
+          id: `bdaycard_${myPrint.season.key}`,
+          label: `🎂 Your birthday card is ready! ${n} ${n === 1 ? 'person' : 'people'} wished you well. Tap to print it.`,
+          isBdayCard: true,
+          ts: myPrint.season.occ.getTime() + (BDAY_GRACE + 1) * 86400000
+        });
+      }
       myWishes.forEach(w => {
         if (w.authorId !== state.user.id) {
           items.push({
@@ -5721,7 +5918,7 @@ service cloud.firestore {
       const listEl = document.getElementById('notif-list');
       const row = (item) => `
         <div class="flex items-stretch gap-1">
-          <button type="button" data-notif-id="${item.id}" data-notif-post="${item.postId || ''}" data-notif-bday="${item.isBday ? '1' : ''}" data-notif-meeting="${item.meetingId || ''}" class="flex-1 min-w-0 text-left p-2.5 rounded-xl text-xs transition flex items-start justify-between gap-2 ${state.readNotifIds.has(item.id) ? 'bg-white hover:bg-gray-50 text-gray-600' : 'bg-eppl-leafLight/60 text-eppl-dark font-semibold'}">
+          <button type="button" data-notif-id="${item.id}" data-notif-post="${item.postId || ''}" data-notif-bday="${item.isBday ? '1' : ''}" data-notif-bdaycard="${item.isBdayCard ? '1' : ''}" data-notif-meeting="${item.meetingId || ''}" class="flex-1 min-w-0 text-left p-2.5 rounded-xl text-xs transition flex items-start justify-between gap-2 ${state.readNotifIds.has(item.id) ? 'bg-white hover:bg-gray-50 text-gray-600' : 'bg-eppl-leafLight/60 text-eppl-dark font-semibold'}">
             <span>${escapeHtml(item.label)}</span>
             <span class="text-[10px] text-gray-400 shrink-0">${formatRelativeTime(item.ts)}</span>
           </button>
@@ -5756,6 +5953,7 @@ service cloud.firestore {
           saveReadNotifs();
           document.getElementById('notif-dropdown').classList.add('hidden');
           if (btn.dataset.notifMeeting) { switchTab('meetings'); openMeetingView(btn.dataset.notifMeeting); renderNotifications(); return; }
+          if (btn.dataset.notifBdaycard) { openBdayPrint(state.user.id); renderNotifications(); return; }
           const postId = btn.dataset.notifPost;
           if (postId) { openPostModal(postId); renderNotifications(); return; }
           switchTab('feed');
@@ -7227,6 +7425,7 @@ service cloud.firestore {
               </button>
               ${isOpen ? `
                 <div class="px-3 pb-3 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${bdayPrintable(p.id) ? `<div class="sm:col-span-2"><button type="button" data-staff-print="${escapeHtml(p.id)}" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold">🖨 Print ${escapeHtml(p.name.split(' ')[0])}'s birthday card</button></div>` : ''}
                   <label class="text-[11px] font-bold text-gray-600">Name
                     <input data-staff-field="name" data-staff-id="${escapeHtml(p.id)}" type="text" value="${escapeHtml(p.name)}" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs font-normal bg-white">
                   </label>
@@ -7263,6 +7462,8 @@ service cloud.firestore {
         if (!staffDraft) return;
         const tog = e.target.closest('[data-staff-toggle]');
         const rem = e.target.closest('[data-staff-remove]');
+        const prt = e.target.closest('[data-staff-print]');
+        if (prt) { openBdayPrint(prt.dataset.staffPrint); return; }
         if (rem) {
           const id = rem.dataset.staffRemove;
           const person = staffDraft.people.find(x => x.id === id);
