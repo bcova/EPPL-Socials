@@ -142,7 +142,7 @@
   <!-- Google Fonts: Bricolage Grotesque & DM Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:wght@800&family=Quicksand:wght@500;700&family=Caveat:wght@600&family=Fredoka:wght@500&family=Baloo+2:wght@600&display=swap" rel="stylesheet">
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
@@ -250,24 +250,21 @@
     .confetti-bit { position: absolute; top: 0; width: 6px; height: 10px; border-radius: 1px; opacity: 0; pointer-events: none; animation: confettiFall var(--d, 5s) linear var(--dl, 0s) infinite both; }
     @media (prefers-reduced-motion: reduce) { .confetti-bit { animation: none; opacity: .55; top: var(--y, 20%); } }
     /* ---- Printable birthday card (drawn at 1920x1080, scaled down to fit) ---- */
-    .bc-card { width: 1920px; height: 1080px; background: #FBF4E4; padding: 26px; box-sizing: border-box; font-family: 'DM Sans', system-ui, sans-serif; color: #16301F; }
+    .bc-card { width: 1920px; height: 1080px; background: #FDFBF3; position: relative; overflow: hidden; display: grid; grid-template-columns: var(--sw) 1fr var(--sw); grid-template-rows: var(--band) var(--th) var(--band); padding: 34px 40px 30px; gap: 10px 24px; box-sizing: border-box; font-family: 'DM Sans', system-ui, sans-serif; color: #16301F; }
     .bc-card * { box-sizing: border-box; }
-    .bc-frame { height: 100%; border: 8px double #16301F; border-radius: 34px; display: flex; flex-direction: column; overflow: hidden; background: #FFFDF6; }
-    .bc-head { background: linear-gradient(90deg, #FDEFC4, #FFF6DD); border-bottom: 8px double #16301F; display: flex; align-items: center; gap: 30px; padding: 16px 44px; height: 150px; flex: none; position: relative; }
-    .bc-hl { flex: 1; min-width: 0; }
-    .bc-big { font-family: 'Bricolage Grotesque', 'DM Sans', system-ui; font-weight: 800; line-height: 1.05; font-size: 66px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .bc-date { font-weight: 700; font-size: 28px; color: #6b7c70; margin-top: 2px; }
-    .bc-ribbon { background: #F2694B; color: #fff; font-weight: 800; font-size: 17px; letter-spacing: .14em; padding: 8px 20px; border-radius: 10px; text-transform: uppercase; text-align: center; line-height: 1.25; }
-    .bc-body { flex: 1; padding: 34px 56px 20px; display: flex; flex-direction: column; min-height: 0; }
-    .bc-sect { font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #8a6a00; font-size: 26px; }
-    .bc-faces { display: flex; flex-wrap: wrap; }
-    .bc-f { text-align: center; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    .bc-av { display: flex; margin: 0 auto 6px; align-items: center; justify-content: center; border-radius: 50%; color: #fff; font-weight: 800; object-fit: cover; }
-    .bc-bubbles { display: grid; grid-auto-rows: min-content; align-content: start; flex: 1; min-height: 0; }
-    .bc-bub { background: #fff; border: 4px solid #16301F; border-radius: 20px; box-shadow: 5px 5px 0 #16301F; overflow: hidden; line-height: 1.3; word-break: break-word; }
-    .bc-bub b { color: #28944F; }
-    .bc-clamp { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
-    .bc-foot { text-align: right; font-weight: 700; color: #6b7c70; font-size: 20px; margin-top: 12px; }
+    .bc-mark { position: absolute; left: 50%; top: 52%; width: 760px; height: 760px; transform: translate(-50%, -50%); opacity: .09; }
+    .bc-zone { display: flex; align-items: center; position: relative; z-index: 1; min-width: 0; overflow: hidden; }
+    .bc-top { grid-row: 1; grid-column: 1 / 4; } .bc-bot { grid-row: 3; grid-column: 1 / 4; }
+    .bc-top, .bc-bot { flex-wrap: wrap; justify-content: space-around; align-content: space-around; gap: 8px 30px; }
+    .bc-left { grid-row: 2; grid-column: 1; } .bc-right { grid-row: 2; grid-column: 3; }
+    .bc-left, .bc-right { flex-direction: column; justify-content: space-around; gap: 14px; }
+    .bc-mid { grid-column: 2; grid-row: 2; flex-direction: column; justify-content: center; text-align: center; white-space: nowrap; overflow: visible; }
+    .bc-w { text-align: center; line-height: 1.28; word-break: break-word; }
+    .bc-w .bc-by { display: block; margin-top: 2px; }
+    .bc-script { font-family: 'Great Vibes', cursive; color: #2f7d3a; }
+    .bc-nm { font-family: 'Playfair Display', serif; font-weight: 800; color: #B8862F; line-height: 1; }
+    .bc-doodle { position: absolute; z-index: 0; opacity: .9; }
+    .bc-more { position: absolute; right: 44px; bottom: 8px; z-index: 2; font-size: 15px; font-weight: 700; color: #6b7c70; }
     #bday-print-layer { display: none; }
     @media print {
       @page { size: letter landscape; margin: 0.3in; }
@@ -3008,7 +3005,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-15.4';
+    const APP_VERSION = '2026-12-16.1';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -3355,7 +3352,7 @@ service cloud.firestore {
     function bdayPrintable(personId) {
       const v = bdayView(personId);
       if (!v.season || v.season.daysAway > -(BDAY_GRACE + 1)) return null;
-      if (!v.cheers.length && !v.wishes.length) return null;
+      if (!v.wishes.some(w => String(w.text || '').trim())) return null;
       return v;
     }
 
@@ -3416,9 +3413,9 @@ service cloud.firestore {
       for (let i = 0; i < 26; i++) {
         const r = (n) => { const x = Math.sin(i * 97.13 + n * 12.9898) * 43758.5453; return x - Math.floor(x); };
         const dur = 4.2 + r(1) * 1.6, delay = -(r(2) * dur); // negative delay = already mid-fall, so the loop is seamless
-        out += `<span class="confetti-bit" style="left:${(r(3) * 96 + 2).toFixed(1)}%;--d:${dur.toFixed(2)}s;--dl:${delay.toFixed(2)}s;--y:${(r(4) * 70 + 5).toFixed(0)}%;--spin:${Math.round(360 + r(5) * 540)}deg;background:${CONFETTI_COLORS[i % CONFETTI_COLORS.length]}"></span>`;
+        out += `<span class="confetti-bit" style="left:${((r(3) < 0.5 ? r(6) * 11 + 1 : 88 - r(6) * 11 + 11)).toFixed(1)}%;--d:${dur.toFixed(2)}s;--dl:${delay.toFixed(2)}s;--y:${(r(4) * 70 + 5).toFixed(0)}%;--spin:${Math.round(360 + r(5) * 540)}deg;background:${CONFETTI_COLORS[i % CONFETTI_COLORS.length]}"></span>`;
       }
-      return `<div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">${out}</div>`;
+      return `<div class="absolute inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">${out}</div>`;
     }
 
     function bdayPerson(id) {
@@ -3430,7 +3427,7 @@ service cloud.firestore {
       if (!cheers.length && !wishes.length) return '';
       const people = cheers.map(bdayPerson);
       const newest = [...wishes].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 2);
-      return `<button type="button" data-bday-open class="relative block w-full text-left rounded-xl bg-white/90 border border-amber-200 p-2.5 hover:bg-white transition">
+      return `<button type="button" data-bday-open class="relative z-10 block w-full text-left rounded-xl bg-white/90 border border-amber-200 p-2.5 hover:bg-white transition">
         ${people.length ? `<div class="flex items-center gap-2">
           <div class="flex -space-x-2 shrink-0">${people.slice(0, 6).map(x => getAvatarHtml(x.id, x.name, 'w-9 h-9 text-xs ring-2 ring-white')).join('')}</div>
           <div class="text-[11px] font-bold text-amber-800 leading-snug">🎉 ${people.length > 6 ? `+${people.length - 6} · ` : ''}${people.length} ${people.length === 1 ? 'person' : 'people'} congratulated you</div>
@@ -3505,8 +3502,8 @@ service cloud.firestore {
                 <div class="w-full shrink-0 p-1">
                   <div class="relative overflow-hidden rounded-2xl p-3.5 space-y-3 text-center border-2 border-amber-400 bg-gradient-to-b from-amber-100 to-amber-50 shadow-inner">
                     ${confettiHtml()}
-                    <div class="relative flex justify-center">${getAvatarHtml(person.id, person.name, 'w-20 h-20 text-2xl')}</div>
-                    <div class="relative">
+                    <div class="relative z-10 flex justify-center">${getAvatarHtml(person.id, person.name, 'w-20 h-20 text-2xl')}</div>
+                    <div class="relative z-10">
                       <div class="text-lg font-extrabold text-amber-900 leading-tight">🎂 Happy ${belated ? 'belated ' : ''}Birthday, ${escapeHtml(person.name)}! 🎉</div>
                       <p class="text-[11px] text-amber-800 font-semibold mt-0.5">${belated ? `Your day was ${escapeHtml(person.dateStr)}. People can still wish you well!` : `It's YOUR day (${escapeHtml(person.dateStr)})`}</p>
                       <p class="text-[11px] text-amber-700 mt-1">🖨 Your printable birthday card unlocks in ${BDAY_GRACE + 1 + person.daysAway} day${BDAY_GRACE + 1 + person.daysAway === 1 ? '' : 's'}.</p>
@@ -3675,62 +3672,55 @@ service cloud.firestore {
       startBirthdayAutoScroll(list.length);
     }
 
-    // ---- Printable birthday card (one wide page, 1920x1080 look) ----
+    // ---- Printable birthday card (one wide page, 1920x1080, the classic look) ----
+    // The title block sits in the exact middle; wishes are spread around it and everything shrinks to fit.
     const BC_TIERS = [
-      { fa: 120, fw: 170, fn: 24, fgapX: 34, fgapY: 22, sg: 20, bigGap: 40, cols: 3, bgap: 30, bp: '26px 34px', fs: 34, lines: 3 },
-      { fa: 68, fw: 112, fn: 18, fgapX: 16, fgapY: 8, sg: 14, bigGap: 24, cols: 5, bgap: 18, bp: '12px 20px', fs: 25, lines: 2 },
-      { fa: 54, fw: 90, fn: 15, fgapX: 10, fgapY: 8, sg: 14, bigGap: 22, cols: 6, bgap: 14, bp: '10px 16px', fs: 21, lines: 2, inline: true },
-      { fa: 48, fw: 80, fn: 14, fgapX: 8, fgapY: 6, sg: 12, bigGap: 18, cols: 7, bgap: 12, bp: '8px 12px', fs: 18, lines: 2, inline: true }
+      { max: 8,  fs: 32, maxw: 520, sw: 340, th: 520, s1: 46, g: 34, s2: 166, nm: 210, s3: 72, doodles: true },
+      { max: 16, fs: 24, maxw: 360, sw: 380, th: 470, s1: 42, g: 26, s2: 150, nm: 170, s3: 58 },
+      { max: 34, fs: 20, maxw: 420, sw: 430, th: 390, s1: 36, g: 20, s2: 118, nm: 136, s3: 46 },
+      { max: 999, fs: 16, maxw: 400, sw: 460, th: 340, s1: 32, g: 16, s2: 100, nm: 112, s3: 40 }
     ];
-    function bcAvatar(id, name, size) {
-      const st = getStaffByIdOrEmail(id, name);
-      const photo = profileFor(st.id, st.email).photoUrl;
-      const st0 = 'width:' + size + 'px;height:' + size + 'px;';
-      if (photo) return '<img class="bc-av" src="' + escapeHtml(photo) + '" alt="" style="' + st0 + '">';
-      const parts = st.name.trim().split(/\s+/);
-      const ini = (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : st.name.slice(0, 2)).toUpperCase();
-      return '<span class="bc-av" style="' + st0 + 'font-size:' + Math.round(size * 0.34) + 'px;background:' + escapeHtml(st.color || '#1E381B') + '">' + escapeHtml(ini) + '</span>';
-    }
+    const BC_INK = ['#e8467c', '#1aa0a8', '#7b2fd0', '#f0623f', '#2f7de0', '#e08a1a', '#2f8f4a', '#d03fa0'];
+    const BC_FONTS = ['Quicksand', 'Caveat', 'Fredoka', 'Baloo 2', 'DM Sans'];
+    const BC_DOODLES = [[690, 770, 56, -8, '🎂'], [1160, 770, 56, 8, '✨'], [900, 50, 52, 0, '🎈']];
+    function bcOrdinal(n) { const v = n % 100; return n + (v >= 11 && v <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')); }
     function bdayCardHtml(personId) {
       const v = bdayView(personId);
       if (!v.season) return '';
       const person = getStaffByIdOrEmail(personId, 'Staff');
       const firstOf = (n) => String(n || '').trim().split(/\s+/)[0] || 'Someone';
-      const people = v.cheers.map(c => ({ id: c, name: personName(canonId(c)) === 'Staff' ? 'A coworker' : personName(canonId(c)) }));
-      v.wishes.forEach(w => {
-        if (!people.some(x => canonId(x.id) === canonId(w.authorId || ''))) people.push({ id: w.authorId || w.authorName, name: w.authorName });
-      });
-      const wishes = [...v.wishes].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-      // first names only, unless two people share one (then the full name tells them apart)
-      const seen = {};
-      people.forEach(x => { const k = firstOf(x.name).toLowerCase(); seen[k] = (seen[k] || new Set()).add(canonId(x.id)); });
-      const first = (n) => (seen[firstOf(n).toLowerCase()]?.size || 0) > 1 ? String(n).trim() : firstOf(n);
-      const P = people.length, W = wishes.length;
-      const tp = P <= 8 ? 0 : P <= 20 ? 1 : P <= 36 ? 2 : 3;
-      const tw = W <= 6 ? 0 : W <= 15 ? 1 : W <= 30 ? 2 : 3;
-      const c = BC_TIERS[Math.max(tp, tw)];
-      const CAP = 56, shown = wishes.slice(0, CAP), more = W - shown.length;
+      const all = [...v.wishes].filter(w => String(w.text || '').trim()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      const CAP = 60, ws = all.slice(0, CAP), more = all.length - ws.length;
+      const c = BC_TIERS.find(t => ws.length <= t.max);
       const month = ['January','February','March','April','May','June','July','August','September','October','November','December'][v.season.month - 1];
-      const dateTxt = month + ' ' + v.season.day;
-      const faces = people.map(x => '<div class="bc-f" style="width:' + c.fw + 'px;font-size:' + c.fn + 'px">' + bcAvatar(x.id, x.name, c.fa) + escapeHtml(first(x.name)) + '</div>').join('');
-      const bubbles = shown.map(w => {
-        const nm = escapeHtml(first(w.authorName)), tx = escapeHtml(w.text || '');
-        const inner = c.inline
-          ? '<span class="bc-clamp" style="-webkit-line-clamp:' + c.lines + '"><b style="margin-right:8px">' + nm + '</b>' + tx + '</span>'
-          : '<b style="display:block;margin-bottom:4px;font-size:' + (c.fs - 4) + 'px">' + nm + '</b><span class="bc-clamp" style="-webkit-line-clamp:' + c.lines + '">' + tx + '</span>';
-        return '<div class="bc-bub" style="padding:' + c.bp + ';font-size:' + c.fs + 'px">' + inner + '</div>';
-      }).join('');
-      return '<div class="bc-card"><div class="bc-frame">' +
-        '<div class="bc-head">' + bcAvatar(person.id, person.name, 104).replace('class="bc-av"', 'class="bc-av" data-ring="1"').replace('style="', 'style="flex:none;border:7px solid #F6C445;box-shadow:0 0 0 4px #fff,0 0 0 8px #16301F;') +
-        '<div class="bc-hl"><div class="bc-big">Happy Birthday, <span style="color:#28944F">' + escapeHtml(person.name) + '!</span></div><div class="bc-date">🎂 ' + escapeHtml(dateTxt) + '</div></div>' +
-        '<div class="bc-ribbon">Elmwood Park<br>Public Library</div></div>' +
-        '<div class="bc-body">' +
-        '<div class="bc-sect">🎉 Congratulated by ' + P + '</div>' +
-        '<div class="bc-faces" style="gap:' + c.fgapY + 'px ' + c.fgapX + 'px;margin-top:' + c.sg + 'px">' + faces + '</div>' +
-        (W ? '<div class="bc-sect" style="margin-top:' + c.bigGap + 'px">💌 Birthday wishes ' + W + '</div>' +
-          '<div class="bc-bubbles" style="grid-template-columns:repeat(' + c.cols + ',1fr);gap:' + c.bgap + 'px;margin-top:' + c.sg + 'px">' + bubbles + '</div>' : '<div style="flex:1"></div>') +
-        '<div class="bc-foot">' + (more > 0 ? '+' + more + ' more wishes in the Hub · ' : '') + 'Printed from the EPPL Staff Hub</div>' +
-        '</div></div></div>';
+      const dateTxt = month + ' ' + bcOrdinal(v.season.day);
+      const band = (1080 - 64 - 20 - c.th) / 2;
+      const z = { top: [], bot: [], left: [], right: [] };
+      const cap = { top: 1840 * band, bot: 1840 * band, left: c.sw * c.th, right: c.sw * c.th };
+      const load = { top: 0, bot: 0, left: 0, right: 0 };
+      const items = ws.map((w, i) => ({ t: String(w.text), by: firstOf(w.authorName), col: BC_INK[i % BC_INK.length], f: BC_FONTS[(i * 3) % BC_FONTS.length] }));
+      items.forEach(w => {
+        const k = Object.keys(load).sort((a, b) => load[a] / cap[a] - load[b] / cap[b])[0];
+        z[k].push(w); load[k] += (w.t.length + 30) * c.fs * c.fs * 0.5;
+      });
+      const html = (w) => '<div class="bc-w" style="color:' + w.col + ";font-family:'" + w.f + "',sans-serif;font-size:" + (c.fs * (w.f === 'Caveat' ? 1.18 : 1)) + 'px;max-width:' + c.maxw + 'px"><span>' + escapeHtml(w.t) + '</span><span class="bc-by">-' + escapeHtml(w.by) + '</span></div>';
+      const nameTxt = firstOf(person.name);
+      const nmSize = Math.round(c.nm * Math.min(1, 9 / Math.max(nameTxt.length, 1)));
+      const leaf = '<svg class="bc-mark" viewBox="0 0 40 40" fill="none" stroke="#2f7d3a" stroke-width="1.2"><path d="M20 3 C31 10 33 25 20 37 C7 25 9 10 20 3Z" fill="#2f7d3a" fill-opacity=".35"/><path d="M20 6 L20 40 M20 15 L12 10 M20 20 L28 14 M20 26 L11 20 M20 31 L29 25"/></svg>';
+      const dd = c.doodles ? BC_DOODLES.map(d => '<span class="bc-doodle" style="left:' + d[0] + 'px;top:' + d[1] + 'px;font-size:' + d[2] + 'px;transform:rotate(' + d[3] + 'deg)">' + d[4] + '</span>').join('') : '';
+      return '<div class="bc-card" style="--sw:' + c.sw + 'px;--th:' + c.th + 'px;--band:' + band + 'px">' + leaf + dd +
+        '<div class="bc-zone bc-top">' + z.top.map(html).join('') + '</div>' +
+        '<div class="bc-zone bc-left">' + z.left.map(html).join('') + '</div>' +
+        '<div class="bc-zone bc-mid">' +
+          '<div class="bc-script" style="font-size:' + c.s1 + 'px;line-height:1.1;margin-bottom:' + c.g + 'px">Elmwood Park Public Library wishes you a</div>' +
+          '<div class="bc-script" style="font-size:' + c.s2 + 'px;line-height:1">Happy Birthday</div>' +
+          '<div class="bc-nm" style="font-size:' + nmSize + 'px">' + escapeHtml(nameTxt) + '</div>' +
+          '<div class="bc-script" style="font-size:' + c.s3 + 'px;color:#B8862F">' + escapeHtml(dateTxt) + '</div>' +
+        '</div>' +
+        '<div class="bc-zone bc-right">' + z.right.map(html).join('') + '</div>' +
+        '<div class="bc-zone bc-bot">' + z.bot.map(html).join('') + '</div>' +
+        (more > 0 ? '<div class="bc-more">+' + more + ' more wishes in the Hub</div>' : '') +
+        '</div>';
     }
     let bdayPrintFor = null;
     function fitBdayPreview() {
@@ -3746,6 +3736,7 @@ service cloud.firestore {
       const html = bdayCardHtml(personId);
       if (!html) { showToast('No birthday card to print yet.'); return; }
       bdayPrintFor = personId;
+      ['72px "Great Vibes"', '800 72px "Playfair Display"', '20px Quicksand', '20px Caveat', '20px Fredoka', '20px "Baloo 2"'].forEach(f => document.fonts?.load(f).catch(() => {}));
       document.getElementById('bday-print-preview').innerHTML = html;
       document.getElementById('modal-bday-print').classList.remove('hidden');
       fitBdayPreview();
@@ -3760,7 +3751,7 @@ service cloud.firestore {
       document.body.classList.add('printing-bday');
       const done = () => { document.body.classList.remove('printing-bday'); layer.innerHTML = ''; window.removeEventListener('afterprint', done); };
       window.addEventListener('afterprint', done);
-      setTimeout(() => window.print(), 150);
+      Promise.resolve(document.fonts?.ready).then(() => setTimeout(() => window.print(), 150));
     });
     document.getElementById('btn-bday-card-menu').addEventListener('click', () => {
       document.getElementById('profile-dropdown')?.classList.add('hidden');
@@ -5852,10 +5843,10 @@ service cloud.firestore {
       const myPrint = bdayPrintable(state.user.id);
       document.getElementById('btn-bday-card-menu')?.classList.toggle('hidden', !myPrint);
       if (myPrint) {
-        const n = myPrint.cheers.length || myPrint.wishes.length;
+        const n = myPrint.wishes.length;
         items.push({
           id: `bdaycard_${myPrint.season.key}`,
-          label: `🎂 Your birthday card is ready! ${n} ${n === 1 ? 'person' : 'people'} wished you well. Tap to print it.`,
+          label: `🎂 Your birthday card is ready! ${n} ${n === 1 ? 'wish' : 'wishes'} for you. Tap to print it.`,
           isBdayCard: true,
           ts: myPrint.season.occ.getTime() + (BDAY_GRACE + 1) * 86400000
         });
