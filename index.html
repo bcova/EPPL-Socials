@@ -332,6 +332,8 @@
     /* Redesign stage 2: nav pills, badges */
     .nav-tab-btn { white-space: nowrap; flex-shrink: 0; padding: 0.4rem 1rem; border-radius: 9999px; border: 2px solid #16301F; background: #fff; color: #16301F; font-size: 0.8rem; font-weight: 700; transition: background .15s, color .15s; }
     .nav-tab-btn:hover { background: #CDEBD3; }
+    @media (min-width: 768px) and (max-width: 819px) { header img[src*="logo-long"] { height: 1.75rem; } }
+    @media (min-width: 768px) and (max-width: 1099px) { .nav-long { display: none; } header nav { gap: 0.2rem !important; } .nav-tab-btn { padding: 0.35rem 0.4rem; font-size: 0.7rem; } #nav-user-name { display: none !important; } }
     .nav-tab-btn[data-nav-tab="meetings"]:not(.is-active) { background: #F6C445; }
     .nav-tab-btn[data-nav-tab="meetings"]:not(.is-active):hover { background: #EBB72F; }
     .nav-tab-btn.is-active { background: #16301F; color: #fff; }
@@ -393,6 +395,35 @@
     .mtg-tri { display: flex; gap: 4px; }
     .mtg-tri button { width: 40px; height: 36px; border-radius: 9px; font-size: 15px; font-weight: 800; border: 1px solid #E5E7EB; color: #9CA3AF; background: #fff; }
     .mtg-tri button.y { background: #CFEBC9; color: #2F8F2F; border-color: #9ED79A; } .mtg-tri button.m { background: #FEF0B8; color: #D97706; border-color: #F5D77A; } .mtg-tri button.n { background: #FBE9E9; color: #DC2626; border-color: #F1B4B4; }
+    /* Schedule */
+    .sch-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.sch-grid { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 980px; table-layout: fixed; }
+    .sch-grid th, .sch-grid td { border-right: 1px solid #E8DFC6; border-bottom: 1px solid #E8DFC6; vertical-align: top; padding: 6px; }
+    .sch-grid th { background: #FBF4E4; font-size: 12px; font-weight: 800; color: #16301F; text-align: center; padding: 8px 4px; }
+    .sch-grid th small { display: block; font-weight: 600; color: #5F6F64; font-size: 10.5px; margin-top: 2px; }
+    .sch-grid th.is-today { background: #F6C445; }
+    .sch-grid th button { width: 100%; border-radius: 8px; } .sch-grid th button:hover { background: rgba(22,48,31,.08); }
+    .sch-grid .sch-name { width: 132px; position: sticky; left: 0; z-index: 2; background: #FFFBEF; text-align: left; padding-left: 12px; border-right: 2px solid #16301F; }
+    .sch-grid .sch-name b { display: block; font-size: 13px; color: #16301F; line-height: 1.2; } .sch-grid .sch-name small { font-size: 11px; color: #5F6F64; font-weight: 600; }
+    .sch-grid .sch-tot { width: 112px; background: #FFFBEF; text-align: center; }
+    .sch-grid td.is-closed { background: repeating-linear-gradient(45deg,#F1EEE6,#F1EEE6 6px,#FAF8F2 6px,#FAF8F2 12px); }
+    .sch-chip { display: block; width: 100%; text-align: left; font-size: 11.5px; font-weight: 700; border-radius: 8px; padding: 4px 6px; margin-bottom: 4px; line-height: 1.25; border: 1.5px solid transparent; overflow-wrap: anywhere; }
+    .sch-chip small { display: block; font-weight: 600; font-size: 10.5px; }
+    button.sch-chip:hover { filter: brightness(.96); }
+    .sch-chip.as { background: #DDF3E3; border-color: #7FC596; color: #14532D; } .sch-chip.ys { background: #E0F2FB; border-color: #86C1DE; color: #0C4A6E; }
+    .sch-chip.pg { background: #FDEBB0; border-color: #E0AC1C; color: #6B4A00; }
+    .sch-chip.bad { border-color: #F2694B; box-shadow: 0 0 0 2px #FBD0C6; }
+    .sch-add { display: block; width: 100%; border-radius: 8px; border: 1.5px dashed #CFC5A6; color: #6B7A6F; font-size: 13px; font-weight: 800; line-height: 1; padding: 5px 0; }
+    .sch-add:hover { background: #CDEBD3; border-color: #28944F; color: #14532D; }
+    .sch-ok { display: inline-block; font-size: 11px; font-weight: 700; color: #14532D; background: #E6F6EA; border-radius: 6px; padding: 2px 6px; }
+    .sch-gap { display: inline-block; font-size: 11px; font-weight: 800; color: #9A2A10; background: #FDE3DC; border: 1.5px solid #F2694B; border-radius: 6px; padding: 1px 6px; margin: 0 2px 3px 0; }
+    .sch-meter { height: 8px; border-radius: 6px; background: #E9E1C8; margin: 5px 6px 3px; overflow: hidden; } .sch-meter i { display: block; height: 100%; background: #28944F; } .sch-meter.over i { background: #F2694B; }
+    .sch-btn { font-size: 12px; font-weight: 800; padding: 7px 12px; border-radius: 9999px; border: 2px solid #16301F; background: #fff; color: #16301F; white-space: nowrap; }
+    .sch-btn:hover { background: #CDEBD3; } .sch-btn.sun { background: #F6C445; } .sch-btn.sun:hover { background: #EBB72F; } .sch-btn.go { background: #1B7A3E; color: #fff; } .sch-btn.go:hover { background: #14532D; }
+    .sch-btn:disabled { opacity: .5; cursor: default; }
+    .sch-warn { display: flex; gap: 9px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid #EEE3C8; font-size: 12.5px; line-height: 1.4; } .sch-warn:last-child { border-bottom: 0; }
+    .sch-day { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #EEE3C8; font-size: 13px; } .sch-day:last-child { border-bottom: 0; }
+    .sch-day > b { width: 84px; flex: none; padding-top: 3px; } .sch-day .sch-chip { width: auto; display: inline-block; margin: 0 4px 4px 0; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-eppl-leaf/20 selection:text-eppl-dark overflow-x-hidden">
@@ -517,13 +548,16 @@
         <!-- Center: Clean 2-Tab Switcher (Desktop) -->
         <nav class="hidden md:flex items-center gap-2">
           <button type="button" data-nav-tab="feed" class="nav-tab-btn is-active">
-            Updates Feed
+            Updates<span class="nav-long"> Feed</span>
           </button>
           <button type="button" data-nav-tab="resources" class="nav-tab-btn">
-            Resources & Directory
+            Resources<span class="nav-long"> & Directory</span>
           </button>
           <button type="button" data-nav-tab="meetings" class="nav-tab-btn">
             Meetings <span class="mtg-badge hidden ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold align-middle">0</span>
+          </button>
+          <button type="button" data-nav-tab="schedule" data-sch-nav class="nav-tab-btn hidden">
+            Schedule
           </button>
         </nav>
 
@@ -610,6 +644,10 @@
               <button id="menu-toggle-preview" type="button" class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-amber-50 transition">
                 <span class="w-4 text-center"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
                 <span id="menu-toggle-preview-label">View site as regular staff</span>
+              </button>
+              <button id="menu-open-schedule" type="button" data-sch-nav class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-leafLight hover:text-eppl-dark transition">
+                <i data-lucide="calendar-days" class="w-4 h-4 text-eppl-leaf"></i>
+                <span>Schedule</span>
               </button>
               <button id="btn-upload-avatar" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-leafLight hover:text-eppl-dark transition">
                 <i data-lucide="camera" class="w-4 h-4 text-eppl-leaf"></i>
@@ -714,6 +752,13 @@
               <h3 class="font-serif text-lg text-eppl-dark">Your Must-Reads</h3>
             </div>
             <ul id="mustread-tracker-list" class="space-y-3"></ul>
+          </section>
+
+          <!-- SCHEDULE: my next few days, once a schedule is published -->
+          <section id="schedule-card" class="hidden hub-card p-4">
+            <h3 class="font-serif text-lg text-eppl-dark mb-1">My schedule</h3>
+            <div id="schedule-card-body"></div>
+            <button type="button" id="btn-schedule-card-open" class="mt-3 w-full py-2 rounded-xl bg-eppl-tealLight hover:bg-eppl-teal/15 text-eppl-teal text-xs font-bold">Open Schedule →</button>
           </section>
 
           <!-- MEETINGS: what needs my answer, what is coming up, what I am organizing -->
@@ -937,6 +982,18 @@
         <button id="btn-new-meeting" type="button" class="shrink-0 px-4 py-2.5 rounded-full bg-eppl-leaf text-white text-sm font-bold border-2 border-eppl-dark hover:bg-eppl-leafDark transition" style="box-shadow:3px 3px 0 #16301F">＋ New Meeting</button>
       </div>
       <div id="meetings-mount" class="space-y-4"></div>
+    </section>
+
+    <!-- SCHEDULE TAB: admins plan the week, staff see what is published -->
+    <section id="view-schedule" class="hidden flex-1 max-w-[1400px] w-full mx-auto px-3 sm:px-6 py-5">
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+        <div>
+          <h1 class="font-serif text-3xl sm:text-4xl text-eppl-dark">Schedule</h1>
+          <p id="sch-sub" class="text-sm text-eppl-dark/70 mt-1"></p>
+        </div>
+        <button id="btn-sch-setup" type="button" class="sch-btn hidden">Staff &amp; programs setup</button>
+      </div>
+      <div id="schedule-mount" class="space-y-4"></div>
     </section>
 
 
@@ -1299,6 +1356,79 @@
           <button type="button" data-close-modal="modal-closures-editor" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
           <button type="button" id="btn-closure-save" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save Changes</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE: add or edit a shift -->
+  <div id="modal-sch-shift" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="hub-card w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
+        <h3 id="sch-shift-title" class="font-serif text-xl text-eppl-dark">Add shift</h3>
+        <button type="button" data-close-modal="modal-sch-shift" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <div><label class="mtg-lbl" for="sch-shift-person">Staff member</label><select id="sch-shift-person" class="mtg-field"></select></div>
+        <div><span id="sch-shift-days-lbl" class="mtg-lbl">Day</span><div id="sch-shift-days" class="flex flex-wrap gap-1.5"></div></div>
+        <div><span class="mtg-lbl">Desk</span><div id="sch-shift-desk" class="flex gap-1.5"></div></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="mtg-lbl" for="sch-shift-a">Starts</label><select id="sch-shift-a" class="mtg-field"></select></div>
+          <div><label class="mtg-lbl" for="sch-shift-b">Ends</label><select id="sch-shift-b" class="mtg-field"></select></div>
+        </div>
+        <div><label class="mtg-lbl" for="sch-shift-note">Note (optional, staff can see it)</label><input id="sch-shift-note" type="text" maxlength="80" class="mtg-field" placeholder="e.g. Training new page"></div>
+        <div id="sch-shift-preview" class="text-xs font-semibold rounded-xl px-3 py-2 bg-eppl-bg text-eppl-dark"></div>
+      </div>
+      <div class="px-5 py-3 border-t border-gray-100 flex items-center justify-between gap-2">
+        <button type="button" id="btn-sch-shift-del" class="px-3 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50">Delete</button>
+        <div class="flex gap-2">
+          <button type="button" data-close-modal="modal-sch-shift" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+          <button type="button" id="btn-sch-shift-save" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE: open hours for one day -->
+  <div id="modal-sch-day" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="hub-card w-full max-w-sm p-5 space-y-4">
+      <div><h3 id="sch-day-title" class="font-serif text-xl text-eppl-dark"></h3><p class="text-xs text-gray-500">Changes this date only.</p></div>
+      <label class="flex items-center gap-2 text-sm font-bold text-eppl-dark"><input type="checkbox" id="sch-day-closed" class="w-4 h-4"> Library is closed this day</label>
+      <div id="sch-day-hours" class="grid grid-cols-2 gap-3">
+        <div><label class="mtg-lbl" for="sch-day-a">Opens</label><select id="sch-day-a" class="mtg-field"></select></div>
+        <div><label class="mtg-lbl" for="sch-day-b">Closes</label><select id="sch-day-b" class="mtg-field"></select></div>
+      </div>
+      <div class="flex justify-between gap-2">
+        <button type="button" id="btn-sch-day-reset" class="px-3 py-2 rounded-xl text-xs font-bold text-eppl-teal hover:underline">Back to normal</button>
+        <div class="flex gap-2">
+          <button type="button" data-close-modal="modal-sch-day" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+          <button type="button" id="btn-sch-day-save" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE: who is on it, weekly limits, and the programs sheet link -->
+  <div id="modal-sch-setup" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="hub-card w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div><h3 class="font-serif text-xl text-eppl-dark">Staff &amp; programs setup</h3><p class="text-xs text-gray-500">Only admins can see this.</p></div>
+        <button type="button" data-close-modal="modal-sch-setup" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <div>
+          <label class="mtg-lbl" for="sch-feed-url">Programs sheet link</label>
+          <input id="sch-feed-url" type="url" class="mtg-field" placeholder="Paste the published “Hub feed” link">
+          <div class="flex items-start gap-3 mt-2"><button type="button" id="btn-sch-feed-test" class="sch-btn">Test link</button><p id="sch-feed-result" class="text-xs text-gray-600 pt-2" aria-live="polite">In Google Sheets: File → Share → Publish to web → Hub feed → CSV.</p></div>
+        </div>
+        <div>
+          <span class="mtg-lbl">Who goes on the schedule</span>
+          <p class="text-xs text-gray-500 mb-2">Pick a usual desk to put someone on the schedule. Leave the hours empty for no limit.</p>
+          <div id="sch-people-list"></div>
+        </div>
+      </div>
+      <div class="px-5 py-3 border-t border-gray-100 flex justify-end gap-2">
+        <button type="button" data-close-modal="modal-sch-setup" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+        <button type="button" id="btn-sch-setup-save" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save</button>
       </div>
     </div>
   </div>
@@ -1887,6 +2017,16 @@ service cloud.firestore {
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['responses'])
       );
       allow delete: if isAdmin() || isAuthor();
+    }
+    match /artifacts/{appId}/public/data/schedules/{week} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+    match /artifacts/{appId}/public/data/scheduleDrafts/{week} {
+      allow read, write: if isAdmin();
+    }
+    match /artifacts/{appId}/public/data/scheduleAdmin/{docId} {
+      allow read, write: if isAdmin();
     }
   }
 }</pre>
@@ -2688,6 +2828,7 @@ service cloud.firestore {
           renderSidebarWidgets();
           renderResourcesTab();
           renderNotifications();
+          renderSchedule(); renderScheduleCard(); // closures and staff names come from here
         },
         (err) => {
           console.error('Sidebar listener error:', err);
@@ -2739,6 +2880,7 @@ service cloud.firestore {
       );
 
       state.unsubscribers.push(unsubPostsRecent, unsubPostsPinned, unsubPostsMustRead, unsubSidebar, unsubProfiles, unsubMeetings);
+      schStart();
       seedInitialDataIfEmpty();
     }
 
@@ -3005,7 +3147,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-16.1';
+    const APP_VERSION = '2026-12-23.1';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -5783,6 +5925,7 @@ service cloud.firestore {
           n.onclick = () => {
             window.focus(); n.close();
             if (i.meetingId) { switchTab('meetings'); openMeetingView(i.meetingId); }
+            else if (i.schedWeek) openScheduleWeek(i.schedWeek);
             else if (i.postId) openPostModal(i.postId);
             else switchTab('feed');
           };
@@ -5891,6 +6034,8 @@ service cloud.firestore {
         }
       });
 
+      items.push(...schNotifItems());
+
       items.sort((a, b) => b.ts - a.ts);
       const live = items.filter(i => !state.dismissedNotifIds.has(i.id));
       state.notifAllIds = live.map(i => i.id);
@@ -5909,7 +6054,7 @@ service cloud.firestore {
       const listEl = document.getElementById('notif-list');
       const row = (item) => `
         <div class="flex items-stretch gap-1">
-          <button type="button" data-notif-id="${item.id}" data-notif-post="${item.postId || ''}" data-notif-bday="${item.isBday ? '1' : ''}" data-notif-bdaycard="${item.isBdayCard ? '1' : ''}" data-notif-meeting="${item.meetingId || ''}" class="flex-1 min-w-0 text-left p-2.5 rounded-xl text-xs transition flex items-start justify-between gap-2 ${state.readNotifIds.has(item.id) ? 'bg-white hover:bg-gray-50 text-gray-600' : 'bg-eppl-leafLight/60 text-eppl-dark font-semibold'}">
+          <button type="button" data-notif-id="${item.id}" data-notif-post="${item.postId || ''}" data-notif-bday="${item.isBday ? '1' : ''}" data-notif-bdaycard="${item.isBdayCard ? '1' : ''}" data-notif-meeting="${item.meetingId || ''}" data-notif-sched="${item.schedWeek || ''}" class="flex-1 min-w-0 text-left p-2.5 rounded-xl text-xs transition flex items-start justify-between gap-2 ${state.readNotifIds.has(item.id) ? 'bg-white hover:bg-gray-50 text-gray-600' : 'bg-eppl-leafLight/60 text-eppl-dark font-semibold'}">
             <span>${escapeHtml(item.label)}</span>
             <span class="text-[10px] text-gray-400 shrink-0">${formatRelativeTime(item.ts)}</span>
           </button>
@@ -5944,6 +6089,7 @@ service cloud.firestore {
           saveReadNotifs();
           document.getElementById('notif-dropdown').classList.add('hidden');
           if (btn.dataset.notifMeeting) { switchTab('meetings'); openMeetingView(btn.dataset.notifMeeting); renderNotifications(); return; }
+          if (btn.dataset.notifSched) { openScheduleWeek(btn.dataset.notifSched); renderNotifications(); return; }
           if (btn.dataset.notifBdaycard) { openBdayPrint(state.user.id); renderNotifications(); return; }
           const postId = btn.dataset.notifPost;
           if (postId) { openPostModal(postId); renderNotifications(); return; }
@@ -6864,11 +7010,583 @@ service cloud.firestore {
       });
     }
 
+    // =========================================================
+    // SCHEDULE: weekly desk grid. All times are minutes after midnight; weeks run Sunday to Saturday.
+    //   scheduleDrafts/{week}  the working copy (admins only)
+    //   schedules/{week}       what staff see; a snapshot (shifts + programs) written by "Publish"
+    //   scheduleAdmin/settings weekly limits, usual desks, sheet link, name matches (admins only)
+    // =========================================================
+    const SCH_DESKS = ['AS', 'YS'];
+    const SCH_DESK_NAMES = { AS: 'Adult Services', YS: 'Youth Services' };
+    const SCH_OPEN = [[780, 1020], [540, 1260], [540, 1260], [540, 1260], [540, 1260], [540, 1080], [540, 1020]];
+    // names in the programs sheet that more than one person could answer to
+    const SCH_NAME_DEFAULTS = { 'katie': ['katie', /^katie d/i], 'john': ['john', /^john b/i], 'john s': ['john_s', /^john s/i] };
+    const SCH_ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+    const schCol = (name) => collection(db, 'artifacts', APP_ID, 'public', 'data', name);
+    const schRef = (name, id) => doc(db, 'artifacts', APP_ID, 'public', 'data', name, id);
+    const sched = {
+      week: '', draft: null, draftReady: false, weekPub: null, pubReady: false, recent: new Map(), recentReady: false,
+      settings: {}, settingsReady: false, feed: { status: 'none', rows: [], pending: 0, at: 0, url: '', err: '' },
+      denied: false, unsubWeek: [], edit: null, dayEdit: null, busy: false, progOpen: false
+    };
+
+    // ---- dates and labels ----
+    const schWeekOf = (d) => mtgYmd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay()));
+    const schDate = (week, day) => { const [y, m, d] = week.split('-').map(Number); return new Date(y, m - 1, d + day); };
+    const schShiftWeek = (week, n) => mtgYmd(schDate(week, n * 7));
+    const schDayLabel = (week, day) => { const d = schDate(week, day); return `${MTG_DAYS[day]} ${d.getMonth() + 1}/${d.getDate()}`; };
+    const schWeekLabel = (week) => { const a = schDate(week, 0), b = schDate(week, 6); return `${MTG_MONTHS[a.getMonth()]} ${a.getDate()} – ${a.getMonth() === b.getMonth() ? '' : MTG_MONTHS[b.getMonth()] + ' '}${b.getDate()}`; };
+    const schT = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return `${h % 12 || 12}${mm ? ':' + pad2(mm) : ''}${h >= 12 ? 'p' : 'a'}`; };
+    const schR = (a, b) => `${schT(a)}–${schT(b)}`;
+    const schH = (min) => `${Math.round(min / 60 * 100) / 100}h`;
+
+    // ---- reading the programs sheet (published as CSV) ----
+    // Accepts the "Publish to web" link in any of its forms and returns the CSV one, or '' when it is not such a link.
+    function schFeedUrl(raw) {
+      let u; try { u = new URL(String(raw || '').trim()); } catch (e) { return ''; }
+      if (u.protocol !== 'https:' || u.hostname !== 'docs.google.com' || !/^\/(a\/[^/]+\/)?spreadsheets\/d\/e\/[\w-]+\/pub(html)?$/.test(u.pathname)) return '';
+      u.pathname = u.pathname.replace(/pubhtml$/, 'pub');
+      if (u.searchParams.get('gid')) u.searchParams.set('single', 'true');
+      u.searchParams.delete('widget'); u.searchParams.delete('headers');
+      u.searchParams.set('output', 'csv'); u.hash = '';
+      return u.toString();
+    }
+    function schCsv(text) {
+      const rows = []; let row = [], cell = '', q = false;
+      const t = String(text).replace(/^\uFEFF/, '');
+      for (let i = 0; i < t.length; i++) {
+        const c = t[i];
+        if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+        else if (c === '"') q = true;
+        else if (c === ',') { row.push(cell); cell = ''; }
+        else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+        else cell += c;
+      }
+      if (cell || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+    // Sheets may hand over a formatted date/time or its raw number (46143 = a day, 0.375 = 9 AM)
+    function schParseDate(v) {
+      const s = String(v ?? '').trim(); let m;
+      if (/^\d{5}(\.\d+)?$/.test(s)) { const n = Math.floor(Number(s)); return mtgYmd(new Date(1899, 11, 30 + n)); }
+      if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/))) return mtgYmd(new Date(m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]), m[1] - 1, Number(m[2])));
+      if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return mtgYmd(new Date(Number(m[1]), m[2] - 1, Number(m[3])));
+      return '';
+    }
+    function schParseMins(v) {
+      const s = String(v ?? '').trim();
+      if (!s) return null;
+      if (/^\d*\.?\d+(e-?\d+)?$/i.test(s)) return Math.round((Number(s) % 1) * 1440);
+      const m = s.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*:?\s*([ap])?\.?m?/i);
+      if (!m) return null;
+      let h = Number(m[1]); const ap = (m[3] || '').toLowerCase();
+      if (ap) h = h % 12 + (ap === 'p' ? 12 : 0);
+      return h * 60 + Number(m[2]);
+    }
+    const schYes = (v) => /^(true|yes|y|1|x|✓|approved)$/i.test(String(v ?? '').trim());
+    const schFlagged = (v) => { const s = String(v ?? '').trim(); return Boolean(s) && !/^(false|no|n|0)$/i.test(s); };
+    // Keeps only programs that tie someone up: approved, still on, active, and with real times.
+    function schReadFeed(text) {
+      const rows = schCsv(text), key = (s) => String(s).toLowerCase().replace(/[^a-z]/g, '');
+      const hi = rows.findIndex(r => r.some(c => key(c) === 'startdate') && r.some(c => key(c) === 'programname'));
+      if (hi < 0) throw new Error('That link opened, but it does not look like the Hub feed tab (no “Start Date” and “Program Name” headings).');
+      const at = {}; rows[hi].forEach((c, i) => { const k = key(c); if (k && !(k in at)) at[k] = i; });
+      const need = { 'Staff Member(s)': 'staffmembers', 'Start Time': 'starttime', 'End Time': 'endtime', 'Approved': 'approved', 'Active/Passive': 'activepassive', 'Setup Time': 'setuptime', 'Teardown Time': 'teardowntime', 'Denied': 'denied', 'cancelled': 'cancelled' };
+      const missing = Object.keys(need).filter(n => !(need[n] in at));
+      if (missing.length) throw new Error('The Hub feed tab is missing: ' + missing.join(', ') + '.');
+      const out = [];
+      rows.slice(hi + 1).forEach(r => {
+        const g = (k) => String(r[at[k]] ?? '').trim();
+        const from = schParseDate(g('startdate')); if (!from) return;
+        if (schFlagged(g('denied')) || schFlagged(g('cancelled')) || /^passive$/i.test(g('activepassive'))) return;
+        const a = schParseMins(g('starttime')), b = schParseMins(g('endtime')), to = schParseDate(g('enddate'));
+        out.push({
+          from, to: to > from ? to : from, name: g('programname') || 'Program', room: /^n\/?a$/i.test(g('programroom')) ? '' : g('programroom'),
+          a, b, ok: a !== null && b !== null && b > a, sa: Math.max(0, (a || 0) - (schParseMins(g('setuptime')) || 0)), sb: Math.min(1440, (b || 0) + (schParseMins(g('teardowntime')) || 0)),
+          approved: schYes(g('approved')), staff: g('staffmembers').split(/[,;&\n]+/).map(s => s.trim()).filter(Boolean)
+        });
+      });
+      return out;
+    }
+    async function schFetchFeed(url) {
+      let r;
+      try { r = await fetch(url + '&t=' + Date.now(), { credentials: 'omit', cache: 'no-store' }); }
+      catch (e) { throw new Error('Could not reach the sheet. Check that it is still published to the web.'); }
+      if (!r.ok) throw new Error(`Google answered with an error (${r.status}). Check that the tab is still published to the web.`);
+      return schReadFeed(await r.text());
+    }
+    async function schLoadFeed(force) {
+      if (!state.user?.isAdmin || !sched.settingsReady) return;
+      const url = schFeedUrl(sched.settings.feedUrl), f = sched.feed;
+      if (!url) { sched.feed = { status: 'none', rows: [], at: 0, url: '', err: '' }; renderSchedule(); return; }
+      if (f.status === 'loading' && f.url === url) return;
+      if (!force && f.status === 'ok' && f.url === url && Date.now() - f.at < 5 * 60000) return;
+      const mine = sched.feed = { status: 'loading', rows: f.url === url ? f.rows : [], at: f.url === url ? f.at : 0, url, err: '' };
+      renderSchedule();
+      try { const rows = await schFetchFeed(url); if (sched.feed !== mine) return; sched.feed = { status: 'ok', rows, at: Date.now(), url, err: '' }; }
+      catch (e) { if (sched.feed !== mine) return; sched.feed = { ...mine, status: 'error', err: e.message }; }
+      renderSchedule();
+    }
+
+    // ---- matching a name in the sheet to a person: returns a person id, 'all', 'skip', or '' when unsure ----
+    function schMatchName(raw) {
+      const n = String(raw).trim().toLowerCase().replace(/\s+/g, ' ').replace(/\.$/, '');
+      const saved = (sched.settings.aliases || {})[n];
+      if (saved === 'skip' || STAFF_ROSTER.some(s => s.id === saved)) return saved;
+      if (!n || n === 'outside' || n === 'n/a' || n === 'none') return 'skip';
+      if (n === 'all staff' || n === 'all') return 'all';
+      const def = SCH_NAME_DEFAULTS[n];
+      if (def) { const hit = STAFF_ROSTER.find(s => s.id === def[0]) || STAFF_ROSTER.find(s => def[1].test(s.name)); return hit ? hit.id : ''; }
+      const exact = STAFF_ROSTER.filter(s => s.name.toLowerCase() === n);
+      if (exact.length === 1) return exact[0].id;
+      const first = STAFF_ROSTER.filter(s => s.name.toLowerCase().split(/[\s-]+/)[0] === n);
+      if (first.length === 1) return first[0].id;
+      const starts = n.includes(' ') ? STAFF_ROSTER.filter(s => s.name.toLowerCase().startsWith(n)) : [];
+      return starts.length === 1 ? starts[0].id : '';
+    }
+    function schFeedPrograms(week, days) {
+      const list = [], pending = [], noTime = [], unknown = new Map();
+      sched.feed.rows.forEach((r, i) => SCH_ALL_DAYS.forEach(d => {
+        const ymd = mtgYmd(schDate(week, d));
+        if (ymd < r.from || ymd > r.to) return;
+        if (!r.approved) { pending.push(r.name); return; }
+        if (!r.ok) { noTime.push(`${r.name} (${schDayLabel(week, d)})`); return; }
+        if (days[d].closed) return;
+        const p = new Set(); let all = false;
+        r.staff.forEach(s => { const m = schMatchName(s); if (m === 'all') all = true; else if (!m) unknown.set(s.toLowerCase().replace(/\s+/g, ' ').replace(/\.$/, ''), s); else if (m !== 'skip') p.add(m); });
+        list.push({ d, name: r.name, room: r.room, a: r.a, b: r.b, sa: r.sa, sb: r.sb, p: [...p], all, staff: r.staff.join(', ') });
+      }));
+      list.sort((x, y) => x.d - y.d || x.a - y.a);
+      return { list, pending: [...new Set(pending)], noTime, unknown };
+    }
+
+    // ---- open hours for each day of a week: normal hours, then the closures list, then a change made on the schedule ----
+    function schDays(week, overrides) {
+      const closures = new Map();
+      (state.sidebar?.closures?.items || []).map(closureLineToRow).forEach(r => { if (r.date && /clos/i.test(r.text) && !/clos\w*\s*(at|early)|early|\d\s*(am|pm)/i.test(r.text)) closures.set(r.date, r.text); });
+      return SCH_ALL_DAYS.map(d => {
+        const o = (overrides || {})[d], text = closures.get(mtgYmd(schDate(week, d)));
+        if (o) return o.closed ? { closed: true, label: text || 'Closed', set: true } : { a: o.a, b: o.b, set: true };
+        return text ? { closed: true, label: text } : { a: SCH_OPEN[d][0], b: SCH_OPEN[d][1] };
+      });
+    }
+
+    // ---- the math ----
+    const schMerge = (iv) => { const out = []; iv.filter(x => x[1] > x[0]).sort((x, y) => x[0] - y[0]).forEach(x => { const l = out[out.length - 1]; if (l && x[0] <= l[1]) l[1] = Math.max(l[1], x[1]); else out.push([x[0], x[1]]); }); return out; };
+    const schCut = (a, b, cuts) => { let cur = a; const out = []; schMerge(cuts).forEach(([x, y]) => { if (y <= a || x >= b) return; if (x > cur) out.push([cur, x]); cur = Math.max(cur, y); }); if (cur < b) out.push([cur, b]); return out; };
+    const schShifts = (doc) => Object.entries(doc?.shifts || {}).filter(([, s]) => s && s.p).map(([id, s]) => ({ ...s, id, p: canonId(s.p) })).sort((x, y) => x.d - y.d || x.a - y.a);
+    // Minutes worked: overlapping time (a program during a shift) is only counted once.
+    function schMinutes(pid, shifts, programs) {
+      return SCH_ALL_DAYS.reduce((t, d) => t + schMerge([
+        ...shifts.filter(s => s.p === pid && s.d === d).map(s => [s.a, s.b]),
+        ...programs.filter(g => g.d === d && g.p.includes(pid)).map(g => [g.sa, g.sb])
+      ]).reduce((n, x) => n + x[1] - x[0], 0), 0);
+    }
+    // Holes in desk coverage. Someone running a program does not count as covering the desk.
+    function schGaps(desk, d, day, shifts, programs) {
+      if (day.closed) return [];
+      const on = [];
+      shifts.filter(s => s.d === d && s.desk === desk).forEach(s => on.push(...schCut(s.a, s.b, programs.filter(g => g.d === d && g.p.includes(s.p)).map(g => [g.sa, g.sb]))));
+      return schCut(day.a, day.b, on);
+    }
+    const schLimit = (pid) => { const n = Number((sched.settings.people || {})[pid]?.limit); return n > 0 ? n * 60 : 0; };
+    function schView() {
+      const week = sched.week, shifts = schShifts(sched.draft), days = schDays(week, sched.draft?.days);
+      const feed = schFeedPrograms(week, days), people = sched.settings.people || {};
+      const ids = new Set(STAFF_ROSTER.filter(s => SCH_DESKS.includes(people[s.id]?.desk)).map(s => s.id));
+      shifts.forEach(s => ids.add(s.p));
+      const deskOf = (id) => people[id]?.desk || shifts.find(s => s.p === id)?.desk || '';
+      const rows = [...ids].map(id => ({ id, name: personName(id), desk: deskOf(id) })).sort((x, y) => SCH_DESKS.indexOf(x.desk) - SCH_DESKS.indexOf(y.desk) || x.name.localeCompare(y.name));
+      return { week, shifts, days, feed, programs: feed.list, rows };
+    }
+    function schWarnings(v) {
+      const w = [], today = mtgYmd(new Date()), day = (d) => escapeHtml(schDayLabel(v.week, d));
+      v.rows.forEach(r => {
+        const min = schMinutes(r.id, v.shifts, v.programs), lim = schLimit(r.id), name = `<b>${escapeHtml(r.name)}</b>`;
+        if (lim && min > lim) w.push({ c: '🔴', t: `${name} is at <b>${schH(min)}</b>. The weekly limit is <b>${schH(lim)}</b> (${schH(min - lim)} over).` });
+        const mine = v.shifts.filter(s => s.p === r.id);
+        mine.forEach((s, i) => {
+          if (v.days[s.d].closed) w.push({ c: '🔴', t: `${name} has a shift on ${day(s.d)}, but the library is closed.` });
+          mine.slice(i + 1).forEach(o => { if (o.d === s.d && o.a < s.b && s.a < o.b) w.push({ c: '🔴', t: `${name} has two shifts at the same time on ${day(s.d)} (${schR(s.a, s.b)} and ${schR(o.a, o.b)}).` }); });
+          v.programs.filter(g => g.d === s.d && g.p.includes(r.id) && g.sa < s.b && s.a < g.sb).forEach(g => w.push({
+            c: '🟠', bad: s.id, t: `${name} is on the ${escapeHtml(s.desk)} desk ${schR(s.a, s.b)} on ${day(s.d)}, but is running <b>${escapeHtml(g.name)}</b> (${schR(g.sa, g.sb)} with setup and teardown).`,
+            btn: `<button type="button" class="sch-btn" data-sch-split="${escapeHtml(s.id)}">Take off desk for it</button>` }));
+        });
+        const own = v.programs.filter(g => g.p.includes(r.id));
+        own.forEach((g, i) => own.slice(i + 1).forEach(o => { if (o.d === g.d && o.sa < g.sb && g.sa < o.sb) w.push({ c: '🟠', t: `${name} is running two programs at once on ${day(g.d)}: <b>${escapeHtml(g.name)}</b> and <b>${escapeHtml(o.name)}</b>.` }); }));
+      });
+      if (v.shifts.length) SCH_DESKS.forEach(desk => { // one line per desk, days that have passed left out
+        const holes = SCH_ALL_DAYS.filter(d => mtgYmd(schDate(v.week, d)) >= today).map(d => ({ d, g: schGaps(desk, d, v.days[d], v.shifts, v.programs) })).filter(x => x.g.length);
+        if (holes.length) w.push({ c: '🔴', t: `No one is on the <b>${desk}</b> desk: ${holes.map(x => `<span class="whitespace-nowrap">${MTG_DAYS[x.d]} <b>${x.g.map(y => schR(y[0], y[1])).join(', ')}</b></span>`).join(' · ')}` });
+      });
+      v.programs.filter(g => g.all).forEach(g => w.push({ c: '🟡', t: `<b>${escapeHtml(g.name)}</b> on ${day(g.d)} (${schR(g.sa, g.sb)}) says All Staff. It does not block anyone, so check the desk by hand.` }));
+      v.feed.noTime.forEach(t => w.push({ c: '🟡', t: `<b>${escapeHtml(t)}</b> has no usable start and end time in the sheet, so it is not on the grid.` }));
+      return w;
+    }
+
+    // ---- live data ----
+    function schStart() {
+      sched.unsubWeek.forEach(f => f()); sched.unsubWeek = [];
+      sched.week = sched.week || schWeekOf(new Date());
+      state.unsubscribers.push(() => { sched.unsubWeek.forEach(f => f()); sched.unsubWeek = []; });
+      state.unsubscribers.push(onSnapshot(query(schCol('schedules'), orderBy('week', 'desc'), limit(8)), (snap) => {
+        sched.recent = new Map(snap.docs.map(d => [d.id, d.data()])); sched.recentReady = true;
+        schSyncNav(); renderScheduleCard(); renderNotifications(); renderSchedule();
+      }, schErr));
+      if (state.user?.isAdmin) state.unsubscribers.push(onSnapshot(schCol('scheduleAdmin'), (snap) => {
+        sched.settings = snap.docs.find(d => d.id === 'settings')?.data() || {}; sched.settingsReady = true;
+        renderSchedule(); if (state.activeTab === 'schedule') schLoadFeed();
+      }, schErr));
+      schSyncNav(); schWatchWeek(sched.week);
+    }
+    function schErr(err) {
+      console.warn('Schedule listener:', err);
+      if (err?.code === 'permission-denied') { sched.denied = true; renderSchedule(); }
+    }
+    function schWatchWeek(week) {
+      sched.unsubWeek.forEach(f => f());
+      Object.assign(sched, { week, draft: null, draftReady: false, weekPub: null, pubReady: false });
+      const only = (name) => query(schCol(name), where('week', '==', week));
+      const here = (fn) => (snap) => { if (sched.week !== week) return; fn(snap.docs[0]?.data() || null); renderSchedule(); };
+      sched.unsubWeek = [onSnapshot(only('schedules'), here(d => { sched.weekPub = d; sched.pubReady = true; }), schErr)];
+      if (state.user?.isAdmin) sched.unsubWeek.push(onSnapshot(only('scheduleDrafts'), here(d => { sched.draft = d; sched.draftReady = true; }), schErr));
+      renderSchedule();
+    }
+    function schSyncNav() {
+      const show = Boolean(state.user?.isAdmin || sched.recent.size); // staff see the tab once something has been published
+      document.querySelectorAll('[data-sch-nav]').forEach(b => b.classList.toggle('hidden', !show));
+      document.getElementById('btn-sch-setup').classList.toggle('hidden', !state.user?.isAdmin);
+    }
+    async function schSave(patch, okMsg) {
+      if (!state.user?.isAdmin || !sched.draftReady) { showToast('The schedule is still loading. Try again in a moment.', 'error'); return false; }
+      const week = sched.week;
+      try {
+        await setDoc(schRef('scheduleDrafts', week), { week, ...patch, updatedAt: Date.now(), updatedBy: state.user.name }, { merge: true });
+        if (okMsg) showToast(okMsg);
+        return true;
+      } catch (err) { console.error(err); showToast('Could not save the schedule. Check your connection, or the database rules.', 'error'); return false; }
+    }
+    const schNewId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const schPack = (s) => ({ p: s.p, d: s.d, desk: s.desk, a: s.a, b: s.b, note: s.note || '' });
+
+    // ---- publishing ----
+    const schPersonSig = (pid, shifts, programs) => JSON.stringify([
+      shifts.filter(s => s.p === pid).map(s => [s.d, s.desk, s.a, s.b, s.note || '']).sort(),
+      programs.filter(g => g.all || g.p.includes(pid)).map(g => [g.d, g.name, g.sa, g.sb, g.room || '']).sort()
+    ]);
+    const schPubPrograms = (pub) => (pub?.programs || []).map(g => ({ ...g, p: (g.p || []).map(canonId) }));
+    // While the sheet can't be read, keep the programs staff already see rather than dropping them.
+    const schProgramsReady = () => sched.feed.status === 'ok' || sched.feed.status === 'none';
+    function schPayload(v) {
+      const shifts = {}; v.shifts.forEach(s => { shifts[s.id] = schPack(s); });
+      const programs = schProgramsReady() ? v.programs.filter(g => g.all || g.p.length).map(({ staff, ...g }) => g) : schPubPrograms(sched.weekPub);
+      const days = {}; v.days.forEach((d, i) => { days[i] = d.closed ? { closed: true, label: d.label } : { a: d.a, b: d.b }; });
+      return { week: v.week, shifts, programs, days };
+    }
+    function schIsChanged(v) {
+      const pub = sched.weekPub; if (!pub) return false;
+      const next = schPayload(v), today = mtgYmd(new Date());
+      const sig = (x) => { const sh = schShifts(x), pg = schPubPrograms(x); const who = [...new Set([...sh.map(s => s.p), ...pg.flatMap(g => g.p)])].sort();
+        return JSON.stringify([who.map(p => [p, schPersonSig(p, sh, pg)]), pg.filter(g => g.all).map(g => [g.d, g.name, g.sa]), SCH_ALL_DAYS.filter(d => mtgYmd(schDate(v.week, d)) >= today).map(d => { const y = (x.days || {})[d] || {}; return y.closed ? 'x' : [y.a, y.b]; })]); };
+      return sig(next) !== sig(pub);
+    }
+    async function schPublish() {
+      if (sched.busy || !sched.draftReady || !sched.pubReady) return;
+      if (sched.feed.status === 'loading') { showToast('Still reading the programs sheet. Try again in a moment.', 'error'); return; }
+      const week = sched.week, v = schView(), warns = schWarnings(v).length;
+      if (!v.shifts.length && !(await askConfirm('Publish an empty week?', 'There are no shifts on this week yet.'))) return;
+      const bits = [`Staff will see ${schWeekLabel(week)}, and people whose schedule is new or different get a notification.`];
+      if (warns) bits.push(`There ${warns === 1 ? 'is 1 heads-up' : `are ${warns} heads-ups`} still showing.`);
+      if (!schProgramsReady()) bits.push('The programs sheet could not be read, so programs stay as they were last published.');
+      if (v.shifts.length && !(await askConfirm('Publish to staff?', bits.join(' ')))) return;
+      if (sched.week !== week) return;
+      const now = Date.now(), prev = sched.weekPub, view = schView(), next = schPayload(view);
+      const ns = schShifts(next), np = schPubPrograms(next), ps = schShifts(prev), pp = schPubPrograms(prev);
+      const changed = { ...(prev?.changed || {}) };
+      new Set([...ns, ...ps].map(s => s.p).concat([...np, ...pp].flatMap(g => g.p))).forEach(p => {
+        if (schPersonSig(p, ns, np) !== schPersonSig(p, ps, pp)) changed[p] = { ts: now, first: !changed[p] };
+      });
+      sched.busy = true; renderSchedule();
+      try { await setDoc(schRef('schedules', week), { ...next, changed, publishedAt: now, publishedBy: state.user.name }); showToast('Published! Staff can see it now.'); }
+      catch (err) { console.error(err); showToast('Could not publish. Check your connection, or the database rules.', 'error'); }
+      sched.busy = false; renderSchedule();
+    }
+    async function schUnpublish() {
+      const week = sched.week;
+      if (!(await askConfirm('Hide this week from staff?', 'Staff stop seeing it. Your working copy stays here and you can publish it again.'))) return;
+      try { await deleteDoc(schRef('schedules', week)); showToast('Hidden from staff.'); } catch (err) { console.error(err); showToast('Could not hide it. Try again.', 'error'); }
+    }
+    async function schCopyLastWeek() {
+      if (!sched.draftReady) return;
+      const week = sched.week, from = schShiftWeek(week, -1);
+      let src = null;
+      try {
+        for (const name of ['scheduleDrafts', 'schedules']) { if (src) break; const s = await getDocs(query(schCol(name), where('week', '==', from))); const d = s.docs[0]?.data(); if (schShifts(d).length) src = d; }
+      } catch (err) { console.error(err); showToast('Could not read last week. Try again.', 'error'); return; }
+      if (!src) { showToast('Last week has no shifts to copy.', 'error'); return; }
+      const days = schDays(week, sched.draft?.days), list = schShifts(src), copy = list.filter(s => !days[s.d].closed), had = schShifts(sched.draft);
+      if (had.length && !(await askConfirm('Replace this week?', `This week already has ${had.length} shift${had.length === 1 ? '' : 's'}. Copying last week replaces them.`))) return;
+      if (sched.week !== week) return;
+      const shifts = {}; schShifts(sched.draft).forEach(s => { shifts[s.id] = null; }); copy.forEach(s => { shifts[schNewId()] = schPack(s); });
+      const skipped = list.length - copy.length;
+      schSave({ shifts }, `Copied ${copy.length} shift${copy.length === 1 ? '' : 's'}.${skipped ? ` Skipped ${skipped} on closed days.` : ''}`);
+    }
+    function schSplit(id) {
+      const v = schView(), s = v.shifts.find(x => x.id === id); if (!s) return;
+      const parts = schCut(s.a, s.b, v.programs.filter(g => g.d === s.d && g.p.includes(s.p)).map(g => [g.sa, g.sb])).filter(x => x[1] - x[0] >= 15);
+      const shifts = { [id]: null }; parts.forEach(([a, b]) => { shifts[schNewId()] = schPack({ ...s, a, b }); });
+      schSave({ shifts }, 'Desk time moved around the program.');
+    }
+
+    // ---- drawing ----
+    const schProgChip = (g, bad) => `<span class="sch-chip pg ${bad ? 'bad' : ''}">📚 ${escapeHtml(g.name)}<small>${schR(g.a, g.b)}${g.room ? ' · ' + escapeHtml(g.room) : ''}</small>${g.sa < g.a || g.sb > g.b ? `<small>off desk ${schR(g.sa, g.sb)}</small>` : ''}</span>`;
+    const schShiftInner = (s) => `${escapeHtml(s.desk)} · ${schR(s.a, s.b)}${s.note ? `<small>${escapeHtml(s.note)}</small>` : ''}`;
+    const schDeskCls = (desk) => desk === 'YS' ? 'ys' : 'as';
+    function schGridHtml({ week, days, rows, shifts, programs, admin, badIds = new Set() }) {
+      const today = mtgYmd(new Date());
+      const head = SCH_ALL_DAYS.map(d => {
+        const inner = `${escapeHtml(schDayLabel(week, d))}<small>${days[d].closed ? 'closed' : schR(days[d].a, days[d].b)}</small>`;
+        return `<th scope="col" class="${mtgYmd(schDate(week, d)) === today ? 'is-today' : ''}"${days[d].closed ? ` title="${escapeHtml(days[d].label || '')}"` : ''}>${admin ? `<button type="button" data-sch-day="${d}" title="Change open hours for this day">${inner}</button>` : inner}</th>`;
+      }).join('');
+      const body = rows.map(r => {
+        const cells = SCH_ALL_DAYS.map(d => {
+          const items = [...shifts.filter(s => s.p === r.id && s.d === d).map(s => ({ a: s.a, h: admin ? `<button type="button" data-sch-edit="${escapeHtml(s.id)}" class="sch-chip ${schDeskCls(s.desk)} ${badIds.has(s.id) ? 'bad' : ''}">${schShiftInner(s)}</button>` : `<span class="sch-chip ${schDeskCls(s.desk)}">${schShiftInner(s)}</span>` })),
+            ...programs.filter(g => g.d === d && g.p.includes(r.id)).map(g => ({ a: g.a, h: schProgChip(g) }))].sort((x, y) => x.a - y.a);
+          return `<td class="${days[d].closed ? 'is-closed' : ''}">${items.map(x => x.h).join('')}${admin && !days[d].closed ? `<button type="button" class="sch-add" data-sch-add="${d}" data-sch-person="${escapeHtml(r.id)}" aria-label="Add a shift for ${escapeHtml(r.name)} on ${escapeHtml(schDayLabel(week, d))}">+</button>` : ''}</td>`;
+        }).join('');
+        let tot = '';
+        if (admin) {
+          const min = schMinutes(r.id, shifts, programs), lim = schLimit(r.id), over = lim && min > lim;
+          tot = `<td class="sch-tot"><b class="text-[15px] ${over ? 'text-red-700' : 'text-eppl-dark'}">${schH(min)}${over ? ' ⚠' : ''}</b>${lim ? `<div class="sch-meter ${over ? 'over' : ''}"><i style="width:${Math.min(100, min / lim * 100)}%"></i></div>` : ''}<div class="text-[11px] text-gray-600">${lim ? 'limit ' + schH(lim) : 'no limit set'}</div></td>`;
+        }
+        return `<tr><th scope="row" class="sch-name"><b>${escapeHtml(r.name)}</b><small>${escapeHtml(r.desk || '')}</small></th>${cells}${tot}</tr>`;
+      }).join('');
+      const cover = !admin ? '' : SCH_DESKS.map(desk => `<tr><th scope="row" class="sch-name"><b>${desk} desk</b><small>coverage</small></th>${SCH_ALL_DAYS.map(d => { const g = schGaps(desk, d, days[d], shifts, programs); return `<td class="${days[d].closed ? 'is-closed' : ''}">${days[d].closed ? '' : g.length ? g.map(x => `<span class="sch-gap">gap ${schR(x[0], x[1])}</span>`).join('') : '<span class="sch-ok">✓ covered</span>'}</td>`; }).join('')}<td class="sch-tot"></td></tr>`).join('');
+      return `<div class="sch-wrap"><table class="sch-grid"><thead><tr><th scope="col" class="sch-name">Staff</th>${head}${admin ? '<th scope="col" class="sch-tot">Week total</th>' : ''}</tr></thead><tbody>${body}${cover}</tbody></table></div>`;
+    }
+    const schLegend = () => `<div class="flex flex-wrap items-center gap-2 px-4 py-2.5 border-t border-eppl-border text-[11px] text-gray-700"><span class="sch-chip as !w-auto !mb-0">AS shift</span><span class="sch-chip ys !w-auto !mb-0">YS shift</span><span class="sch-chip pg !w-auto !mb-0">📚 Program</span></div>`;
+    function schNavHtml(extra) {
+      const now = schWeekOf(new Date());
+      return `<div class="flex flex-wrap items-center gap-2 px-4 py-3 border-b-2 border-eppl-dark bg-[#FDF3D3]">
+        <h2 class="font-serif text-xl text-eppl-dark mr-auto">${escapeHtml(schWeekLabel(sched.week))}</h2>
+        <button type="button" class="sch-btn" data-sch-go="-1" aria-label="Previous week">‹ Prev</button>${sched.week !== now ? '<button type="button" class="sch-btn" data-sch-go="0">This week</button>' : ''}<button type="button" class="sch-btn" data-sch-go="1" aria-label="Next week">Next ›</button>${extra}</div>`;
+    }
+    function renderSchedule() {
+      const mount = document.getElementById('schedule-mount');
+      if (!mount || !state.user || state.activeTab !== 'schedule') return;
+      const admin = Boolean(state.user.isAdmin);
+      document.getElementById('sch-sub').textContent = admin ? 'Plan the desks. Staff only see a week after you publish it.' : 'Your shifts and programs, plus who is on each desk.';
+      if (sched.denied) {
+        mount.innerHTML = admin
+          ? `<div class="hub-card p-6"><h2 class="font-serif text-xl text-eppl-dark">One step left: update the database rules</h2><p class="text-sm text-gray-700 mt-1 mb-4">The schedule needs its own locks before it can save anything. Copy the rules, paste them into Firebase, publish them, then reload the Hub.</p><button type="button" class="sch-btn go" data-sch-rules>Show me the rules</button></div>`
+          : '<div class="hub-card p-6 text-sm text-gray-700">The schedule is not available yet. Check back soon.</div>';
+        return;
+      }
+      if (admin) renderScheduleAdmin(mount); else renderScheduleStaff(mount);
+    }
+    function renderScheduleAdmin(mount) {
+      if (!sched.draftReady || !sched.settingsReady || !sched.pubReady) { mount.innerHTML = '<div class="hub-card p-6 text-sm text-gray-600">Loading the schedule…</div>'; return; }
+      const v = schView(), warns = schWarnings(v), pub = sched.weekPub, f = sched.feed;
+      const status = !pub ? '<span class="px-2.5 py-1 rounded-full bg-gray-200 text-gray-700 text-[11px] font-bold">Not published</span>'
+        : schIsChanged(v) ? '<span class="px-2.5 py-1 rounded-full bg-amber-200 text-amber-900 text-[11px] font-bold">Changes staff can’t see yet</span>'
+          : '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">✓ Staff see this</span>';
+      const nav = schNavHtml(`<button type="button" class="sch-btn" data-sch-copy>Copy last week</button><button type="button" class="sch-btn sun" data-sch-new>+ Add shift</button><button type="button" class="sch-btn go" data-sch-publish ${sched.busy ? 'disabled' : ''}>${sched.busy ? 'Publishing…' : pub ? 'Publish changes' : 'Publish to staff'}</button>`);
+      const bar = `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 border-b border-eppl-border text-xs text-gray-700">${status}${pub ? `<span>Published ${escapeHtml(formatRelativeTime(pub.publishedAt).replace('Just', 'just'))} by ${escapeHtml(pub.publishedBy || '')}</span><button type="button" class="font-bold text-eppl-teal hover:underline" data-sch-unpublish>Hide from staff</button>` : ''}</div>`;
+      const grid = v.rows.length ? schGridHtml({ ...v, admin: true, badIds: new Set(warns.map(w => w.bad).filter(Boolean)) }) + schLegend()
+        : `<div class="p-8 text-center"><h3 class="font-serif text-xl text-eppl-dark">Start with who works the desks</h3><p class="text-sm text-gray-600 mt-1 mb-4">Pick each person’s usual desk and weekly hour limit. They’ll show up here as rows.</p><button type="button" class="sch-btn go" data-sch-setup>Set up staff</button></div>`;
+      const warnHtml = `<section class="hub-card p-4"><h2 class="font-serif text-lg text-eppl-dark">Heads up${warns.length ? ` (${warns.length})` : ''}</h2>${warns.length ? warns.map(w => `<div class="sch-warn"><span aria-hidden="true">${w.c}</span><span class="flex-1">${w.t}</span>${w.btn || ''}</div>`).join('') : `<p class="text-sm text-gray-600 mt-1">${v.shifts.length ? 'Nothing to fix this week.' : 'Checks show up here once you add shifts.'}</p>`}</section>`;
+      const opts = STAFF_ROSTER.slice().sort((a, b) => a.name.localeCompare(b.name)).map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+      const unknown = [...v.feed.unknown].map(([k, label]) => `<div class="sch-warn items-center"><span class="flex-1">Who is <b>${escapeHtml(label)}</b>?</span><select data-sch-alias="${escapeHtml(k)}" class="mtg-field !w-48" aria-label="Match ${escapeHtml(label)} to a person"><option value="">Pick someone…</option><option value="skip">Not staff, ignore</option>${opts}</select></div>`).join('');
+      const progList = v.programs.map(g => `<div class="sch-day"><b>${escapeHtml(schDayLabel(v.week, g.d))}</b><span class="flex-1"><span class="font-bold text-eppl-dark">${escapeHtml(g.name)}</span><span class="block text-xs text-gray-600">${schR(g.a, g.b)}${g.room ? ' · ' + escapeHtml(g.room) : ''} · ${g.all ? 'All Staff' : g.p.length ? escapeHtml(g.p.map(personName).join(', ')) : escapeHtml(g.staff || 'no one listed')}</span></span></div>`).join('');
+      const feedState = f.status === 'none' ? 'No programs sheet linked yet. Add the link in setup.' : f.status === 'loading' ? 'Reading the sheet…' : f.status === 'error' ? f.err : `Sheet read ${formatRelativeTime(f.at).toLowerCase()}.`;
+      const progs = `<section class="hub-card p-4"><div class="flex items-center justify-between gap-2"><h2 class="font-serif text-lg text-eppl-dark">Programs this week${v.programs.length ? ` (${v.programs.length})` : ''}</h2>${f.status === 'none' ? '<button type="button" class="sch-btn" data-sch-setup>Add link</button>' : `<button type="button" class="sch-btn" data-sch-refresh ${f.status === 'loading' ? 'disabled' : ''}>Refresh</button>`}</div>
+        <p class="text-xs mt-1 ${f.status === 'error' ? 'text-red-700 font-bold' : 'text-gray-600'}">${escapeHtml(feedState)}</p>${unknown}
+        ${v.feed.pending.length ? `<p class="text-xs text-gray-600 mt-2">Not shown, still waiting for approval: ${escapeHtml(v.feed.pending.join(', '))}.</p>` : ''}
+        ${progList ? `<details class="mt-2" data-sch-prog ${sched.progOpen ? 'open' : ''}><summary class="cursor-pointer text-xs font-bold text-eppl-teal">See the list</summary>${progList}</details>` : ''}</section>`;
+      // redrawing must not throw away how far someone scrolled the grid sideways
+      const left = mount.querySelector('.sch-wrap')?.scrollLeft || 0;
+      mount.innerHTML = `<div class="hub-card overflow-hidden">${nav}${bar}${grid}</div><div class="grid lg:grid-cols-2 gap-4 items-start">${warnHtml}${progs}</div>`;
+      const wrap = mount.querySelector('.sch-wrap'); if (wrap) wrap.scrollLeft = left;
+    }
+    // One person's days from a published week
+    function schMine(pub, pid) {
+      const shifts = schShifts(pub).filter(s => s.p === pid), programs = schPubPrograms(pub).filter(g => g.all || g.p.includes(pid));
+      return SCH_ALL_DAYS.map(d => ({ d, closed: (pub.days || {})[d]?.closed, items: [...shifts.filter(s => s.d === d).map(s => ({ a: s.a, h: `<span class="sch-chip ${schDeskCls(s.desk)}">${schShiftInner(s)}</span>` })), ...programs.filter(g => g.d === d).map(g => ({ a: g.a, h: schProgChip(g) }))].sort((x, y) => x.a - y.a).map(x => x.h) }));
+    }
+    function renderScheduleStaff(mount) {
+      if (!sched.pubReady) { mount.innerHTML = '<div class="hub-card p-6 text-sm text-gray-600">Loading the schedule…</div>'; return; }
+      const pub = sched.weekPub, me = mtgMe();
+      if (!pub) { mount.innerHTML = `<div class="hub-card overflow-hidden">${schNavHtml('')}<p class="p-8 text-center text-sm text-gray-600">This week hasn’t been posted yet.</p></div>`; return; }
+      const shifts = schShifts(pub), programs = schPubPrograms(pub), days = SCH_ALL_DAYS.map(d => (pub.days || {})[d] || { a: SCH_OPEN[d][0], b: SCH_OPEN[d][1] });
+      const min = schMinutes(me, shifts, programs), deskOf = (id) => shifts.find(s => s.p === id)?.desk || '';
+      const rows = [...new Set([...shifts.map(s => s.p), ...programs.flatMap(g => g.p)])].map(id => ({ id, name: personName(id), desk: deskOf(id) })).sort((x, y) => (y.id === me) - (x.id === me) || (SCH_DESKS.indexOf(x.desk) + 9) % 9 - (SCH_DESKS.indexOf(y.desk) + 9) % 9 || x.name.localeCompare(y.name));
+      const mine = schMine(pub, me).map(x => `<div class="sch-day"><b>${escapeHtml(schDayLabel(sched.week, x.d))}</b><span class="flex-1">${x.items.join('') || `<span class="text-gray-500 inline-block pt-0.5">${x.closed ? 'Library closed' : 'Not scheduled'}</span>`}</span></div>`).join('');
+      const left = mount.querySelector('.sch-wrap')?.scrollLeft || 0;
+      mount.innerHTML = `<div class="hub-card overflow-hidden">${schNavHtml('')}<div class="p-4"><h3 class="font-serif text-lg text-eppl-dark">My week · ${schH(min)}</h3>${mine}</div></div>
+        <div class="hub-card overflow-hidden"><h3 class="font-serif text-lg text-eppl-dark px-4 py-3">Everyone</h3>${rows.length ? schGridHtml({ week: sched.week, days, rows, shifts, programs, admin: false }) + schLegend() : '<p class="px-4 pb-4 text-sm text-gray-600">No shifts this week.</p>'}</div>`;
+      const wrap = mount.querySelector('.sch-wrap'); if (wrap) wrap.scrollLeft = left;
+    }
+    function renderScheduleCard() {
+      const card = document.getElementById('schedule-card'); if (!card || !state.user) return;
+      const today = mtgYmd(new Date()), me = mtgMe(), next = [];
+      [...sched.recent.values()].sort((a, b) => a.week.localeCompare(b.week)).forEach(pub => schMine(pub, me).forEach(x => { if (x.items.length && mtgYmd(schDate(pub.week, x.d)) >= today) next.push({ week: pub.week, ...x }); }));
+      card.classList.toggle('hidden', !next.length);
+      document.getElementById('schedule-card-body').innerHTML = next.slice(0, 3).map(x => `<div class="sch-day"><b>${mtgYmd(schDate(x.week, x.d)) === today ? 'Today' : escapeHtml(schDayLabel(x.week, x.d))}</b><span class="flex-1">${x.items.join('')}</span></div>`).join('');
+    }
+    function schNotifItems() {
+      const me = mtgMe(), out = [], thisWeek = schWeekOf(new Date());
+      sched.recent.forEach(pub => {
+        const c = (pub.changed || {})[me];
+        if (c && pub.week >= thisWeek) out.push({ id: `sched_${pub.week}_${c.ts}`, label: `Your schedule for ${schWeekLabel(pub.week)} ${c.first ? 'is posted' : 'changed'}`, schedWeek: pub.week, ts: c.ts });
+      });
+      return out;
+    }
+    function openScheduleWeek(week) { if (week && week !== sched.week) schWatchWeek(week); switchTab('schedule'); }
+
+    // ---- shift window ----
+    function schTimeOptions(sel, val, from = 360, to = 1380) {
+      let h = ''; for (let m = from; m <= to; m += 15) h += `<option value="${m}">${mtgMinLabel(m)}</option>`;
+      if (val < from || val > to || val % 15) h += `<option value="${val}">${mtgMinLabel(val)}</option>`; // a split around a program can land between the steps
+      sel.innerHTML = h; sel.value = String(val);
+    }
+    function openShift({ id = '', p = '', d = null }) {
+      const v = schView(), s = id ? v.shifts.find(x => x.id === id) : null; if (id && !s) return;
+      const people = sched.settings.people || {}, day = s ? s.d : (d ?? 1), open = v.days[day].closed ? { a: 540, b: 1020 } : v.days[day];
+      const a = s ? s.a : open.a;
+      sched.edit = { id, week: sched.week, days: new Set(s ? [s.d] : d === null ? [] : [d]), desk: s ? s.desk : (people[p]?.desk || 'AS'), deskPicked: Boolean(s) };
+      document.getElementById('sch-shift-title').textContent = s ? 'Edit shift' : 'Add shift';
+      document.getElementById('sch-shift-days-lbl').textContent = s ? 'Day' : 'Day (pick as many as you need)';
+      const rowIds = new Set(v.rows.map(r => r.id)), sorted = STAFF_ROSTER.slice().sort((x, y) => x.name.localeCompare(y.name));
+      const opt = (x) => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}</option>`;
+      const sel = document.getElementById('sch-shift-person');
+      sel.innerHTML = `<option value="">Pick someone…</option><optgroup label="On the schedule">${v.rows.slice().sort((x, y) => x.name.localeCompare(y.name)).map(opt).join('')}</optgroup><optgroup label="Everyone else">${sorted.filter(x => !rowIds.has(x.id)).map(opt).join('')}</optgroup>`;
+      sel.value = s ? s.p : p;
+      schTimeOptions(document.getElementById('sch-shift-a'), a);
+      schTimeOptions(document.getElementById('sch-shift-b'), s ? s.b : Math.min(open.b, a + 480));
+      document.getElementById('sch-shift-note').value = s?.note || '';
+      document.getElementById('btn-sch-shift-del').classList.toggle('invisible', !s);
+      renderShiftForm();
+      document.getElementById('modal-sch-shift').classList.remove('hidden');
+    }
+    const schFormShifts = () => { const e = sched.edit; return [...e.days].map(d => ({ p: document.getElementById('sch-shift-person').value, d, desk: e.desk, a: Number(document.getElementById('sch-shift-a').value), b: Number(document.getElementById('sch-shift-b').value), note: document.getElementById('sch-shift-note').value.trim() })); };
+    function renderShiftForm() {
+      const e = sched.edit, v = schView();
+      document.getElementById('sch-shift-days').innerHTML = SCH_ALL_DAYS.map(d => `<button type="button" class="mtg-chip ${e.days.has(d) ? 'is-on' : ''}" aria-pressed="${e.days.has(d)}" data-d="${d}" ${v.days[d].closed && !e.days.has(d) ? 'disabled title="Closed" style="opacity:.45"' : ''}>${escapeHtml(schDayLabel(v.week, d))}</button>`).join('');
+      document.getElementById('sch-shift-desk').innerHTML = SCH_DESKS.map(k => `<button type="button" class="mtg-chip ${e.desk === k ? 'is-on' : ''}" aria-pressed="${e.desk === k}" data-desk="${k}">${k} · ${SCH_DESK_NAMES[k]}</button>`).join('');
+      const list = schFormShifts(), pid = document.getElementById('sch-shift-person').value, box = document.getElementById('sch-shift-preview');
+      if (!pid || !list.length) { box.textContent = !pid ? 'Pick a staff member.' : 'Pick at least one day.'; return; }
+      if (list[0].b <= list[0].a) { box.textContent = 'The end time needs to be after the start time.'; return; }
+      const after = schMinutes(pid, [...v.shifts.filter(s => s.id !== e.id), ...list], v.programs), lim = schLimit(pid), hits = v.programs.filter(g => g.p.includes(pid) && list.some(s => s.d === g.d && g.sa < s.b && s.a < g.sb));
+      box.innerHTML = `${escapeHtml(personName(pid))} will be at <b>${schH(after)}</b>${lim ? ` of ${schH(lim)}` : ''} this week.${lim && after > lim ? ` <span class="text-red-700">⚠ ${schH(after - lim)} over the limit.</span>` : ''}${hits.map(g => `<br>⚠ Overlaps ${escapeHtml(g.name)} on ${escapeHtml(schDayLabel(v.week, g.d))} (${schR(g.sa, g.sb)}).`).join('')}`;
+    }
+    async function saveShift() {
+      const e = sched.edit, list = schFormShifts();
+      if (!e || e.week !== sched.week) return;
+      if (!list.length) { showToast('Pick at least one day.', 'error'); return; }
+      if (!list[0].p) { showToast('Pick a staff member first.', 'error'); return; }
+      if (list[0].b <= list[0].a) { showToast('The end time needs to be after the start time.', 'error'); return; }
+      const shifts = {}; list.forEach(s => { shifts[e.id || schNewId()] = schPack(s); });
+      const btn = document.getElementById('btn-sch-shift-save'); btn.disabled = true;
+      if (await schSave({ shifts })) document.getElementById('modal-sch-shift').classList.add('hidden');
+      btn.disabled = false;
+    }
+
+    // ---- one day's open hours ----
+    function openSchDay(d) {
+      const day = schDays(sched.week, sched.draft?.days)[d];
+      sched.dayEdit = { d, week: sched.week };
+      document.getElementById('sch-day-title').textContent = schDayLabel(sched.week, d);
+      document.getElementById('sch-day-closed').checked = Boolean(day.closed);
+      document.getElementById('sch-day-hours').classList.toggle('hidden', Boolean(day.closed));
+      schTimeOptions(document.getElementById('sch-day-a'), day.a ?? SCH_OPEN[d][0]); schTimeOptions(document.getElementById('sch-day-b'), day.b ?? SCH_OPEN[d][1]);
+      document.getElementById('btn-sch-day-reset').classList.toggle('invisible', !day.set);
+      document.getElementById('modal-sch-day').classList.remove('hidden');
+    }
+    async function saveSchDay(reset) {
+      const e = sched.dayEdit; if (!e || e.week !== sched.week) return;
+      const a = Number(document.getElementById('sch-day-a').value), b = Number(document.getElementById('sch-day-b').value), closed = document.getElementById('sch-day-closed').checked;
+      if (!reset && !closed && b <= a) { showToast('Closing time needs to be after opening time.', 'error'); return; }
+      if (await schSave({ days: { [e.d]: reset ? null : { closed, a, b } } })) document.getElementById('modal-sch-day').classList.add('hidden');
+    }
+
+    // ---- staff & programs setup ----
+    function openSchSetup() {
+      if (!state.user?.isAdmin) return;
+      if (!sched.settingsReady) { showToast('The schedule is still loading. Try again in a moment.', 'error'); return; }
+      const people = sched.settings.people || {};
+      document.getElementById('sch-feed-url').value = sched.settings.feedUrl || '';
+      document.getElementById('sch-feed-result').textContent = 'In Google Sheets: File → Share → Publish to web → Hub feed → CSV.';
+      document.getElementById('sch-people-list').innerHTML = STAFF_ROSTER.slice().sort((a, b) => a.name.localeCompare(b.name)).map(s => {
+        const x = people[s.id] || {}, n = escapeHtml(s.name);
+        return `<div class="flex items-center gap-2 py-1.5 border-b border-eppl-border" data-sch-row="${escapeHtml(s.id)}"><span class="flex-1 min-w-0 text-sm font-bold text-eppl-dark truncate">${n}</span>
+          <select class="mtg-field !w-36" aria-label="Usual desk for ${n}"><option value="">Not on it</option>${SCH_DESKS.map(k => `<option value="${k}" ${x.desk === k ? 'selected' : ''}>${k}</option>`).join('')}</select>
+          <input type="number" min="0" max="80" step="0.5" inputmode="decimal" value="${escapeHtml(x.limit || '')}" placeholder="Hours" aria-label="Weekly hour limit for ${n}" class="mtg-field !w-24"></div>`;
+      }).join('');
+      document.getElementById('modal-sch-setup').classList.remove('hidden');
+    }
+    const SCH_BAD_LINK = 'That is not a “Publish to web” link. It should start with docs.google.com/spreadsheets/d/e/ (the normal share link will not work).';
+    async function testSchFeed() {
+      const out = document.getElementById('sch-feed-result'), url = schFeedUrl(document.getElementById('sch-feed-url').value), btn = document.getElementById('btn-sch-feed-test');
+      if (!url) { out.textContent = SCH_BAD_LINK; return; }
+      btn.disabled = true; out.textContent = 'Reading the sheet…';
+      try { const rows = await schFetchFeed(url), today = mtgYmd(new Date()); out.textContent = `✓ It works. ${rows.filter(r => r.approved && r.ok && r.to >= today).length} upcoming programs found.`; }
+      catch (e) { out.textContent = e.message; }
+      btn.disabled = false;
+    }
+    async function saveSchSetup() {
+      const raw = document.getElementById('sch-feed-url').value.trim();
+      if (raw && !schFeedUrl(raw)) { document.getElementById('sch-feed-result').textContent = SCH_BAD_LINK; showToast('Check the programs sheet link.', 'error'); return; }
+      const people = {};
+      document.querySelectorAll('[data-sch-row]').forEach(r => { people[r.dataset.schRow] = { desk: r.querySelector('select').value, limit: Math.max(0, Number(r.querySelector('input').value) || 0) }; });
+      try { await setDoc(schRef('scheduleAdmin', 'settings'), { people, feedUrl: raw }, { merge: true }); document.getElementById('modal-sch-setup').classList.add('hidden'); showToast('Setup saved!'); }
+      catch (err) { console.error(err); showToast('Could not save. Check your connection, or the database rules.', 'error'); }
+    }
+    function initSchedule() {
+      const $ = (id) => document.getElementById(id);
+      const showRules = () => $('modal-setup-info').classList.remove('hidden');
+      $('schedule-mount').addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return; const k = b.dataset;
+        if ('schGo' in k) schWatchWeek(k.schGo === '0' ? schWeekOf(new Date()) : schShiftWeek(sched.week, Number(k.schGo)));
+        if (!state.user?.isAdmin) return;
+        if ('schRules' in k) showRules();
+        else if ('schSetup' in k) openSchSetup();
+        else if ('schAdd' in k) openShift({ p: k.schPerson, d: Number(k.schAdd) });
+        else if ('schNew' in k) openShift({});
+        else if ('schEdit' in k) openShift({ id: k.schEdit });
+        else if ('schDay' in k) openSchDay(Number(k.schDay));
+        else if ('schSplit' in k) schSplit(k.schSplit);
+        else if ('schCopy' in k) schCopyLastWeek();
+        else if ('schPublish' in k) schPublish();
+        else if ('schUnpublish' in k) schUnpublish();
+        else if ('schRefresh' in k) schLoadFeed(true);
+      });
+      $('schedule-mount').addEventListener('change', async (e) => {
+        const s = e.target.closest('[data-sch-alias]'); if (!s || !s.value || !state.user?.isAdmin) return;
+        try { await setDoc(schRef('scheduleAdmin', 'settings'), { aliases: { [s.dataset.schAlias]: s.value } }, { merge: true }); showToast('Got it, the Hub will remember that.'); }
+        catch (err) { console.error(err); showToast('Could not save that. Try again.', 'error'); }
+      });
+      $('schedule-mount').addEventListener('toggle', (e) => { if (e.target.matches('[data-sch-prog]')) sched.progOpen = e.target.open; }, true);
+      $('btn-sch-setup').addEventListener('click', openSchSetup);
+      $('btn-schedule-card-open').addEventListener('click', () => openScheduleWeek(schWeekOf(new Date())));
+      $('menu-open-schedule').addEventListener('click', () => { $('profile-dropdown').classList.add('hidden'); switchTab('schedule'); });
+      $('sch-shift-days').addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b) return; const d = Number(b.dataset.d), s = sched.edit.days; if (sched.edit.id) { s.clear(); s.add(d); } else if (s.has(d)) s.delete(d); else s.add(d); renderShiftForm(); });
+      $('sch-shift-desk').addEventListener('click', (e) => { const b = e.target.closest('[data-desk]'); if (!b) return; sched.edit.desk = b.dataset.desk; sched.edit.deskPicked = true; renderShiftForm(); });
+      $('sch-shift-person').addEventListener('change', (e) => { const usual = (sched.settings.people || {})[e.target.value]?.desk; if (usual && !sched.edit.deskPicked) sched.edit.desk = usual; renderShiftForm(); });
+      $('sch-shift-a').addEventListener('change', renderShiftForm); $('sch-shift-b').addEventListener('change', renderShiftForm);
+      $('btn-sch-shift-save').addEventListener('click', saveShift);
+      $('btn-sch-shift-del').addEventListener('click', async () => { if (sched.edit?.id && sched.edit.week === sched.week && await schSave({ shifts: { [sched.edit.id]: null } }, 'Shift deleted.')) $('modal-sch-shift').classList.add('hidden'); });
+      $('sch-day-closed').addEventListener('change', (e) => $('sch-day-hours').classList.toggle('hidden', e.target.checked));
+      $('btn-sch-day-save').addEventListener('click', () => saveSchDay(false)); $('btn-sch-day-reset').addEventListener('click', () => saveSchDay(true));
+      $('btn-sch-feed-test').addEventListener('click', testSchFeed); $('btn-sch-setup-save').addEventListener('click', saveSchSetup);
+    }
+
     function switchTab(tabName) {
       state.activeTab = tabName;
       document.getElementById('view-feed').classList.toggle('hidden', tabName !== 'feed');
       document.getElementById('view-resources').classList.toggle('hidden', tabName !== 'resources');
       document.getElementById('view-meetings').classList.toggle('hidden', tabName !== 'meetings');
+      document.getElementById('view-schedule').classList.toggle('hidden', tabName !== 'schedule');
+      if (tabName === 'schedule') { renderSchedule(); schLoadFeed(); }
       document.querySelectorAll('.nav-tab-btn').forEach(btn => {
         const active = btn.dataset.navTab === tabName;
         btn.classList.toggle('is-active', active);
@@ -8385,6 +9103,7 @@ service cloud.firestore {
       bindGlobalEvents();
       setupScrollLock();
       initMeetings();
+      initSchedule();
       setupLayoutExtras();
       if (window.lucide) window.lucide.createIcons();
 
