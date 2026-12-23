@@ -420,6 +420,8 @@
     .sch-meter { height: 8px; border-radius: 6px; background: #E9E1C8; margin: 5px 6px 3px; overflow: hidden; } .sch-meter i { display: block; height: 100%; background: #28944F; } .sch-meter.over i { background: #F2694B; }
     .sch-btn { font-size: 12px; font-weight: 800; padding: 7px 12px; border-radius: 9999px; border: 2px solid #16301F; background: #fff; color: #16301F; white-space: nowrap; }
     .sch-btn:hover { background: #CDEBD3; } .sch-btn.sun { background: #F6C445; } .sch-btn.sun:hover { background: #EBB72F; } .sch-btn.go { background: #1B7A3E; color: #fff; } .sch-btn.go:hover { background: #14532D; }
+    .sch-date { display: inline-flex; align-items: center; gap: 6px; } .sch-date input { border: 0; background: transparent; font: inherit; font-weight: 700; width: 118px; color: inherit; }
+    .sch-scope { display: block; width: 100%; text-align: left; border: 2px solid #D9CDB0; border-radius: 12px; padding: 10px 14px; font-size: 14px; color: #16301F; } .sch-scope:hover { border-color: #1B7A3E; background: #EAF6ED; } .sch-scope small { display: block; color: #5F6F64; font-size: 12px; }
     .sch-btn:disabled { opacity: .5; cursor: default; }
     .sch-warn { display: flex; gap: 9px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid #EEE3C8; font-size: 12.5px; line-height: 1.4; } .sch-warn:last-child { border-bottom: 0; }
     .sch-day { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #EEE3C8; font-size: 13px; } .sch-day:last-child { border-bottom: 0; }
@@ -1375,6 +1377,10 @@
           <div><label class="mtg-lbl" for="sch-shift-a">Starts</label><select id="sch-shift-a" class="mtg-field"></select></div>
           <div><label class="mtg-lbl" for="sch-shift-b">Ends</label><select id="sch-shift-b" class="mtg-field"></select></div>
         </div>
+        <div id="sch-shift-repeat-wrap">
+          <span class="mtg-lbl">Repeat</span><div id="sch-shift-repeat" class="flex flex-wrap gap-1.5"></div>
+          <div id="sch-shift-until-wrap" class="hidden mt-3"><label class="mtg-lbl" for="sch-shift-until">Until (up to a year out)</label><input id="sch-shift-until" type="date" class="mtg-field"></div>
+        </div>
         <div><label class="mtg-lbl" for="sch-shift-note">Note (optional, staff can see it)</label><input id="sch-shift-note" type="text" maxlength="80" class="mtg-field" placeholder="e.g. Training new page"></div>
         <div id="sch-shift-preview" class="text-xs font-semibold rounded-xl px-3 py-2 bg-eppl-bg text-eppl-dark"></div>
       </div>
@@ -1384,6 +1390,53 @@
           <button type="button" data-close-modal="modal-sch-shift" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
           <button type="button" id="btn-sch-shift-save" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE: copy this week onto later ones -->
+  <div id="modal-sch-copy" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="hub-card w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
+        <h3 id="sch-copy-title" class="font-serif text-xl text-eppl-dark"></h3>
+        <button type="button" data-close-modal="modal-sch-copy" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <div><span class="mtg-lbl">How far</span><div id="sch-copy-far" class="flex flex-wrap gap-1.5"></div>
+          <input id="sch-copy-until" type="date" class="mtg-field mt-2 hidden" aria-label="Copy until this date"></div>
+        <div><span class="mtg-lbl">Weeks that already have shifts</span><div id="sch-copy-mode" class="flex flex-wrap gap-1.5"></div></div>
+        <div id="sch-copy-preview" class="text-xs font-semibold rounded-xl px-3 py-2 bg-eppl-bg text-eppl-dark space-y-1" aria-live="polite"></div>
+        <button type="button" id="btn-sch-copy-last" class="text-xs font-bold text-eppl-teal hover:underline">Or bring last week’s shifts into this week</button>
+      </div>
+      <div class="px-5 py-3 border-t border-gray-100 flex justify-end gap-2">
+        <button type="button" data-close-modal="modal-sch-copy" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+        <button type="button" id="btn-sch-copy-go" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold disabled:opacity-50">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE: only this shift, or this one and every one after it -->
+  <div id="modal-sch-scope" class="hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hub-card w-full max-w-sm p-5 space-y-3">
+      <h3 id="sch-scope-title" class="font-serif text-lg text-eppl-dark"></h3>
+      <button type="button" data-scope="one" class="sch-scope"><b id="sch-scope-one"></b></button>
+      <button type="button" data-scope="all" class="sch-scope"><b id="sch-scope-all"></b><small id="sch-scope-count"></small></button>
+      <div class="flex justify-end"><button type="button" data-scope="" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button></div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE: publish one or many weeks -->
+  <div id="modal-sch-publish" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="hub-card w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div><h3 class="font-serif text-xl text-eppl-dark">Publish to staff</h3><p class="text-xs text-gray-500">Tick the weeks staff should see. Tap a week’s name to open it.</p></div>
+        <button type="button" data-close-modal="modal-sch-publish" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="sch-pub-list" class="flex-1 overflow-y-auto px-5 py-2"></div>
+      <div class="px-5 py-3 border-t border-gray-100 flex flex-wrap items-center justify-end gap-2">
+        <span id="sch-pub-note" class="text-xs text-gray-600 mr-auto"></span>
+        <button type="button" data-close-modal="modal-sch-publish" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+        <button type="button" id="btn-sch-pub-go" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold disabled:opacity-50">Publish</button>
       </div>
     </div>
   </div>
@@ -2121,7 +2174,8 @@ service cloud.firestore {
       query,
       where,
       orderBy,
-      limit
+      limit,
+      writeBatch
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================
@@ -2782,6 +2836,7 @@ service cloud.firestore {
           let rosterChanged = false;
           snapshot.forEach(d => {
             const data = d.data() || {};
+            if (d.id === 'closures') state.closuresLoaded = true;
             if (d.id === 'birthdays') {
               freshSidebar.birthdays = {
                 dates: { ...freshSidebar.birthdays.dates, ...(data.dates || {}) },
@@ -3147,7 +3202,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-23.1';
+    const APP_VERSION = '2026-12-23.2';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -3932,7 +3987,8 @@ service cloud.firestore {
         dated.push({ d, days: Math.round((d - today) / 86400000), text: m[4].trim() || 'Library closed' });
       });
       // An admin's browser tidies the saved list once dates have passed
-      if (hadPast && state.user?.realAdmin && !state.closuresPruning) {
+      // (only once the real list has arrived: before that this is the built-in sample, and saving it would wipe the real one)
+      if (hadPast && state.closuresLoaded && state.user?.realAdmin && !state.closuresPruning) {
         state.closuresPruning = true;
         setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'closures'), { items: keep })
           .catch(err => console.warn('Could not tidy closures:', err))
@@ -7025,9 +7081,9 @@ service cloud.firestore {
     const schCol = (name) => collection(db, 'artifacts', APP_ID, 'public', 'data', name);
     const schRef = (name, id) => doc(db, 'artifacts', APP_ID, 'public', 'data', name, id);
     const sched = {
-      week: '', draft: null, draftReady: false, weekPub: null, pubReady: false, recent: new Map(), recentReady: false,
+      week: '', draft: null, draftReady: false, weekPub: null, pubReady: false, copy: null, pub: null, recent: new Map(), recentReady: false,
       settings: {}, settingsReady: false, feed: { status: 'none', rows: [], pending: 0, at: 0, url: '', err: '' },
-      denied: false, unsubWeek: [], edit: null, dayEdit: null, busy: false, progOpen: false
+      denied: false, unsubWeek: [], edit: null, dayEdit: null, progOpen: false
     };
 
     // ---- dates and labels ----
@@ -7145,9 +7201,9 @@ service cloud.firestore {
       return starts.length === 1 ? starts[0].id : '';
     }
     function schFeedPrograms(week, days) {
-      const list = [], pending = [], noTime = [], unknown = new Map();
+      const list = [], pending = [], noTime = [], unknown = new Map(), dates = SCH_ALL_DAYS.map(d => mtgYmd(schDate(week, d)));
       sched.feed.rows.forEach((r, i) => SCH_ALL_DAYS.forEach(d => {
-        const ymd = mtgYmd(schDate(week, d));
+        const ymd = dates[d];
         if (ymd < r.from || ymd > r.to) return;
         if (!r.approved) { pending.push(r.name); return; }
         if (!r.ok) { noTime.push(`${r.name} (${schDayLabel(week, d)})`); return; }
@@ -7190,8 +7246,9 @@ service cloud.firestore {
       return schCut(day.a, day.b, on);
     }
     const schLimit = (pid) => { const n = Number((sched.settings.people || {})[pid]?.limit); return n > 0 ? n * 60 : 0; };
-    function schView() {
-      const week = sched.week, shifts = schShifts(sched.draft), days = schDays(week, sched.draft?.days);
+    const schView = () => schViewOf(sched.week, sched.draft);
+    function schViewOf(week, draft) {
+      const shifts = schShifts(draft), days = schDays(week, draft?.days);
       const feed = schFeedPrograms(week, days), people = sched.settings.people || {};
       const ids = new Set(STAFF_ROSTER.filter(s => SCH_DESKS.includes(people[s.id]?.desk)).map(s => s.id));
       shifts.forEach(s => ids.add(s.p));
@@ -7203,24 +7260,24 @@ service cloud.firestore {
       const w = [], today = mtgYmd(new Date()), day = (d) => escapeHtml(schDayLabel(v.week, d));
       v.rows.forEach(r => {
         const min = schMinutes(r.id, v.shifts, v.programs), lim = schLimit(r.id), name = `<b>${escapeHtml(r.name)}</b>`;
-        if (lim && min > lim) w.push({ c: '🔴', t: `${name} is at <b>${schH(min)}</b>. The weekly limit is <b>${schH(lim)}</b> (${schH(min - lim)} over).` });
+        if (lim && min > lim) w.push({ c: '🔴', s: `${r.name} ${schH(min - lim)} over`, t: `${name} is at <b>${schH(min)}</b>. The weekly limit is <b>${schH(lim)}</b> (${schH(min - lim)} over).` });
         const mine = v.shifts.filter(s => s.p === r.id);
         mine.forEach((s, i) => {
-          if (v.days[s.d].closed) w.push({ c: '🔴', t: `${name} has a shift on ${day(s.d)}, but the library is closed.` });
-          mine.slice(i + 1).forEach(o => { if (o.d === s.d && o.a < s.b && s.a < o.b) w.push({ c: '🔴', t: `${name} has two shifts at the same time on ${day(s.d)} (${schR(s.a, s.b)} and ${schR(o.a, o.b)}).` }); });
+          if (v.days[s.d].closed) w.push({ c: '🔴', s: `${r.name} on a closed day`, t: `${name} has a shift on ${day(s.d)}, but the library is closed.` });
+          mine.slice(i + 1).forEach(o => { if (o.d === s.d && o.a < s.b && s.a < o.b) w.push({ c: '🔴', s: `${r.name} double-booked ${MTG_DAYS[s.d]}`, t: `${name} has two shifts at the same time on ${day(s.d)} (${schR(s.a, s.b)} and ${schR(o.a, o.b)}).` }); });
           v.programs.filter(g => g.d === s.d && g.p.includes(r.id) && g.sa < s.b && s.a < g.sb).forEach(g => w.push({
-            c: '🟠', bad: s.id, t: `${name} is on the ${escapeHtml(s.desk)} desk ${schR(s.a, s.b)} on ${day(s.d)}, but is running <b>${escapeHtml(g.name)}</b> (${schR(g.sa, g.sb)} with setup and teardown).`,
+            c: '🟠', s: `${r.name} on desk during ${g.name}`, bad: s.id, t: `${name} is on the ${escapeHtml(s.desk)} desk ${schR(s.a, s.b)} on ${day(s.d)}, but is running <b>${escapeHtml(g.name)}</b> (${schR(g.sa, g.sb)} with setup and teardown).`,
             btn: `<button type="button" class="sch-btn" data-sch-split="${escapeHtml(s.id)}">Take off desk for it</button>` }));
         });
         const own = v.programs.filter(g => g.p.includes(r.id));
-        own.forEach((g, i) => own.slice(i + 1).forEach(o => { if (o.d === g.d && o.sa < g.sb && g.sa < o.sb) w.push({ c: '🟠', t: `${name} is running two programs at once on ${day(g.d)}: <b>${escapeHtml(g.name)}</b> and <b>${escapeHtml(o.name)}</b>.` }); }));
+        own.forEach((g, i) => own.slice(i + 1).forEach(o => { if (o.d === g.d && o.sa < g.sb && g.sa < o.sb) w.push({ c: '🟠', s: `${r.name} has two programs at once`, t: `${name} is running two programs at once on ${day(g.d)}: <b>${escapeHtml(g.name)}</b> and <b>${escapeHtml(o.name)}</b>.` }); }));
       });
       if (v.shifts.length) SCH_DESKS.forEach(desk => { // one line per desk, days that have passed left out
         const holes = SCH_ALL_DAYS.filter(d => mtgYmd(schDate(v.week, d)) >= today).map(d => ({ d, g: schGaps(desk, d, v.days[d], v.shifts, v.programs) })).filter(x => x.g.length);
-        if (holes.length) w.push({ c: '🔴', t: `No one is on the <b>${desk}</b> desk: ${holes.map(x => `<span class="whitespace-nowrap">${MTG_DAYS[x.d]} <b>${x.g.map(y => schR(y[0], y[1])).join(', ')}</b></span>`).join(' · ')}` });
+        if (holes.length) w.push({ c: '🔴', s: `${desk} desk empty ${holes.slice(0, 2).map(x => MTG_DAYS[x.d]).join(', ')}${holes.length > 2 ? '…' : ''}`, t: `No one is on the <b>${desk}</b> desk: ${holes.map(x => `<span class="whitespace-nowrap">${MTG_DAYS[x.d]} <b>${x.g.map(y => schR(y[0], y[1])).join(', ')}</b></span>`).join(' · ')}` });
       });
-      v.programs.filter(g => g.all).forEach(g => w.push({ c: '🟡', t: `<b>${escapeHtml(g.name)}</b> on ${day(g.d)} (${schR(g.sa, g.sb)}) says All Staff. It does not block anyone, so check the desk by hand.` }));
-      v.feed.noTime.forEach(t => w.push({ c: '🟡', t: `<b>${escapeHtml(t)}</b> has no usable start and end time in the sheet, so it is not on the grid.` }));
+      v.programs.filter(g => g.all).forEach(g => w.push({ c: '🟡', s: `${g.name} is All Staff`, t: `<b>${escapeHtml(g.name)}</b> on ${day(g.d)} (${schR(g.sa, g.sb)}) says All Staff. It does not block anyone, so check the desk by hand.` }));
+      v.feed.noTime.forEach(t => w.push({ c: '🟡', s: `${t} has no time`, t: `<b>${escapeHtml(t)}</b> has no usable start and end time in the sheet, so it is not on the grid.` }));
       return w;
     }
 
@@ -7229,7 +7286,7 @@ service cloud.firestore {
       sched.unsubWeek.forEach(f => f()); sched.unsubWeek = [];
       sched.week = sched.week || schWeekOf(new Date());
       state.unsubscribers.push(() => { sched.unsubWeek.forEach(f => f()); sched.unsubWeek = []; });
-      state.unsubscribers.push(onSnapshot(query(schCol('schedules'), orderBy('week', 'desc'), limit(8)), (snap) => {
+      state.unsubscribers.push(onSnapshot(query(schCol('schedules'), where('week', '>=', schShiftWeek(schWeekOf(new Date()), -1)), orderBy('week'), limit(27)), (snap) => {
         sched.recent = new Map(snap.docs.map(d => [d.id, d.data()])); sched.recentReady = true;
         schSyncNav(); renderScheduleCard(); renderNotifications(); renderSchedule();
       }, schErr));
@@ -7267,7 +7324,7 @@ service cloud.firestore {
       } catch (err) { console.error(err); showToast('Could not save the schedule. Check your connection, or the database rules.', 'error'); return false; }
     }
     const schNewId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    const schPack = (s) => ({ p: s.p, d: s.d, desk: s.desk, a: s.a, b: s.b, note: s.note || '' });
+    const schPack = (s) => ({ p: s.p, d: s.d, desk: s.desk, a: s.a, b: s.b, note: s.note || '', ...(s.r ? { r: s.r } : {}) }); // r links the shifts of one repeating run
 
     // ---- publishing ----
     const schPersonSig = (pid, shifts, programs) => JSON.stringify([
@@ -7277,39 +7334,18 @@ service cloud.firestore {
     const schPubPrograms = (pub) => (pub?.programs || []).map(g => ({ ...g, p: (g.p || []).map(canonId) }));
     // While the sheet can't be read, keep the programs staff already see rather than dropping them.
     const schProgramsReady = () => sched.feed.status === 'ok' || sched.feed.status === 'none';
-    function schPayload(v) {
-      const shifts = {}; v.shifts.forEach(s => { shifts[s.id] = schPack(s); });
-      const programs = schProgramsReady() ? v.programs.filter(g => g.all || g.p.length).map(({ staff, ...g }) => g) : schPubPrograms(sched.weekPub);
+    function schPayload(v, pub) {
+      const shifts = {}; v.shifts.forEach(({ r, ...s }) => { shifts[s.id] = schPack(s); });
+      const programs = schProgramsReady() ? v.programs.filter(g => g.all || g.p.length).map(({ staff, ...g }) => g) : schPubPrograms(pub);
       const days = {}; v.days.forEach((d, i) => { days[i] = d.closed ? { closed: true, label: d.label } : { a: d.a, b: d.b }; });
       return { week: v.week, shifts, programs, days };
     }
-    function schIsChanged(v) {
-      const pub = sched.weekPub; if (!pub) return false;
-      const next = schPayload(v), today = mtgYmd(new Date());
+    function schIsChanged(v, pub) {
+      if (!pub) return false;
+      const next = schPayload(v, pub), today = mtgYmd(new Date());
       const sig = (x) => { const sh = schShifts(x), pg = schPubPrograms(x); const who = [...new Set([...sh.map(s => s.p), ...pg.flatMap(g => g.p)])].sort();
         return JSON.stringify([who.map(p => [p, schPersonSig(p, sh, pg)]), pg.filter(g => g.all).map(g => [g.d, g.name, g.sa]), SCH_ALL_DAYS.filter(d => mtgYmd(schDate(v.week, d)) >= today).map(d => { const y = (x.days || {})[d] || {}; return y.closed ? 'x' : [y.a, y.b]; })]); };
       return sig(next) !== sig(pub);
-    }
-    async function schPublish() {
-      if (sched.busy || !sched.draftReady || !sched.pubReady) return;
-      if (sched.feed.status === 'loading') { showToast('Still reading the programs sheet. Try again in a moment.', 'error'); return; }
-      const week = sched.week, v = schView(), warns = schWarnings(v).length;
-      if (!v.shifts.length && !(await askConfirm('Publish an empty week?', 'There are no shifts on this week yet.'))) return;
-      const bits = [`Staff will see ${schWeekLabel(week)}, and people whose schedule is new or different get a notification.`];
-      if (warns) bits.push(`There ${warns === 1 ? 'is 1 heads-up' : `are ${warns} heads-ups`} still showing.`);
-      if (!schProgramsReady()) bits.push('The programs sheet could not be read, so programs stay as they were last published.');
-      if (v.shifts.length && !(await askConfirm('Publish to staff?', bits.join(' ')))) return;
-      if (sched.week !== week) return;
-      const now = Date.now(), prev = sched.weekPub, view = schView(), next = schPayload(view);
-      const ns = schShifts(next), np = schPubPrograms(next), ps = schShifts(prev), pp = schPubPrograms(prev);
-      const changed = { ...(prev?.changed || {}) };
-      new Set([...ns, ...ps].map(s => s.p).concat([...np, ...pp].flatMap(g => g.p))).forEach(p => {
-        if (schPersonSig(p, ns, np) !== schPersonSig(p, ps, pp)) changed[p] = { ts: now, first: !changed[p] };
-      });
-      sched.busy = true; renderSchedule();
-      try { await setDoc(schRef('schedules', week), { ...next, changed, publishedAt: now, publishedBy: state.user.name }); showToast('Published! Staff can see it now.'); }
-      catch (err) { console.error(err); showToast('Could not publish. Check your connection, or the database rules.', 'error'); }
-      sched.busy = false; renderSchedule();
     }
     async function schUnpublish() {
       const week = sched.week;
@@ -7327,15 +7363,230 @@ service cloud.firestore {
       const days = schDays(week, sched.draft?.days), list = schShifts(src), copy = list.filter(s => !days[s.d].closed), had = schShifts(sched.draft);
       if (had.length && !(await askConfirm('Replace this week?', `This week already has ${had.length} shift${had.length === 1 ? '' : 's'}. Copying last week replaces them.`))) return;
       if (sched.week !== week) return;
-      const shifts = {}; schShifts(sched.draft).forEach(s => { shifts[s.id] = null; }); copy.forEach(s => { shifts[schNewId()] = schPack(s); });
+      const shifts = {}; schShifts(sched.draft).forEach(s => { shifts[s.id] = null; }); copy.forEach(s => { shifts[schNewId()] = schPack(s); }); // repeats keep their link
       const skipped = list.length - copy.length;
       schSave({ shifts }, `Copied ${copy.length} shift${copy.length === 1 ? '' : 's'}.${skipped ? ` Skipped ${skipped} on closed days.` : ''}`);
     }
     function schSplit(id) {
       const v = schView(), s = v.shifts.find(x => x.id === id); if (!s) return;
       const parts = schCut(s.a, s.b, v.programs.filter(g => g.d === s.d && g.p.includes(s.p)).map(g => [g.sa, g.sb])).filter(x => x[1] - x[0] >= 15);
-      const shifts = { [id]: null }; parts.forEach(([a, b]) => { shifts[schNewId()] = schPack({ ...s, a, b }); });
+      const shifts = { [id]: null }; parts.forEach(([a, b]) => { shifts[schNewId()] = schPack({ ...s, a, b, r: '' }); });
       schSave({ shifts }, 'Desk time moved around the program.');
+    }
+
+    // ---- planning many weeks at once ----
+    const SCH_MAX_WEEKS = 52, SCH_PUB_WEEKS = 26;
+    const schPlural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    const schDateList = (list, max = 4) => list.slice(0, max).join(', ') + (list.length > max ? ` and ${list.length - max} more` : '');
+    const schDayNum = (week, day) => mtgYmd(schDate(week, day));
+    // The picked date, or '' while someone is still typing it
+    const schDateInput = (id) => { const v = document.getElementById(id).value; return /^20\d\d-\d\d-\d\d$/.test(v) ? v : ''; };
+    async function schReadWeeks(name, from, to) {
+      const snap = await getDocs(query(schCol(name), where('week', '>=', from), where('week', '<=', to)));
+      return new Map(snap.docs.map(d => [d.id, d.data()]));
+    }
+    // Saves changes to several weeks together: either all of them land or none do.
+    async function schSaveWeeks(byWeek, okMsg) {
+      if (!state.user?.isAdmin || !byWeek.size) return false;
+      const batch = writeBatch(db);
+      byWeek.forEach((shifts, week) => batch.set(schRef('scheduleDrafts', week), { week, shifts, updatedAt: Date.now(), updatedBy: state.user.name }, { merge: true }));
+      try { await batch.commit(); showToast(okMsg); return true; }
+      catch (err) { console.error(err); showToast('Could not save the schedule. Nothing was changed. Try again.', 'error'); return false; }
+    }
+
+    // ---- repeating a new shift ----
+    // Works out every date a repeating shift lands on, and what to warn about before saving.
+    function schRepeatPlan(list, every, until, start, drafts) {
+      const out = { byWeek: new Map(), count: 0, closed: [], programs: [], clashes: [], over: [] };
+      for (let k = 0; k <= SCH_MAX_WEEKS; k += every) {
+        const week = schShiftWeek(start, k); if (schDayNum(week, 0) > until) break;
+        const v = schViewOf(week, drafts.get(week)), add = [];
+        list.forEach(s => {
+          if (schDayNum(week, s.d) > until) return;
+          const label = schDayLabel(week, s.d);
+          if (v.days[s.d].closed) { out.closed.push(label); return; }
+          if (v.programs.some(g => g.d === s.d && g.p.includes(s.p) && g.sa < s.b && s.a < g.sb)) out.programs.push(label);
+          if (v.shifts.some(o => o.p === s.p && o.d === s.d && o.a < s.b && s.a < o.b)) out.clashes.push(label);
+          add.push(s);
+        });
+        if (!add.length) continue;
+        out.byWeek.set(week, add); out.count += add.length;
+        const lim = schLimit(add[0].p); if (lim && schMinutes(add[0].p, [...v.shifts, ...add], v.programs) > lim) out.over.push(schWeekLabel(week));
+      }
+      return out;
+    }
+    async function schLoadAhead() {
+      const e = sched.edit; if (e.ahead || e.loading) return;
+      e.loading = true; e.failed = false;
+      try { e.ahead = await schReadWeeks('scheduleDrafts', e.week, schShiftWeek(e.week, SCH_MAX_WEEKS)); }
+      catch (err) { console.error(err); e.failed = true; }
+      e.loading = false; if (sched.edit === e) renderShiftForm();
+    }
+    function schRepeatNow(list) {
+      const e = sched.edit, max = schDayNum(e.week, 7 * SCH_MAX_WEEKS), until = schDateInput('sch-shift-until');
+      if (!until || until < schDayNum(e.week, 0) || until > max) return null;
+      const drafts = new Map(e.ahead); drafts.set(e.week, sched.draft);
+      return schRepeatPlan(list, e.repeat, until, e.week, drafts);
+    }
+    function schRepeatPreview(list) {
+      const e = sched.edit;
+      if (e.failed) return 'Could not check the weeks ahead. Close this and try again.';
+      if (!e.ahead) return 'Checking the weeks ahead…';
+      const p = schRepeatNow(list); if (!p) return 'Pick an end date after this week starts, up to a year out.';
+      const warn = (t) => `<br>⚠ ${escapeHtml(t)}`;
+      return `<b>Adds ${schPlural(p.count, 'shift')} over ${schPlural(p.byWeek.size, 'week')}.</b>`
+        + (p.closed.length ? `<br>Skips ${escapeHtml(schDateList(p.closed))} (library closed).` : '')
+        + (p.programs.length ? warn(`Overlaps a program they are running on ${schDateList(p.programs)}.`) : '')
+        + (p.clashes.length ? warn(`They already have a shift at that time on ${schDateList(p.clashes)}.`) : '')
+        + (p.over.length ? warn(`Over the weekly limit in ${schPlural(p.over.length, 'week')}: ${schDateList(p.over, 2)}.`) : '');
+    }
+
+    // ---- changing or deleting one of a run ----
+    function schAskScope(title, one, all, count) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('modal-sch-scope');
+        document.getElementById('sch-scope-title').textContent = title; document.getElementById('sch-scope-one').textContent = one;
+        document.getElementById('sch-scope-all').textContent = all; document.getElementById('sch-scope-count').textContent = count;
+        const pick = (e) => { const b = e.target.closest('[data-scope]'); if (!b) return; modal.classList.add('hidden'); modal.removeEventListener('click', pick); resolve(b.dataset.scope); };
+        modal.addEventListener('click', pick); modal.classList.remove('hidden');
+      });
+    }
+    // Every shift of the same run from this week on: [{ week, id, d }]
+    async function schRunAfter(s, week) {
+      const drafts = await schReadWeeks('scheduleDrafts', week, schShiftWeek(week, SCH_MAX_WEEKS * 2)), out = [];
+      [...drafts].sort((a, b) => a[0].localeCompare(b[0])).forEach(([w, d]) => schShifts(d).forEach(x => { if (x.r === s.r) out.push({ week: w, id: x.id, d: x.d }); }));
+      return out;
+    }
+    // next = the changed shift, or null to delete. Returns true once saved.
+    async function schChangeShift(old, next) {
+      const week = sched.week, patch = (id) => ({ [id]: next && schPack({ ...next, r: old.r }) });
+      if (old.r) {
+        let run; try { run = await schRunAfter(old, week); } catch (err) { console.error(err); showToast('Could not check the other weeks. Try again.', 'error'); return false; }
+        const later = run.filter(x => x.week > week);
+        if (later.length) {
+          const day = mtgFmtDay(schDate(week, old.d).getTime()).split(',')[0], last = later[later.length - 1];
+          const scope = await schAskScope(`${next ? 'Change' : 'Delete'} ${personName(old.p)}’s ${day} shift`, `Only ${schDayLabel(week, old.d)}`, 'This one and every one after it', `${schPlural(later.length + 1, 'shift')}, through ${schDayLabel(last.week, last.d)}`);
+          if (!scope) return false;
+          if (scope === 'all') {
+            const by = new Map([[week, patch(old.id)]]);
+            later.forEach(x => by.set(x.week, { ...(by.get(x.week) || {}), ...patch(x.id) }));
+            return schSaveWeeks(by, `${next ? 'Changed' : 'Deleted'} ${schPlural(later.length + 1, 'shift')}.`);
+          }
+        }
+      }
+      return schSave({ shifts: patch(old.id) }, next ? '' : 'Shift deleted.');
+    }
+
+    // ---- copying a week forward ----
+    async function openSchCopy() {
+      if (!sched.draftReady) return;
+      const c = sched.copy = { week: sched.week, far: 4, replace: false, drafts: null, failed: false };
+      document.getElementById('sch-copy-title').textContent = `Copy ${schWeekLabel(c.week)} to…`;
+      const until = document.getElementById('sch-copy-until'); until.value = schDayNum(c.week, 7 * 12 + 6); until.min = schDayNum(c.week, 7); until.max = schDayNum(c.week, 7 * SCH_MAX_WEEKS + 6);
+      renderSchCopy(); document.getElementById('modal-sch-copy').classList.remove('hidden');
+      try { c.drafts = await schReadWeeks('scheduleDrafts', schShiftWeek(c.week, 1), schShiftWeek(c.week, SCH_MAX_WEEKS)); } catch (err) { console.error(err); c.failed = true; }
+      if (sched.copy === c) renderSchCopy();
+    }
+    function schCopyPlan(c) {
+      const src = schShifts(sched.draft), until = c.far === 'date' ? schDateInput('sch-copy-until') : schDayNum(c.week, 7 * c.far + 6);
+      if (!until || until < schDayNum(c.week, 7) || until > schDayNum(c.week, 7 * SCH_MAX_WEEKS + 6)) return null;
+      const p = { fill: [], left: [], closed: [], replaced: 0, last: '' };
+      for (let k = 1; k <= SCH_MAX_WEEKS; k++) {
+        const week = schShiftWeek(c.week, k); if (schDayNum(week, 0) > until) break;
+        const draft = c.drafts.get(week), had = schShifts(draft), days = schDays(week, draft?.days);
+        if (had.length && !c.replace) { p.left.push(schWeekLabel(week)); continue; }
+        const add = src.filter(s => schDayNum(week, s.d) <= until && !days[s.d].closed);
+        SCH_ALL_DAYS.forEach(d => { if (days[d].closed && schDayNum(week, d) <= until && src.some(s => s.d === d)) p.closed.push(schDayLabel(week, d)); });
+        if (!add.length) continue;
+        p.fill.push({ week, add, had }); p.replaced += had.length; p.last = schDayLabel(week, 6);
+      }
+      return p;
+    }
+    function renderSchCopy() {
+      const c = sched.copy, chip = (on, attr, label) => `<button type="button" class="mtg-chip ${on ? 'is-on' : ''}" aria-pressed="${on}" ${attr}>${label}</button>`;
+      document.getElementById('sch-copy-far').innerHTML = [[1, 'Next week'], [4, '4 weeks'], [8, '8 weeks'], ['date', 'Pick an end date']].map(([v, l]) => chip(c.far === v, `data-far="${v}"`, l)).join('');
+      document.getElementById('sch-copy-mode').innerHTML = chip(!c.replace, 'data-mode="keep"', 'Leave them alone') + chip(c.replace, 'data-mode="replace"', 'Replace them');
+      document.getElementById('sch-copy-until').classList.toggle('hidden', c.far !== 'date');
+      const box = document.getElementById('sch-copy-preview'), go = document.getElementById('btn-sch-copy-go');
+      go.disabled = true; go.textContent = 'Copy';
+      if (!schShifts(sched.draft).length) { box.textContent = 'This week has no shifts to copy yet.'; return; }
+      if (c.failed) { box.textContent = 'Could not check the weeks ahead. Close this and try again.'; return; }
+      if (!c.drafts) { box.textContent = 'Checking the weeks ahead…'; return; }
+      const p = schCopyPlan(c); if (!p) { box.textContent = 'Pick an end date after this week, up to a year out.'; return; }
+      box.innerHTML = [p.fill.length ? `<b>Fills ${schPlural(p.fill.length, 'week')}, through ${escapeHtml(p.last)}.</b>` : '<b>Nothing to copy with these choices.</b>',
+        p.left.length ? `Leaves ${escapeHtml(schDateList(p.left, 3))} alone (already has shifts).` : '',
+        p.replaced ? `⚠ Replaces ${schPlural(p.replaced, 'shift')} already on those weeks.` : '',
+        p.closed.length ? `Skips ${escapeHtml(schDateList(p.closed))} (library closed).` : ''].filter(Boolean).map(t => `<div>${t}</div>`).join('');
+      go.disabled = !p.fill.length || c.busy; if (p.fill.length) go.textContent = `Copy to ${schPlural(p.fill.length, 'week')}`;
+    }
+    async function runSchCopy() {
+      const c = sched.copy; if (!c?.drafts || c.busy || c.week !== sched.week) return;
+      c.busy = true; renderSchCopy();
+      try {
+        c.drafts = await schReadWeeks('scheduleDrafts', schShiftWeek(c.week, 1), schShiftWeek(c.week, SCH_MAX_WEEKS)); // someone else may have added shifts meanwhile
+        const p = schCopyPlan(c), by = new Map(), link = {}, runs = new Map();
+        // copies stay linked to the original, so "this one and every one after it" works on them too
+        schShifts(sched.draft).forEach(s => { const r = s.r || schNewId(); runs.set(s.id, r); if (!s.r) link[s.id] = { r }; });
+        if (p?.fill.length) {
+          p.fill.forEach(({ week, add, had }) => { const shifts = {}; had.forEach(s => { shifts[s.id] = null; }); add.forEach(s => { shifts[schNewId()] = schPack({ ...s, r: runs.get(s.id) }); }); by.set(week, shifts); });
+          if (Object.keys(link).length) by.set(c.week, link);
+          if (await schSaveWeeks(by, `Copied to ${schPlural(p.fill.length, 'week')}.`)) document.getElementById('modal-sch-copy').classList.add('hidden');
+        }
+      } catch (err) { console.error(err); showToast('Could not copy the week. Try again.', 'error'); }
+      c.busy = false; renderSchCopy();
+    }
+
+    // ---- publishing one or many weeks ----
+    const schChangedPeople = (v, pub) => {
+      const next = schPayload(v, pub), ns = schShifts(next), np = schPubPrograms(next), ps = schShifts(pub), pp = schPubPrograms(pub);
+      return [...new Set([...ns, ...ps].map(s => s.p).concat([...np, ...pp].flatMap(g => g.p)))].filter(p => schPersonSig(p, ns, np) !== schPersonSig(p, ps, pp));
+    };
+    async function schReadForPublish(week) {
+      const now = schWeekOf(new Date()), last = schShiftWeek(now, SCH_PUB_WEEKS - 1), from = week < now ? week : now, to = week > last ? week : last;
+      const [drafts, pubs] = await Promise.all([schReadWeeks('scheduleDrafts', from, to), schReadWeeks('schedules', from, to)]);
+      return [...new Set([week, ...drafts.keys(), ...pubs.keys()])].filter(w => w === week || (w >= now && w <= last)).sort().map(w => {
+        const draft = drafts.get(w), pub = pubs.get(w) || null, v = schViewOf(w, draft), n = v.shifts.length;
+        return { week: w, v, pub, n, need: pub ? Boolean(draft) && schIsChanged(v, pub) : n > 0 };
+      }).filter(x => x.n || x.pub || x.week === week);
+    }
+    async function openSchPublish() {
+      if (!sched.draftReady || !sched.pubReady) return;
+      if (sched.feed.status === 'loading') { showToast('Still reading the programs sheet. Try again in a moment.', 'error'); return; }
+      const p = sched.pub = { rows: null, pick: new Set(), failed: false, busy: false }, week = sched.week;
+      renderSchPublish(); document.getElementById('modal-sch-publish').classList.remove('hidden');
+      try { p.rows = await schReadForPublish(week); if (p.rows.find(r => r.week === week)?.need) p.pick.add(week); } catch (err) { console.error(err); p.failed = true; }
+      if (sched.pub === p) renderSchPublish();
+    }
+    function renderSchPublish() {
+      const p = sched.pub, list = document.getElementById('sch-pub-list'), go = document.getElementById('btn-sch-pub-go'), note = document.getElementById('sch-pub-note');
+      go.disabled = p.busy || !p.pick.size; go.textContent = p.busy ? 'Publishing…' : p.pick.size ? `Publish ${schPlural(p.pick.size, 'week')}` : 'Publish';
+      note.textContent = schProgramsReady() ? 'Each person gets one notification, not one per week.' : 'The programs sheet could not be read, so programs stay as they were last published.';
+      if (!p.rows) { list.innerHTML = `<p class="py-6 text-sm text-gray-600">${p.failed ? 'Could not read the weeks. Close this and try again.' : 'Checking your weeks…'}</p>`; return; }
+      const needy = p.rows.filter(r => r.need), pill = (cls, t) => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${cls}">${t}</span>`;
+      list.innerHTML = (needy.length > 1 ? `<button type="button" data-pub-all class="text-xs font-bold text-eppl-teal hover:underline py-1">${p.pick.size === needy.length ? 'Untick all' : `Tick all ${needy.length}`}</button>` : '') + p.rows.map(r => {
+        const warns = r.need ? schWarnings(r.v) : [], people = r.pub && r.need ? schChangedPeople(r.v, r.pub).length : 0;
+        const say = !r.need ? (r.pub ? 'Nothing new to publish' : 'No shifts yet') : [r.pub ? (people ? `${people} ${people === 1 ? 'person' : 'people'} changed` : 'Hours or programs changed') : '', warns.length ? `⚠ ${schPlural(warns.length, 'heads-up')}: ${schDateList(warns.map(w => w.s), 2)}` : ''].filter(Boolean).join(' · ') || 'Ready';
+        return `<div class="flex items-start gap-3 py-2.5 border-b border-eppl-border last:border-0 text-sm"><input type="checkbox" data-pub-week="${r.week}" class="w-5 h-5 mt-0.5 shrink-0" ${p.pick.has(r.week) ? 'checked' : ''} ${r.need && !p.busy ? '' : 'disabled'} aria-label="Publish ${escapeHtml(schWeekLabel(r.week))}">
+          <div class="flex-1 min-w-0"><button type="button" data-pub-open="${r.week}" class="font-bold text-eppl-dark hover:underline">${escapeHtml(schWeekLabel(r.week))}</button><span class="block text-xs text-gray-600">${escapeHtml(say)}</span></div>
+          ${!r.pub ? pill('bg-gray-200 text-gray-700', 'Not published') : r.need ? pill('bg-amber-200 text-amber-900', 'Changes staff can’t see yet') : pill('bg-emerald-100 text-emerald-900', '✓ Staff see this')}</div>`;
+      }).join('');
+    }
+    async function runSchPublish() {
+      const p = sched.pub; if (!p?.rows || p.busy || !p.pick.size || !state.user?.isAdmin) return;
+      if (sched.feed.status === 'loading') { showToast('Still reading the programs sheet. Try again in a moment.', 'error'); return; }
+      p.busy = true; renderSchPublish();
+      try {
+        const fresh = (await schReadForPublish(sched.week)).filter(r => p.pick.has(r.week) && r.need), now = Date.now(), batch = writeBatch(db);
+        fresh.forEach(r => {
+          const changed = { ...(r.pub?.changed || {}) };
+          schChangedPeople(r.v, r.pub).forEach(id => { changed[id] = { ts: now, first: !changed[id] }; }); // one shared time per publish = one notification
+          batch.set(schRef('schedules', r.week), { ...schPayload(r.v, r.pub), changed, publishedAt: now, publishedBy: state.user.name });
+        });
+        if (fresh.length) await batch.commit();
+        document.getElementById('modal-sch-publish').classList.add('hidden');
+        showToast(fresh.length ? `Published ${schPlural(fresh.length, 'week')}! Staff can see it now.` : 'Nothing new to publish.');
+      } catch (err) { console.error(err); showToast('Could not publish. Nothing was changed for staff. Try again.', 'error'); }
+      p.busy = false; if (sched.pub === p) renderSchPublish();
     }
 
     // ---- drawing ----
@@ -7369,7 +7620,7 @@ service cloud.firestore {
       const now = schWeekOf(new Date());
       return `<div class="flex flex-wrap items-center gap-2 px-4 py-3 border-b-2 border-eppl-dark bg-[#FDF3D3]">
         <h2 class="font-serif text-xl text-eppl-dark mr-auto">${escapeHtml(schWeekLabel(sched.week))}</h2>
-        <button type="button" class="sch-btn" data-sch-go="-1" aria-label="Previous week">‹ Prev</button>${sched.week !== now ? '<button type="button" class="sch-btn" data-sch-go="0">This week</button>' : ''}<button type="button" class="sch-btn" data-sch-go="1" aria-label="Next week">Next ›</button>${extra}</div>`;
+        <button type="button" class="sch-btn" data-sch-go="-1" aria-label="Previous week">‹ Prev</button>${sched.week !== now ? '<button type="button" class="sch-btn" data-sch-go="0">This week</button>' : ''}<button type="button" class="sch-btn" data-sch-go="1" aria-label="Next week">Next ›</button><label class="sch-btn sch-date">Go to <input type="date" data-sch-date value="${sched.week}" aria-label="Go to date"></label>${extra}</div>`;
     }
     function renderSchedule() {
       const mount = document.getElementById('schedule-mount');
@@ -7388,9 +7639,9 @@ service cloud.firestore {
       if (!sched.draftReady || !sched.settingsReady || !sched.pubReady) { mount.innerHTML = '<div class="hub-card p-6 text-sm text-gray-600">Loading the schedule…</div>'; return; }
       const v = schView(), warns = schWarnings(v), pub = sched.weekPub, f = sched.feed;
       const status = !pub ? '<span class="px-2.5 py-1 rounded-full bg-gray-200 text-gray-700 text-[11px] font-bold">Not published</span>'
-        : schIsChanged(v) ? '<span class="px-2.5 py-1 rounded-full bg-amber-200 text-amber-900 text-[11px] font-bold">Changes staff can’t see yet</span>'
+        : schIsChanged(v, pub) ? '<span class="px-2.5 py-1 rounded-full bg-amber-200 text-amber-900 text-[11px] font-bold">Changes staff can’t see yet</span>'
           : '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">✓ Staff see this</span>';
-      const nav = schNavHtml(`<button type="button" class="sch-btn" data-sch-copy>Copy last week</button><button type="button" class="sch-btn sun" data-sch-new>+ Add shift</button><button type="button" class="sch-btn go" data-sch-publish ${sched.busy ? 'disabled' : ''}>${sched.busy ? 'Publishing…' : pub ? 'Publish changes' : 'Publish to staff'}</button>`);
+      const nav = schNavHtml(`<button type="button" class="sch-btn" data-sch-copy>Copy week…</button><button type="button" class="sch-btn sun" data-sch-new>+ Add shift</button><button type="button" class="sch-btn go" data-sch-publish>Publish…</button>`);
       const bar = `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 border-b border-eppl-border text-xs text-gray-700">${status}${pub ? `<span>Published ${escapeHtml(formatRelativeTime(pub.publishedAt).replace('Just', 'just'))} by ${escapeHtml(pub.publishedBy || '')}</span><button type="button" class="font-bold text-eppl-teal hover:underline" data-sch-unpublish>Hide from staff</button>` : ''}</div>`;
       const grid = v.rows.length ? schGridHtml({ ...v, admin: true, badIds: new Set(warns.map(w => w.bad).filter(Boolean)) }) + schLegend()
         : `<div class="p-8 text-center"><h3 class="font-serif text-xl text-eppl-dark">Start with who works the desks</h3><p class="text-sm text-gray-600 mt-1 mb-4">Pick each person’s usual desk and weekly hour limit. They’ll show up here as rows.</p><button type="button" class="sch-btn go" data-sch-setup>Set up staff</button></div>`;
@@ -7433,13 +7684,15 @@ service cloud.firestore {
       card.classList.toggle('hidden', !next.length);
       document.getElementById('schedule-card-body').innerHTML = next.slice(0, 3).map(x => `<div class="sch-day"><b>${mtgYmd(schDate(x.week, x.d)) === today ? 'Today' : escapeHtml(schDayLabel(x.week, x.d))}</b><span class="flex-1">${x.items.join('')}</span></div>`).join('');
     }
+    // Weeks published together share one time, so they become one notification
     function schNotifItems() {
-      const me = mtgMe(), out = [], thisWeek = schWeekOf(new Date());
-      sched.recent.forEach(pub => {
-        const c = (pub.changed || {})[me];
-        if (c && pub.week >= thisWeek) out.push({ id: `sched_${pub.week}_${c.ts}`, label: `Your schedule for ${schWeekLabel(pub.week)} ${c.first ? 'is posted' : 'changed'}`, schedWeek: pub.week, ts: c.ts });
+      const me = mtgMe(), thisWeek = schWeekOf(new Date()), byTs = new Map();
+      sched.recent.forEach(pub => { const c = (pub.changed || {})[me]; if (c && pub.week >= thisWeek) byTs.set(c.ts, [...(byTs.get(c.ts) || []), { week: pub.week, first: c.first }]); });
+      return [...byTs].map(([ts, list]) => {
+        list.sort((a, b) => a.week.localeCompare(b.week));
+        const what = list.every(x => x.first) ? 'is posted' : 'changed';
+        return { id: `sched_${ts}`, label: list.length === 1 ? `Your schedule for ${schWeekLabel(list[0].week)} ${what}` : `Your schedule ${what} for ${list.length} weeks, starting ${schWeekLabel(list[0].week)}`, schedWeek: list[0].week, ts };
       });
-      return out;
     }
     function openScheduleWeek(week) { if (week && week !== sched.week) schWatchWeek(week); switchTab('schedule'); }
 
@@ -7453,7 +7706,9 @@ service cloud.firestore {
       const v = schView(), s = id ? v.shifts.find(x => x.id === id) : null; if (id && !s) return;
       const people = sched.settings.people || {}, day = s ? s.d : (d ?? 1), open = v.days[day].closed ? { a: 540, b: 1020 } : v.days[day];
       const a = s ? s.a : open.a;
-      sched.edit = { id, week: sched.week, days: new Set(s ? [s.d] : d === null ? [] : [d]), desk: s ? s.desk : (people[p]?.desk || 'AS'), deskPicked: Boolean(s) };
+      sched.edit = { id, week: sched.week, days: new Set(s ? [s.d] : d === null ? [] : [d]), desk: s ? s.desk : (people[p]?.desk || 'AS'), deskPicked: Boolean(s), repeat: 0, ahead: null, old: s };
+      const until = document.getElementById('sch-shift-until'); until.value = schDayNum(sched.week, 7 * 8 + 6); until.min = schDayNum(sched.week, 0); until.max = schDayNum(sched.week, 7 * SCH_MAX_WEEKS);
+      document.getElementById('sch-shift-repeat-wrap').classList.toggle('hidden', Boolean(s));
       document.getElementById('sch-shift-title').textContent = s ? 'Edit shift' : 'Add shift';
       document.getElementById('sch-shift-days-lbl').textContent = s ? 'Day' : 'Day (pick as many as you need)';
       const rowIds = new Set(v.rows.map(r => r.id)), sorted = STAFF_ROSTER.slice().sort((x, y) => x.name.localeCompare(y.name));
@@ -7471,11 +7726,15 @@ service cloud.firestore {
     const schFormShifts = () => { const e = sched.edit; return [...e.days].map(d => ({ p: document.getElementById('sch-shift-person').value, d, desk: e.desk, a: Number(document.getElementById('sch-shift-a').value), b: Number(document.getElementById('sch-shift-b').value), note: document.getElementById('sch-shift-note').value.trim() })); };
     function renderShiftForm() {
       const e = sched.edit, v = schView();
-      document.getElementById('sch-shift-days').innerHTML = SCH_ALL_DAYS.map(d => `<button type="button" class="mtg-chip ${e.days.has(d) ? 'is-on' : ''}" aria-pressed="${e.days.has(d)}" data-d="${d}" ${v.days[d].closed && !e.days.has(d) ? 'disabled title="Closed" style="opacity:.45"' : ''}>${escapeHtml(schDayLabel(v.week, d))}</button>`).join('');
+      document.getElementById('sch-shift-days').innerHTML = SCH_ALL_DAYS.map(d => `<button type="button" class="mtg-chip ${e.days.has(d) ? 'is-on' : ''}" aria-pressed="${e.days.has(d)}" data-d="${d}" ${v.days[d].closed && !e.days.has(d) && !e.repeat ? 'disabled title="Closed" style="opacity:.45"' : ''}>${escapeHtml(schDayLabel(v.week, d))}</button>`).join('');
       document.getElementById('sch-shift-desk').innerHTML = SCH_DESKS.map(k => `<button type="button" class="mtg-chip ${e.desk === k ? 'is-on' : ''}" aria-pressed="${e.desk === k}" data-desk="${k}">${k} · ${SCH_DESK_NAMES[k]}</button>`).join('');
+      document.getElementById('sch-shift-repeat').innerHTML = [[0, 'Just this week'], [1, 'Every week'], [2, 'Every other week']].map(([k, l]) => `<button type="button" class="mtg-chip ${e.repeat === k ? 'is-on' : ''}" aria-pressed="${e.repeat === k}" data-rep="${k}">${l}</button>`).join('');
+      document.getElementById('sch-shift-until-wrap').classList.toggle('hidden', !e.repeat);
+      const btn = document.getElementById('btn-sch-shift-save'); btn.textContent = 'Save';
       const list = schFormShifts(), pid = document.getElementById('sch-shift-person').value, box = document.getElementById('sch-shift-preview');
       if (!pid || !list.length) { box.textContent = !pid ? 'Pick a staff member.' : 'Pick at least one day.'; return; }
       if (list[0].b <= list[0].a) { box.textContent = 'The end time needs to be after the start time.'; return; }
+      if (e.repeat) { box.innerHTML = schRepeatPreview(list); const p = e.ahead && schRepeatNow(list); if (p?.count) btn.textContent = `Add ${schPlural(p.count, 'shift')}`; return; }
       const after = schMinutes(pid, [...v.shifts.filter(s => s.id !== e.id), ...list], v.programs), lim = schLimit(pid), hits = v.programs.filter(g => g.p.includes(pid) && list.some(s => s.d === g.d && g.sa < s.b && s.a < g.sb));
       box.innerHTML = `${escapeHtml(personName(pid))} will be at <b>${schH(after)}</b>${lim ? ` of ${schH(lim)}` : ''} this week.${lim && after > lim ? ` <span class="text-red-700">⚠ ${schH(after - lim)} over the limit.</span>` : ''}${hits.map(g => `<br>⚠ Overlaps ${escapeHtml(g.name)} on ${escapeHtml(schDayLabel(v.week, g.d))} (${schR(g.sa, g.sb)}).`).join('')}`;
     }
@@ -7485,9 +7744,17 @@ service cloud.firestore {
       if (!list.length) { showToast('Pick at least one day.', 'error'); return; }
       if (!list[0].p) { showToast('Pick a staff member first.', 'error'); return; }
       if (list[0].b <= list[0].a) { showToast('The end time needs to be after the start time.', 'error'); return; }
-      const shifts = {}; list.forEach(s => { shifts[e.id || schNewId()] = schPack(s); });
-      const btn = document.getElementById('btn-sch-shift-save'); btn.disabled = true;
-      if (await schSave({ shifts })) document.getElementById('modal-sch-shift').classList.add('hidden');
+      const btn = document.getElementById('btn-sch-shift-save'), plan = e.repeat && e.ahead ? schRepeatNow(list) : null;
+      if (e.repeat && !plan?.count) { showToast(e.ahead ? 'Those choices don’t add any shifts. Check the days and the end date.' : 'Still checking the weeks ahead. Try again in a moment.', 'error'); return; }
+      btn.disabled = true;
+      let ok;
+      if (e.id) ok = await schChangeShift(e.old, list[0]);
+      else if (plan) {
+        const runs = new Map(list.map(s => [s.d, schNewId()])), by = new Map(); // each weekday is its own run
+        plan.byWeek.forEach((add, week) => { const shifts = {}; add.forEach(s => { shifts[schNewId()] = schPack({ ...s, r: runs.get(s.d) }); }); by.set(week, shifts); });
+        ok = await schSaveWeeks(by, `Added ${schPlural(plan.count, 'shift')} over ${schPlural(by.size, 'week')}.`);
+      } else { const shifts = {}; list.forEach(s => { shifts[schNewId()] = schPack(s); }); ok = await schSave({ shifts }); }
+      if (ok) document.getElementById('modal-sch-shift').classList.add('hidden');
       btn.disabled = false;
     }
 
@@ -7555,12 +7822,13 @@ service cloud.firestore {
         else if ('schEdit' in k) openShift({ id: k.schEdit });
         else if ('schDay' in k) openSchDay(Number(k.schDay));
         else if ('schSplit' in k) schSplit(k.schSplit);
-        else if ('schCopy' in k) schCopyLastWeek();
-        else if ('schPublish' in k) schPublish();
+        else if ('schCopy' in k) openSchCopy();
+        else if ('schPublish' in k) openSchPublish();
         else if ('schUnpublish' in k) schUnpublish();
         else if ('schRefresh' in k) schLoadFeed(true);
       });
       $('schedule-mount').addEventListener('change', async (e) => {
+        if (e.target.matches('[data-sch-date]')) { const m = e.target.value.match(/^(20\d\d)-(\d\d)-(\d\d)$/); if (m) schWatchWeek(schWeekOf(new Date(Number(m[1]), m[2] - 1, Number(m[3])))); return; }
         const s = e.target.closest('[data-sch-alias]'); if (!s || !s.value || !state.user?.isAdmin) return;
         try { await setDoc(schRef('scheduleAdmin', 'settings'), { aliases: { [s.dataset.schAlias]: s.value } }, { merge: true }); showToast('Got it, the Hub will remember that.'); }
         catch (err) { console.error(err); showToast('Could not save that. Try again.', 'error'); }
@@ -7572,9 +7840,21 @@ service cloud.firestore {
       $('sch-shift-days').addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b) return; const d = Number(b.dataset.d), s = sched.edit.days; if (sched.edit.id) { s.clear(); s.add(d); } else if (s.has(d)) s.delete(d); else s.add(d); renderShiftForm(); });
       $('sch-shift-desk').addEventListener('click', (e) => { const b = e.target.closest('[data-desk]'); if (!b) return; sched.edit.desk = b.dataset.desk; sched.edit.deskPicked = true; renderShiftForm(); });
       $('sch-shift-person').addEventListener('change', (e) => { const usual = (sched.settings.people || {})[e.target.value]?.desk; if (usual && !sched.edit.deskPicked) sched.edit.desk = usual; renderShiftForm(); });
+      $('sch-shift-repeat').addEventListener('click', (e) => { const b = e.target.closest('[data-rep]'); if (!b) return; const x = sched.edit; x.repeat = Number(b.dataset.rep); if (!x.repeat) { const days = schView().days; x.days.forEach(d => { if (days[d].closed) x.days.delete(d); }); } renderShiftForm(); if (x.repeat) schLoadAhead(); });
+      $('sch-shift-until').addEventListener('change', renderShiftForm);
+      $('modal-sch-copy').addEventListener('click', (e) => { const f = e.target.closest('[data-far]'), m = e.target.closest('[data-mode]'); if (!f && !m) return; if (f) sched.copy.far = f.dataset.far === 'date' ? 'date' : Number(f.dataset.far); else sched.copy.replace = m.dataset.mode === 'replace'; renderSchCopy(); });
+      $('sch-copy-until').addEventListener('change', renderSchCopy); $('btn-sch-copy-go').addEventListener('click', runSchCopy);
+      $('btn-sch-copy-last').addEventListener('click', () => { $('modal-sch-copy').classList.add('hidden'); schCopyLastWeek(); });
+      $('sch-pub-list').addEventListener('change', (e) => { const c = e.target.closest('[data-pub-week]'); if (!c) return; if (c.checked) sched.pub.pick.add(c.dataset.pubWeek); else sched.pub.pick.delete(c.dataset.pubWeek); renderSchPublish(); });
+      $('sch-pub-list').addEventListener('click', (e) => {
+        const o = e.target.closest('[data-pub-open]'), a = e.target.closest('[data-pub-all]'), p = sched.pub;
+        if (o) { $('modal-sch-publish').classList.add('hidden'); openScheduleWeek(o.dataset.pubOpen); }
+        else if (a) { const need = p.rows.filter(r => r.need).map(r => r.week); p.pick = new Set(p.pick.size === need.length ? [] : need); renderSchPublish(); }
+      });
+      $('btn-sch-pub-go').addEventListener('click', runSchPublish);
       $('sch-shift-a').addEventListener('change', renderShiftForm); $('sch-shift-b').addEventListener('change', renderShiftForm);
       $('btn-sch-shift-save').addEventListener('click', saveShift);
-      $('btn-sch-shift-del').addEventListener('click', async () => { if (sched.edit?.id && sched.edit.week === sched.week && await schSave({ shifts: { [sched.edit.id]: null } }, 'Shift deleted.')) $('modal-sch-shift').classList.add('hidden'); });
+      $('btn-sch-shift-del').addEventListener('click', async () => { if (sched.edit?.id && sched.edit.week === sched.week && await schChangeShift(sched.edit.old, null)) $('modal-sch-shift').classList.add('hidden'); });
       $('sch-day-closed').addEventListener('change', (e) => $('sch-day-hours').classList.toggle('hidden', e.target.checked));
       $('btn-sch-day-save').addEventListener('click', () => saveSchDay(false)); $('btn-sch-day-reset').addEventListener('click', () => saveSchDay(true));
       $('btn-sch-feed-test').addEventListener('click', testSchFeed); $('btn-sch-setup-save').addEventListener('click', saveSchSetup);
