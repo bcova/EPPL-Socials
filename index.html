@@ -591,6 +591,10 @@
                 <span>Edit Post Categories</span>
               </button>
               <div class="my-1 border-t border-gray-100"></div>
+              <button type="button" id="menu-backup" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-leafLight hover:text-eppl-dark transition">
+                <i data-lucide="download" class="w-4 h-4 text-eppl-leaf"></i>
+                <span>Download Backup</span>
+              </button>
               <button type="button" id="menu-open-setup-modal" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-tealLight hover:text-eppl-teal transition">
                 <i data-lucide="settings-2" class="w-4 h-4 text-eppl-teal"></i>
                 <span>Phone App & DB Security Rules</span>
@@ -2168,7 +2172,13 @@ service cloud.firestore {
       collection,
       doc,
       setDoc,
+      updateDoc,
       getDocs,
+      getDocsFromServer,
+      runTransaction,
+      arrayUnion,
+      arrayRemove,
+      FieldPath,
       deleteDoc,
       onSnapshot,
       query,
@@ -2511,7 +2521,8 @@ service cloud.firestore {
       draftPollActive: false,
       meetings: [],
       unsubscribers: [],
-      seededCheckDone: false
+      sidebarLoaded: false, // true once the real shared lists arrived from the server (before that they are built-in samples)
+      closuresLoaded: false
     };
 
     // =========================================================
@@ -2537,6 +2548,76 @@ service cloud.firestore {
         toast.style.opacity = '0';
         setTimeout(() => toast.remove(), 300);
       }, 3400);
+    }
+
+    // ---- Saving safely ----
+    // Shows a message when a save fails or drags on, and warns before closing the Hub while one is still going.
+    // Pass the button that started it so it can't be pressed twice. Resolves true when saved.
+    let savesInFlight = 0;
+    async function trySave(job, failMsg, btn) {
+      savesInFlight++;
+      if (btn) btn.disabled = true;
+      const slow = setTimeout(() => showToast('Still saving. Check your connection and keep the Hub open.', 'info'), 8000);
+      try { await job(); return true; }
+      catch (err) { console.error(failMsg, err); showToast(failMsg, 'error'); return false; }
+      finally { clearTimeout(slow); savesInFlight--; if (btn) btn.disabled = false; }
+    }
+    window.addEventListener('beforeunload', (e) => { if (savesInFlight) { e.preventDefault(); e.returnValue = ''; } });
+
+    function postRef(id) { return doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', id); }
+    function sidebarRef(id) { return doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', id); }
+    // Add or take away just me from a list on a post, so two people tapping at once both count
+    function myToggle(list) {
+      const mine = (Array.isArray(list) ? list : []).filter(x => canonId(x) === state.user.id);
+      return mine.length ? arrayRemove(...new Set([...mine, state.user.id])) : arrayUnion(state.user.id);
+    }
+    // Change the comments using the newest copy on the server, never the copy on this screen
+    function changeComments(postId, change) {
+      return runTransaction(db, async (tx) => {
+        const snap = await tx.get(postRef(postId));
+        if (!snap.exists()) throw new Error('post is gone');
+        tx.update(postRef(postId), { comments: change(snap.data().comments || []) });
+      });
+    }
+    // Same idea for birthdays: change(fresh) gets the newest saved copy and edits it
+    function changeBirthdays(change, also) {
+      return runTransaction(db, async (tx) => {
+        const snap = await tx.get(sidebarRef('birthdays'));
+        const fresh = bdayNormalize(snap.exists() ? snap.data() : {});
+        const next = change(fresh) || fresh;
+        if (also) also(tx);
+        tx.set(sidebarRef('birthdays'), next);
+      });
+    }
+    // Lists that admins edit start out as built-in samples: never open an editor on (or save over) them before the real ones arrive
+    function sharedReady() {
+      if (state.sidebarLoaded) return true;
+      showToast('Still loading the real lists. Check your connection and try again in a moment.', 'error');
+      return false;
+    }
+    document.addEventListener('click', (e) => {
+      if (state.sidebarLoaded || !e.target.closest?.('[data-edit-sidebar], #menu-open-bday-roster, #menu-open-groups')) return;
+      e.preventDefault(); e.stopPropagation(); sharedReady();
+    }, true);
+
+    // Admins: save a copy of everything in the Hub as one file on this computer.
+    // Reads straight from the server, so being offline gives an error and never an empty backup.
+    async function downloadBackup() {
+      document.getElementById('admin-dropdown').classList.add('hidden');
+      if (!state.user?.isAdmin) return;
+      const ok = await askConfirm('Download a backup', 'Saves one file with every post, comment, meeting, schedule and list in the Hub. It includes staff emails and birthdays, so keep it somewhere private.');
+      if (!ok) return;
+      showToast('Making your backup…', 'info');
+      await trySave(async () => {
+        const names = ['posts', 'sidebar', 'profiles', 'meetings', 'schedules', 'scheduleDrafts', 'scheduleAdmin'];
+        const snaps = await Promise.all(names.map(n => getDocsFromServer(collection(db, 'artifacts', APP_ID, 'public', 'data', n))));
+        const data = {};
+        names.forEach((n, i) => { data[n] = {}; snaps[i].forEach(d => { data[n][d.id] = d.data(); }); });
+        if (!Object.keys(data.posts).length && !Object.keys(data.sidebar).length) throw new Error('nothing came back');
+        const now = new Date();
+        downloadFileBlob(`eppl-hub-backup-${bdayKey(now)}.json`, new Blob([JSON.stringify({ app: APP_ID, version: APP_VERSION, savedAt: now.toISOString(), data }, null, 1)], { type: 'application/json' }));
+        showToast(`Backup saved: ${Object.keys(data.posts).length} posts and everything else.`);
+      }, 'Backup did not work, so no file was saved. Check your connection and try again.');
     }
 
     // Reopening a poll whose deadline passed: resolves to a time (ms), null (no deadline) or undefined (cancelled)
@@ -2764,26 +2845,6 @@ service cloud.firestore {
       state.unsubscribers = [];
     }
 
-    async function seedInitialDataIfEmpty() {
-      if (state.seededCheckDone || !state.firebaseUser) return;
-      state.seededCheckDone = true;
-      try {
-        const postsCol = collection(db, 'artifacts', APP_ID, 'public', 'data', 'posts');
-        const snap = await getDocs(postsCol);
-        if (snap.empty) {
-          for (const post of INITIAL_POSTS) {
-            await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', post.id), post);
-          }
-          const defaults = buildDefaultSidebar();
-          for (const [key, val] of Object.entries(defaults)) {
-            await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', key), val);
-          }
-        }
-      } catch (err) {
-        console.warn('Initial seed check skipped or pending permissions:', err);
-      }
-    }
-
     function subscribeToFirestoreData() {
       if (!state.firebaseUser) return;
       clearFirestoreListeners();
@@ -2832,18 +2893,14 @@ service cloud.firestore {
       const unsubSidebar = onSnapshot(
         sidebarCol,
         (snapshot) => {
+          if (!snapshot.metadata?.fromCache) state.sidebarLoaded = true;
           const freshSidebar = buildDefaultSidebar();
           let rosterChanged = false;
           snapshot.forEach(d => {
             const data = d.data() || {};
-            if (d.id === 'closures') state.closuresLoaded = true;
+            if (d.id === 'closures' && !snapshot.metadata?.fromCache) state.closuresLoaded = true;
             if (d.id === 'birthdays') {
-              freshSidebar.birthdays = {
-                dates: { ...freshSidebar.birthdays.dates, ...(data.dates || {}) },
-                cheers: data.cheers || {},
-                wishes: data.wishes || {},
-                seasons: data.seasons || {}
-              };
+              freshSidebar.birthdays = bdayNormalize(data);
             } else if (d.id === 'alertBanner') {
               freshSidebar.alertBanner = {
                 active: data.active === true,
@@ -2936,7 +2993,6 @@ service cloud.firestore {
 
       state.unsubscribers.push(unsubPostsRecent, unsubPostsPinned, unsubPostsMustRead, unsubSidebar, unsubProfiles, unsubMeetings);
       schStart();
-      seedInitialDataIfEmpty();
     }
 
     // =========================================================
@@ -3202,7 +3258,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-23.2';
+    const APP_VERSION = '2026-12-25.1';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -3430,8 +3486,10 @@ service cloud.firestore {
     }
 
     async function saveAlertPresets(items) {
+      if (!sharedReady()) return false;
       try {
         await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'alertPresets'), { items });
+        return true;
       } catch (err) {
         console.error('Failed to save alert chips:', err);
         showToast('Could not save chips: verify Firestore Security Rules.', 'error');
@@ -3518,8 +3576,10 @@ service cloud.firestore {
       return best && { key: bdayKey(best.occ), occ: best.occ, daysAway: best.daysAway, month: p.month, day: p.day };
     }
     // Only this season's congrats + wishes (older years are hidden, never mixed in).
-    function bdayView(personId) {
-      const b = state.sidebar?.birthdays || {};
+    function bdayNormalize(data) {
+      return { dates: { ...buildDefaultSidebar().birthdays.dates, ...(data.dates || {}) }, cheers: data.cheers || {}, wishes: data.wishes || {}, seasons: data.seasons || {} };
+    }
+    function bdayView(personId, b = state.sidebar?.birthdays || {}) {
       const s = bdaySeason(b.dates?.[personId]);
       const cheers0 = Array.isArray(b.cheers?.[personId]) ? b.cheers[personId] : [];
       const wishes0 = Array.isArray(b.wishes?.[personId]) ? b.wishes[personId] : [];
@@ -3534,9 +3594,9 @@ service cloud.firestore {
       return { season: s, cheers: cheers0.filter(c => authors.has(canonId(c))), wishes };
     }
     // A copy of the birthdays doc, stamped with this season, ready to add a cheer or wish to.
-    function bdayDocFor(personId) {
-      const v = bdayView(personId);
-      const d = JSON.parse(JSON.stringify(state.sidebar.birthdays || {}));
+    function bdayDocFor(personId, from) {
+      const v = bdayView(personId, from);
+      const d = JSON.parse(JSON.stringify(from));
       d.dates = d.dates || {}; d.cheers = d.cheers || {}; d.wishes = d.wishes || {}; d.seasons = d.seasons || {};
       if (v.season) {
         d.cheers[personId] = JSON.parse(JSON.stringify(v.cheers));
@@ -3804,17 +3864,15 @@ service cloud.firestore {
         btn.addEventListener('click', async () => {
           if (!state.user) return;
           const targetId = btn.dataset.bdayCongratulate;
-          const bdayDoc = bdayDocFor(targetId);
-          const arr = Array.isArray(bdayDoc.cheers[targetId]) ? bdayDoc.cheers[targetId] : [];
-          const idx = arr.indexOf(state.user.id);
-          if (idx === -1) {
-            arr.push(state.user.id);
-            state.openBdayWishBoxId = targetId;
-          } else {
-            arr.splice(idx, 1);
-          }
-          bdayDoc.cheers[targetId] = arr;
-          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'birthdays'), bdayDoc);
+          const me = state.user.id;
+          const add = !bdayView(targetId).cheers.includes(me);
+          if (add) state.openBdayWishBoxId = targetId;
+          await trySave(() => changeBirthdays(fresh => {
+            const d = bdayDocFor(targetId, fresh);
+            d.cheers[targetId] = (Array.isArray(d.cheers[targetId]) ? d.cheers[targetId] : []).filter(x => x !== me);
+            if (add) d.cheers[targetId].push(me);
+            return d;
+          }), 'That did not save. Try again.', btn);
         });
       });
 
@@ -3847,21 +3905,24 @@ service cloud.firestore {
           const text = input?.value.trim();
           if (!text) return;
 
-          const bdayDoc = bdayDocFor(targetId);
-          if (!Array.isArray(bdayDoc.wishes[targetId])) bdayDoc.wishes[targetId] = [];
-          if (!Array.isArray(bdayDoc.cheers[targetId])) bdayDoc.cheers[targetId] = [];
-          if (!bdayDoc.cheers[targetId].includes(state.user.id)) {
-            bdayDoc.cheers[targetId].push(state.user.id);
+          const wish = { id: 'w_' + Date.now() + Math.random().toString(36).slice(2, 6), authorId: state.user.id, authorName: state.user.name, text, createdAt: Date.now() };
+          const sent = await trySave(() => changeBirthdays(fresh => {
+            const d = bdayDocFor(targetId, fresh);
+            if (!Array.isArray(d.wishes[targetId])) d.wishes[targetId] = [];
+            if (!Array.isArray(d.cheers[targetId])) d.cheers[targetId] = [];
+            if (!d.cheers[targetId].includes(wish.authorId)) d.cheers[targetId].push(wish.authorId);
+            d.wishes[targetId].push(wish);
+            return d;
+          }), 'Your wish did not send. Try again.', form.querySelector('[type=submit]'));
+          if (!sent) { // keep what they typed, even if the card was redrawn meanwhile
+            state.openBdayWishBoxId = targetId;
+            let box = mount.querySelector(`[data-bday-wish-form="${targetId}"] .bday-wish-input`);
+            if (!box) { renderBirthdaysWidget(); box = mount.querySelector(`[data-bday-wish-form="${targetId}"] .bday-wish-input`); }
+            if (box && !box.value) box.value = text;
+            return;
           }
-          bdayDoc.wishes[targetId].push({
-            id: 'w_' + Date.now(),
-            authorId: state.user.id,
-            authorName: state.user.name,
-            text,
-            createdAt: Date.now()
-          });
           state.openBdayWishBoxId = null;
-          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'birthdays'), bdayDoc);
+          renderBirthdaysWidget();
           showToast('Birthday wish sent! 🎂');
         });
       });
@@ -4638,22 +4699,16 @@ service cloud.firestore {
       if (!post?.poll || pollIsClosed(post)) return;
       { const a = audienceSet(post); if (a && !a.has(state.user.id) && !canManagePost(post)) { showToast('This poll is for specific people.', 'error'); return; } }
 
-      const pollVotes = JSON.parse(JSON.stringify(post.pollVotes || {}));
-      if (!Array.isArray(pollVotes[optId])) pollVotes[optId] = [];
-      const already = pollVotes[optId].includes(state.user.id);
-
-      if (!post.poll.allowMultiple) {
-        Object.keys(pollVotes).forEach(k => {
-          pollVotes[k] = (pollVotes[k] || []).filter(id => id !== state.user.id);
+      // change only my own vote, so people voting at the same moment all count
+      const me = state.user.id, votes = post.pollVotes || {};
+      const already = (votes[optId] || []).includes(me);
+      const args = [new FieldPath('pollVotes', optId), already ? arrayRemove(me) : arrayUnion(me)];
+      if (!post.poll.allowMultiple && !already) {
+        new Set([...Object.keys(votes), ...(post.poll.options || []).map(o => o.id)]).forEach(k => {
+          if (k !== optId) args.push(new FieldPath('pollVotes', k), arrayRemove(me));
         });
       }
-      if (already) {
-        pollVotes[optId] = pollVotes[optId].filter(id => id !== state.user.id);
-      } else {
-        pollVotes[optId].push(state.user.id);
-      }
-
-      await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), { pollVotes }, { merge: true });
+      await trySave(() => updateDoc(postRef(postId), ...args), 'Your vote did not save. Try again.');
     }
 
     // ---- Polls card (sidebar): open polls + polls closed in the last 7 days, only ones meant for me ----
@@ -5665,12 +5720,7 @@ service cloud.firestore {
           const iconWrap = btn.querySelector('.leaf-icon-wrap');
           if (iconWrap) iconWrap.classList.add('animate-leaf-pop');
 
-          let likes = Array.isArray(post.likes) ? [...post.likes] : [];
-          const had = likes.some(x => canonId(x) === state.user.id);
-          likes = likes.filter(x => canonId(x) !== state.user.id);
-          if (!had) likes.push(state.user.id);
-
-          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), { likes }, { merge: true });
+          await trySave(() => updateDoc(postRef(postId), { likes: myToggle(post.likes) }), 'That did not save. Try again.');
         });
       });
 
@@ -5722,17 +5772,21 @@ service cloud.firestore {
           if (!post || !text) return;
           if (!(await guardAtAll(text))) return;
 
-          const comments = Array.isArray(post.comments) ? [...post.comments] : [];
-          comments.push({
-            id: 'c_' + Date.now(),
+          const comment = {
+            id: 'c_' + Date.now() + Math.random().toString(36).slice(2, 6),
             authorId: state.user.id,
             authorName: state.user.name,
             authorEmail: state.user.email,
             text,
             createdAt: Date.now()
-          });
+          };
           input.value = '';
-          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), { comments }, { merge: true });
+          if (await trySave(() => updateDoc(postRef(postId), { comments: arrayUnion(comment) }), 'Your comment did not post, so it is back in the box. Try again.')) return;
+          // the card may have been redrawn meanwhile: put the words back wherever its box is now
+          const scope = container.isConnected ? container : document;
+          if (!state.openCommentBoxes.has(postId)) { state.openCommentBoxes.add(postId); patchCard(postId, true); }
+          const box = scope.querySelector(`[data-comment-form="${postId}"] .comment-text-input`);
+          if (box) box.value = box.value.trim() ? `${text} ${box.value}` : text;
         });
       });
 
@@ -5759,8 +5813,7 @@ service cloud.firestore {
           const commentId = btn.dataset.deleteComment;
           const post = state.posts.find(p => p.id === postId);
           if (!post) return;
-          const comments = (post.comments || []).filter(c => c.id !== commentId);
-          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), { comments }, { merge: true });
+          await trySave(() => changeComments(postId, list => list.filter(c => c.id !== commentId)), 'Could not delete the comment. Try again.');
         });
       });
 
@@ -5786,7 +5839,7 @@ service cloud.firestore {
           } else {
             updatedPoll = { ...post.poll, closed: true, closedAt: Date.now() };
           }
-          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), { poll: updatedPoll }, { merge: true });
+          await trySave(() => updateDoc(postRef(postId), { poll: updatedPoll }), 'That did not save. Try again.');
         });
       });
 
@@ -5797,11 +5850,7 @@ service cloud.firestore {
           const postId = btn.dataset.toggleMustread;
           const post = state.posts.find(p => p.id === postId);
           if (!post) return;
-          let readBy = Array.isArray(post.readBy) ? [...post.readBy] : [];
-          const had = readBy.some(x => canonId(x) === state.user.id);
-          readBy = readBy.filter(x => canonId(x) !== state.user.id);
-          if (!had) readBy.push(state.user.id);
-          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), { readBy }, { merge: true });
+          await trySave(() => updateDoc(postRef(postId), { readBy: myToggle(post.readBy) }), 'Your check-off did not save. Try again.');
         });
       });
 
@@ -5852,7 +5901,7 @@ service cloud.firestore {
           if (!state.user?.isAdmin) return;
           const post = state.posts.find(p => p.id === btn.dataset.pinPost);
           if (!post) return;
-          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', post.id), { pinned: !post.pinned }, { merge: true });
+          await trySave(() => updateDoc(postRef(post.id), { pinned: !post.pinned }), 'Could not change the pin. Try again.');
         });
       });
 
@@ -5869,8 +5918,7 @@ service cloud.firestore {
           if (!canManagePost(state.posts.find(p => p.id === btn.dataset.deletePost))) return;
           const ok = await askConfirm('Delete Staff Update', 'Permanently delete this post and its comments for everyone?');
           if (!ok) return;
-          await deleteDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', btn.dataset.deletePost));
-          showToast('Post deleted.');
+          if (await trySave(() => deleteDoc(postRef(btn.dataset.deletePost)), 'Could not delete the post. Try again.')) showToast('Post deleted.');
         });
       });
     }
@@ -8561,6 +8609,7 @@ service cloud.firestore {
         const inputs = document.querySelectorAll('[data-group-name]');
         inputs[inputs.length - 1]?.focus();
       });
+      document.getElementById('menu-backup').addEventListener('click', downloadBackup);
       document.getElementById('btn-groups-save').addEventListener('click', async () => {
         if (!state.user?.isAdmin || !groupsDraft) return;
         const rows = groupsDraft.map(g => ({ ...g, name: g.name.trim().replace(/\s+/g, ' ') }));
@@ -8623,12 +8672,11 @@ service cloud.firestore {
           return { id, name: p.name.trim(), email: p.email.trim().toLowerCase(), title: (p.title || '').trim() || 'Library Staff', color: p.color || '#006877' };
         });
 
-        const bdayDoc = JSON.parse(JSON.stringify(state.sidebar.birthdays || { dates: {}, cheers: {}, wishes: {} }));
-        bdayDoc.dates = { ...(bdayDoc.dates || {}) };
-        people.forEach(p => { bdayDoc.dates[p.id] = dates[p.id] || ''; });
+        if (!sharedReady()) return;
         try {
-          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'staffRoster'), { people });
-          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'birthdays'), bdayDoc);
+          // both lists save together, and cheers or wishes sent while this window was open are kept
+          await changeBirthdays(d => { people.forEach(p => { d.dates[p.id] = dates[p.id] || ''; }); return d; },
+            tx => tx.set(sidebarRef('staffRoster'), { people }));
           document.getElementById('modal-bday-roster').classList.add('hidden');
           showToast('Staff list saved!');
         } catch (err) {
@@ -8791,7 +8839,13 @@ service cloud.firestore {
           readBy: existing?.readBy || [state.user.id]
         };
 
-        await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), payload);
+        if (existing) { // editing leaves replies alone: comments, likes, votes and check-offs may have changed since the window opened
+          delete payload.likes; delete payload.comments; delete payload.readBy;
+          if (pollObj) delete payload.pollVotes;
+        }
+        const saved = await trySave(() => existing ? updateDoc(postRef(postId), payload) : setDoc(postRef(postId), payload),
+          'Your post did not save. Nothing is lost: it is still in this window, so try again.', e.target.querySelector('[type=submit]'));
+        if (!saved) return;
         document.getElementById('modal-post-editor').classList.add('hidden');
         showToast(existing ? 'Update saved!' : 'Update published!');
       });
@@ -8808,8 +8862,7 @@ service cloud.firestore {
           const badgeE = document.getElementById('kudos-badge-select').value;
           const kpE = kudosParts(post);
           try {
-            await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', post.id), {
-              ...post,
+            await updateDoc(postRef(post.id), { // only the words: comments and likes stay as they are now
               title: `${badgeE} — ${kpE.rest}`,
               contentHtml: `<p>${escapeHtml(msgE)}</p>`,
               updatedAt: Date.now()
@@ -8830,7 +8883,7 @@ service cloud.firestore {
         if (!(await guardAtAll(msg))) return;
 
         const postId = 'kudos_' + Date.now();
-        await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), {
+        const sent = await trySave(() => setDoc(postRef(postId), {
           id: postId,
           title: `${badge} — Kudos to ${nameList([...groupsPicked.map(g => '@' + g.name), ...recipients.map(r => '@' + r.name)])}!`,
           kudosGroups: groupsPicked.map(g => g.name),
@@ -8846,7 +8899,8 @@ service cloud.firestore {
           likes: [state.user.id],
           comments: [],
           readBy: []
-        });
+        }), 'Your kudos did not post. It is still in this window, so try again.', e.target.querySelector('[type=submit]'));
+        if (!sent) return;
         document.getElementById('kudos-message-input').value = '';
         document.getElementById('modal-kudos').classList.add('hidden');
         kudosPicked = []; kudosGroupsPicked = [];
@@ -8884,8 +8938,7 @@ service cloud.firestore {
         const chip = { label, level: document.getElementById('alert-level-input').value, title, message };
         const items = getAlertPresets().filter(c => c.label.toLowerCase() !== label.toLowerCase());
         items.push(chip);
-        await saveAlertPresets(items);
-        showToast('Chip saved for everyone!');
+        if (await saveAlertPresets(items)) showToast('Chip saved for everyone!');
       });
 
       document.getElementById('form-alert-banner').addEventListener('submit', async (e) => {
@@ -9356,7 +9409,7 @@ service cloud.firestore {
         const payload = key === 'funFact'
           ? { text: raw.trim() }
           : { items: raw.split('\n').map(l => l.trim()).filter(Boolean) };
-        await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', key), payload);
+        if (!sharedReady() || !(await trySave(() => setDoc(sidebarRef(key), payload), 'Could not save. Try again.', e.target.querySelector('[type=submit]')))) return;
         document.getElementById('modal-sidebar-editor').classList.add('hidden');
         showToast('Section updated!');
       });
@@ -9370,8 +9423,7 @@ service cloud.firestore {
         const post = state.posts.find(p => p.id === postId);
         if (!post || !text) return;
         if (!(await guardAtAll(text))) return;
-        const comments = (post.comments || []).map(c => c.id === commentId ? { ...c, text } : c);
-        await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', postId), { comments }, { merge: true });
+        if (!(await trySave(() => changeComments(postId, list => list.map(c => c.id === commentId ? { ...c, text } : c)), 'Your edit did not save. Try again.', e.target.querySelector('[type=submit]')))) return;
         document.getElementById('modal-edit-comment').classList.add('hidden');
       });
     }
