@@ -5781,7 +5781,14 @@ service cloud.firestore {
             createdAt: Date.now()
           };
           input.value = '';
-          if (await trySave(() => updateDoc(postRef(postId), { comments: arrayUnion(comment) }), 'Your comment did not post, so it is back in the box. Try again.')) return;
+          if (await trySave(() => updateDoc(postRef(postId), { comments: arrayUnion(comment) }), 'Your comment did not post, so it is back in the box. Try again.')) {
+            // show it right away: the card normally waits while the cursor is in its comment box
+            setTimeout(() => {
+              const typing = [...document.querySelectorAll(`[data-comment-form="${postId}"] .comment-text-input`)].some(i => i.value.trim());
+              if (!typing) patchCard(postId, true);
+            }, 60);
+            return;
+          }
           // the card may have been redrawn meanwhile: put the words back wherever its box is now
           const scope = container.isConnected ? container : document;
           if (!state.openCommentBoxes.has(postId)) { state.openCommentBoxes.add(postId); patchCard(postId, true); }
