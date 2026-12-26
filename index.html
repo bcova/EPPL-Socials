@@ -208,6 +208,13 @@
     /* Readable small text: the light greys were too faint on white and cream */
     body .text-gray-400, body .text-gray-300 { color: #5B6472; }
     [data-like-post], [data-toggle-reply] { white-space: nowrap; flex: none; }
+    /* Same shape before and after you tap */
+    body button[data-like-post], body button[data-toggle-reply] { border: 2px solid #16301F; border-radius: 9999px; }
+    body button[data-vote-post].border.rounded-xl.text-left { border: 2px solid #16301F; border-radius: 14px; }
+    #birthday-widget-card.is-empty { padding: 0.7rem 1rem; }
+    #birthday-widget-card.is-empty > div:first-child { margin-bottom: 0; }
+    #birthday-widget-card.is-empty #birthday-carousel-mount { display: none; }
+    .side-more { display: none; }
     /* Phones and touch screens: small buttons get a finger-sized area */
     @media (pointer: coarse), (max-width: 767px) {
       [data-edit-comment], [data-delete-comment] { min-height: 40px; min-width: 44px; padding: 0 8px; margin: -10px 0; font-size: 12px; color: #374151; text-decoration: underline; text-underline-offset: 3px; }
@@ -294,6 +301,17 @@
       .side-row::-webkit-scrollbar { display: none; }
       .side-row > aside > * { flex: 0 0 86%; max-width: 24rem; scroll-snap-align: center; }
       .side-row #sidebar-mustread-card { order: -1; }
+      /* short cards so posts show without scrolling; See more opens one */
+      .side-row > aside > .side-short { max-height: 200px; overflow: hidden; position: relative; }
+      .side-row > aside > .side-short:not(.is-open).has-more > .side-more { position: absolute; inset: auto 0 0 0; padding-top: 1.6rem; background: linear-gradient(transparent, var(--side-fade, #fff) 55%); }
+      .side-row > aside > .side-short.is-open { max-height: none; }
+      .side-row > aside > .side-short.has-more > .side-more { display: block; width: 100%; min-height: 44px; padding: 0.6rem 1.25rem; text-align: left; font-size: 13px; font-weight: 700; color: #006877; }
+      .side-row > aside > .side-short.is-open.has-more > .side-more { padding-left: 0; }
+      .side-row > aside > .side-short.has-more > #btn-schedule-card-open, .side-row > aside > .side-short.has-more > #btn-meetings-card-open { position: absolute; left: 1rem; right: 1rem; bottom: 0.75rem; width: auto; margin: 0; min-height: 40px; box-shadow: 0 0 0 14px #fff, 0 -16px 14px 12px #fff; }
+      .side-row > #side-left > #sidebar-mustread-card { --side-fade: #FEF2F2; }
+      .side-row > #side-left > #sidebar-mustread-card.is-open > .side-more { padding-left: 1.25rem; }
+      .side-row > #side-right > #fact-card { --side-fade: #16301F; }
+      .side-row > #side-right > #fact-card > .side-more { color: #A7F3D0; }
       #app-shell { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
       #toast-container { bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important; right: 0.75rem !important; }
     }
@@ -345,8 +363,6 @@
     .nav-tab-btn:hover { background: #CDEBD3; }
     @media (min-width: 768px) and (max-width: 819px) { header img[src*="logo-long"] { height: 1.75rem; } }
     @media (min-width: 768px) and (max-width: 1099px) { .nav-long { display: none; } header nav { gap: 0.2rem !important; } .nav-tab-btn { padding: 0.35rem 0.4rem; font-size: 0.7rem; } #nav-user-name { display: none !important; } }
-    .nav-tab-btn[data-nav-tab="meetings"]:not(.is-active) { background: #F6C445; }
-    .nav-tab-btn[data-nav-tab="meetings"]:not(.is-active):hover { background: #EBB72F; }
     .nav-tab-btn.is-active { background: #16301F; color: #fff; }
     .mtg-badge { background: #F2694B !important; color: #16301F !important; border: 1.5px solid #16301F; }
     /* Redesign stage 3: buttons, pinned notes, side chips */
@@ -552,10 +568,6 @@
         <!-- Left: Horizontal EPPL Brand -->
         <div class="flex items-center gap-2.5 min-w-0">
           <img src="./logo-long.svg" alt="Elmwood Park Public Library" class="h-7 sm:h-9 w-auto shrink-0 box-content bg-white rounded-xl border-2 border-eppl-dark px-1.5 sm:px-2 py-1">
-          <div class="hidden sm:flex items-center gap-1.5 pl-2.5 border-l border-eppl-border min-w-0">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-eppl-leaf animate-pulse"></span>
-            <span id="sync-badge-text" class="text-[11px] font-medium text-gray-500 truncate">Staff Social Hub</span>
-          </div>
         </div>
 
         <!-- Center: Clean 2-Tab Switcher (Desktop) -->
@@ -599,7 +611,7 @@
               </button>
               <button type="button" data-edit-sidebar="categories" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-leafLight hover:text-eppl-dark transition">
                 <i data-lucide="tag" class="w-4 h-4 text-eppl-leaf"></i>
-                <span>Edit Post Categories</span>
+                <span>Edit Post Topics</span>
               </button>
               <div class="my-1 border-t border-gray-100"></div>
               <button type="button" id="menu-backup" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-leafLight hover:text-eppl-dark transition">
@@ -745,6 +757,10 @@
 
           <!-- Posts Feed Container -->
           <button type="button" id="new-posts-pill" class="hidden fixed left-1/2 -translate-x-1/2 z-[45] px-5 py-2.5 rounded-full bg-eppl-dark text-white text-sm font-bold shadow-xl ring-2 ring-white hover:bg-eppl-leafDark transition animate-pill-in"></button>
+          <section id="scheduled-card" class="hidden hub-card p-4 mb-3">
+            <h3 class="font-serif text-base text-eppl-dark mb-2">🕘 Scheduled posts <span id="scheduled-who" class="font-sans font-normal text-xs text-gray-500"></span></h3>
+            <div id="scheduled-list" class="space-y-2"></div>
+          </section>
           <div id="posts-feed-container" class="space-y-3"></div>
           <div id="feed-older" class="hidden mt-4 text-center">
             <button type="button" id="btn-feed-older" class="w-full px-4 py-3 rounded-2xl bg-white hover:bg-eppl-bg text-eppl-dark border-2 border-eppl-dark text-sm font-bold transition"></button>
@@ -839,7 +855,7 @@
                 <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-sm">🎂</span>
                 <div>
                   <h3 class="font-serif text-lg text-eppl-dark leading-none">Staff Birthdays</h3>
-                  <p class="text-[11px] text-gray-500 mt-0.5">Today & upcoming 7 days</p>
+                  <p id="bday-subtitle" class="text-[11px] text-gray-500 mt-0.5">Today & upcoming 7 days</p>
                 </div>
               </div>
               <div class="flex items-center gap-1.5">
@@ -1026,7 +1042,7 @@
   <div id="modal-post-editor" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="hub-card w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
-        <h3 id="post-modal-title" class="font-serif text-lg text-eppl-dark">New Staff Update</h3>
+        <h3 id="post-modal-title" class="font-serif text-lg text-eppl-dark">New Post</h3>
         <button type="button" data-close-modal="modal-post-editor" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -1038,7 +1054,7 @@
 
         <!-- Rich Text Editor -->
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Your update</label>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Your post</label>
           <div class="border border-gray-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-eppl-leaf bg-white">
             <div id="rte-toolbar" class="flex flex-wrap items-center gap-1 px-2.5 py-1.5 bg-gray-50 border-b border-gray-200 text-xs">
               <button type="button" data-rte-cmd="bold" class="px-2 py-1 rounded hover:bg-gray-200 font-bold" title="Bold">B</button>
@@ -1092,7 +1108,7 @@
             <label class="chip-btn cursor-pointer">📷 <span>Photo</span><input id="post-photo-input" type="file" accept="image/*" class="hidden"></label>
             <button type="button" id="btn-toggle-poll-builder" class="chip-btn">📊 <span id="poll-toggle-label">Poll</span></button>
             <button type="button" id="btn-add-headline" class="chip-btn">🔤 <span id="headline-toggle-label">Headline</span></button>
-            <label class="chip-btn">🏷️ <span>Tag:</span>
+            <label class="chip-btn">🏷️ <span>Topic:</span>
               <select id="post-category-input" class="bg-transparent text-xs font-bold focus:outline-none max-w-[9rem]"></select>
             </label>
           </div>
@@ -1158,6 +1174,21 @@
             <p class="text-[10px] text-gray-400 mt-0.5">Pick groups, individual people, or both. Leave everything unticked to send it to all staff.</p>
           </div>
 
+        <!-- Post now or later (hidden when editing a post that is already up) -->
+        <div id="post-when-wrap" class="rounded-xl border border-eppl-teal/25 bg-eppl-tealLight/50 p-3">
+          <p class="text-xs font-bold text-eppl-teal mb-2">When should it post?</p>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-post-when="now" class="mtg-chip">Now</button>
+            <button type="button" data-post-when="later" class="mtg-chip">Later</button>
+            <span id="post-when-later" class="hidden contents">
+              <input id="post-when-input" type="datetime-local" aria-label="Day and time to post" class="px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs bg-white">
+              <button type="button" data-post-when-quick="tomorrow" class="chip-btn sm">Tomorrow 9 AM</button>
+              <button type="button" data-post-when-quick="monday" class="chip-btn sm">Monday 9 AM</button>
+            </span>
+          </div>
+          <p id="post-when-hint" class="hidden text-xs text-gray-600 mt-2" aria-live="polite"></p>
+        </div>
+
         <!-- Admin options -->
         <div id="post-admin-options" class="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
           <p class="text-[11px] font-bold uppercase tracking-wide text-amber-800 mb-1.5">Admin options</p>
@@ -1176,7 +1207,7 @@
         </div>
         <div class="px-5 py-3 border-t border-gray-100 bg-white flex justify-end gap-2">
           <button type="button" data-close-modal="modal-post-editor" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600 hover:bg-gray-50">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold shadow-sm">Publish Update</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold shadow-sm"><span id="post-submit-label">Post</span></button>
         </div>
       </form>
     </div>
@@ -1688,8 +1719,8 @@
     <div class="hub-card w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
         <div>
-          <h3 class="font-serif text-lg text-eppl-dark"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg> Post Categories</h3>
-          <p class="text-xs text-gray-500">These fill the filter dropdown and the category choice when writing an update.</p>
+          <h3 class="font-serif text-lg text-eppl-dark"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg> Post Topics</h3>
+          <p class="text-xs text-gray-500">These are the topics people can pick when writing a post, and in the feed filter.</p>
         </div>
         <button type="button" data-close-modal="modal-cat-editor" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1697,7 +1728,7 @@
       </div>
       <div class="px-5 py-2.5 border-b border-gray-100 flex items-center justify-between gap-2">
         <span id="cat-editor-count" class="text-xs text-gray-500"></span>
-        <button type="button" id="btn-cat-add" class="px-3.5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold whitespace-nowrap">＋ Add Category</button>
+        <button type="button" id="btn-cat-add" class="px-3.5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold whitespace-nowrap">＋ Add Topic</button>
       </div>
       <div id="cat-editor-list" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
       <div class="px-5 py-2.5 border-t border-gray-100 bg-eppl-bg/50">
@@ -1705,7 +1736,7 @@
         <div id="cat-editor-preview" class="flex flex-wrap gap-1.5"></div>
         <label id="cat-rename-row" class="hidden mt-2 flex items-start gap-2 text-xs text-gray-700">
           <input id="cat-rename-posts" type="checkbox" checked class="mt-0.5">
-          <span>Also move old posts to the new name when I rename a category <span class="text-gray-400">(uncheck to leave old posts as they are)</span></span>
+          <span>Also move old posts to the new name when I rename a topic <span class="text-gray-400">(uncheck to leave old posts as they are)</span></span>
         </label>
       </div>
       <div class="px-5 py-3 border-t border-gray-100 flex items-center justify-between gap-2">
@@ -1822,7 +1853,7 @@
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
             <p id="mustread-eyebrow" class="text-[10px] font-bold uppercase tracking-wide text-eppl-teal">Read check-offs</p>
-            <h3 id="mustread-modal-title" class="font-serif text-lg text-eppl-dark leading-snug truncate">Must-Read Update</h3>
+            <h3 id="mustread-modal-title" class="font-serif text-lg text-eppl-dark leading-snug truncate">Must-Read Post</h3>
           </div>
           <button type="button" data-close-modal="modal-mustread-roster" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 shrink-0" aria-label="Close">
             <i data-lucide="x" class="w-4 h-4"></i>
@@ -2740,7 +2771,7 @@ service cloud.firestore {
         if (sn.length > 60) sn = sn.slice(0, 57).replace(/\s+\S*$/, '') + '…';
         _ptCache.set(html, sn);
       }
-      return sn || 'Staff update';
+      return sn || 'Staff post';
     }
 
     // Peer Kudos: title reads "🌟 Badge — Kudos to @A, @B & @C!" and the body is just the note.
@@ -2887,7 +2918,14 @@ service cloud.firestore {
         const fresh = new Set([...postSources.recent.keys(), ...postSources.pinned.keys(), ...postSources.mustRead.keys()]);
         state.olderIds = new Set(loaded.map(p => p.id).filter(id => !fresh.has(id))); // these never ring the bell
         if (!older.pages) older.more = postSources.recent.size >= FEED_LIMIT;
-        state.posts = loaded;
+        // a scheduled post simply has a time in the future: hide it until then, except on its author's (and admins') own list
+        const now = Date.now(), waiting = loaded.filter(p => (p.createdAt || 0) > now);
+        state.scheduled = waiting.filter(canManagePost).sort((a, b) => a.createdAt - b.createdAt);
+        state.posts = loaded.filter(p => (p.createdAt || 0) <= now);
+        clearTimeout(state.dueTimer);
+        if (waiting.length) state.dueTimer = setTimeout(rebuildPosts, Math.min(Math.min(...waiting.map(p => p.createdAt)) - now + 300, 6 * 3600000));
+        state.refreshPosts = rebuildPosts;
+        renderScheduled();
         syncFeed();
         renderOlderBar();
         renderKudosCard();
@@ -3081,7 +3119,7 @@ service cloud.firestore {
       if (feed) {
         const prev = feed.value || 'ALL';
         feed.innerHTML = `
-          <option value="ALL">All Categories</option>
+          <option value="ALL">All Topics</option>
           <option value="PINNED">Pinned & Must-Read</option>
           <option value="POLLS">Active & Closed Polls</option>
           <option value="Peer Kudos">🌟 Peer Kudos</option>${opts}`;
@@ -3091,7 +3129,7 @@ service cloud.firestore {
       const editor = document.getElementById('post-category-input');
       if (editor) {
         const prev = editor.value;
-        editor.innerHTML = '<option value="">No tag</option>' + opts;
+        editor.innerHTML = '<option value="">No topic</option>' + opts;
         if (prev && Array.from(editor.options).some(o => o.value === prev)) editor.value = prev;
       }
     }
@@ -3324,7 +3362,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-26.2';
+    const APP_VERSION = '2026-12-26.3';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -3785,6 +3823,8 @@ service cloud.firestore {
       if (!mount) return;
 
       const list = getUpcomingBirthdays();
+      document.getElementById('birthday-widget-card').classList.toggle('is-empty', !list.length);
+      document.getElementById('bday-subtitle').textContent = list.length ? 'Today & upcoming 7 days' : 'None in the next 7 days';
       if (list.length === 0) {
         stopBirthdayAutoScroll();
         badge.classList.add('hidden');
@@ -4188,7 +4228,7 @@ service cloud.firestore {
           });
         }
       } else {
-        weekMount.innerHTML = '<p class="text-xs text-gray-400 italic px-1.5 py-1">No updates posted yet this week.</p>';
+        weekMount.innerHTML = '<p class="text-xs text-gray-400 italic px-1.5 py-1">No posts yet this week.</p>';
       }
 
       const myId = state.user?.id || '';
@@ -4958,7 +4998,7 @@ service cloud.firestore {
               <div class="min-w-0"><div class="text-[10px] font-bold uppercase tracking-wider text-amber-700">🏆 This week's winner</div>
               <div class="text-[13px] font-extrabold text-eppl-dark truncate">${champ === me ? 'You! 🎉' : escapeHtml(personName(champ))}</div>
               <div class="text-[10px] text-gray-500">drawn from ${winners.length} correct ${winners.length === 1 ? 'answer' : 'answers'}</div></div></div>`
-            : '<p class="mt-2 text-xs italic text-gray-500">Nobody got this one. New question Monday!</p>'}
+            : '<p class="mt-2 text-xs italic text-gray-500">Nobody got this one.</p>'}
           <p class="mt-1.5 text-[10px] text-gray-400">New question Monday.</p>`;
       }
       card.classList.remove('hidden');
@@ -5401,7 +5441,7 @@ service cloud.firestore {
         let mustReadHtml = '';
         if (post.mustRead) {
           const pct = Math.min(100, Math.round((audCount / (audTotal || 1)) * 100));
-          const rosterBtn = isAdmin ? `<button type="button" data-view-mustread-roster="${post.id}" class="px-2 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-bold text-eppl-teal hover:bg-eppl-tealLight whitespace-nowrap">${ico('users')} Roster</button>` : '';
+          const rosterBtn = isAdmin ? `<button type="button" data-view-mustread-roster="${post.id}" class="px-2 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-bold text-eppl-teal hover:bg-eppl-tealLight whitespace-nowrap">${ico('users')} Who’s read it</button>` : '';
           const isMine = (post.authorEmail || '').toLowerCase() === (state.user?.email || '').toLowerCase();
           const notForMe = Boolean(audSet) && !audSet.has(myId);
           mustReadHtml = (notForMe && !isMine && !isAdmin) ? '' : (isMine || notForMe) ? `
@@ -5578,7 +5618,7 @@ service cloud.firestore {
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="hub-card p-8 text-center text-xs text-gray-500">
-            No updates match your current filter.
+            No posts match your search or filter.
           </div>
         `;
         return;
@@ -5598,6 +5638,64 @@ service cloud.firestore {
       return Boolean(inp && (inp.value.trim() || document.activeElement === inp));
     }
 
+    // ---- Scheduled posts ----
+    function whenText(ms) { const d = new Date(ms); return `${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) })} at ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`; }
+    function renderScheduled() {
+      const list = state.scheduled || [];
+      document.getElementById('scheduled-card').classList.toggle('hidden', !list.length);
+      document.getElementById('scheduled-who').textContent = state.user?.isAdmin ? 'only the author and admins see these' : 'only you and admins see these';
+      const html = list.map(p => {
+        const t = document.createElement('template'); t.innerHTML = String(p.contentHtml || '');
+        const plain = t.content.textContent.trim();
+        const name = p.title || p.poll?.question || '';
+        const label = escapeHtml(name || plain || 'Photo');
+        return `<div class="flex flex-wrap items-center gap-2 rounded-xl bg-eppl-bg p-2.5">
+          <div class="flex-1 min-w-[10rem]"><p class="text-xs font-bold text-eppl-dark line-clamp-2">${label}</p><p class="text-[11px] text-gray-500 mt-0.5">${whenText(p.createdAt)}${p.authorEmail?.toLowerCase() === state.user?.email ? '' : ' · ' + escapeHtml(p.authorName || '')}</p></div>
+          <button type="button" data-sched-edit="${escapeHtml(p.id)}" class="mtg-chip">Edit</button>
+          <button type="button" data-sched-now="${escapeHtml(p.id)}" class="mtg-chip">Post now</button>
+          <button type="button" data-sched-del="${escapeHtml(p.id)}" class="mtg-chip">Delete</button>
+        </div>`;
+      }).join('');
+      const el = document.getElementById('scheduled-list');
+      if (el.innerHTML !== html) el.innerHTML = html;
+    }
+    // any post I can open in the editor, up already or still waiting
+    function editablePost(id) { return state.posts.find(p => p.id === id) || (state.scheduled || []).find(p => p.id === id) || null; }
+    function setPostWhen(ms) { // null = now
+      const later = ms !== null;
+      document.querySelectorAll('[data-post-when]').forEach(b => { const on = (b.dataset.postWhen === 'later') === later; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+      document.getElementById('post-when-later').classList.toggle('hidden', !later);
+      if (later) document.getElementById('post-when-input').value = ms ? toLocalInput(ms) : '';
+      state.draftLater = later;
+      updatePostWhen();
+    }
+    function updatePostWhen() {
+      const editing = document.getElementById('edit-post-id').value, open = !document.getElementById('post-when-wrap').classList.contains('hidden');
+      const v = document.getElementById('post-when-input').value, t = v ? new Date(v).getTime() : 0, hint = document.getElementById('post-when-hint');
+      hint.classList.toggle('hidden', !state.draftLater);
+      hint.textContent = !t ? 'Pick a day and time.' : t <= Date.now() ? 'That time has already passed.' : `Goes up ${whenText(t)}. Anyone you tag is notified then.`;
+      document.getElementById('post-submit-label').textContent = open && state.draftLater ? 'Schedule Post' : editing && !open ? 'Save Changes' : 'Post';
+    }
+    function initScheduledPosts() {
+      document.getElementById('post-when-wrap').addEventListener('click', (e) => {
+        const w = e.target.closest('[data-post-when]'), q = e.target.closest('[data-post-when-quick]');
+        const at = (days) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(9, 0, 0, 0); return d.getTime(); };
+        if (w) setPostWhen(w.dataset.postWhen === 'now' ? null : new Date(document.getElementById('post-when-input').value).getTime() || at(1));
+        if (q) setPostWhen(at(q.dataset.postWhenQuick === 'tomorrow' ? 1 : ((8 - new Date().getDay()) % 7) || 7));
+      });
+      document.getElementById('post-when-input').addEventListener('input', updatePostWhen);
+      document.getElementById('scheduled-list').addEventListener('click', async (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        const { schedEdit, schedNow, schedDel } = b.dataset;
+        if (schedEdit) { openPostEditorModal(schedEdit); return; }
+        const post = editablePost(schedNow || schedDel);
+        if (!post || !canManagePost(post)) return;
+        if (schedNow) {
+          if (await askConfirm('Post this now?', 'Everyone will see it right away.', 'Post now') && await trySave(() => updateDoc(postRef(post.id), { createdAt: Date.now() }), 'Could not post it. Try again.')) showToast('Posted!');
+        } else if (await askConfirm('Delete scheduled post?', 'It will not go up.', 'Delete') && await trySave(() => deleteDoc(postRef(post.id)), 'Could not delete it. Try again.')) showToast('Scheduled post deleted.');
+      });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') state.refreshPosts?.(); }); // timers sleep on phones
+    }
     function renderOlderBar() {
       const bar = document.getElementById('feed-older'), o = state.older;
       if (!bar) return;
@@ -5620,7 +5718,7 @@ service cloud.firestore {
       pill.style.top = ((hdr ? hdr.getBoundingClientRect().height : 60) + 10) + 'px';
       const n = state.pendingNew.size;
       if (n === 0 && !state.pendingReorder) { pill.classList.add('hidden'); return; }
-      pill.textContent = n > 0 ? `${n} new update${n === 1 ? '' : 's'}` : 'Feed updated';
+      pill.textContent = n > 0 ? `${n} new post${n === 1 ? '' : 's'}` : 'Feed updated';
       pill.classList.remove('hidden');
     }
 
@@ -6015,7 +6113,7 @@ service cloud.firestore {
       container.querySelectorAll('[data-delete-post]').forEach(btn => {
         btn.addEventListener('click', async () => {
           if (!canManagePost(state.posts.find(p => p.id === btn.dataset.deletePost))) return;
-          const ok = await askConfirm('Delete Staff Update', 'Permanently delete this post and its comments for everyone?');
+          const ok = await askConfirm('Delete Post', 'Permanently delete this post and its comments for everyone?');
           if (!ok) return;
           if (await trySave(() => deleteDoc(postRef(btn.dataset.deletePost)), 'Could not delete the post. Try again.')) showToast('Post deleted.');
         });
@@ -6416,10 +6514,10 @@ service cloud.firestore {
     document.getElementById('post-mustread-checkbox').addEventListener('change', refreshAudienceVisibility);
 
     function openPostEditorModal(editPostId = null, startWithPoll = false) {
-      const post = editPostId ? state.posts.find(p => p.id === editPostId) : null;
+      const post = editPostId ? editablePost(editPostId) : null;
       if (post ? !canManagePost(post) : !state.user) return;
 
-      document.getElementById('post-modal-title').textContent = post ? 'Edit Staff Update' : 'New Staff Update';
+      document.getElementById('post-modal-title').textContent = post ? 'Edit Post' : 'New Post';
       document.getElementById('edit-post-id').value = post ? post.id : '';
       document.getElementById('post-title-input').value = post ? (post.title || '') : '';
       const hasHeadline = Boolean(post && String(post.title || '').trim());
@@ -6467,6 +6565,11 @@ service cloud.firestore {
         addPollOptionInput('');
         addPollOptionInput('');
       }
+
+      const waiting = Boolean(post && post.createdAt > Date.now());
+      document.getElementById('post-when-wrap').classList.toggle('hidden', Boolean(post && !waiting));
+      document.getElementById('post-when-input').value = '';
+      setPostWhen(waiting ? post.createdAt : null);
 
       refreshAudienceVisibility();
       document.getElementById('modal-post-editor').classList.remove('hidden');
@@ -8102,10 +8205,39 @@ service cloud.firestore {
         const cs = cards();
         const w = cs[0]?.getBoundingClientRect().width || 1;
         const idx = Math.max(0, Math.min(cs.length - 1, Math.round(row.scrollLeft / (w + 12))));
-        dots.innerHTML = cs.length > 1 ? cs.map((_, i) => `<span class="${i === idx ? 'w-4 bg-eppl-dark' : 'w-1.5 bg-white/60'} h-1.5 rounded-full transition-all"></span>`).join('') : '';
+        dots.innerHTML = cs.length > 1 ? cs.map((_, i) => `<span class="${i === idx ? 'w-4 bg-eppl-dark' : 'w-1.5 bg-eppl-dark/25'} h-1.5 rounded-full transition-all"></span>`).join('') : '';
       }
       row.addEventListener('scroll', drawDots, { passive: true });
 
+      // phones: each card is cut to one short height with a "See more" when there is more in it
+      const narrow = window.matchMedia('(max-width: 1023px)');
+      const setOpen = (c, on) => { c.classList.toggle('is-open', on); const b = c.querySelector(':scope > .side-more'); if (b) { b.textContent = on ? 'See less' : 'See more'; b.setAttribute('aria-expanded', String(on)); } };
+      function shortenCards() {
+        row.querySelectorAll(':scope > aside > section, :scope > aside > #fact-card').forEach(c => {
+          if (!narrow.matches || c.classList.contains('hidden')) return;
+          c.classList.add('side-short');
+          const own = c.querySelector(':scope > #btn-schedule-card-open, :scope > #btn-meetings-card-open'); // these already have a button to the full page: keep that in view
+          if (!own && !c.querySelector(':scope > .side-more')) {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'side-more';
+            b.addEventListener('click', () => { const on = !c.classList.contains('is-open'); setOpen(c, on); if (!on) c.scrollTop = 0; });
+            c.appendChild(b); setOpen(c, false);
+          }
+          if (c.classList.contains('is-open')) return;
+          c.classList.remove('has-more');
+          c.classList.toggle('has-more', c.scrollHeight > c.clientHeight + 6);
+        });
+      }
+      let shortenSoon = 0;
+      const queueShorten = () => { cancelAnimationFrame(shortenSoon); shortenSoon = requestAnimationFrame(shortenCards); };
+      new MutationObserver((ms) => { if (ms.some(m => !m.target.closest?.('.side-more'))) queueShorten(); }).observe(row, { childList: true, subtree: true });
+      narrow.addEventListener('change', queueShorten);
+      window.addEventListener('resize', queueShorten);
+      row.addEventListener('focusin', (e) => { // keyboard only: opening on a tap would move the button out from under the finger
+        const c = e.target.closest('.side-short');
+        if (c && narrow.matches && e.target.matches(':focus-visible') && c.classList.contains('has-more') && !e.target.closest('.side-more') && e.target.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom - 44) setOpen(c, true);
+      });
+      queueShorten();
       // desktop: keep the sidebar pinned; if it is taller than the screen it pins by its bottom edge instead
       const mq = window.matchMedia('(min-width: 1024px)');
       const rails = [...document.querySelectorAll('#side-left, #side-right')];
@@ -8748,6 +8880,7 @@ service cloud.firestore {
       });
       document.getElementById('btn-feed-older').addEventListener('click', () => state.older?.load?.());
       setupEscToClose();
+      initScheduledPosts();
       document.getElementById('menu-backup').addEventListener('click', downloadBackup);
       document.getElementById('btn-groups-save').addEventListener('click', async () => {
         if (!state.user?.isAdmin || !groupsDraft) return;
@@ -8920,12 +9053,20 @@ service cloud.firestore {
       document.getElementById('form-post-editor').addEventListener('submit', async (e) => {
         e.preventDefault();
         const editId = document.getElementById('edit-post-id').value;
-        const existing = editId ? state.posts.find(p => p.id === editId) : null;
+        const existing = editId ? editablePost(editId) : null;
+        if (editId && !existing) { showToast('That post was deleted by someone else.', 'error'); return; }
         if (existing ? !canManagePost(existing) : !state.user) return;
         if (!document.getElementById('post-rich-editor').innerText.trim() && !state.draftPhotoDataUrl && !state.draftPollActive) {
           showToast('Write something first.', 'error'); return;
         }
         const postId = editId || ('post_' + Date.now());
+        // new posts, and ones still waiting, can pick a time; a post that is already up keeps its own
+        const canTime = !existing || existing.createdAt > Date.now();
+        const goesUp = canTime && state.draftLater ? new Date(document.getElementById('post-when-input').value).getTime() : null;
+        if (canTime && state.draftLater) {
+          if (!(goesUp > Date.now())) { showToast('Pick a time in the future, or choose Now.', 'error'); return; }
+          if (goesUp > Date.now() + 366 * 86400000) { showToast('Pick a time within the next year.', 'error'); return; }
+        }
         if (!(await guardAtAll(document.getElementById('post-rich-editor').innerText))) return;
 
         let pollObj = null;
@@ -8934,6 +9075,7 @@ service cloud.firestore {
           const cv = document.getElementById('poll-closes-input').value;
           pollCloses = cv ? new Date(cv).getTime() : null;
           if (pollCloses && pollCloses <= Date.now() && pollCloses !== existing?.poll?.closesAt) { showToast('The poll deadline has to be a time in the future.', 'error'); return; }
+          if (pollCloses && goesUp && pollCloses <= goesUp) { showToast('The poll closes before the post goes up. Pick a later deadline.', 'error'); return; }
         }
         if (state.draftPollActive) {
           const optTexts = Array.from(document.querySelectorAll('.poll-opt-input'))
@@ -8972,7 +9114,7 @@ service cloud.firestore {
           authorName: existing?.authorName || state.user.name,
           authorEmail: existing?.authorEmail || state.user.email,
           authorTitle: existing?.authorTitle || state.user.title,
-          createdAt: existing?.createdAt || Date.now(),
+          createdAt: goesUp || (canTime ? Date.now() : existing.createdAt),
           likes: existing?.likes || [],
           comments: existing?.comments || [],
           readBy: existing?.readBy || [state.user.id]
@@ -8986,7 +9128,7 @@ service cloud.firestore {
           'Your post did not save. Nothing is lost: it is still in this window, so try again.', e.target.querySelector('[type=submit]'));
         if (!saved) return;
         document.getElementById('modal-post-editor').classList.add('hidden');
-        showToast(existing ? 'Update saved!' : 'Update published!');
+        showToast(goesUp ? `Scheduled for ${whenText(goesUp)}.` : existing && !canTime ? 'Changes saved!' : 'Posted!');
       });
 
       // Submit Peer Kudos (All Staff)
@@ -9404,7 +9546,7 @@ service cloud.firestore {
       function renderCategoryEditor() {
         const list = document.getElementById('cat-editor-list');
         const keep = list.scrollTop;
-        document.getElementById('cat-editor-count').textContent = `${catDraft.length} categor${catDraft.length === 1 ? 'y' : 'ies'}`;
+        document.getElementById('cat-editor-count').textContent = `${catDraft.length} topic${catDraft.length === 1 ? '' : 's'}`;
         list.innerHTML = catDraft.map((c, i) => {
           const n = c.orig ? catPostCount(c.orig) : 0;
           const renamed = c.orig && c.value.trim() && c.value.trim() !== c.orig;
@@ -9412,10 +9554,10 @@ service cloud.firestore {
           <div class="rounded-xl border border-gray-200 bg-white p-3">
             <div class="flex items-center gap-1.5">
               <span class="text-[11px] font-extrabold text-gray-300 w-4 text-center">${i + 1}</span>
-              <input data-cat-field="value" data-i="${i}" type="text" value="${escapeHtml(c.value)}" placeholder="Category name (e.g. Circulation)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
+              <input data-cat-field="value" data-i="${i}" type="text" value="${escapeHtml(c.value)}" placeholder="Topic name (e.g. Circulation)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
               <button type="button" data-cat-move="up" data-i="${i}" ${i === 0 ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-500 hover:bg-gray-50 disabled:opacity-30" aria-label="Move up">▲</button>
               <button type="button" data-cat-move="down" data-i="${i}" ${i === catDraft.length - 1 ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-500 hover:bg-gray-50 disabled:opacity-30" aria-label="Move down">▼</button>
-              <button type="button" data-cat-delete="${i}" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold" aria-label="Delete category">${ico('trash')}</button>
+              <button type="button" data-cat-delete="${i}" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold" aria-label="Delete topic">${ico('trash')}</button>
             </div>
             <div class="mt-2 flex items-center gap-2">
               <input data-cat-field="label" data-i="${i}" type="text" value="${escapeHtml(c.label)}" placeholder="Shown as… (optional, e.g. Programming &amp; AppSheet)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
@@ -9423,7 +9565,7 @@ service cloud.firestore {
             </div>
             ${renamed ? `<p class="mt-1.5 text-[10px] text-amber-700 font-semibold">Renamed from “${escapeHtml(c.orig)}”</p>` : ''}
           </div>`;
-        }).join('') || '<p class="text-xs text-gray-400 text-center py-10">No categories yet. Tap “＋ Add Category”.</p>';
+        }).join('') || '<p class="text-xs text-gray-400 text-center py-10">No topics yet. Tap “＋ Add Topic”.</p>';
         document.getElementById('cat-editor-preview').innerHTML = catDraft.filter(c => c.value.trim()).map(c =>
           `<span class="px-2.5 py-1 rounded-full bg-white border border-gray-200 text-[11px] font-semibold text-gray-700">${escapeHtml(c.label.trim() || c.value.trim())}</span>`).join('')
           || '<span class="text-[11px] text-gray-400">(empty)</span>';
@@ -9459,9 +9601,9 @@ service cloud.firestore {
           const c = catDraft[i];
           const n = c.orig ? catPostCount(c.orig) : 0;
           const msg = n
-            ? `“${c.value || 'This category'}” is used by ${n} recent post${n === 1 ? '' : 's'}. They will keep the old label but it won't be in the dropdown. Remove it? (Press Save to apply.)`
-            : `Remove “${c.value || 'this category'}”? (Press Save to apply.)`;
-          if (!(await askConfirm('Delete Category', msg))) return;
+            ? `“${c.value || 'This topic'}” is used by ${n} recent post${n === 1 ? '' : 's'}. They will keep the old label but it won't be in the dropdown. Remove it? (Press Save to apply.)`
+            : `Remove “${c.value || 'this topic'}”? (Press Save to apply.)`;
+          if (!(await askConfirm('Delete Topic', msg))) return;
           catDraft.splice(i, 1);
           renderCategoryEditor();
         }
@@ -9477,14 +9619,14 @@ service cloud.firestore {
       document.getElementById('btn-cat-save').addEventListener('click', async () => {
         if (!state.user?.isAdmin || !catDraft) return;
         const rows = catDraft.map(c => ({ ...c, value: c.value.trim().replace(/\|/g, '/'), label: c.label.trim().replace(/\|/g, '/') })).filter(c => c.value || c.label);
-        if (rows.some(c => !c.value)) { showToast('Every category needs a name.', 'error'); return; }
+        if (rows.some(c => !c.value)) { showToast('Every topic needs a name.', 'error'); return; }
         const seen = new Set();
         for (const c of rows) {
           const k = c.value.toLowerCase();
           if (seen.has(k) || ['all', 'pinned', 'polls', 'peer kudos'].includes(k)) { showToast(`“${c.value}” is already used. Pick a different name.`, 'error'); return; }
           seen.add(k);
         }
-        if (!rows.length) { showToast('Keep at least one category.', 'error'); return; }
+        if (!rows.length) { showToast('Keep at least one topic.', 'error'); return; }
         const items = rows.map(c => c.label && c.label !== c.value ? `${c.value} | ${c.label}` : c.value);
         const renames = rows.filter(c => c.orig && c.value !== c.orig);
         const moveOld = renames.length && document.getElementById('cat-rename-posts').checked;
@@ -9501,7 +9643,7 @@ service cloud.firestore {
             }
           }
           document.getElementById('modal-cat-editor').classList.add('hidden');
-          showToast(moved ? `Categories saved! ${moved} old post${moved === 1 ? '' : 's'} moved.` : 'Categories saved!');
+          showToast(moved ? `Topics saved! ${moved} old post${moved === 1 ? '' : 's'} moved.` : 'Topics saved!');
         } catch (err) {
           console.error('Failed to save categories:', err);
           showToast('Could not save: only admins can do this (check Firestore rules).', 'error');
@@ -9516,7 +9658,7 @@ service cloud.firestore {
         helpDirectory: { title: 'Edit Where Do I Go For Help?', help: 'One contact per line in format: Role / Department | Staff Name' },
         commsGuide: { title: 'Edit Opening & Comms Guide', help: 'One guideline bullet per line.' },
         kudosBadges: { title: 'Edit Kudos Badges', help: 'One badge per line. Start with an emoji if you like (e.g. 🏆 Rockstar).' },
-        categories: { title: 'Edit Post Categories', help: 'One category per line. Optional display name: Value | Label (e.g. Programming | Programming & AppSheet). Existing posts keep their old category.' },
+        categories: { title: 'Edit Post Topics', help: 'One category per line. Optional display name: Value | Label (e.g. Programming | Programming & AppSheet). Existing posts keep their old category.' },
         factCategories: { title: 'Edit Fact Categories', help: 'One Wikipedia category name per line (e.g. National libraries). Each day the card picks a random page from these categories. A name with no matching category is simply skipped.' },
         funFact: { title: 'Edit Backup Fact', help: 'Shown only if the live Wikipedia fact can\'t load (offline, blocked, etc.).' }
       };
