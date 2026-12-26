@@ -233,6 +233,22 @@
     .pts-sum, .pts-note { background: #FEF3C7; border-radius: 12px; padding: 11px 14px; font-size: 13px; line-height: 1.55; color: #16301F; } .pts-note { margin-bottom: 10px; } .pts-sum { margin-top: 16px; } .pts-sum p { display: flex; justify-content: space-between; } .pts-sum p:last-child { border-top: 1px solid #e5d48f; margin-top: 4px; padding-top: 4px; }
     .pts-step { width: 40px; height: 40px; flex: none; border: 2px solid #16301F; border-radius: 10px; font-size: 18px; font-weight: 800; } .pts-step:disabled { opacity: .35; }
     .pts-req.is-linked { background: #FEF3C7; border-radius: 12px; padding-left: 8px; padding-right: 8px; } .pts-who { display: flex; align-items: center; gap: 9px; min-height: 36px; font-size: 13px; color: #16301F; } .pts-who input { width: 18px; height: 18px; }
+    /* Daily hello */
+    .hello { position: relative; padding: 16px 18px; background: linear-gradient(100deg, #FFF1C9, #FFF9E8 60%, #E4F3E6); }
+    .hello h2 { font-size: 23px; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; color: #16301F; padding-right: 32px; }
+    .hello-day { margin-top: 2px; font-size: 12.5px; color: #4b5563; }
+    .hello-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .hello-row button { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 12px; border: 2px solid #16301F; border-radius: 12px; background: #fff; font-size: 12.5px; color: #16301F; text-align: left; } .hello-row button:hover { background: #F0F8F1; }
+    .hello-x { position: absolute; right: 6px; top: 6px; width: 40px; height: 40px; font-weight: 700; color: #4b5563; }
+    @media (max-width: 767px) { .hello { padding: 8px 14px 7px; } .hello h2 { font-size: 19px; } .hello-day { margin-top: 0; } .hello-x { right: 2px; top: 2px; } .hello-row { flex-wrap: nowrap; gap: 6px; margin: 6px -14px 0; padding: 0 14px; overflow-x: auto; scrollbar-width: none; } .hello-row::-webkit-scrollbar { display: none; } .hello-row button { flex: none; min-height: 40px; padding: 4px 10px; } }
+    /* Welcome tour */
+    #tour { position: fixed; inset: 0; z-index: 90; overflow: hidden; }
+    .tour-spot { position: absolute; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(15, 30, 20, .62); outline: 3px solid #F6C445; outline-offset: 3px; transition: all .28s cubic-bezier(.2,.8,.2,1); }
+    .tour-card { position: absolute; width: 300px; max-width: calc(100vw - 28px); padding: 16px; background: #fff; border: 2px solid #16301F; border-radius: 18px; box-shadow: 5px 5px 0 #16301F; color: #16301F; }
+    .tour-card h2 { font-size: 17px; font-weight: 800; } .tour-card p { margin: 6px 0 12px; font-size: 13.5px; line-height: 1.45; color: #374151; }
+    .tour-dots i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 9px; background: #d1d5db; } .tour-dots i.on { width: 20px; background: #1F7A3F; }
+    .tour-skip { min-height: 40px; padding: 0 12px; font-size: 12.5px; font-weight: 700; color: #4b5563; } .tour-next { min-height: 40px; padding: 0 16px; border: 2px solid #16301F; border-radius: 99px; background: #1F7A3F; color: #fff; font-size: 13px; font-weight: 800; }
+    @media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } }
     .pts-past { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 12.5px; color: #16301F; } .pts-past small { text-align: right; }
     #pts-tabs { display: flex; flex: none; gap: 4px; padding: 8px 12px; border-bottom: 1px solid #eee; overflow-x: auto; } #pts-tabs.hidden { display: none; } #pts-tabs button { flex: 1; min-height: 38px; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #4b5563; white-space: nowrap; } #pts-tabs button[aria-pressed="true"] { background: #1F7A3F; color: #fff; }
     #pts-tools { margin-top: 20px; padding-top: 12px; border-top: 2px dashed #e5d48f; font-size: 12px; color: #4b5563; } #pts-tools.hidden { display: none; } #pts-tools button { margin-right: 18px; }
@@ -251,6 +267,8 @@
     }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
+    /* The page itself scrolls without showing a bar, so short and long pages line up. Windows and lists keep theirs. */
+    html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #C4D3C4; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #9BB29B; }
@@ -783,7 +801,6 @@ video{max-width:100%;height:auto}
 .max-w-5xl{max-width:64rem}
 .max-w-6xl{max-width:72rem}
 .max-w-\[100px\]{max-width:100px}
-.max-w-\[1400px\]{max-width:1400px}
 .max-w-\[1500px\]{max-width:1500px}
 .max-w-\[150px\]{max-width:150px}
 .max-w-\[180px\]{max-width:180px}
@@ -1135,6 +1152,7 @@ video{max-width:100%;height:auto}
 .underline{text-decoration-line:underline}
 .line-through{text-decoration-line:line-through}
 .placeholder-gray-500::placeholder{--tw-placeholder-opacity:1;color:rgb(107 114 128 / var(--tw-placeholder-opacity, 1))}
+.placeholder-gray-600::placeholder{--tw-placeholder-opacity:1;color:rgb(75 85 99 / var(--tw-placeholder-opacity, 1))}
 .opacity-0{opacity:0}
 .opacity-100{opacity:1}
 .opacity-60{opacity:0.6}
@@ -1230,7 +1248,7 @@ video{max-width:100%;height:auto}
 .disabled\:opacity-50:disabled{opacity:0.5}
 .has-\[\:checked\]\:border-eppl-leaf:has(:checked){--tw-border-opacity:1;border-color:rgb(31 122 63 / var(--tw-border-opacity, 1))}
 .has-\[\:checked\]\:bg-eppl-leafLight:has(:checked){--tw-bg-opacity:1;background-color:rgb(205 235 211 / var(--tw-bg-opacity, 1))}
-@media (min-width: 640px){.sm\:sticky{position:sticky}.sm\:top-0{top:0px}.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:mx-5{margin-left:1.25rem;margin-right:1.25rem}.sm\:ml-auto{margin-left:auto}.sm\:mt-2{margin-top:0.5rem}.sm\:block{display:block}.sm\:inline-block{display:inline-block}.sm\:inline{display:inline}.sm\:hidden{display:none}.sm\:h-40{height:10rem}.sm\:h-9{height:2.25rem}.sm\:h-\[120px\]{height:120px}.sm\:w-\[120px\]{width:120px}.sm\:max-w-xs{max-width:20rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.sm\:grid-cols-\[130px_1fr\]{grid-template-columns:130px 1fr}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:p-3\.5{padding:0.875rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-8{padding:2rem}.sm\:px-2{padding-left:0.5rem;padding-right:0.5rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-\[13px\]{font-size:13px}.sm\:text-\[15px\]{font-size:15px}}
+@media (min-width: 640px){.sm\:sticky{position:sticky}.sm\:top-0{top:0px}.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:mx-5{margin-left:1.25rem;margin-right:1.25rem}.sm\:ml-auto{margin-left:auto}.sm\:mt-2{margin-top:0.5rem}.sm\:block{display:block}.sm\:inline-block{display:inline-block}.sm\:inline{display:inline}.sm\:hidden{display:none}.sm\:h-40{height:10rem}.sm\:h-9{height:2.25rem}.sm\:h-\[120px\]{height:120px}.sm\:w-\[120px\]{width:120px}.sm\:max-w-xs{max-width:20rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.sm\:grid-cols-\[130px_1fr\]{grid-template-columns:130px 1fr}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:p-3\.5{padding:0.875rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-8{padding:2rem}.sm\:px-2{padding-left:0.5rem;padding-right:0.5rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-\[13px\]{font-size:13px}.sm\:text-\[15px\]{font-size:15px}}
 @media (min-width: 768px){.md\:sticky{position:sticky}.md\:bottom-4{bottom:1rem}.md\:bottom-5{bottom:1.25rem}.md\:bottom-6{bottom:1.5rem}.md\:top-0{top:0px}.md\:col-span-2{grid-column:span 2 / span 2}.md\:flex{display:flex}.md\:hidden{display:none}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-\[minmax\(0\2c 1\.6fr\)_minmax\(0\2c 1fr\)\]{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.md\:border-l{border-left-width:1px}}
 @media (min-width: 1024px){.lg\:sticky{position:sticky}.lg\:top-20{top:5rem}.lg\:order-1{order:1}.lg\:order-2{order:2}.lg\:order-3{order:3}.lg\:block{display:block}.lg\:flex{display:flex}.lg\:contents{display:contents}.lg\:hidden{display:none}.lg\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-\[minmax\(0\2c 1fr\)_minmax\(0\2c 2fr\)_minmax\(0\2c 1fr\)\]{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)}.lg\:gap-4{gap:1rem}.lg\:space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.lg\:self-start{align-self:flex-start}}
 @media (min-width: 1280px){.xl\:grid-cols-\[minmax\(0\2c 290px\)_minmax\(0\2c 1fr\)_minmax\(0\2c 310px\)\]{grid-template-columns:minmax(0,290px) minmax(0,1fr) minmax(0,310px)}.xl\:gap-6{gap:1.5rem}}
@@ -1347,7 +1365,7 @@ video{max-width:100%;height:auto}
 
     <!-- TOP NAVIGATION BAR -->
     <header class="sticky top-0 z-40 bg-eppl-bg border-b-2 border-eppl-dark">
-      <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="max-w-[1500px] w-full mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-3">
 
         <!-- Left: Horizontal EPPL Brand -->
         <div class="flex items-center gap-2.5 min-w-0">
@@ -1466,6 +1484,10 @@ video{max-width:100%;height:auto}
                 <span class="w-4 text-center">🎁</span>
                 <span id="menu-points-label">Kudos points</span>
               </button>
+              <button id="menu-tour" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-amber-50 transition">
+                <span class="w-4 text-center">👋</span>
+                <span>Show me around</span>
+              </button>
               <button id="btn-upload-avatar" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-leafLight hover:text-eppl-dark transition">
                 <i data-lucide="camera" class="w-4 h-4 text-eppl-leaf"></i>
                 <span>Change my picture</span>
@@ -1493,7 +1515,7 @@ video{max-width:100%;height:auto}
         </div>
       </div>
       <div id="top-search-row" class="hidden border-t border-eppl-border bg-eppl-bg">
-        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2">
+        <div class="max-w-[1500px] w-full mx-auto px-3 sm:px-5 py-2 flex items-center gap-2">
           <div class="relative flex-1">
             <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
             <input id="feed-search-input" type="text" placeholder="Search updates, people, or programs..." class="w-full pl-9 pr-3 py-2 rounded-xl border-2 border-eppl-dark bg-white text-sm focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
@@ -1511,6 +1533,9 @@ video{max-width:100%;height:auto}
 
         <!-- LEFT/MAIN COLUMN (8 cols): COMPACT ACTION BAR + STREAMLINED FEED -->
         <section class="order-3 lg:order-2 min-w-0 space-y-3">
+
+          <!-- Daily hello: today's shift, programs, closures and what is new -->
+          <section id="hello-card" class="hidden hub-card hello" aria-label="Today"></section>
 
           <!-- Install-on-PC banner (computers only; gone once installed with pop-ups on, or when dismissed) -->
           <div id="install-banner" class="hidden hub-card p-3.5 relative" style="background:#FFF8E1">
@@ -1737,7 +1762,7 @@ video{max-width:100%;height:auto}
     <!-- =========================================================
          VIEW 2: RESOURCES & DIRECTORY TAB
          ========================================================= -->
-    <section id="view-resources" class="hidden flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5">
+    <section id="view-resources" class="hidden flex-1 max-w-[1500px] w-full mx-auto px-3 sm:px-5 py-5">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
 
         <!-- Important Links -->
@@ -1783,7 +1808,7 @@ video{max-width:100%;height:auto}
         <div class="hub-card overflow-hidden md:col-span-2">
           <div class="px-5 py-3 border-b-2 border-eppl-dark bg-[#CDEBD3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-white text-eppl-dark flex items-center justify-center">
+              <span class="w-8 h-8 shrink-0 rounded-xl bg-white text-eppl-dark flex items-center justify-center">
                 <i data-lucide="compass" class="w-4 h-4"></i>
               </span>
               <div>
@@ -1792,7 +1817,7 @@ video{max-width:100%;height:auto}
               </div>
             </div>
             <div class="flex items-center gap-2">
-              <input id="help-dir-search" type="text" placeholder="Filter by department or name..." class="px-3 py-1.5 rounded-xl border border-gray-200 bg-eppl-bg/60 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
+              <input id="help-dir-search" type="text" placeholder="Filter by department or name..." class="px-3 py-1.5 rounded-xl border-2 border-eppl-dark bg-white text-xs text-eppl-dark placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-eppl-leaf">
               <button type="button" data-edit-sidebar="helpDirectory" class="admin-only-btn hidden text-xs font-bold text-eppl-dark underline shrink-0">Edit Directory</button>
             </div>
           </div>
@@ -1805,7 +1830,7 @@ video{max-width:100%;height:auto}
     </section>
 
     <!-- MEETINGS TAB: find-a-time polls -->
-    <section id="view-meetings" class="hidden flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5">
+    <section id="view-meetings" class="hidden flex-1 max-w-[1500px] w-full mx-auto px-3 sm:px-5 py-5">
       <div class="flex items-end justify-between gap-3 mb-4">
         <div>
           <h1 class="font-serif text-3xl sm:text-4xl text-eppl-dark">Meetings</h1>
@@ -1817,7 +1842,7 @@ video{max-width:100%;height:auto}
     </section>
 
     <!-- SCHEDULE TAB: admins plan the week, staff see what is published -->
-    <section id="view-schedule" class="hidden flex-1 max-w-[1400px] w-full mx-auto px-3 sm:px-6 py-5">
+    <section id="view-schedule" class="hidden flex-1 max-w-[1500px] w-full mx-auto px-3 sm:px-5 py-5">
       <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
           <h1 class="font-serif text-3xl sm:text-4xl text-eppl-dark">Schedule</h1>
@@ -3903,6 +3928,7 @@ service cloud.firestore {
         renderPollsCard();
         renderSidebarPostLists();
         renderNotifications();
+        renderHello();
       };
       // The feed starts with the newest 50 posts, which may not reach back far enough for the Kudos card.
       // Kudos ids hold the time they were given (kudos_<time>), so they can be looked up on their own.
@@ -4359,7 +4385,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-26.9';
+    const APP_VERSION = '2026-12-26.10';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -4550,7 +4576,7 @@ service cloud.firestore {
 
       const isAdmin = Boolean(state.user?.isAdmin);
       el.innerHTML = `
-        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="max-w-[1500px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 min-w-0 flex-1 basis-60">
             <span class="font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-eppl-dark text-white shrink-0">
               ${escapeHtml(b.title || 'Library Alert')}
@@ -5160,6 +5186,8 @@ service cloud.firestore {
           .finally(() => { setTimeout(() => { state.closuresPruning = false; }, 5000); });
       }
       dated.sort((a, b) => a.d - b.d);
+      state.closuresNext = dated;
+      renderHello();
       card.classList.toggle('hidden', !lines.length);
       const nextEl = document.getElementById('closures-next');
       const rest = dated.slice(1);
@@ -5868,7 +5896,7 @@ service cloud.firestore {
     }
     // the first time you see kudos given to you (once per device, and not while a window is open)
     function fxKudosForMe(unread) {
-      if (fxOff() || document.documentElement.classList.contains('modal-open')) return;
+      if (fxOff() || document.getElementById('tour') || document.documentElement.classList.contains('modal-open')) return;
       const KEY = 'eppl-kudos-seen', week = Date.now() - 7 * 86400000;
       let seen = [];
       try { seen = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
@@ -6239,6 +6267,157 @@ service cloud.firestore {
       card.addEventListener('mouseleave', () => { kudosUi.paused = false; });
       card.addEventListener('touchstart', () => { kudosUi.paused = true; setTimeout(() => { kudosUi.paused = false; }, 8000); }, { passive: true });
       setInterval(() => { if (!kudosUi.paused && document.visibilityState === 'visible') stepKudos(1); }, 6000);
+    }
+
+    // =========================================================
+    // DAILY HELLO + WELCOME TOUR
+    // =========================================================
+    const EMPTY_ART = `<svg width="190" height="112" viewBox="0 0 190 112" class="mx-auto mb-3" fill="none" stroke="#16301F" stroke-width="2.5" aria-hidden="true"><ellipse cx="95" cy="98" rx="86" ry="9" fill="#CDEBD3" stroke="none"/><rect x="52" y="14" width="86" height="72" rx="10" fill="#fff"/><path d="M52 34h86V24a10 10 0 0 0-10-10H62a10 10 0 0 0-10 10z" fill="#1F7A3F"/><path d="M72 8v12M118 8v12" stroke-linecap="round"/><g fill="#E4F3E6" stroke="none"><rect x="62" y="42" width="14" height="11" rx="3"/><rect x="82" y="42" width="14" height="11" rx="3"/><rect x="102" y="42" width="14" height="11" rx="3"/><rect x="62" y="60" width="14" height="11" rx="3"/><rect x="102" y="60" width="14" height="11" rx="3"/></g><rect x="81" y="58" width="17" height="15" rx="4" fill="#F6C445"/><path d="m85 65 3.500 3.500 6-6" stroke-linecap="round"/><circle cx="28" cy="58" r="11" fill="#F6C445"/><path d="M10 96c0-14 8-21 18-21s18 7 18 21z" fill="#0F766E"/><circle cx="162" cy="58" r="11" fill="#9FD3EA"/><path d="M144 96c0-14 8-21 18-21s18 7 18 21z" fill="#B45309"/></svg>`;
+    const hello = { sig: '', id: '', since: 0, off: '' };
+    const saved = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const keep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    // Remembers when you were last here, so "new" means new since your last day in the Hub
+    function helloVisit() {
+      const key = `eppl-visit-${state.user.id}`, today = mtgYmd(new Date());
+      let v = {};
+      try { v = JSON.parse(saved(key)) || {}; } catch (e) {}
+      if (v.day !== today) v = { day: today, since: v.seen || Date.now() - 7 * 86400000, first: !v.seen };
+      keep(key, JSON.stringify({ ...v, seen: Date.now() }));
+      hello.since = v.since; hello.first = v.first;
+    }
+    function helloSince() {
+      if (hello.first) return 'this week';
+      const d = new Date(hello.since), days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(hello.since).setHours(0, 0, 0, 0)) / 86400000);
+      return days <= 1 ? 'since yesterday' : days < 7 ? `since ${d.toLocaleDateString('en-US', { weekday: 'long' })}` : `since ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+    }
+    const helloTime = (m) => mtgMinLabel(m).replace(':00', '');
+    function renderHello() {
+      const card = document.getElementById('hello-card');
+      if (!card || !state.user) return;
+      const now = new Date(), today = mtgYmd(now), offKey = `eppl-hello-off-${state.user.id}`;
+      if (hello.id !== state.user.id || hello.day !== today) { hello.id = state.user.id; hello.day = today; hello.off = saved(offKey) || ''; helloVisit(); }
+      // phones: above the swipe cards. Wider screens: top of the feed column.
+      const phone = !window.matchMedia('(min-width: 1024px)').matches, grid = document.querySelector('#view-feed > div'), feed = document.getElementById('install-banner').parentElement;
+      const home = phone ? grid : feed;
+      if (card.parentElement !== home) { home.prepend(card); card.style.order = phone ? '-1' : ''; }
+      card.classList.toggle('hidden', hello.off === today);
+      if (hello.off === today) { placeNewPostsPill(); return; }
+      const h = now.getHours(), d = now.getDay(), me = mtgMe(), pub = sched.recent.get(schWeekOf(now)), chips = [];
+      const [hi, pic] = h >= 4 && h < 12 ? ['Good morning', '☀️'] : h >= 12 && h < 17 ? ['Good afternoon', '👋'] : ['Good evening', '🌙'];
+      const chip = (go, icon, strong, rest = '') => chips.push(`<button type="button" data-hello="${go}"><span aria-hidden="true">${icon}</span><span><b>${escapeHtml(strong)}</b>${rest ? ' ' + escapeHtml(rest) : ''}</span></button>`);
+      const closures = state.closuresLoaded ? state.closuresNext || [] : [], shut = closures.find(c => c.days === 0), soon = closures.find(c => c.days === 1);
+      const open = (pub?.days || {})[d] || { a: SCH_OPEN[d][0], b: SCH_OPEN[d][1] };
+      if (pub) {
+        schShifts(pub).filter(x => x.p === me && x.d === d).forEach(x => chip('schedule', '🕘', `${x.desk} desk`, `${helloTime(x.a)} to ${helloTime(x.b)}`));
+        schPubPrograms(pub).filter(g => g.d === d && (g.all || g.p.includes(me))).sort((a, b) => a.a - b.a).forEach(g => chip('schedule', '📚', g.name, `${helloTime(g.a)}${g.room ? ', ' + g.room : ''}`));
+      }
+      if (soon) chip('closures', '🔒', 'Tomorrow:', soon.text);
+      const fresh = state.posts.filter(p => p.createdAt > hello.since && p.createdAt <= now.getTime() && String(p.authorEmail || '').toLowerCase() !== state.user.email).length;
+      if (fresh) chip('feed', '💬', `${fresh} new post${fresh === 1 ? '' : 's'}`, helloSince());
+      const hours = shut ? shut.text : open.closed ? 'Library closed' : `Open ${helloTime(open.a)} to ${helloTime(open.b)}`;
+      const html = `<button type="button" class="hello-x" data-hello="off" aria-label="Hide until tomorrow" title="Hide until tomorrow">✕</button>
+        <h2>${hi}, ${escapeHtml(String(state.user.name).split(' ')[0])} <span aria-hidden="true">${pic}</span></h2>
+        <p class="hello-day">${now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} · ${escapeHtml(hours)}</p>${chips.length ? `<div class="hello-row">${chips.join('')}</div>` : ''}`;
+      if (html === hello.sig) return;
+      const at = card.contains(document.activeElement) ? document.activeElement.dataset.hello : '';
+      hello.sig = card.innerHTML = html;
+      if (at) card.querySelector(`[data-hello="${at}"]`)?.focus();
+      placeNewPostsPill();
+    }
+    function helloGo(where) {
+      if (where === 'off') { hello.off = hello.day; keep(`eppl-hello-off-${state.user.id}`, hello.day); renderHello(); }
+      else if (where === 'schedule') openScheduleWeek(schWeekOf(new Date()));
+      else if (where === 'closures') { document.querySelector('[data-side-tab="left:closures"]')?.click(); document.getElementById('closures-card').scrollIntoView({ block: 'center', inline: 'center', behavior: fxOff() ? 'auto' : 'smooth' }); }
+      else { if (state.pendingNew.size) renderFeed(); window.scrollTo({ top: Math.max(0, document.getElementById('posts-feed-container').getBoundingClientRect().top + window.scrollY - 80), behavior: fxOff() ? 'auto' : 'smooth' }); }
+    }
+
+    const TOUR = [
+      { at: ['#posts-feed-container article', '#btn-open-kudos'], t: '📰 Start here every day', p: 'News, polls and updates live here. Tap Elm Leaf when you like something.', side: true },
+      { at: ['#btn-open-kudos'], t: '🌟 Thank a coworker', p: 'Pick a person, write a line, done. They get a bell right away.' },
+      { at: ['.nav-tab-btn[data-nav-tab="meetings"]', '.bottom-tab-btn[data-nav-tab="meetings"]'], t: '📅 Find a time together', p: 'Ask when everyone is free. The Hub finds the time that works for the most people.' },
+      { at: ['#btn-profile-menu'], t: '😀 Make it yours', p: 'Add your photo or build a cartoon avatar. It takes a minute. To see this again, pick “Show me around” here.' }
+    ];
+    const tour = { i: -1, back: null };
+    const tourSpot = () => TOUR[tour.i].at.map(q => document.querySelector(q)).find(el => el && el.offsetWidth);
+    function tourPlace() {
+      const box = document.getElementById('tour'), el = box && tourSpot();
+      if (!el) return;
+      if (!el.closest('header, #bottom-bar')) { // bring it into view, also when late posts push it away
+        const b = el.getBoundingClientRect(), head = document.querySelector('header').getBoundingClientRect().bottom + 12, room = window.innerHeight - 90;
+        const gone = b.top < head - 1 || (b.bottom > room && b.top > head + 1);
+        if (gone) window.scrollTo({ top: Math.max(0, b.top + window.scrollY - head), behavior: 'instant' });
+      }
+      const W = window.innerWidth, H = window.innerHeight, r = el.getBoundingClientRect();
+      const top = Math.max(8, r.top - 4), bottom = Math.min(H - 8, r.bottom + 4), left = Math.max(4, r.left - 4), right = Math.min(W - 4, r.right + 4);
+      Object.assign(box.firstElementChild.style, { top: top + 'px', left: left + 'px', width: right - left + 'px', height: Math.max(20, bottom - top) + 'px' });
+      const card = box.lastElementChild, w = card.offsetWidth, h = card.offsetHeight;
+      let x = left, y = bottom + 18;
+      if (TOUR[tour.i].side && right + 24 + w < W) { x = right + 20; y = top; }
+      else if (y + h > H - 14) y = top - h - 18 >= 14 ? top - h - 18 : H - h - 18; // no room below: go above, or sit at the bottom
+      card.style.left = Math.max(14, Math.min(W - w - 14, x)) + 'px';
+      card.style.top = Math.max(14, Math.min(H - h - 14, y)) + 'px';
+    }
+    function tourShow(i) {
+      tour.i = i;
+      const step = TOUR[i], last = i === TOUR.length - 1, el = tourSpot();
+      if (!el) { if (last) tourEnd(); else tourShow(i + 1); return; }
+      const card = document.querySelector('#tour .tour-card');
+      card.innerHTML = `<h2 id="tour-title">${step.t}</h2><p id="tour-text">${step.p}</p><div class="flex items-center justify-between"><span class="tour-dots" role="img" aria-label="Step ${i + 1} of ${TOUR.length}">${TOUR.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span><span>${last ? '' : '<button type="button" class="tour-skip">Skip</button>'}<button type="button" class="tour-next">${last ? 'Let’s go!' : 'Next'}</button></span></div>`;
+      tourPlace();
+      card.querySelector('.tour-next').focus({ preventScroll: true });
+    }
+    function tourStart() {
+      if (document.getElementById('tour')) return;
+      if (state.activeTab !== 'feed') switchTab('feed');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      keep(`eppl-tour-${state.user.id}`, '1');
+      tour.back = document.activeElement;
+      const box = document.createElement('div');
+      box.id = 'tour'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'tour-title'); box.setAttribute('aria-describedby', 'tour-text');
+      box.innerHTML = '<div class="tour-spot"></div><div class="tour-card"></div>';
+      box.addEventListener('click', (e) => {
+        if (e.target.closest('.tour-skip')) tourEnd();
+        else if (e.target.closest('.tour-next')) { if (tour.i === TOUR.length - 1) tourEnd(); else tourShow(tour.i + 1); }
+      });
+      document.body.appendChild(box);
+      ['wheel', 'touchmove'].forEach(t => box.addEventListener(t, (e) => e.preventDefault(), { passive: false })); // the page behind stays put
+      document.addEventListener('keydown', tourKeys, true);
+      window.addEventListener('resize', tourPlace);
+      tour.watch = setInterval(tourPlace, 500); // posts may still be arriving and moving things
+      tourShow(0);
+    }
+    function tourKeys(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); tourEnd(); }
+      else if (/^(Arrow|Page|Home|End)/.test(e.key)) e.preventDefault();
+      else if (e.key === 'Tab') { // stay on the tour's own buttons
+        const b = [...document.querySelectorAll('#tour button')], k = b.indexOf(document.activeElement);
+        e.preventDefault(); b[(k + (e.shiftKey ? -1 : 1) + b.length) % b.length]?.focus();
+      }
+    }
+    function tourEnd() {
+      clearInterval(tour.watch);
+      document.removeEventListener('keydown', tourKeys, true);
+      window.removeEventListener('resize', tourPlace);
+      document.getElementById('tour')?.remove();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (tour.back?.isConnected && tour.back.offsetWidth) tour.back.focus({ preventScroll: true });
+    }
+    // First time in the Hub: wait for the posts and for a quiet moment, then show it once
+    function tourMaybe() {
+      if (state.user && saved(`eppl-tour-${state.user.id}`)) return;
+      const quiet = state.user && state.refreshPosts && state.activeTab === 'feed' && !document.hidden && !document.documentElement.classList.contains('modal-open') && !document.activeElement?.matches('input, textarea, [contenteditable="true"]');
+      if (quiet) tourStart(); else setTimeout(tourMaybe, 2000);
+    }
+    function initHello() {
+      document.getElementById('hello-card').addEventListener('click', (e) => { const b = e.target.closest('[data-hello]'); if (b) helloGo(b.dataset.hello); });
+      document.getElementById('menu-tour').addEventListener('click', () => { document.getElementById('profile-dropdown').classList.add('hidden'); tourStart(); });
+      window.matchMedia('(min-width: 1024px)').addEventListener('change', renderHello);
+      setInterval(renderHello, 60000); // the greeting changes with the day
+      document.addEventListener('visibilitychange', () => {
+        if (!state.user) return;
+        if (document.hidden) helloVisit(); else renderHello();
+      });
+      setTimeout(tourMaybe, 1500);
     }
 
     // =========================================================
@@ -7363,12 +7542,19 @@ service cloud.firestore {
       const pill = document.getElementById('new-posts-pill');
       if (!pill) return;
       if (pill.parentElement !== document.body) document.body.appendChild(pill); // keep it free of any scrolling/transformed parent
-      const hdr = document.querySelector('header');
-      pill.style.top = ((hdr ? hdr.getBoundingClientRect().height : 60) + 10) + 'px';
       const n = state.pendingNew.size;
-      if (n === 0 && !state.pendingReorder) { pill.classList.add('hidden'); return; }
+      if (state.activeTab !== 'feed' || (n === 0 && !state.pendingReorder)) { pill.classList.add('hidden'); return; }
       pill.textContent = n > 0 ? `${n} new post${n === 1 ? '' : 's'}` : 'Feed updated';
       pill.classList.remove('hidden');
+      placeNewPostsPill();
+    }
+    // Sits just above the first post, then sticks under the header once that has scrolled away
+    function placeNewPostsPill() {
+      const pill = document.getElementById('new-posts-pill');
+      if (!pill || pill.classList.contains('hidden')) return;
+      const under = document.querySelector('header').getBoundingClientRect().bottom + 10, bar = document.getElementById('bottom-bar').offsetHeight;
+      const first = document.getElementById('posts-feed-container').getBoundingClientRect().top - pill.offsetHeight - 4;
+      pill.style.top = Math.max(under, Math.min(first, window.innerHeight - bar - pill.offsetHeight - 12)) + 'px';
     }
 
     function patchCard(id, force) {
@@ -8423,7 +8609,7 @@ service cloud.firestore {
         </details>`;
       }
       if (!html) {
-        html = `<div class="hub-card p-8 text-center"><p class="text-4xl mb-2">${ico('calendar')}</p><h2 class="font-serif text-xl text-eppl-dark">No meetings yet</h2><p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">Press “New Meeting”, say when you're free, and pick who should answer. We'll find the time that works for the most people.</p></div>`;
+        html = `<div class="hub-card p-8 text-center">${EMPTY_ART}<h2 class="font-serif text-xl text-eppl-dark">No meetings yet</h2><p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">Press “New Meeting”, say when you're free, and pick who should answer. We'll find the time that works for the most people.</p></div>`;
       }
       mount.innerHTML = html;
       renderMeetingsCard(needs);
@@ -9612,7 +9798,7 @@ service cloud.firestore {
     function renderScheduleStaff(mount) {
       if (!sched.pubReady) { mount.innerHTML = '<div class="hub-card p-6 text-sm text-gray-600">Loading the schedule…</div>'; return; }
       const pub = sched.weekPub, me = mtgMe();
-      if (!pub) { mount.innerHTML = `<div class="hub-card overflow-hidden">${schNavHtml('')}<p class="p-8 text-center text-sm text-gray-600">This week hasn’t been posted yet.</p></div>`; return; }
+      if (!pub) { mount.innerHTML = `<div class="hub-card overflow-hidden">${schNavHtml('')}<div class="p-8 text-center">${EMPTY_ART}<p class="text-sm text-gray-600">This week hasn’t been posted yet.</p></div></div>`; return; }
       const shifts = schShifts(pub), programs = schPubPrograms(pub), days = SCH_ALL_DAYS.map(d => (pub.days || {})[d] || { a: SCH_OPEN[d][0], b: SCH_OPEN[d][1] });
       const min = schMinutes(me, shifts, programs), deskOf = (id) => shifts.find(s => s.p === id)?.desk || '';
       const rows = [...new Set([...shifts.map(s => s.p), ...programs.flatMap(g => g.p)])].map(id => ({ id, name: personName(id), desk: deskOf(id) })).sort((x, y) => (y.id === me) - (x.id === me) || (SCH_DESKS.indexOf(x.desk) + 9) % 9 - (SCH_DESKS.indexOf(y.desk) + 9) % 9 || x.name.localeCompare(y.name));
@@ -9623,6 +9809,7 @@ service cloud.firestore {
       const wrap = mount.querySelector('.sch-wrap'); if (wrap) wrap.scrollLeft = left;
     }
     function renderScheduleCard() {
+      renderHello();
       const card = document.getElementById('schedule-card'); if (!card || !state.user) return;
       const today = mtgYmd(new Date()), me = mtgMe(), next = [];
       [...sched.recent.values()].sort((a, b) => a.week.localeCompare(b.week)).forEach(pub => schMine(pub, me).forEach(x => { if (x.items.length && mtgYmd(schDate(pub.week, x.d)) >= today) next.push({ week: pub.week, ...x }); }));
@@ -9806,7 +9993,7 @@ service cloud.firestore {
     }
 
     function switchTab(tabName) {
-      const fromTab = document.querySelector('.nav-tab-btn.is-active');
+      const fromTab = document.querySelector('.nav-tab-btn.is-active'), moved = state.activeTab !== tabName;
       state.activeTab = tabName;
       document.getElementById('view-feed').classList.toggle('hidden', tabName !== 'feed');
       document.getElementById('view-resources').classList.toggle('hidden', tabName !== 'resources');
@@ -9819,7 +10006,9 @@ service cloud.firestore {
       });
       document.querySelectorAll('.bottom-tab-btn').forEach(btn => btn.classList.toggle('is-active', btn.dataset.navTab === tabName));
       fxGlideTab(fromTab, document.querySelector('.nav-tab-btn.is-active'));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: moved ? 'instant' : 'smooth' });
+      if (moved && !fxOff()) document.getElementById('view-' + tabName).animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: FX_OUT });
+      updateNewPostsPill();
     }
 
     // =========================================================
@@ -10199,6 +10388,8 @@ service cloud.firestore {
         searchRow.classList.add('hidden');
       });
       searchInp.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('btn-top-search-close').click(); });
+      window.addEventListener('scroll', placeNewPostsPill, { passive: true });
+      window.addEventListener('resize', placeNewPostsPill);
       document.getElementById('new-posts-pill').addEventListener('click', () => {
         renderFeed();
         const c = document.getElementById('posts-feed-container');
@@ -11598,6 +11789,7 @@ service cloud.firestore {
     initScrollTop();
     initKudosCard();
     initPoints();
+    initHello();
     initPollsCard();
     initTriviaCard();
     initUpdateCheck();
