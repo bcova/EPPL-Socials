@@ -1168,7 +1168,7 @@
           </label>
           <label class="inline-flex items-center gap-2 cursor-pointer">
             <input id="post-mustread-checkbox" type="checkbox" class="rounded text-eppl-leaf">
-            <span><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Require "Must-Read" Staff Check-off (tracks X/34 roster)</span>
+            <span><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Require "Must-Read" Staff Check-off</span>
           </label>
           </div>
         </div>
@@ -3324,7 +3324,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-26.1';
+    const APP_VERSION = '2026-12-26.2';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
