@@ -154,8 +154,8 @@
           colors: {
             eppl: {
               dark: '#16301F',
-              leaf: '#28944F',
-              leafDark: '#1B7A3E',
+              leaf: '#1F7A3F',
+              leafDark: '#166332',
               sage: '#43A05A',
               teal: '#006877',
               tealLight: '#E6F2F4',
@@ -203,6 +203,17 @@
       border: 2px solid #16301F;
       border-radius: 14px;
       box-shadow: 4px 4px 0 #16301F;
+    }
+
+    /* Readable small text: the light greys were too faint on white and cream */
+    body .text-gray-400, body .text-gray-300 { color: #5B6472; }
+    [data-like-post], [data-toggle-reply] { white-space: nowrap; flex: none; }
+    /* Phones and touch screens: small buttons get a finger-sized area */
+    @media (pointer: coarse), (max-width: 767px) {
+      [data-edit-comment], [data-delete-comment] { min-height: 40px; min-width: 44px; padding: 0 8px; margin: -10px 0; font-size: 12px; color: #374151; text-decoration: underline; text-underline-offset: 3px; }
+      [data-like-post], [data-toggle-reply] { min-height: 44px; }
+      [data-expand-comments], [data-toggle-body], [data-edit-sidebar] { min-height: 40px; }
+      #kudos-prev, #kudos-next, #btn-fact-gear, #btn-install-banner-x, [data-close-modal][aria-label="Close"], #btn-mtg-view-close, #btn-post-view-close { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
     }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -368,7 +379,7 @@
     .mtg-field:focus { outline: none; box-shadow: 0 0 0 2px #28944F66; border-color: #28944F; }
     .mtg-chip { padding: 0.4rem 0.8rem; border-radius: 9999px; border: 1px solid #D1D5DB; font-size: 0.75rem; font-weight: 600; background: #fff; color: #374151; transition: all .12s; }
     .mtg-chip:hover { background: #F4F7F4; }
-    .mtg-chip.is-on { background: #28944F; border-color: #28944F; color: #fff; }
+    .mtg-chip.is-on { background: #1F7A3F; border-color: #1F7A3F; color: #fff; }
     .mtg-slotp { padding: 0.25rem 0.6rem; border-radius: 0.5rem; background: #CDEBD3; color: #1B7A3E; font-size: 0.75rem; font-weight: 700; }
     .mtg-gridwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table.mtg-grid { border-collapse: separate; border-spacing: 0; width: 100%; min-width: max-content; }
@@ -735,6 +746,10 @@
           <!-- Posts Feed Container -->
           <button type="button" id="new-posts-pill" class="hidden fixed left-1/2 -translate-x-1/2 z-[45] px-5 py-2.5 rounded-full bg-eppl-dark text-white text-sm font-bold shadow-xl ring-2 ring-white hover:bg-eppl-leafDark transition animate-pill-in"></button>
           <div id="posts-feed-container" class="space-y-3"></div>
+          <div id="feed-older" class="hidden mt-4 text-center">
+            <button type="button" id="btn-feed-older" class="w-full px-4 py-3 rounded-2xl bg-white hover:bg-eppl-bg text-eppl-dark border-2 border-eppl-dark text-sm font-bold transition"></button>
+            <p id="feed-older-note" class="mt-2 text-xs text-gray-500" aria-live="polite"></p>
+          </div>
         </section>
 
         <!-- SIDE COLUMNS: on laptops/desktops these are a left and right rail; on phones the cards form one swipeable row -->
@@ -923,7 +938,7 @@
               </span>
               <div>
                 <h3 class="font-serif text-lg text-eppl-dark leading-none">Important Links</h3>
-                <p class="text-xs text-eppl-dark/70 mt-1">Schedules, policies, forms & shared docs</p>
+                <p class="text-xs text-eppl-dark/90 mt-1">Schedules, policies, forms & shared docs</p>
               </div>
             </div>
             <button type="button" data-edit-sidebar="links" class="admin-only-btn hidden text-xs font-bold text-eppl-dark underline">Edit Links</button>
@@ -943,7 +958,7 @@
               </span>
               <div>
                 <h3 class="font-serif text-lg text-eppl-dark leading-none">Opening & Comms Guide</h3>
-                <p class="text-xs text-eppl-dark/70 mt-1">Daily channels & shift standards</p>
+                <p class="text-xs text-eppl-dark/90 mt-1">Daily channels & shift standards</p>
               </div>
             </div>
             <button type="button" data-edit-sidebar="commsGuide" class="admin-only-btn hidden text-xs font-bold text-eppl-dark underline">Edit</button>
@@ -2637,11 +2652,13 @@ service cloud.firestore {
       });
     }
 
-    function askConfirm(title, message) {
+    function askConfirm(title, message, okLabel = 'Confirm', cancelLabel = 'Cancel') {
       return new Promise((resolve) => {
         const modal = document.getElementById('modal-confirm');
         document.getElementById('confirm-modal-title').textContent = title;
         document.getElementById('confirm-modal-msg').textContent = message;
+        document.getElementById('btn-confirm-ok').textContent = okLabel;
+        document.getElementById('btn-confirm-cancel').textContent = cancelLabel;
         modal.classList.remove('hidden');
 
         const btnOk = document.getElementById('btn-confirm-ok');
@@ -2855,7 +2872,9 @@ service cloud.firestore {
 
       // 1. Live Posts Listeners (Spark-plan friendly: newest 50 + pinned + must-read only,
       //    so daily reads stay flat as the feed grows instead of re-reading every post ever made)
-      const FEED_LIMIT = 50;
+      const FEED_LIMIT = 50, OLDER_PAGE = 25;
+      const older = state.older = { more: false, end: false, busy: false, floor: null, pages: 0, load: null };
+      state.olderIds = new Set();
       const postSources = { recent: new Map(), pinned: new Map(), mustRead: new Map() };
       const rebuildPosts = () => {
         const merged = new Map();
@@ -2865,8 +2884,12 @@ service cloud.firestore {
           if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
           return (b.createdAt || 0) - (a.createdAt || 0);
         });
+        const fresh = new Set([...postSources.recent.keys(), ...postSources.pinned.keys(), ...postSources.mustRead.keys()]);
+        state.olderIds = new Set(loaded.map(p => p.id).filter(id => !fresh.has(id))); // these never ring the bell
+        if (!older.pages) older.more = postSources.recent.size >= FEED_LIMIT;
         state.posts = loaded;
         syncFeed();
+        renderOlderBar();
         renderKudosCard();
         renderPollsCard();
         renderSidebarPostLists();
@@ -2883,6 +2906,49 @@ service cloud.firestore {
           console.error('Posts listener error (' + key + '):', err);
         }
       );
+      // Older posts, a page at a time. Each page stays live, so likes and comments on old posts still update.
+      const oldest = (m) => Math.min(...[...m.values()].map(p => p.createdAt || 0));
+      const loadOlderPage = () => new Promise((resolve, reject) => {
+        const from = older.floor ?? oldest(postSources.recent);
+        const key = 'older' + (older.pages + 1);
+        let done = false, off = () => {};
+        const fail = (err) => { if (done) return; done = true; clearTimeout(timer); off(); reject(err); };
+        const timer = setTimeout(() => fail(new Error('timed out')), 12000);
+        // "<=" repeats the one post at the edge, so posts sharing a time are never skipped
+        off = onSnapshot(query(postsCol, where('createdAt', '<=', from), orderBy('createdAt', 'desc'), limit(OLDER_PAGE + 1)), { includeMetadataChanges: true }, (snap) => {
+          if (!done && snap.metadata?.fromCache) return; // offline guess: wait for the real answer
+          const first = !done;
+          if (done && !postSources[key]) return;
+          postSources[key] = new Map(snap.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
+          if (first) {
+            done = true; clearTimeout(timer);
+            if (!older.pages) { // from now on the newest list has a fixed start, so nothing slips between it and the older pages
+              const was = unsubPostsRecent;
+              state.unsubscribers.push(watchPosts('recent', query(postsCol, where('createdAt', '>=', from), orderBy('createdAt', 'desc'))));
+              was();
+            }
+            older.pages++;
+            const floor = snap.docs.length ? oldest(postSources[key]) : from;
+            older.end = snap.docs.length <= OLDER_PAGE || floor === from;
+            older.floor = floor;
+            state.unsubscribers.push(off);
+          }
+          rebuildPosts();
+          if (first) resolve();
+        }, (err) => { console.error('Older posts error:', err); fail(err); });
+      });
+      older.load = async () => {
+        if (older.busy || older.end) return;
+        older.busy = true; renderOlderBar();
+        const before = feedFiltered().length;
+        try {
+          // with a search or filter on, keep going (up to 100 posts) until something matches
+          for (let i = 0; i < 4 && !older.end; i++) { await loadOlderPage(); if (feedFiltered().length > before) break; }
+        } catch (err) { showToast('Could not load older posts. Check your connection and try again.', 'error'); }
+        older.busy = false; renderOlderBar();
+      };
+      older.since = () => older.floor ?? (postSources.recent.size ? oldest(postSources.recent) : null);
+
       const unsubPostsRecent = watchPosts('recent', query(postsCol, orderBy('createdAt', 'desc'), limit(FEED_LIMIT)));
       const unsubPostsPinned = watchPosts('pinned', query(postsCol, where('pinned', '==', true)));
       const unsubPostsMustRead = watchPosts('mustRead', query(postsCol, where('mustRead', '==', true)));
@@ -3258,7 +3324,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-25.1';
+    const APP_VERSION = '2026-12-26.1';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -5502,7 +5568,7 @@ service cloud.firestore {
     function renderFeed() {
       const container = document.getElementById('posts-feed-container');
       if (!container) return;
-
+      renderOlderBar();
       const filtered = feedFiltered();
       state.feedOrder = filtered.map(p => p.id);
       state.cardSigs = new Map(filtered.map(p => [p.id, cardSig(p)]));
@@ -5532,6 +5598,20 @@ service cloud.firestore {
       return Boolean(inp && (inp.value.trim() || document.activeElement === inp));
     }
 
+    function renderOlderBar() {
+      const bar = document.getElementById('feed-older'), o = state.older;
+      if (!bar) return;
+      const show = Boolean(o && (o.pages || o.more));
+      bar.classList.toggle('hidden', !show);
+      if (!show) return;
+      const btn = document.getElementById('btn-feed-older'), q = state.searchQuery.trim(), since = o.since();
+      btn.classList.toggle('hidden', o.end);
+      btn.disabled = o.busy;
+      btn.textContent = o.busy ? 'Loading…' : q ? 'Search older posts' : 'Load older posts';
+      const d = since ? new Date(since) : null;
+      const day = d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }) : '';
+      document.getElementById('feed-older-note').textContent = o.end ? (q ? 'That’s every post searched.' : 'You’ve reached the very first post.') : day ? `${q ? 'Searched' : 'Showing'} posts back to ${day}` : '';
+    }
     function updateNewPostsPill() {
       const pill = document.getElementById('new-posts-pill');
       if (!pill) return;
@@ -5599,9 +5679,11 @@ service cloud.firestore {
 
       // new arrivals: your own appear now, everyone else's wait behind the pill
       let ownNew = false;
+      const olderNew = []; // pages from "Load older posts" simply join the bottom
       const me = state.user?.email;
       filtered.forEach(p => {
         if (shown.has(p.id)) return;
+        if (state.olderIds?.has(p.id)) { olderNew.push(p); return; }
         if (p.authorEmail && p.authorEmail.toLowerCase() === me) ownNew = true;
         else state.pendingNew.add(p.id);
       });
@@ -5611,6 +5693,16 @@ service cloud.firestore {
         if (!busy) { renderFeed(); return; }
         filtered.forEach(p => { if (!shown.has(p.id)) state.pendingNew.add(p.id); });
       }
+
+      olderNew.forEach(p => {
+        const t = document.createElement('template');
+        t.innerHTML = postCardHtml(p).trim();
+        const el = t.content.firstElementChild;
+        container.appendChild(el);
+        attachFeedEventHandlers(el);
+        state.feedOrder.push(p.id); state.cardSigs.set(p.id, cardSig(p));
+      });
+      if (olderNew.length) { measurePostBodies(); if (window.lucide) window.lucide.createIcons(); }
 
       // changed cards: patch each in place
       filtered.forEach(p => {
@@ -6053,6 +6145,7 @@ service cloud.firestore {
       const items = [];
 
       state.posts.forEach(p => {
+        if (state.olderIds?.has(p.id)) return; // scrolling back through old posts must not ring the bell
         const plain = ((p.contentHtml || '') + ' ' + (p.category === 'Peer Kudos' ? kudosParts(p).title : '')).replace(/<[^>]+>/g, ' ');
         const postAll = hasAtAll(plain) && isEmailAdmin(p.authorEmail);
         const postGrp = myGroupTagged(plain);
@@ -6953,6 +7046,43 @@ service cloud.firestore {
       catch (err) { console.error(err); showToast('That did not save. Try again.', 'error'); return false; }
     }
     // Lock the page behind any open pop-up (modal-*, the phone create sheet, the lightbox) so only the window scrolls
+    // Esc closes the window on top. If something in it was changed, it asks first.
+    function setupEscToClose() {
+      const isOpen = (el) => !el.classList.contains('hidden');
+      const wins = [...document.querySelectorAll('[id^="modal-"], #create-sheet')];
+      // editors: compare everything in the window. Other windows: only what's typed in their boxes.
+      const EDITORS = new Set(['post-editor', 'kudos', 'alert-banner', 'bday-roster', 'help-editor', 'closures-editor', 'sch-shift', 'sch-day', 'sch-setup', 'meeting-create', 'meeting-edit', 'meeting-extend', 'groups-editor', 'cat-editor', 'links-editor', 'sidebar-editor', 'edit-comment', 'help-person'].map(x => 'modal-' + x));
+      const start = new Map(), touched = new Set();
+      const picture = (w) => [...w.querySelectorAll('input, textarea, select, [contenteditable="true"]')].map(f => f.type === 'checkbox' || f.type === 'radio' ? f.checked : f.isContentEditable ? f.innerHTML : f.value).join('\u0001') + (EDITORS.has(w.id) ? w.innerHTML : '');
+      wins.forEach(w => {
+        let was = isOpen(w);
+        new MutationObserver(() => {
+          const now = isOpen(w);
+          if (now === was) return;
+          was = now; touched.delete(w.id); start.delete(w.id);
+          if (now) setTimeout(() => { if (isOpen(w) && !touched.has(w.id)) start.set(w.id, picture(w)); }, 120);
+        }).observe(w, { attributes: true, attributeFilter: ['class'] });
+        ['input', 'change', 'click'].forEach(t => w.addEventListener(t, (e) => { if (t !== 'click' || e.target.closest('button')) touched.add(w.id); }, true));
+      });
+      document.addEventListener('keydown', async (e) => {
+        if (e.key !== 'Escape' || e.isComposing || e.repeat || e.defaultPrevented) return;
+        const layer = (w) => Number(getComputedStyle(w).zIndex) || 0;
+        const top = wins.filter(w => isOpen(w) && getComputedStyle(w).display !== 'none').sort((a, b) => layer(a) - layer(b)).pop();
+        if (!top) return;
+        e.preventDefault();
+        const id = top.id;
+        const plain = { 'modal-confirm': '#btn-confirm-cancel', 'modal-poll-deadline': '#btn-reopen-cancel', 'modal-sch-scope': '[data-scope=""]', 'modal-meeting-view': '#btn-mtg-view-close', 'modal-post-view': '#btn-post-view-close' }[id];
+        const closer = top.querySelector(plain || `[data-close-modal="${id}"]`);
+        const close = () => { if (closer) closer.click(); else if (id === 'create-sheet') top.classList.add('hidden'); else top.click(); };
+        if (top.querySelector('[type=submit]:disabled')) return; // it is saving right now
+        const changed = id === 'modal-meeting-view' ? mtgView.dirty : touched.has(id) && start.get(id) !== picture(top);
+        if (!changed || ['modal-confirm', 'modal-poll-deadline', 'modal-sch-scope', 'modal-sch-copy', 'modal-sch-publish', 'modal-avatar-picker'].includes(id)) { close(); return; }
+        const back = document.activeElement;
+        const post = id === 'modal-post-editor' || id === 'modal-kudos';
+        const leave = await askConfirm(post ? 'Leave without posting?' : 'Leave without saving?', post ? 'What you typed has not been posted yet and will be lost.' : 'Your changes have not been saved yet and will be lost.', 'Discard', post ? 'Keep writing' : 'Keep editing');
+        if (leave) close(); else back?.focus?.();
+      });
+    }
     function setupScrollLock() {
       const root = document.documentElement;
       const anyOpen = () => [...document.querySelectorAll('[id^="modal-"], #create-sheet')].some(el => !el.classList.contains('hidden'));
@@ -8616,6 +8746,8 @@ service cloud.firestore {
         const inputs = document.querySelectorAll('[data-group-name]');
         inputs[inputs.length - 1]?.focus();
       });
+      document.getElementById('btn-feed-older').addEventListener('click', () => state.older?.load?.());
+      setupEscToClose();
       document.getElementById('menu-backup').addEventListener('click', downloadBackup);
       document.getElementById('btn-groups-save').addEventListener('click', async () => {
         if (!state.user?.isAdmin || !groupsDraft) return;
@@ -9629,7 +9761,7 @@ service cloud.firestore {
         if (e.key === 'ArrowDown') { e.preventDefault(); ctx.active = (ctx.active + 1) % ctx.matches.length; render(); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); ctx.active = (ctx.active - 1 + ctx.matches.length) % ctx.matches.length; render(); }
         else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); choose(ctx.active); }
-        else if (e.key === 'Escape') { hide(); }
+        else if (e.key === 'Escape') { e.stopPropagation(); hide(); } // only the tag list closes, not the window behind it
       }, true);
 
       // mousedown/touchstart + preventDefault keeps focus (and the keyboard) in the text field
