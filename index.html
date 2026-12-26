@@ -213,6 +213,7 @@
     /* Same shape before and after you tap */
     body button[data-like-post], body button[data-toggle-reply] { border: 2px solid #16301F; border-radius: 9999px; }
     body button[data-vote-post].border.rounded-xl.text-left { border: 2px solid #16301F; border-radius: 14px; }
+    @media (max-width: 400px) { #kudos-count { padding-left: 0.4rem; padding-right: 0.4rem; font-size: 10px; } #kudos-card > div:first-child > div { gap: 0.2rem; } #kudos-card > div:first-child > div:last-child { gap: 0; } }
     #birthday-widget-card.is-empty { padding: 0.7rem 1rem; }
     #birthday-widget-card.is-empty > div:first-child { margin-bottom: 0; }
     #birthday-widget-card.is-empty #birthday-carousel-mount { display: none; }
@@ -1519,6 +1520,10 @@ video{max-width:100%;height:auto}
             <h3 class="font-serif text-base text-eppl-dark mb-2">🕘 Scheduled posts <span id="scheduled-who" class="font-sans font-normal text-xs text-gray-500"></span></h3>
             <div id="scheduled-list" class="space-y-2"></div>
           </section>
+          <div id="feed-filter-bar" class="hidden flex items-center justify-between gap-2 px-4 py-2 mb-3 rounded-2xl border-2 border-eppl-dark bg-amber-50">
+            <span class="text-sm font-bold text-eppl-dark">🌟 Showing kudos only</span>
+            <button type="button" id="btn-feed-all" class="chip-btn sm">Show all posts</button>
+          </div>
           <div id="posts-feed-container" class="space-y-3"></div>
           <div id="feed-older" class="hidden mt-4 text-center">
             <button type="button" id="btn-feed-older" class="w-full px-4 py-3 rounded-2xl bg-white hover:bg-eppl-bg text-eppl-dark border-2 border-eppl-dark text-sm font-bold transition"></button>
@@ -1632,6 +1637,7 @@ video{max-width:100%;height:auto}
               <div class="flex items-center gap-2">
                 <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-sm">🌟</span>
                 <h3 class="font-serif text-lg text-eppl-dark leading-none">Kudos</h3>
+                <span id="kudos-count" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold whitespace-nowrap"></span>
               </div>
               <div class="flex items-center gap-1">
                 <button type="button" id="kudos-prev" class="w-6 h-6 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 text-sm font-bold" aria-label="Previous">‹</button>
@@ -1641,6 +1647,7 @@ video{max-width:100%;height:auto}
             <div id="kudos-viewport" class="overflow-hidden rounded-xl"><div id="kudos-track" class="flex transition-transform duration-500 ease-out"></div></div>
             <div id="kudos-dots" class="flex justify-center gap-1 mt-2"></div>
             <button type="button" id="btn-kudos-card-give" class="mt-2.5 w-full py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold transition">🌟 Give Kudos</button>
+            <button type="button" id="btn-kudos-all" class="hidden block mx-auto mt-1.5 px-3 py-1 text-xs font-bold text-eppl-teal hover:underline">See all kudos →</button>
           </section>
 
           <!-- Librarians Love to Learn! -->
@@ -2988,6 +2995,7 @@ service cloud.firestore {
       query,
       where,
       orderBy,
+      documentId,
       limit,
       writeBatch
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -3664,7 +3672,7 @@ service cloud.firestore {
       const FEED_LIMIT = 50, OLDER_PAGE = 25;
       const older = state.older = { more: false, end: false, busy: false, floor: null, pages: 0, load: null };
       state.olderIds = new Set();
-      const postSources = { recent: new Map(), pinned: new Map(), mustRead: new Map() };
+      const postSources = { recent: new Map(), pinned: new Map(), mustRead: new Map(), kudos: new Map() };
       const rebuildPosts = () => {
         const merged = new Map();
         Object.values(postSources).forEach(m => m.forEach((v, k) => merged.set(k, v)));
@@ -3674,6 +3682,8 @@ service cloud.firestore {
           return (b.createdAt || 0) - (a.createdAt || 0);
         });
         const fresh = new Set([...postSources.recent.keys(), ...postSources.pinned.keys(), ...postSources.mustRead.keys()]);
+        // kudos looked up only for the Kudos card: they open like any post but stay out of the feed until its older pages reach them
+        state.cardOnly = new Set([...postSources.kudos.keys()].filter(id => !Object.entries(postSources).some(([k, m]) => k !== 'kudos' && m.has(id))));
         state.olderIds = new Set(loaded.map(p => p.id).filter(id => !fresh.has(id))); // these never ring the bell
         if (!older.pages) older.more = postSources.recent.size >= FEED_LIMIT;
         // a scheduled post simply has a time in the future: hide it until then, except on its author's (and admins') own list
@@ -3691,6 +3701,31 @@ service cloud.firestore {
         renderSidebarPostLists();
         renderNotifications();
       };
+      // The feed starts with the newest 50 posts, which may not reach back far enough for the Kudos card.
+      // Kudos ids hold the time they were given (kudos_<time>), so they can be looked up on their own.
+      const kudosSince = (ms) => query(postsCol, where(documentId(), '>=', 'kudos_' + ms), where(documentId(), '<=', 'kudos_9999999999999'));
+      const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
+      state.kudosReady = false;
+      let lookedBack = false;
+      const unsubKudos = onSnapshot(kudosSince(Math.min(monthStart.getTime(), Date.now() - KUDOS_DAYS * 86400000)), async (snap) => {
+        const found = snap.docs.map(d => [d.id, { id: d.id, ...d.data() }]);
+        state.kudosReady = true;
+        if (found.length || !lookedBack) postSources.kudos = new Map(found);
+        rebuildPosts();
+        if (found.length || lookedBack || snap.metadata?.fromCache) return;
+        lookedBack = true; // nothing recent: find the newest older one, so the card is not empty
+        try {
+          for (const days of [90, 365]) {
+            const old = (await getDocs(kudosSince(Date.now() - days * 86400000))).docs;
+            if (!old.length) continue;
+            const d = old[old.length - 1];
+            if (state.unsubscribers.includes(unsubKudos) && !postSources.kudos.size) { postSources.kudos = new Map([[d.id, { id: d.id, ...d.data() }]]); rebuildPosts(); }
+            break;
+          }
+        } catch (err) { console.error('Older kudos lookup:', err); }
+      }, (err) => console.error('Kudos listener error:', err));
+      state.unsubscribers.push(unsubKudos);
+
       const watchPosts = (key, q) => onSnapshot(
         q,
         (snapshot) => {
@@ -4120,7 +4155,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-26.5';
+    const APP_VERSION = '2026-12-26.6';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -5914,12 +5949,21 @@ service cloud.firestore {
       setInterval(() => { if (document.visibilityState === 'visible') renderTriviaCard(); }, 60000); // flips to the reveal at Friday 9 AM and to a new question on Monday
     }
 
-    // ---- Kudos slider (last 10 shout-outs) ----
+    // ---- Kudos card: the last two weeks (up to 10), or the newest one if it has been quiet ----
+    const KUDOS_DAYS = 14;
     const kudosUi = { i: 0, sig: '', paused: false, n: 0 };
     function renderKudosCard() {
       const track = document.getElementById('kudos-track');
       if (!track) return;
-      const list = state.posts.filter(p => p.category === 'Peer Kudos').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 10);
+      const all = state.posts.filter(p => p.category === 'Peer Kudos').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const recent = all.filter(p => (p.createdAt || 0) >= Date.now() - KUDOS_DAYS * 86400000);
+      const list = recent.length ? recent.slice(0, 10) : all.slice(0, 1);
+      const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
+      const count = state.kudosReady ? all.filter(p => (p.createdAt || 0) >= month.getTime()).length : 0; // the whole team, never per person
+      const pill = document.getElementById('kudos-count');
+      pill.textContent = `${count} this month`;
+      pill.classList.toggle('hidden', !count);
+      document.getElementById('btn-kudos-all').classList.toggle('hidden', !all.length);
       const slides = list.map(p => {
         const kp = kudosParts(p);
         const note = kp.bodyHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -5961,7 +6005,27 @@ service cloud.firestore {
       kudosUi.i = (kudosUi.i + d + kudosUi.n) % kudosUi.n;
       showKudosSlide(true);
     }
+    // "See all kudos": the feed with only kudos in it, and a strip that says so with the way back
+    function showKudosOnly(on) {
+      state.categoryFilter = on ? 'Peer Kudos' : 'ALL';
+      const top = document.getElementById('feed-filter-bar');
+      if (on) {
+        state.searchQuery = '';
+        document.getElementById('feed-search-input').value = '';
+        document.getElementById('top-search-dot').classList.add('hidden');
+        if (state.activeTab !== 'feed') switchTab('feed');
+      }
+      renderFeed();
+      renderOlderBar();
+      if (on) {
+        const head = document.querySelector('header').getBoundingClientRect().height;
+        window.scrollTo({ top: Math.max(0, top.getBoundingClientRect().top + window.scrollY - head - 12), behavior: 'instant' });
+        if (feedFiltered().length < 5 && state.older?.more) state.older.load(); // few in the newest posts: fetch some more right away
+      }
+    }
     function initKudosCard() {
+      document.getElementById('btn-kudos-all').addEventListener('click', () => showKudosOnly(true));
+      document.getElementById('btn-feed-all').addEventListener('click', () => showKudosOnly(false));
       document.getElementById('kudos-prev').addEventListener('click', () => stepKudos(-1));
       document.getElementById('kudos-next').addEventListener('click', () => stepKudos(1));
       document.getElementById('btn-kudos-card-give').addEventListener('click', () => document.getElementById('btn-open-kudos').click());
@@ -6197,6 +6261,7 @@ service cloud.firestore {
     function feedFiltered() {
       const q = state.searchQuery.trim().toLowerCase();
       return state.posts.filter(p => {
+        if (state.cardOnly?.has(p.id)) return false;
         if (state.categoryFilter === 'PINNED' && !p.pinned && !p.mustRead) return false;
         if (state.categoryFilter === 'POLLS' && !p.poll) return false;
         if (state.categoryFilter !== 'ALL' && state.categoryFilter !== 'PINNED' && state.categoryFilter !== 'POLLS') {
@@ -6486,6 +6551,8 @@ service cloud.firestore {
       const container = document.getElementById('posts-feed-container');
       if (!container) return;
       renderOlderBar();
+      const kudosOnly = state.categoryFilter === 'Peer Kudos';
+      document.getElementById('feed-filter-bar').classList.toggle('hidden', !kudosOnly);
       const filtered = feedFiltered();
       state.feedOrder = filtered.map(p => p.id);
       state.cardSigs = new Map(filtered.map(p => [p.id, cardSig(p)]));
@@ -6495,7 +6562,7 @@ service cloud.firestore {
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="hub-card p-8 text-center text-xs text-gray-500">
-            No posts match your search or filter.
+            ${kudosOnly ? 'No kudos in the newest posts.' : 'No posts match your search or filter.'}
           </div>
         `;
         return;
@@ -6579,13 +6646,13 @@ service cloud.firestore {
       const show = Boolean(o && (o.pages || o.more));
       bar.classList.toggle('hidden', !show);
       if (!show) return;
-      const btn = document.getElementById('btn-feed-older'), q = state.searchQuery.trim(), since = o.since();
+      const btn = document.getElementById('btn-feed-older'), q = state.searchQuery.trim(), kudos = state.categoryFilter === 'Peer Kudos', since = o.since();
       btn.classList.toggle('hidden', o.end);
       btn.disabled = o.busy;
-      btn.textContent = o.busy ? 'Loading…' : q ? 'Search older posts' : 'Load older posts';
+      btn.textContent = o.busy ? 'Loading…' : q ? 'Search older posts' : kudos ? 'Look for older kudos' : 'Load older posts';
       const d = since ? new Date(since) : null;
       const day = d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }) : '';
-      document.getElementById('feed-older-note').textContent = o.end ? (q ? 'That’s every post searched.' : 'You’ve reached the very first post.') : day ? `${q ? 'Searched' : 'Showing'} posts back to ${day}` : '';
+      document.getElementById('feed-older-note').textContent = o.end ? (q ? 'That’s every post searched.' : kudos ? 'That’s every kudos so far.' : 'You’ve reached the very first post.') : day ? `${q ? 'Searched' : 'Showing'} posts back to ${day}` : '';
     }
     function updateNewPostsPill() {
       const pill = document.getElementById('new-posts-pill');
@@ -10012,6 +10079,7 @@ service cloud.firestore {
           'Your post did not save. Nothing is lost: it is still in this window, so try again.', e.target.querySelector('[type=submit]'));
         if (!saved) return;
         document.getElementById('modal-post-editor').classList.add('hidden');
+        if (!existing && !goesUp && state.categoryFilter !== 'ALL') showKudosOnly(false); // so you see what you just posted
         showToast(goesUp ? `Scheduled for ${whenText(goesUp)}.` : existing && !canTime ? 'Changes saved!' : 'Posted!');
       });
 
