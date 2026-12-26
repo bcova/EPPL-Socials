@@ -232,6 +232,7 @@
     .pts-out { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); background: #fff; border: 2px solid #16301F; border-radius: 99px; padding: 3px 11px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
     .pts-sum, .pts-note { background: #FEF3C7; border-radius: 12px; padding: 11px 14px; font-size: 13px; line-height: 1.55; color: #16301F; } .pts-note { margin-bottom: 10px; } .pts-sum { margin-top: 16px; } .pts-sum p { display: flex; justify-content: space-between; } .pts-sum p:last-child { border-top: 1px solid #e5d48f; margin-top: 4px; padding-top: 4px; }
     .pts-step { width: 40px; height: 40px; flex: none; border: 2px solid #16301F; border-radius: 10px; font-size: 18px; font-weight: 800; } .pts-step:disabled { opacity: .35; }
+    .pts-req.is-linked { background: #FEF3C7; border-radius: 12px; padding-left: 8px; padding-right: 8px; } .pts-who { display: flex; align-items: center; gap: 9px; min-height: 36px; font-size: 13px; color: #16301F; } .pts-who input { width: 18px; height: 18px; }
     .pts-past { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 12.5px; color: #16301F; } .pts-past small { text-align: right; }
     #pts-tabs { display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid #eee; overflow-x: auto; } #pts-tabs.hidden { display: none; } #pts-tabs button { flex: 1; min-height: 38px; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #4b5563; white-space: nowrap; } #pts-tabs button[aria-pressed="true"] { background: #1F7A3F; color: #fff; }
     #pts-tools { margin-top: 20px; padding-top: 12px; border-top: 2px dashed #e5d48f; font-size: 12px; color: #4b5563; } #pts-tools.hidden { display: none; } #pts-tools button { margin-right: 18px; }
@@ -1463,7 +1464,7 @@ video{max-width:100%;height:auto}
               </button>
               <button id="menu-open-points" type="button" class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-amber-50 transition">
                 <span class="w-4 text-center">🎁</span>
-                <span>Kudos points (test)</span>
+                <span id="menu-points-label">Kudos points</span>
               </button>
               <button id="btn-upload-avatar" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-leafLight hover:text-eppl-dark transition">
                 <i data-lucide="camera" class="w-4 h-4 text-eppl-leaf"></i>
@@ -2073,7 +2074,7 @@ video{max-width:100%;height:auto}
     </div>
   </div>
 
-  <!-- Kudos points, test mode (one tester only) -->
+  <!-- Kudos points -->
   <div id="modal-points" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="hub-card w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="pts-title">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between bg-amber-50/60">
@@ -2083,7 +2084,7 @@ video{max-width:100%;height:auto}
       <div id="pts-tabs" class="hidden"></div>
       <div id="pts-scroll" class="flex-1 overflow-y-auto p-5">
         <div id="pts-body"></div>
-        <div id="pts-tools" class="hidden"><p>🧪 <b>Test mode.</b> Only you can see this, and none of it is real.</p><button type="button" data-pts-pretend class="pts-link">Pretend I got 2 points</button><button type="button" data-pts-reset class="pts-link">Start over</button></div>
+        <div id="pts-tools" class="hidden"><p>🧪 <b>Practice.</b> Only you can see this, and none of it is real.</p><button type="button" data-pts-pretend class="pts-link">Pretend I got 2 points</button><button type="button" data-pts-reset class="pts-link">Start over</button></div>
       </div>
     </div>
   </div>
@@ -2873,13 +2874,13 @@ video{max-width:100%;height:auto}
 service cloud.firestore {
   match /databases/{database}/documents {
     function isSignedIn() {
-      return request.auth != null &&
-        request.auth.token.email != null &&
-        request.auth.token.email_verified == true &&
+      return request.auth != null &amp;&amp;
+        request.auth.token.email != null &amp;&amp;
+        request.auth.token.email_verified == true &amp;&amp;
         request.auth.token.email.lower().matches('.*@elmwoodparklibrary[.]org');
     }
     function isAdmin() {
-      return isSignedIn() &&
+      return isSignedIn() &amp;&amp;
         request.auth.token.email.lower() in [
           'bcovarrubias@elmwoodparklibrary.org',
           'mzoltowski@elmwoodparklibrary.org',
@@ -2888,25 +2889,28 @@ service cloud.firestore {
           'gsalgado@elmwoodparklibrary.org'
         ];
     }
+    function isOwner() {
+      return isSignedIn() &amp;&amp; request.auth.token.email.lower() == 'bcovarrubias@elmwoodparklibrary.org';
+    }
     function isAuthor() {
-      return isSignedIn() && resource.data.authorEmail != null &&
+      return isSignedIn() &amp;&amp; resource.data.authorEmail != null &amp;&amp;
         resource.data.authorEmail.lower() == request.auth.token.email.lower();
     }
     match /artifacts/{appId}/public/data/posts/{postId} {
       allow read: if isSignedIn();
       allow create: if isAdmin() || (
-        isSignedIn() &&
-        request.resource.data.authorEmail.lower() == request.auth.token.email.lower() &&
-        request.resource.data.get('pinned', false) != true &&
+        isSignedIn() &amp;&amp;
+        request.resource.data.authorEmail.lower() == request.auth.token.email.lower() &amp;&amp;
+        request.resource.data.get('pinned', false) != true &amp;&amp;
         request.resource.data.get('mustRead', false) != true
       );
       allow delete: if isAdmin() || isAuthor();
       allow update: if isAdmin() || (
-        isAuthor() && request.resource.data.authorEmail == resource.data.authorEmail &&
-        request.resource.data.get('pinned', false) == resource.data.get('pinned', false) &&
+        isAuthor() &amp;&amp; request.resource.data.authorEmail == resource.data.authorEmail &amp;&amp;
+        request.resource.data.get('pinned', false) == resource.data.get('pinned', false) &amp;&amp;
         request.resource.data.get('mustRead', false) == resource.data.get('mustRead', false)
       ) || (
-        isSignedIn() &&
+        isSignedIn() &amp;&amp;
         request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['likes', 'comments', 'pollVotes', 'readBy'])
       );
@@ -2914,7 +2918,7 @@ service cloud.firestore {
     match /artifacts/{appId}/public/data/sidebar/{docId} {
       allow read: if isSignedIn();
       allow write: if isAdmin() || (
-        isSignedIn() && docId in ['birthdays']
+        isSignedIn() &amp;&amp; docId in ['birthdays']
       );
     }
     match /artifacts/{appId}/public/data/profiles/{profileId} {
@@ -2923,10 +2927,10 @@ service cloud.firestore {
     }
     match /artifacts/{appId}/public/data/meetings/{meetingId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn() &&
+      allow create: if isSignedIn() &amp;&amp;
         request.resource.data.authorEmail.lower() == request.auth.token.email.lower();
       allow update: if isAdmin() || isAuthor() || (
-        isSignedIn() &&
+        isSignedIn() &amp;&amp;
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['responses'])
       );
       allow delete: if isAdmin() || isAuthor();
@@ -2941,9 +2945,150 @@ service cloud.firestore {
     match /artifacts/{appId}/public/data/scheduleAdmin/{docId} {
       allow read, write: if isAdmin();
     }
-    match /artifacts/{appId}/public/data/pointsTest/{docId} {
-      allow read, write: if isSignedIn() &&
-        request.auth.token.email.lower() == 'bcovarrubias@elmwoodparklibrary.org';
+    // ---- Kudos points. Every change to a total must match one new, dated record, so nobody can edit their own points. ----
+    match /artifacts/{appId}/public/data/points/settings {
+      allow read: if isSignedIn();
+      allow write: if isOwner();
+      allow update: if isAdmin() &amp;&amp;
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['handlers']);
+    }
+    match /artifacts/{appId}/public/data/points/practice {
+      allow read, write: if isOwner();
+    }
+    match /artifacts/{appId}/public/data/points/practice/{rest=**} {
+      allow read, write: if isOwner();
+    }
+    match /artifacts/{appId}/public/data/points/live {
+      function me() { return request.auth.token.email.lower(); }
+      function at(kind, id) { return /databases/$(database)/documents/artifacts/$(appId)/public/data/points/live/$(kind)/$(id); }
+      function isOn() { return get(/databases/$(database)/documents/artifacts/$(appId)/public/data/points/settings).data.on == true; }
+      function was(key) { return resource == null ? 0 : resource.data.get(key, 0); }
+      function monthOf(t) { return string(t.year()) + (t.month() &lt; 10 ? '-0' : '-') + string(t.month()); }
+      // Chicago is 5 or 6 hours behind, depending on the season
+      function thisMonth(m) {
+        return m == monthOf(request.time - duration.value(6, 'h')) || m == monthOf(request.time - duration.value(5, 'h'));
+      }
+
+      // This document is the card counts
+      function hadCards(card) { return resource == null ? 0 : resource.data.counts.get(card, 0); }
+      function countMoved(card, to) {
+        let now = request.resource.data;
+        return now.keys().hasOnly(['counts', 'last', 'why']) &amp;&amp; to is int &amp;&amp; to &gt;= 0 &amp;&amp; now.counts[card] == to &amp;&amp;
+          (resource == null ? now.counts.keys().hasOnly([card])
+            : now.counts.diff(resource.data.counts).affectedKeys().hasOnly([card]));
+      }
+      function cardTaken() {
+        let c = getAfter(at('cards', request.resource.data.last)).data;
+        return request.resource.data.why == 'card' &amp;&amp; !exists(at('cards', request.resource.data.last)) &amp;&amp;
+          c.who == me() &amp;&amp; countMoved(c.card, hadCards(c.card) - 1);
+      }
+      function cardsCounted() {
+        let l = getAfter(at('stocklog', request.resource.data.last)).data;
+        return request.resource.data.why == 'log' &amp;&amp; isAdmin() &amp;&amp; !exists(at('stocklog', request.resource.data.last)) &amp;&amp;
+          l.from == hadCards(l.card) &amp;&amp; countMoved(l.card, l.to);
+      }
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() &amp;&amp; (cardsCounted() || cardTaken());
+
+      match /accounts/{who} {
+        function pay(earned, spent) {
+          let now = request.resource.data;
+          return now.keys().hasOnly(['earned', 'spent', 'last', 'why']) &amp;&amp;
+            now.get('earned', 0) == was('earned') + earned &amp;&amp; now.get('spent', 0) == was('spent') + spent &amp;&amp;
+            now.get('earned', 0) is int &amp;&amp; now.get('spent', 0) is int &amp;&amp; now.get('earned', 0) &gt;= now.get('spent', 0);
+        }
+        function gotGift() {
+          let g = getAfter(at('gifts', request.resource.data.last)).data;
+          return request.resource.data.why == 'gift' &amp;&amp; !exists(at('gifts', request.resource.data.last)) &amp;&amp;
+            g.to == who &amp;&amp; g.from == me() &amp;&amp; pay(g.n, 0);
+        }
+        function lostGift() {
+          let g = get(at('gifts', request.resource.data.last)).data;
+          return request.resource.data.why == 'back' &amp;&amp; !existsAfter(at('gifts', request.resource.data.last)) &amp;&amp;
+            g.to == who &amp;&amp; (g.from == me() || isAdmin()) &amp;&amp; pay(-g.n, 0);
+        }
+        function gotCard() {
+          let c = getAfter(at('cards', request.resource.data.last)).data;
+          return request.resource.data.why == 'card' &amp;&amp; !exists(at('cards', request.resource.data.last)) &amp;&amp;
+            who == me() &amp;&amp; c.who == who &amp;&amp; pay(0, 20);
+        }
+        function gotRefund() {
+          let c = get(at('cards', request.resource.data.last)).data;
+          return request.resource.data.why == 'refund' &amp;&amp; isAdmin() &amp;&amp; who != me() &amp;&amp; c.who == who &amp;&amp;
+            c.status in ['new', 'ready'] &amp;&amp; getAfter(at('cards', request.resource.data.last)).data.status == 'problem' &amp;&amp; pay(0, -20);
+        }
+        allow read: if isSignedIn() &amp;&amp; (who == me() || isAdmin());
+        allow create, update: if isSignedIn() &amp;&amp; (gotGift() || gotCard() || lostGift() || gotRefund());
+
+        match /give/{month} {
+          function gave(g, n) {
+            let now = request.resource.data;
+            let old = resource == null ? {} : resource.data.to;
+            return now.keys().hasOnly(['used', 'to', 'last', 'why']) &amp;&amp; g.from == who &amp;&amp; g.month == month &amp;&amp;
+              now.used == was('used') + n &amp;&amp; now.used &gt;= 0 &amp;&amp; now.used &lt;= 5 &amp;&amp;
+              now.to.diff(old).affectedKeys().hasOnly([g.to]) &amp;&amp;
+              now.to[g.to] == old.get(g.to, 0) + n &amp;&amp; now.to[g.to] &gt;= 0 &amp;&amp; now.to[g.to] &lt;= 2;
+          }
+          function giving() {
+            let g = getAfter(at('gifts', request.resource.data.last)).data;
+            return request.resource.data.why == 'gift' &amp;&amp; who == me() &amp;&amp; !exists(at('gifts', request.resource.data.last)) &amp;&amp; gave(g, g.n);
+          }
+          function takingBack() {
+            let g = get(at('gifts', request.resource.data.last)).data;
+            return request.resource.data.why == 'back' &amp;&amp; (who == me() || isAdmin()) &amp;&amp;
+              !existsAfter(at('gifts', request.resource.data.last)) &amp;&amp; gave(g, -g.n);
+          }
+          allow read: if isSignedIn() &amp;&amp; (who == me() || isAdmin());
+          allow create, update: if isSignedIn() &amp;&amp; (giving() || takingBack());
+        }
+      }
+
+      match /gifts/{id} {
+        function newGift() {
+          let g = request.resource.data;
+          let post = get(/databases/$(database)/documents/artifacts/$(appId)/public/data/posts/$(g.postId)).data;
+          return g.keys().hasOnly(['from', 'to', 'n', 'month', 'postId', 'note', 'at']) &amp;&amp;
+            g.from == me() &amp;&amp; g.to != me() &amp;&amp; g.to.matches('[^@]+@elmwoodparklibrary[.]org') &amp;&amp; g.to == g.to.lower() &amp;&amp;
+            g.n in [1, 2] &amp;&amp; thisMonth(g.month) &amp;&amp; g.at == request.time &amp;&amp; g.note is string &amp;&amp; g.note.size() &lt;= 140 &amp;&amp;
+            post.authorEmail.lower() == me() &amp;&amp; post.category == 'Peer Kudos' &amp;&amp;
+            getAfter(at('accounts', g.to)).data.last == id &amp;&amp; getAfter(/databases/$(database)/documents/artifacts/$(appId)/public/data/points/live/accounts/$(me())/give/$(g.month)).data.last == id;
+        }
+        allow read: if isSignedIn() &amp;&amp; (resource.data.from == me() || resource.data.to == me() || isAdmin());
+        allow create: if isSignedIn() &amp;&amp; isOn() &amp;&amp; newGift();
+        allow delete: if isSignedIn() &amp;&amp; (resource.data.from == me() || isAdmin()) &amp;&amp;
+          getAfter(at('accounts', resource.data.to)).data.earned == get(at('accounts', resource.data.to)).data.earned - resource.data.n;
+      }
+
+      match /cards/{id} {
+        function newCard() {
+          let c = request.resource.data;
+          let mine = getAfter(at('accounts', me())).data;
+          let left = getAfter(/databases/$(database)/documents/artifacts/$(appId)/public/data/points/live).data;
+          return c.keys().hasOnly(['who', 'name', 'card', 'status', 'at', 'left', 'stockLeft']) &amp;&amp;
+            c.who == me() &amp;&amp; c.name is string &amp;&amp; c.name.size() &lt;= 80 &amp;&amp; c.status == 'new' &amp;&amp; c.at == request.time &amp;&amp;
+            mine.last == id &amp;&amp; c.left == mine.earned - mine.spent &amp;&amp; left.last == id &amp;&amp; c.stockLeft == left.counts[c.card];
+        }
+        function step(from, to, stamp) {
+          return resource.data.status in from &amp;&amp; request.resource.data.status == to &amp;&amp; request.resource.data[stamp] == request.time;
+        }
+        allow read: if isSignedIn() &amp;&amp; (resource.data.who == me() || isAdmin());
+        allow create: if isSignedIn() &amp;&amp; isOn() &amp;&amp; newCard();
+        // an admin never handles their own card
+        allow update: if isAdmin() &amp;&amp; resource.data.who != me() &amp;&amp; request.resource.data.by == me() &amp;&amp; (
+          (step(['new'], 'ready', 'readyAt') &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'readyAt', 'by'])) ||
+          (step(['ready'], 'done', 'doneAt') &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'doneAt', 'by'])) ||
+          (step(['new', 'ready'], 'problem', 'problemAt') &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'problemAt', 'by', 'reason']) &amp;&amp;
+            request.resource.data.reason is string &amp;&amp; request.resource.data.reason.size() &gt; 0 &amp;&amp; request.resource.data.reason.size() &lt;= 120 &amp;&amp;
+            getAfter(at('accounts', resource.data.who)).data.spent == get(at('accounts', resource.data.who)).data.spent - 20));
+      }
+
+      match /stocklog/{id} {
+        allow read: if isAdmin();
+        allow create: if isAdmin() &amp;&amp; request.resource.data.keys().hasOnly(['card', 'from', 'to', 'why', 'by', 'at']) &amp;&amp;
+          request.resource.data.by == me() &amp;&amp; request.resource.data.at == request.time &amp;&amp; request.resource.data.why is string &amp;&amp;
+          request.resource.data.from != request.resource.data.to &amp;&amp;
+          getAfter(/databases/$(database)/documents/artifacts/$(appId)/public/data/points/live).data.last == id;
+      }
     }
   }
 }</pre>
@@ -3033,10 +3178,13 @@ service cloud.firestore {
       doc,
       setDoc,
       updateDoc,
+      getDoc,
       getDocs,
       getDocsFromServer,
       runTransaction,
       arrayUnion,
+      increment,
+      serverTimestamp,
       arrayRemove,
       FieldPath,
       deleteDoc,
@@ -3473,6 +3621,12 @@ service cloud.firestore {
         const names = ['posts', 'sidebar', 'profiles', 'meetings', 'schedules', 'scheduleDrafts', 'scheduleAdmin'];
         const snaps = await Promise.all(names.map(n => getDocsFromServer(collection(db, 'artifacts', APP_ID, 'public', 'data', n))));
         const data = {};
+        if (pts.set?.startedAt) { // points have been turned on at some point
+          const live = ['accounts', 'gifts', 'cards', 'stocklog'];
+          const [set, stock, ...lists] = await Promise.all([getDoc(ptsSetRef()), getDoc(doc(db, ...ptsBase(), 'live')), ...live.map(n => getDocsFromServer(collection(db, ...ptsBase(), 'live', n)))]);
+          data.points = { settings: set.data() || {}, stock: stock.data() || {} };
+          live.forEach((n, i) => { data.points[n] = {}; lists[i].forEach(d => { data.points[n][d.id] = d.data(); }); });
+        }
         names.forEach((n, i) => { data[n] = {}; snaps[i].forEach(d => { data[n][d.id] = d.data(); }); });
         if (!Object.keys(data.posts).length && !Object.keys(data.sidebar).length) throw new Error('nothing came back');
         const now = new Date();
@@ -4205,7 +4359,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-26.7';
+    const APP_VERSION = '2026-12-26.8';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -6088,9 +6242,10 @@ service cloud.firestore {
     }
 
     // =========================================================
-    // KUDOS POINTS (TEST MODE): one person tries the whole thing with pretend points.
-    // Everything lives in one private document (pointsTest/state) that only the tester can open; see the security rules.
-    // Before launch this needs real per-person records and rules that stop people from changing their own points.
+    // KUDOS POINTS
+    // points/settings says whether points are on. While off, one tester practices in points/practice; staff see nothing.
+    // Once on, everyone uses points/live, where the security rules only accept a new total that comes with a matching
+    // new record: a gift, a redeemed card, or an admin returning points.
     // =========================================================
     const PTS_COST = 20, PTS_MONTHLY = 5, PTS_PER_PERSON = 2, PTS_LOW = 1;
     const PTS_CARDS = [
@@ -6100,48 +6255,103 @@ service cloud.firestore {
       { id: 'starbucks', name: 'Starbucks', bg: '#00704A', pic: '☕' },
       { id: 'amazon', name: 'Amazon', bg: '#232F3E', pic: '📦' }
     ];
-    const pts = { doc: null, ready: false, error: false, view: 'mine', card: '', busy: false, give: 0, fixing: '', reason: '', restock: true, all: false, url: null, sig: '', line: Promise.resolve(), taps: {}, shown: {}, tapTimer: 0 };
-    const ptsRef = () => doc(db, 'artifacts', APP_ID, 'public', 'data', 'pointsTest', 'state');
-    const ptsTester = () => state.user?.email === PREVIEW_EMAIL;
+    const pts = { doc: null, ready: false, error: false, set: null, space: '', got: {}, offs: [], view: 'mine', card: '', busy: false, give: 0, fixing: '', reason: '', restock: true, all: false, url: null, sig: '', line: Promise.resolve(), taps: {}, shown: {}, tapTimer: 0, link: '' };
+    const ptsMe = () => state.user?.email || '';
+    const ptsOwner = () => ptsMe() === PREVIEW_EMAIL;
+    const ptsLive = () => pts.set?.on === true;
+    const ptsShown = () => ptsLive() || ptsOwner();
+    const ptsBase = () => ['artifacts', APP_ID, 'public', 'data', 'points'];
+    const ptsSetRef = () => doc(db, ...ptsBase(), 'settings');
+    const ptsStockRef = () => doc(db, ...ptsBase(), pts.space);
+    const ptsCol = (name) => collection(db, ...ptsBase(), pts.space, name);
+    const ptsDoc = (name, id) => doc(db, ...ptsBase(), pts.space, name, id);
+    const ptsAcct = (email) => ptsDoc('accounts', email);
+    const ptsGiveRef = (email, month) => doc(db, ...ptsBase(), pts.space, 'accounts', email, 'give', month);
     const ptsCard = (id) => PTS_CARDS.find(c => c.id === id) || { id, name: 'Gift card', bg: '#374151', pic: '🎁' };
-    const ptsMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+    const ptsMonth = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }).slice(0, 7); // the library's month, wherever the phone is
     const ptsDay = (ts) => new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    const ptsId = () => `${Date.now()}${Math.random().toString(36).slice(2, 6)}`;
+    const ptsId = () => `${Date.now()}${Math.random().toString(36).slice(2, 8)}`;
+    const ptsMs = (v) => typeof v === 'number' ? v : v?.toMillis ? v.toMillis() : 0;
+    const ptsWho = (email) => STAFF_ROSTER.find(s => s.email.toLowerCase() === email)?.name || String(email || '').split('@')[0];
     const ptsMailOk = (u) => /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+\/|macros\/)s\/[\w-]+\/exec$/.test(u || '');
-    const ptsFresh = () => ({
-      total: PTS_COST,
-      log: [{ id: ptsId(), at: Date.now(), label: 'Test points', note: 'To try a redemption', delta: PTS_COST, total: PTS_COST }],
-      give: { month: ptsMonth(), left: PTS_MONTHLY, to: {} },
-      gave: [], cards: [], stockLog: [], mailUrl: '',
-      stock: { pompei: 2, culvers: 3, dunkin: 1, starbucks: 0, amazon: 3 }
-    });
-    const ptsGive = (d) => d?.give?.month === ptsMonth() ? d.give : { month: ptsMonth(), left: PTS_MONTHLY, to: {} }; // a new month brings a new 5
-    const ptsLog = (d, label, note, delta) => { d.total += delta; d.log.unshift({ id: ptsId(), at: Date.now(), label, note, delta, total: d.total }); };
-    const ptsStock = (d, card, change, why) => {
-      const from = d.stock[card] || 0, to = Math.max(0, from + change);
-      if (from === to) return;
-      d.stock[card] = to;
-      d.stockLog.unshift({ id: ptsId(), at: Date.now(), card, from, to, why, who: state.user.name });
-      d.stockLog = d.stockLog.slice(0, 100);
-    };
+
+    // Puts the separate records together into the one picture the screens draw
+    function ptsBuild() {
+      const g = pts.got, admin = state.user?.isAdmin;
+      if (!g.acct || !g.gifts || !g.mine || !g.stock || !g.give || (admin && !g.cards)) { pts.doc = null; return; }
+      pts.ready = true;
+      if (pts.space === 'practice' && !g.acct.last) { pts.doc = null; return; } // practice has not been started
+      const total = (g.acct.earned || 0) - (g.acct.spent || 0), give = g.give.month === ptsMonth() ? g.give : {};
+      const rows = g.gifts.map(x => ({ id: x.id, at: ptsMs(x.at), delta: x.n, label: x.from === 'start' ? 'Test points' : x.from === 'pretend' ? 'From a pretend coworker' : `From ${ptsWho(x.from)}`, note: x.note || 'Kudos' }));
+      g.mine.forEach(c => {
+        const label = `${ptsCard(c.card).name} $5 card`;
+        rows.push({ id: c.id, at: ptsMs(c.at), delta: -PTS_COST, label, note: 'Redeemed' });
+        if (c.status === 'problem') rows.push({ id: c.id + 'b', at: ptsMs(c.problemAt), delta: PTS_COST, label, note: `Points returned: ${c.reason}` });
+      });
+      rows.sort((a, b) => b.at - a.at);
+      let run = total;
+      rows.forEach(r => { r.total = run; run -= r.delta; }); // newest line = today's total, then walk back
+      const byDate = (a, b) => ptsMs(b.at) - ptsMs(a.at);
+      pts.doc = {
+        total, log: rows, give: { left: PTS_MONTHLY - (give.used || 0), to: give.to || {} },
+        mine: [...g.mine].sort(byDate), cards: admin ? [...g.cards].sort(byDate) : [], stock: g.stock.counts || {},
+        stockLog: admin ? [...(g.stocklog || []).map(x => ({ ...x, who: ptsWho(x.by) })), ...g.cards.map(c => ({ id: c.id, at: c.at, card: c.card, from: c.stockLeft + 1, to: c.stockLeft, why: 'Redeemed', who: c.name }))].sort(byDate) : []
+      };
+    }
+    function ptsStopWatching() { pts.offs.forEach(off => { try { off(); } catch (e) {} }); pts.offs = []; }
+    function ptsWatchSpace() {
+      const space = ptsLive() ? 'live' : ptsOwner() ? 'practice' : '';
+      const key = space && `${space}|${ptsMonth()}|${state.user.isAdmin}`;
+      if (key === pts.key) return;
+      ptsStopWatching();
+      Object.assign(pts, { key, space, got: {}, doc: null, ready: false, error: false, taps: {}, shown: {} });
+      if (!space) return;
+      const me = ptsMe(), month = ptsMonth(), list = (snap) => snap.docs.map(d => ({ ...d.data(), id: d.id }));
+      const one = (snap) => snap.exists() ? snap.data() : {};
+      const on = (name, ref, read) => pts.offs.push(onSnapshot(ref, (snap) => {
+        if (pts.key !== key) return;
+        pts.got[name] = read(snap); pts.error = false;
+        ptsBuild(); renderPoints(); renderNotifications();
+      }, (err) => { console.warn('Points:', name, err.code); if (pts.key === key) { pts.error = true; renderPoints(); } }));
+      on('acct', ptsAcct(me), one);
+      on('give', ptsGiveRef(me, month), (snap) => ({ ...one(snap), month }));
+      on('gifts', query(ptsCol('gifts'), where('to', '==', me)), list);
+      on('mine', query(ptsCol('cards'), where('who', '==', me)), list);
+      on('stock', ptsStockRef(), one);
+      if (state.user.isAdmin) {
+        on('cards', ptsCol('cards'), list);
+        on('stocklog', query(ptsCol('stocklog'), orderBy('at', 'desc'), limit(20)), list);
+      }
+    }
+    function watchPoints() {
+      ptsStopWatching();
+      Object.assign(pts, { key: null, set: null });
+      if (!state.user) return;
+      state.unsubscribers.push(ptsStopWatching, onSnapshot(ptsSetRef(), (snap) => {
+        pts.set = snap.exists() ? snap.data() : {};
+        ptsWatchSpace(); renderPoints(); renderNotifications(); ptsFollowLink();
+      }, (err) => { console.warn('Points settings:', err.code); pts.error = true; renderPoints(); }));
+    }
+
     // Every change reads the newest copy first, so a double tap or a second window can't spend the same points twice
-    async function ptsSave(change) {
-      if (!ptsTester() || pts.busy) return false;
+    async function ptsSave(change, failMsg = 'That did not save. Check your connection and try again.') {
+      if (!ptsShown() || pts.busy) return false;
       pts.busy = true; savesInFlight++; renderPoints();
-      try {
-        await runTransaction(db, async (tx) => {
-          const snap = await tx.get(ptsRef());
-          const d = snap.exists() ? snap.data() : ptsFresh();
-          change(d);
-          tx.set(ptsRef(), d);
-        });
-        return true;
-      } catch (err) {
+      try { await runTransaction(db, change); return true; }
+      catch (err) {
         if (!err.forUser) console.error('Points save:', err);
-        showToast(err.forUser || 'That did not save. Check your connection and try again.', 'error');
+        if (failMsg || err.forUser) showToast(err.forUser || failMsg, 'error');
         return false;
       } finally { pts.busy = false; savesInFlight--; renderPoints(); }
     }
+    const ptsStop = (msg) => { throw Object.assign(new Error(msg), { forUser: msg }); };
+    const ptsRead = async (tx, ref) => { const snap = await tx.get(ref); return snap.exists() ? snap.data() : {}; };
+    const ptsPutCount = (tx, card, from, to, why) => {
+      const id = ptsId();
+      tx.set(ptsDoc('stocklog', id), { card, from, to, why, by: ptsMe(), at: serverTimestamp() });
+      tx.set(ptsStockRef(), { counts: { [card]: to }, last: id, why: 'log' }, { merge: true });
+    };
+
     // Counting cards: the number moves with each tap, then one change is saved once the tapping stops
     const PTS_TAP_WAIT = 1500;
     const ptsCount = (card) => pts.shown[card] ?? (pts.doc?.stock[card] || 0);
@@ -6161,75 +6371,86 @@ service cloud.firestore {
       pts.taps = {};
       if (!taps.length) { if (!pts.busy) pts.shown = {}; renderPoints(); return pts.line; }
       pts.line = pts.line.then(async () => {
-        while (pts.busy) await new Promise(ok => setTimeout(ok, 100)); // let another save finish first
-        await ptsSave(d => taps.forEach(([card, n]) => ptsStock(d, card, n, 'Changed by hand')));
+        for (const [card, n] of taps) {
+          while (pts.busy) await new Promise(ok => setTimeout(ok, 100)); // let another save finish first
+          await ptsSave(async (tx) => {
+            const from = (await ptsRead(tx, ptsStockRef())).counts?.[card] || 0, to = Math.max(0, from + n);
+            if (to !== from) ptsPutCount(tx, card, from, to, 'Changed by hand');
+          });
+        }
         Object.keys(shown).forEach(card => { if (!pts.taps[card]) delete pts.shown[card]; }); // back to the saved count, unless it was tapped again
         renderPoints();
       });
       return pts.line;
     }
-    const ptsStop = (msg) => { throw Object.assign(new Error(msg), { forUser: msg }); };
 
     // Emails go out through a small Google script. It gets the sign-in pass and an id, never the words of the email.
     async function ptsMail(event, id = '') {
-      const url = pts.doc?.mailUrl;
+      const url = pts.set?.mailUrl;
       if (!ptsMailOk(url)) return 'off';
       try {
         const token = await auth.currentUser.getIdToken();
-        const res = await fetch(url, { method: 'POST', body: JSON.stringify({ token, event, id }) });
+        const res = await fetch(url, { method: 'POST', body: JSON.stringify({ token, event, id, space: pts.space }) });
         const out = await res.json();
         if (!out.ok) console.error('Points email:', out.error);
         return out.ok ? 'sent' : 'failed';
       } catch (err) { console.error('Points email:', err); return 'failed'; }
     }
-    const ptsMailNote = (r) => { if (r === 'failed') showToast('Saved, but the email did not send.', 'error'); };
+    const ptsMailNote = (r) => { if (r === 'failed') showToast('Saved, but the email did not send. The bell still works.', 'info'); };
 
     async function ptsRedeem() {
-      const card = pts.card, id = ptsId();
-      const done = await ptsSave(d => {
-        if (d.total < PTS_COST) ptsStop('You don’t have enough points for a card.');
-        if (!(d.stock[card] > 0)) ptsStop('That card just ran out. Pick another one.');
-        ptsStock(d, card, -1, 'Redeemed');
-        ptsLog(d, `${ptsCard(card).name} $5 card`, 'Redeemed', -PTS_COST);
-        d.cards.unshift({ id, card, at: Date.now(), who: state.user.name, status: 'new', left: d.total, stockLeft: d.stock[card] });
+      const card = pts.card, id = ptsId(), me = ptsMe();
+      const done = await ptsSave(async (tx) => {
+        const a = await ptsRead(tx, ptsAcct(me)), s = await ptsRead(tx, ptsStockRef());
+        const left = (a.earned || 0) - (a.spent || 0) - PTS_COST, stockLeft = (s.counts?.[card] || 0) - 1;
+        if (left < 0) ptsStop('You don’t have enough points for a card.');
+        if (stockLeft < 0) ptsStop('That card just ran out. Pick another one.');
+        tx.set(ptsDoc('cards', id), { who: me, name: state.user.name, card, status: 'new', at: serverTimestamp(), left, stockLeft });
+        tx.set(ptsAcct(me), { spent: (a.spent || 0) + PTS_COST, last: id, why: 'card' }, { merge: true });
+        tx.set(ptsStockRef(), { counts: { [card]: stockLeft }, last: id, why: 'card' }, { merge: true });
       });
       if (!done) return;
       pts.view = 'mine'; pts.card = ''; renderPoints(true);
       showToast(`Redeemed! Your ${ptsCard(card).name} card is on its way.`);
       ptsMailNote(await ptsMail('redeemed', id));
     }
+    const ptsMine = (c) => c.who === ptsMe() && pts.space === 'live'; // admins never handle their own card
     async function ptsMark(id, from, to) {
-      const done = await ptsSave(d => {
-        const c = d.cards.find(x => x.id === id);
-        if (!c || c.status !== from) ptsStop('That card was already updated.');
-        c.status = to; c[to + 'At'] = Date.now();
+      const done = await ptsSave(async (tx) => {
+        const c = await ptsRead(tx, ptsDoc('cards', id));
+        if (c.status !== from) ptsStop('That card was already updated.');
+        tx.update(ptsDoc('cards', id), { status: to, [to + 'At']: serverTimestamp(), by: ptsMe() });
       });
       if (done && to === 'ready') ptsMailNote(await ptsMail('ready', id));
     }
     async function ptsFix(id) {
-      const reason = pts.reason.trim();
+      const reason = pts.reason.trim(), restock = pts.restock;
       if (!reason) { showToast('Add a short reason first.', 'error'); return; }
-      const done = await ptsSave(d => {
-        const c = d.cards.find(x => x.id === id);
-        if (!c || !['new', 'ready'].includes(c.status)) ptsStop('That card was already updated.');
-        c.status = 'problem'; c.problemAt = Date.now(); c.reason = reason;
-        ptsLog(d, `${ptsCard(c.card).name} $5 card`, `Points returned: ${reason}`, PTS_COST);
-        if (pts.restock) ptsStock(d, c.card, 1, 'Returned');
+      const done = await ptsSave(async (tx) => {
+        const c = await ptsRead(tx, ptsDoc('cards', id)), s = await ptsRead(tx, ptsStockRef());
+        if (!['new', 'ready'].includes(c.status)) ptsStop('That card was already updated.');
+        tx.update(ptsDoc('cards', id), { status: 'problem', problemAt: serverTimestamp(), by: ptsMe(), reason });
+        tx.set(ptsAcct(c.who), { spent: increment(-PTS_COST), last: id, why: 'refund' }, { merge: true });
+        const n = s.counts?.[c.card] || 0;
+        if (restock) ptsPutCount(tx, c.card, n, n + 1, 'Returned');
       });
-      if (done) { pts.fixing = ''; pts.reason = ''; renderPoints(true); showToast('Points returned.'); }
+      if (!done) return;
+      pts.fixing = ''; pts.reason = ''; renderPoints(true); showToast('Points returned.');
+      ptsMailNote(await ptsMail('problem', id));
     }
 
-    // Giving: the points row in the kudos form. In test mode the coworker is not told and gets nothing.
+    // Giving: the points row in the kudos form
+    const ptsEmailOf = (id) => (STAFF_ROSTER.find(s => s.id === id)?.email || '').toLowerCase();
     function ptsGiveMax(people) {
-      const g = ptsGive(pts.doc);
-      return people.length ? Math.max(0, Math.min(Math.floor(g.left / people.length), ...people.map(id => PTS_PER_PERSON - (g.to[id] || 0)))) : 0;
+      const g = pts.doc.give;
+      return people.length ? Math.max(0, Math.min(Math.floor(g.left / people.length), ...people.map(id => PTS_PER_PERSON - (g.to[ptsEmailOf(id)] || 0)))) : 0;
     }
     function renderPtsRow(people, groups, editing) {
       const row = document.getElementById('kudos-points');
-      const show = ptsTester() && !!pts.doc && !editing;
+      const show = ptsShown() && !!pts.doc && !editing;
       row.classList.toggle('hidden', !show);
       if (!show) { pts.give = 0; return; }
-      const left = ptsGive(pts.doc).left, max = ptsGiveMax(people);
+      const left = pts.doc.give.left, max = ptsGiveMax(people);
       pts.give = Math.min(pts.give, max);
       const used = pts.give * people.length;
       const note = !people.length ? (groups ? 'Points only go to people you pick by name, not groups.' : 'Pick a person first.')
@@ -6238,64 +6459,91 @@ service cloud.firestore {
         : used ? `Uses ${used}. You’ll have ${left - used} left this month.` : `Up to ${PTS_PER_PERSON} per person each month.`;
       row.innerHTML = `<div class="flex items-center justify-between mb-1.5"><span class="block text-[11px] font-bold uppercase tracking-wide text-gray-500">Add points (optional)</span><span class="text-[11px] font-bold text-amber-800">${left} left to give</span></div>
         <div class="pts-seg" role="group" aria-label="Points">${[0, 1, 2].map(n => `<button type="button" data-pts-give="${n}" aria-pressed="${pts.give === n}" ${n > max ? 'disabled' : ''}>${n ? `${n} point${n > 1 ? 's' : ''}` : 'No points'}</button>`).join('')}</div>
-        <p class="mt-1.5 text-[11px] text-gray-500">${note}</p>
-        <p class="mt-1 text-[11px] font-bold text-amber-800">🧪 Test: the kudos is real and everyone sees it, but nobody else gets or sees the points.</p>`;
+        <p class="mt-1.5 text-[11px] text-gray-500">${note}${ptsLive() ? ' Only you, they and admins see points.' : ''}</p>
+        ${ptsLive() ? '' : '<p class="mt-1 text-[11px] font-bold text-amber-800">🧪 Practice: the kudos is real and everyone sees it, but nobody else gets or sees the points.</p>'}`;
     }
-    async function ptsGiveNow(postId, people, n) {
+    async function ptsGiveNow(postId, people, n, msg) {
       if (!n || !people.length) return;
-      await ptsSave(d => {
-        const g = ptsGive(d);
-        if (g.left < n * people.length || people.some(id => (g.to[id] || 0) + n > PTS_PER_PERSON)) ptsStop('Your kudos posted, but there weren’t enough points left to add.');
-        people.forEach(id => { g.to[id] = (g.to[id] || 0) + n; d.gave.unshift({ id: ptsId(), at: Date.now(), to: id, n, postId, month: g.month }); });
-        g.left -= n * people.length;
-        d.give = g;
-      });
+      const me = ptsMe(), month = ptsMonth(), note = String(msg || '').replace(/\s+/g, ' ').trim().slice(0, 140), missed = [];
+      for (const pid of people) { // one record per person, so each stands on its own
+        const to = ptsEmailOf(pid), id = ptsId();
+        while (pts.busy) await new Promise(ok => setTimeout(ok, 100));
+        const ok = to && await ptsSave(async (tx) => {
+          const g = await ptsRead(tx, ptsGiveRef(me, month)), used = (g.used || 0) + n, theirs = (g.to?.[to] || 0) + n;
+          if (used > PTS_MONTHLY || theirs > PTS_PER_PERSON) ptsStop('You don’t have enough points left for that.');
+          tx.set(ptsDoc('gifts', id), { from: me, to, n, month, postId, note, at: serverTimestamp() });
+          tx.set(ptsAcct(to), { earned: increment(n), last: id, why: 'gift' }, { merge: true });
+          tx.set(ptsGiveRef(me, month), { used, to: { ...(g.to || {}), [to]: theirs }, last: id, why: 'gift' });
+        }, '');
+        if (!ok) missed.push(personName(pid));
+      }
+      if (missed.length) showToast(`Your kudos posted, but the points for ${missed.join(', ')} didn’t go through.`, 'error');
     }
-    async function ptsTakeBack(postId) { // deleting a kudos brings its points back
-      if (!ptsTester() || !pts.doc?.gave.some(x => x.postId === postId)) return;
-      await ptsSave(d => {
-        const g = ptsGive(d);
-        d.gave.filter(x => x.postId === postId && x.month === g.month).forEach(x => { g.left += x.n; g.to[x.to] = Math.max(0, (g.to[x.to] || 0) - x.n); });
-        d.gave = d.gave.filter(x => x.postId !== postId);
-        d.give = g;
-      });
+    async function ptsTakeBack(postId) { // deleting a kudos brings its points back, unless they were spent
+      if (!ptsShown() || !pts.space || !/^kudos_/.test(postId)) return;
+      try {
+        const about = state.user.isAdmin ? [where('postId', '==', postId)] : [where('from', '==', ptsMe()), where('postId', '==', postId)];
+        const found = (await getDocs(query(ptsCol('gifts'), ...about))).docs;
+        let kept = 0;
+        for (const d of found) {
+          const g = d.data();
+          while (pts.busy) await new Promise(ok => setTimeout(ok, 100));
+          const ok = await ptsSave(async (tx) => {
+            const m = await ptsRead(tx, ptsGiveRef(g.from, g.month));
+            tx.delete(ptsDoc('gifts', d.id));
+            tx.set(ptsAcct(g.to), { earned: increment(-g.n), last: d.id, why: 'back' }, { merge: true });
+            if (m.used) tx.set(ptsGiveRef(g.from, g.month), { used: m.used - g.n, to: { ...m.to, [g.to]: (m.to[g.to] || 0) - g.n }, last: d.id, why: 'back' });
+          }, '');
+          if (!ok) kept++;
+        }
+        if (kept) showToast('The kudos is gone, but its points stayed because they were already spent.', 'info');
+      } catch (err) { console.error('Points take back:', err); }
     }
 
-    function ptsNotifItems() {
-      if (!ptsTester() || !pts.doc) return [];
-      const out = [];
-      pts.doc.cards.forEach(c => {
+    function ptsNotifItems(items) {
+      if (!ptsShown() || !pts.doc) return [];
+      const out = [], d = pts.doc, more = PTS_COST - d.total;
+      if (pts.space === 'live') pts.got.gifts.forEach(g => {
+        const what = `${g.n} point${g.n > 1 ? 's' : ''}`, bell = items.find(i => i.id === `post_${g.postId}`);
+        if (bell) bell.label = `${ptsWho(g.from)} gave you kudos and ${what} 🌟`; // one bell, not two
+        else out.push({ id: `pts_gift_${g.id}`, label: `${ptsWho(g.from)} gave you ${what} 🌟`, points: 'mine', ts: ptsMs(g.at) });
+      });
+      if (pts.space === 'live' && more <= 0 && d.log[0]?.delta > 0) out.push({ id: `pts_enough_${d.mine.length}`, label: `🎁 You have ${d.total} points. You can choose a gift card!`, points: 'mine', ts: d.log[0].at });
+      d.mine.forEach(c => {
         const name = ptsCard(c.card).name;
-        if (c.status === 'ready') out.push({ id: `pts_ready_${c.id}`, label: `🎁 Your ${name} gift card is ready to pick up!`, points: 'mine', ts: c.readyAt });
-        if (c.status === 'problem') out.push({ id: `pts_fix_${c.id}`, label: `🎁 Your ${PTS_COST} points are back. ${name} card: ${c.reason}`, points: 'mine', ts: c.problemAt });
-        if (c.status === 'new' && state.user.isAdmin) out.push({ id: `pts_new_${c.id}`, label: `🎁 ${c.who} redeemed a ${name} $5 card`, points: 'admin', ts: c.at });
+        if (c.status === 'ready') out.push({ id: `pts_ready_${c.id}`, label: `🎁 Your ${name} gift card is ready to pick up!`, points: 'mine', ts: ptsMs(c.readyAt) });
+        if (c.status === 'problem') out.push({ id: `pts_fix_${c.id}`, label: `🎁 Your ${PTS_COST} points are back. ${name} card: ${c.reason}`, points: 'mine', ts: ptsMs(c.problemAt) });
       });
-      if (state.user.isAdmin) PTS_CARDS.forEach(c => {
-        const last = pts.doc.stockLog.find(x => x.card === c.id);
-        if (last && last.to <= PTS_LOW && last.to < last.from) out.push({ id: `pts_low_${last.id}`, label: last.to ? `📦 ${c.name} gift cards are running low: ${last.to} left` : `📦 ${c.name} gift cards are out`, points: 'stock', ts: last.at });
-      });
+      if (state.user.isAdmin && (pts.space === 'practice' || ptsHandlers().includes(ptsMe()))) { // only the people who handle cards
+        d.cards.forEach(c => { if (c.status === 'new' && !ptsMine(c)) out.push({ id: `pts_new_${c.id}`, label: `🎁 ${c.name} redeemed a ${ptsCard(c.card).name} $5 card`, points: `admin:${c.id}`, ts: ptsMs(c.at) }); });
+        PTS_CARDS.forEach(c => {
+          const last = d.stockLog.find(x => x.card === c.id);
+          if (last && last.to <= PTS_LOW && last.to < last.from) out.push({ id: `pts_low_${last.id}`, label: last.to ? `📦 ${c.name} gift cards are running low: ${last.to} left` : `📦 ${c.name} gift cards are out`, points: 'stock', ts: ptsMs(last.at) });
+        });
+      }
       return out;
     }
 
+    const ptsHandlers = () => pts.set?.handlers?.length ? pts.set.handlers : [PREVIEW_EMAIL];
     const ptsArt = (id) => { const c = ptsCard(id); return `<span class="gc" style="background:${c.bg}"><span class="gc-pic" aria-hidden="true">${c.pic}</span><b class="gc-name">${c.name}</b><b class="gc-amt">$5</b><span class="gc-foot">Gift card</span></span>`; };
     const ptsBtn = (attrs, text, kind = 'go', off = false) => `<button type="button" ${attrs} class="pts-btn ${kind}" ${off || pts.busy ? 'disabled' : ''}>${text}</button>`;
     const ptsHead = (t) => `<h4 class="pts-h">${t}</h4>`;
     const PTS_STATUS = { new: 'Redeemed. We’ll let you know when it’s ready', ready: 'Ready! See an admin to pick it up', done: 'Picked up', problem: 'Points returned' };
 
     function ptsMineHtml(d) {
-      const g = ptsGive(d), log = pts.all ? d.log : d.log.slice(0, 5), open = d.cards.filter(c => ['new', 'ready'].includes(c.status));
-      const gave = d.gave.filter(x => x.month === g.month);
+      const g = d.give, log = pts.all ? d.log : d.log.slice(0, 5), open = d.mine.filter(c => ['new', 'ready'].includes(c.status));
+      const gave = Object.entries(g.to).filter(x => x[1] > 0);
       return `${ptsHead('Earned')}
         <p class="pts-big"><b id="pts-total">${d.total}</b> ${d.total >= PTS_COST ? 'points' : `of ${PTS_COST}`}</p>
         <div class="pts-bar"><i style="width:${Math.min(100, d.total / PTS_COST * 100)}%"></i></div>
         ${ptsBtn('data-pts-view="choose"', d.total >= PTS_COST ? '🎁 Choose a gift card' : `🎁 See the gift cards · ${PTS_COST - d.total} more to go`, d.total >= PTS_COST ? 'go' : 'plain')}
         ${open.map(c => `<div class="pts-card-row"><span class="gc-s">${ptsArt(c.card)}</span><span><b>${ptsCard(c.card).name} $5 card</b><br><span class="${c.status === 'ready' ? 'text-eppl-leaf font-bold' : 'text-gray-500'}">${PTS_STATUS[c.status]}</span></span></div>`).join('')}
-        <div class="pts-log" role="table" aria-label="Points history"><div class="pts-row pts-h" role="row"><span role="columnheader">History</span><span role="columnheader">Points</span><span role="columnheader">Total</span></div>
-          ${log.map(x => `<div class="pts-row" role="row"><span role="cell"><b>${escapeHtml(x.label)}</b><br><small>${ptsDay(x.at)} · ${escapeHtml(x.note)}</small></span><b role="cell" class="${x.delta < 0 ? 'text-red-700' : 'text-eppl-leaf'}">${x.delta < 0 ? '−' : '+'}${Math.abs(x.delta)}</b><b role="cell">${x.total}</b></div>`).join('')}</div>
+        ${log.length ? `<div class="pts-log" role="table" aria-label="Points history"><div class="pts-row pts-h" role="row"><span role="columnheader">History</span><span role="columnheader">Points</span><span role="columnheader">Total</span></div>
+          ${log.map(x => `<div class="pts-row" role="row"><span role="cell" class="min-w-0"><b>${escapeHtml(x.label)}</b><br><small class="block truncate">${ptsDay(x.at)} · ${escapeHtml(x.note)}</small></span><b role="cell" class="${x.delta < 0 ? 'text-red-700' : 'text-eppl-leaf'}">${x.delta < 0 ? '−' : '+'}${Math.abs(x.delta)}</b><b role="cell">${x.total}</b></div>`).join('')}</div>` : '<p class="mt-3 text-xs text-gray-500">When a coworker adds points to a kudos for you, it shows up here.</p>'}
         ${d.log.length > 5 ? `<button type="button" data-pts-all class="pts-link">${pts.all ? 'Show less' : 'See all →'}</button>` : ''}
         ${ptsHead('To give this month')}
         <div class="flex items-center justify-between gap-3"><span class="pts-dots" role="img" aria-label="${g.left} of ${PTS_MONTHLY} left">${Array.from({ length: PTS_MONTHLY }, (_, i) => `<i class="${i < g.left ? 'on' : ''}">${i < g.left ? '🌟' : ''}</i>`).join('')}</span><span class="text-xs text-gray-500">${g.left} of ${PTS_MONTHLY} left. New ones on the 1st.</span></div>
-        ${gave.length ? `<p class="mt-2 text-xs text-gray-600">Given: ${gave.map(x => `${escapeHtml(personName(x.to))} ${x.n}`).join(', ')}</p>` : ''}`;
+        <p class="mt-2 text-xs text-gray-600">${gave.length ? `Given: ${gave.map(([e, n]) => `${escapeHtml(ptsWho(e))} ${n}`).join(', ')}` : 'Add them when you give someone kudos. Leftovers don’t carry over.'}</p>`;
     }
     function ptsChooseHtml(d) {
       const short = PTS_COST - d.total;
@@ -6311,112 +6559,184 @@ service cloud.firestore {
         <div class="flex gap-2">${ptsBtn('data-pts-view="choose"', 'Back', 'plain')}${ptsBtn('data-pts-redeem', pts.busy ? 'Redeeming…' : 'Redeem')}</div>`;
     }
     function ptsAdminHtml(d) {
-      const open = d.cards.filter(c => ['new', 'ready'].includes(c.status)), past = d.cards.filter(c => !['new', 'ready'].includes(c.status)).slice(0, 10);
-      const get = open.filter(c => c.status === 'new');
-      return `<div class="pts-note"><b>${get.length ? `Cards to get ready: ${get.length}` : 'Nothing waiting'}</b>${get.length ? `<br>${PTS_CARDS.map(c => [get.filter(x => x.card === c.id).length, c.name]).filter(x => x[0]).map(x => x.join(' ')).join(' · ')}` : ''}</div>
-        ${open.map(c => `<div class="pts-req"><span class="gc-s">${ptsArt(c.card)}</span><div class="min-w-0 flex-1"><b>${escapeHtml(c.who)}</b> · ${ptsCard(c.card).name} $5<br><small>${c.status === 'new' ? `Redeemed ${ptsDay(c.at)}` : `Ready since ${ptsDay(c.readyAt)}`}</small>
-          ${pts.fixing === c.id ? `<label class="block mt-2 text-xs font-bold">What went wrong?<input id="pts-reason" type="text" maxlength="120" value="${escapeHtml(pts.reason)}" placeholder="They’ll see this" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white font-normal"></label>
+      const open = d.cards.filter(c => ['new', 'ready'].includes(c.status)), past = d.cards.filter(c => !['new', 'ready'].includes(c.status));
+      const get = open.filter(c => c.status === 'new'), year = String(new Date().getFullYear());
+      const given = d.cards.filter(c => c.status === 'done' && String(new Date(ptsMs(c.doneAt)).getFullYear()) === year).length;
+      return `<div class="pts-note"><b>${get.length ? `Cards to get ready: ${get.length}` : 'Nothing waiting'}</b>${get.length ? `<br>${PTS_CARDS.map(c => [get.filter(x => x.card === c.id).length, c.name]).filter(x => x[0]).map(x => x.join(' ')).join(' · ')}` : ''}<br>Handed over in ${year}: ${given} · $${given * 5}</div>
+        ${open.map(c => `<div class="pts-req ${pts.link === c.id ? 'is-linked' : ''}" data-pts-req="${escapeHtml(c.id)}"><span class="gc-s">${ptsArt(c.card)}</span><div class="min-w-0 flex-1"><b>${escapeHtml(c.name)}</b> · ${ptsCard(c.card).name} $5<br><small>${c.status === 'new' ? `Redeemed ${ptsDay(ptsMs(c.at))}` : `Ready since ${ptsDay(ptsMs(c.readyAt))}`}</small>
+          ${ptsMine(c) ? '<p class="mt-1 text-xs font-bold text-amber-800">This one is yours, so another admin has to handle it.</p>'
+          : pts.fixing === c.id ? `<label class="block mt-2 text-xs font-bold">What went wrong?<input id="pts-reason" type="text" maxlength="120" value="${escapeHtml(pts.reason)}" placeholder="They’ll see this" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white font-normal"></label>
             <label class="flex items-center gap-2 mt-2 text-xs"><input id="pts-restock" type="checkbox" ${pts.restock ? 'checked' : ''}> Put the card back in the count</label>
             <div class="flex gap-2">${ptsBtn('data-pts-fix=""', 'Never mind', 'plain')}${ptsBtn(`data-pts-refund="${c.id}"`, 'Return points')}</div>`
           : `<div class="flex gap-2">${c.status === 'new' ? ptsBtn(`data-pts-ready="${c.id}"`, 'Ready to pick up') : ptsBtn(`data-pts-done="${c.id}"`, 'Handed over')}${ptsBtn(`data-pts-fix="${c.id}"`, 'Problem', 'plain')}</div>`}</div></div>`).join('')}
-        ${past.length ? ptsHead('Finished') + past.map(c => `<p class="pts-past"><span>${escapeHtml(c.who)} · ${ptsCard(c.card).name} $5</span><small>${c.status === 'done' ? `Handed over ${ptsDay(c.doneAt)}` : `Points returned ${ptsDay(c.problemAt)}`}</small></p>`).join('') : ''}`;
+        ${past.length ? ptsHead('Finished') + past.slice(0, 10).map(c => `<p class="pts-past"><span>${escapeHtml(c.name)} · ${ptsCard(c.card).name} $5</span><small>${c.status === 'done' ? `Handed over ${ptsDay(ptsMs(c.doneAt))}` : `Points returned ${ptsDay(ptsMs(c.problemAt))}`} · ${escapeHtml(ptsWho(c.by))}</small></p>`).join('') : ''}
+        ${d.cards.length ? '<button type="button" data-pts-csv class="pts-link">Download the full list for the business office →</button>' : ''}`;
     }
     function ptsStockHtml(d) {
       const n = PTS_CARDS.reduce((s, c) => s + ptsCount(c.id), 0);
       return `<div class="pts-note"><b>${n} card${n === 1 ? '' : 's'} left to redeem</b> · worth $${n * 5}<br>Cards already redeemed aren’t counted here.</div>
         ${PTS_CARDS.map(c => { const k = ptsCount(c.id); return `<div class="pts-req items-center"><span class="gc-s">${ptsArt(c.id)}</span><div class="flex-1 min-w-0"><b>${c.name}</b><br><small class="${k ? k <= PTS_LOW ? 'text-amber-800 font-bold' : '' : 'text-red-700 font-bold'}">${k ? k <= PTS_LOW ? 'Running low' : 'Available' : 'Out'}</small></div>
           <button type="button" class="pts-step" data-pts-stock="${c.id}" data-by="-1" aria-label="One less ${c.name}" ${k ? '' : 'disabled'}>−</button><b class="w-6 text-center" data-stock-n="${c.id}">${k}</b><button type="button" class="pts-step" data-pts-stock="${c.id}" data-by="1" aria-label="One more ${c.name}">+</button></div>`; }).join('')}
-        ${d.stockLog.length ? `<div class="pts-log" role="table" aria-label="Recent changes"><div class="pts-row pts-h" role="row"><span role="columnheader">Recent changes</span><span role="columnheader">Cards</span><span role="columnheader">Total</span></div>${d.stockLog.slice(0, 6).map(x => `<div class="pts-row" role="row"><span role="cell"><b>${ptsCard(x.card).name}</b><br><small>${ptsDay(x.at)} · ${escapeHtml(x.why)} · ${escapeHtml(x.who)}</small></span><b role="cell" class="${x.to < x.from ? 'text-red-700' : 'text-eppl-leaf'}">${x.to < x.from ? '−' : '+'}${Math.abs(x.to - x.from)}</b><b role="cell">${x.to}</b></div>`).join('')}</div>` : ''}`;
+        ${d.stockLog.length ? `<div class="pts-log" role="table" aria-label="Recent changes"><div class="pts-row pts-h" role="row"><span role="columnheader">Recent changes</span><span role="columnheader">Cards</span><span role="columnheader">Total</span></div>${d.stockLog.slice(0, 8).map(x => `<div class="pts-row" role="row"><span role="cell"><b>${ptsCard(x.card).name}</b><br><small>${ptsDay(ptsMs(x.at))} · ${escapeHtml(x.why)} · ${escapeHtml(x.who)}</small></span><b role="cell" class="${x.to < x.from ? 'text-red-700' : 'text-eppl-leaf'}">${x.to < x.from ? '−' : '+'}${Math.abs(x.to - x.from)}</b><b role="cell">${x.to}</b></div>`).join('')}</div>` : ''}`;
     }
-    function ptsMailHtml(d) {
-      return `<p class="text-sm text-gray-700">Paste the web app link from your Google script. While testing, every email goes only to the person who set up that script.</p>
-        <label class="block mt-3 text-xs font-bold">Script link<input id="pts-url" type="url" value="${escapeHtml(pts.url ?? d.mailUrl)}" placeholder="https://script.google.com/…/exec" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white font-normal"></label>
-        <div class="flex gap-2">${ptsBtn('data-pts-url', 'Save link', d.mailUrl ? 'plain' : 'go')}${ptsBtn('data-pts-mailtest', 'Send a test email', d.mailUrl ? 'go' : 'plain', !d.mailUrl)}</div>
-        <p class="mt-3 text-xs text-gray-500">${d.mailUrl ? 'Emails are on.' : 'Emails are off. Everything else still works.'}</p>`;
+    function ptsSetupHtml() {
+      const set = pts.set || {}, admins = STAFF_ROSTER.filter(s => isEmailAdmin(s.email)), who = ptsHandlers();
+      return `${ptsHead('Who handles gift cards')}
+        <p class="text-xs text-gray-600 mb-1">They get the email and the bell when someone redeems. Every admin can still open Requests. Pick at least two, because nobody can handle their own card.</p>
+        ${admins.map(a => `<label class="pts-who"><input type="checkbox" data-pts-who="${escapeHtml(a.email.toLowerCase())}" ${who.includes(a.email.toLowerCase()) ? 'checked' : ''} ${pts.busy ? 'disabled' : ''}> ${escapeHtml(a.name)}</label>`).join('')}
+        ${ptsOwner() ? `${ptsHead('Emails')}
+          <label class="block text-xs font-bold">Script link<input id="pts-url" type="url" value="${escapeHtml(pts.url ?? set.mailUrl ?? '')}" placeholder="https://script.google.com/…/exec" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white font-normal"></label>
+          <div class="flex gap-2">${ptsBtn('data-pts-url', 'Save link', set.mailUrl ? 'plain' : 'go')}${ptsBtn('data-pts-mailtest', 'Send a test email', set.mailUrl ? 'go' : 'plain', !set.mailUrl)}</div>
+          <p class="mt-2 text-xs text-gray-500">${set.mailUrl ? 'Emails are on.' : 'Emails are off. Everything else still works.'}${ptsLive() ? '' : ' While practicing, every email goes only to you.'}</p>
+          ${ptsHead('Points for all staff')}
+          <p class="text-xs text-gray-600">${ptsLive() ? 'Points are <b>on</b>. Pausing hides them from staff. Everyone’s points are kept.' : `Points are <b>off</b>, so only you see this. ${set.startedAt ? 'Turning them back on brings back everyone’s points.' : 'When you turn them on, everyone starts with 0 earned and 5 to give.'} Your practice points don’t carry over.`}</p>
+          ${ptsBtn('data-pts-switch', ptsLive() ? 'Pause points' : 'Turn on for all staff', 'plain')}` : ''}`;
     }
     function renderPoints(force = false) {
-      const on = ptsTester();
+      const on = Boolean(state.user) && ptsShown();
       document.getElementById('menu-open-points').classList.toggle('hidden', !on);
+      document.getElementById('menu-points-label').textContent = ptsLive() ? 'Kudos points' : 'Kudos points (practice)';
       const line = document.getElementById('pts-line');
       line.classList.toggle('hidden', !on || !pts.doc);
-      if (!on) return;
+      document.dispatchEvent(new CustomEvent('pts-row'));
+      if (!on) { document.getElementById('modal-points').classList.add('hidden'); return; }
       const d = pts.doc;
-      if (d) line.innerHTML = `<span><b>${ptsGive(d).left}</b> to give · <b>${d.total}</b> earned</span><b class="text-eppl-teal">My points →</b>`;
+      if (d) line.innerHTML = `<span><b>${d.give.left}</b> to give · <b>${d.total}</b> earned</span><b class="text-eppl-teal">My points →</b>`;
       const admin = Boolean(state.user.isAdmin);
       if (!admin && !['mine', 'choose', 'confirm'].includes(pts.view)) pts.view = 'mine';
       if (d && pts.view === 'confirm' && !pts.busy && (d.total < PTS_COST || !(d.stock[pts.card] > 0))) pts.view = 'choose';
       const waiting = d ? d.cards.filter(c => c.status === 'new').length : 0;
       const tab = ['choose', 'confirm'].includes(pts.view) ? 'mine' : pts.view;
-      document.getElementById('pts-title').textContent = { mine: '🌟 My points', choose: '🎁 Choose a gift card', confirm: '🎁 Redeem for this card?', admin: '🎁 Gift card requests', stock: '📦 Gift cards on hand', mail: '✉️ Emails' }[pts.view];
-      document.getElementById('pts-tabs').innerHTML = admin ? [['mine', 'My points'], ['admin', `Requests${waiting ? ` (${waiting})` : ''}`], ['stock', 'On hand'], ['mail', 'Emails']].map(([v, t]) => `<button type="button" data-pts-view="${v}" aria-pressed="${tab === v}">${t}</button>`).join('') : '';
+      document.getElementById('pts-title').textContent = { mine: '🌟 My points', choose: '🎁 Choose a gift card', confirm: '🎁 Redeem for this card?', admin: '🎁 Gift card requests', stock: '📦 Gift cards on hand', setup: '⚙️ Points setup' }[pts.view];
+      document.getElementById('pts-tabs').innerHTML = admin ? [['mine', 'My points'], ['admin', `Requests${waiting ? ` (${waiting})` : ''}`], ['stock', 'On hand'], ['setup', 'Setup']].map(([v, t]) => `<button type="button" data-pts-view="${v}" aria-pressed="${tab === v}">${t}</button>`).join('') : '';
       document.getElementById('pts-tabs').classList.toggle('hidden', !admin);
-      document.getElementById('pts-tools').classList.toggle('hidden', !d);
-      const html = pts.error ? '<div class="pts-note"><b>One step left</b><br>Publish the new Firebase rules, then reload the Hub. Points can’t be saved until then.</div>'
+      document.getElementById('pts-tools').classList.toggle('hidden', !d || pts.space !== 'practice');
+      const html = pts.error ? (ptsOwner() ? '<div class="pts-note"><b>One step left</b><br>Publish the new Firebase rules, then reload the Hub. Points can’t be saved until then.</div>' : '<div class="pts-note">Points aren’t loading right now. Reload the Hub to try again.</div>')
+        : pts.view === 'setup' && pts.set ? ptsSetupHtml()
         : !pts.ready ? '<p class="text-sm text-gray-500 text-center py-6">Loading…</p>'
-        : !d ? `<p class="text-sm text-gray-700">You’ll start with ${PTS_COST} test points and ${PTS_MONTHLY} to give. Only you can see any of this.</p>${ptsBtn('data-pts-start', 'Start testing')}`
-        : { mine: ptsMineHtml, choose: ptsChooseHtml, confirm: ptsConfirmHtml, admin: ptsAdminHtml, stock: ptsStockHtml, mail: ptsMailHtml }[pts.view](d);
+        : !d ? `<p class="text-sm text-gray-700">Practice starts you with ${PTS_COST} test points and ${PTS_MONTHLY} to give. Only you can see any of it.</p>${ptsBtn('data-pts-start', 'Start practicing')}`
+        : { mine: ptsMineHtml, choose: ptsChooseHtml, confirm: ptsConfirmHtml, admin: ptsAdminHtml, stock: ptsStockHtml }[pts.view](d);
       if (html === pts.sig && !force) return;
       pts.sig = html;
       const body = document.getElementById('pts-body'), was = body.contains(document.activeElement) ? document.activeElement : null;
-      const at = was?.selectionStart, key = was?.id ? `#${was.id}` : was?.dataset.ptsStock ? `[data-pts-stock="${was.dataset.ptsStock}"][data-by="${was.dataset.by}"]` : '';
+      const at = was?.type === 'text' ? was.selectionStart : null, key = was?.id ? `#${was.id}` : was?.dataset.ptsStock ? `[data-pts-stock="${was.dataset.ptsStock}"][data-by="${was.dataset.by}"]` : was?.dataset.ptsWho ? `[data-pts-who="${was.dataset.ptsWho}"]` : '';
       body.innerHTML = html;
-      if (key) { const el = body.querySelector(key); el?.focus(); if (at != null && el?.setSelectionRange && el.type === 'text') el.setSelectionRange(at, at); }
+      if (key) { const el = body.querySelector(key); el?.focus(); if (at != null) el?.setSelectionRange(at, at); }
+      if (pts.link && pts.view === 'admin' && d) { // came from the button in an email
+        const row = [...body.querySelectorAll('[data-pts-req]')].find(r => r.dataset.ptsReq === pts.link);
+        if (row) row.scrollIntoView({ block: 'center' });
+        else if (pts.linkNew) showToast('That card is already taken care of.', 'info');
+        pts.linkNew = false;
+      }
     }
-    function openPoints(view = 'mine') {
-      if (!ptsTester()) return;
-      Object.assign(pts, { view, card: '', fixing: '', reason: '', restock: true, all: false, url: null });
+    function openPoints(target = 'mine') {
+      if (!ptsShown()) return;
+      const [view, link = ''] = target.split(':');
+      Object.assign(pts, { view, link, linkNew: Boolean(link), card: '', fixing: '', reason: '', restock: true, all: false, url: null });
       document.getElementById('profile-dropdown').classList.add('hidden');
-      renderPoints(true);
       document.getElementById('modal-points').classList.remove('hidden');
       document.getElementById('pts-scroll').scrollTop = 0;
+      renderPoints(true);
     }
-    function watchPoints() {
-      Object.assign(pts, { doc: null, ready: false, error: false });
-      if (String(state.firebaseUser?.email || '').toLowerCase() !== PREVIEW_EMAIL) return;
-      state.unsubscribers.push(onSnapshot(ptsRef(), (snap) => {
-        pts.ready = true; pts.error = false;
-        pts.doc = snap.exists() ? snap.data() : null;
-        renderPoints(); renderNotifications();
-      }, (err) => { console.warn('Points test:', err.code); pts.error = true; renderPoints(); }));
+    // The buttons in the emails open the Hub at #my-points or #gift-cards/<id>
+    function ptsFollowLink() {
+      const m = /^#(my-points|gift-cards)(?:\/([\w-]+))?$/.exec(location.hash);
+      if (!m || !state.user || !pts.set) return;
+      history.replaceState(null, '', location.pathname + location.search);
+      if (!ptsShown()) return;
+      openPoints(m[1] === 'my-points' ? 'mine' : `admin${m[2] ? ':' + m[2] : ''}`);
+    }
+    function ptsDownload() {
+      const cell = (v) => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; }; // a leading = would run as a formula
+      const day = (v) => ptsMs(v) ? new Date(ptsMs(v)).toLocaleDateString('en-US') : '';
+      const rows = pts.doc.cards.map(c => [c.name, c.who, ptsCard(c.card).name, 5, day(c.at), { new: 'Waiting', ready: 'Ready to pick up', done: 'Handed over', problem: 'Points returned' }[c.status], day(c.status === 'done' ? c.doneAt : c.problemAt), c.by ? ptsWho(c.by) : '', c.reason || '']);
+      const csv = [['Name', 'Email', 'Card', 'Dollars', 'Redeemed', 'Status', 'Finished', 'Handled by', 'Note'], ...rows].map(r => r.map(cell).join(',')).join('\r\n');
+      downloadFileBlob(`${pts.space === 'live' ? '' : 'PRACTICE-'}gift-cards-${bdayKey(new Date())}.csv`, new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+    }
+    async function ptsPractice(reset) { // only the tester can write here
+      if (pts.space !== 'practice' || !ptsOwner()) return false;
+      const ok = await trySave(async () => {
+        const batch = writeBatch(db);
+        if (reset) {
+          const snaps = await Promise.all(['gifts', 'cards', 'stocklog', 'accounts'].map(n => getDocs(ptsCol(n))));
+          snaps.forEach(s => s.docs.forEach(d => batch.delete(d.ref)));
+          batch.delete(ptsGiveRef(ptsMe(), ptsMonth()));
+        }
+        const id = ptsId();
+        batch.set(ptsDoc('gifts', id), { from: 'start', to: ptsMe(), n: PTS_COST, month: ptsMonth(), postId: '', note: 'To try a redemption', at: serverTimestamp() });
+        batch.set(ptsAcct(ptsMe()), { earned: PTS_COST, spent: 0, last: id, why: 'gift' });
+        batch.set(ptsStockRef(), { counts: { pompei: 2, culvers: 3, dunkin: 1, starbucks: 0, amazon: 3 }, last: id, why: 'log' });
+        await batch.commit();
+      }, 'That did not save. Check your connection and try again.');
+      return ok;
+    }
+    const ptsSet = (change, msg) => trySave(() => setDoc(ptsSetRef(), change, { merge: true }), msg || 'That did not save. Check your connection and try again.');
+    async function ptsSwitch() {
+      if (!ptsOwner()) return;
+      const on = !ptsLive();
+      const ok = on
+        ? await askConfirm('Turn on points for all staff?', 'Everyone will see points in the Hub right away. Next, add your real gift cards under On hand.', 'Turn on')
+        : await askConfirm('Pause points?', 'Staff won’t see points until you turn them back on. Nobody loses any.', 'Pause');
+      if (!ok) return;
+      if (await ptsSet({ on, ...(on && !pts.set?.startedAt ? { startedAt: Date.now() } : {}) })) { pts.view = on ? 'stock' : 'setup'; renderPoints(true); showToast(on ? 'Points are on for all staff! 🎉' : 'Points are paused.'); }
     }
     function initPoints() {
       document.getElementById('menu-open-points').addEventListener('click', () => openPoints());
       document.getElementById('pts-line').addEventListener('click', () => openPoints());
+      window.addEventListener('hashchange', ptsFollowLink);
       document.getElementById('kudos-points').addEventListener('click', (e) => {
         const b = e.target.closest('[data-pts-give]');
         if (b) { pts.give = Number(b.dataset.ptsGive); document.dispatchEvent(new CustomEvent('pts-row')); document.querySelector(`#kudos-points [data-pts-give="${pts.give}"]`)?.focus(); }
       });
       const modal = document.getElementById('modal-points');
-      document.addEventListener('visibilitychange', () => { if (document.hidden && Object.keys(pts.taps).length) ptsSaveTaps(); });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { if (Object.keys(pts.taps).length) ptsSaveTaps(); }
+        else if (state.user && pts.set) ptsWatchSpace(); // a new month may have started while this was in the background
+      });
       modal.addEventListener('input', (e) => {
         if (e.target.id === 'pts-reason') pts.reason = e.target.value;
         if (e.target.id === 'pts-restock') pts.restock = e.target.checked;
         if (e.target.id === 'pts-url') pts.url = e.target.value;
+      });
+      modal.addEventListener('change', async (e) => {
+        const who = e.target.dataset.ptsWho;
+        if (!who) return;
+        const next = e.target.checked ? [...new Set([...ptsHandlers(), who])] : ptsHandlers().filter(x => x !== who);
+        if (!next.length) { showToast('Someone has to handle the cards.', 'error'); renderPoints(true); return; }
+        if (!await ptsSet({ handlers: next })) renderPoints(true);
       });
       modal.addEventListener('click', async (e) => {
         const b = e.target.closest('button');
         if (!b || b.disabled) return;
         const s = b.dataset;
         if (!s.ptsStock && Object.keys(pts.taps).length) await ptsSaveTaps(); // leaving or doing something else: save the count now
-        if (s.ptsView) { pts.view = s.ptsView; pts.fixing = ''; pts.url = null; renderPoints(true); document.getElementById('pts-scroll').scrollTop = 0; }
+        if (s.ptsView) { pts.view = s.ptsView; pts.fixing = ''; pts.url = null; pts.link = ''; renderPoints(true); document.getElementById('pts-scroll').scrollTop = 0; }
         else if (s.ptsCard) { pts.card = s.ptsCard; pts.view = 'confirm'; renderPoints(true); document.getElementById('pts-scroll').scrollTop = 0; }
         else if ('ptsRedeem' in s) await ptsRedeem();
         else if ('ptsAll' in s) { pts.all = !pts.all; renderPoints(true); }
-        else if ('ptsStart' in s) await ptsSave(() => {});
+        else if ('ptsStart' in s) await ptsPractice(false);
         else if (s.ptsReady) await ptsMark(s.ptsReady, 'new', 'ready');
         else if (s.ptsDone) await ptsMark(s.ptsDone, 'ready', 'done');
         else if ('ptsFix' in s) { pts.fixing = s.ptsFix; pts.reason = ''; pts.restock = true; renderPoints(true); document.getElementById('pts-reason')?.focus(); }
         else if (s.ptsRefund) await ptsFix(s.ptsRefund);
         else if (s.ptsStock) ptsTap(s.ptsStock, Number(s.by));
+        else if ('ptsCsv' in s) ptsDownload();
+        else if ('ptsSwitch' in s) await ptsSwitch();
         else if ('ptsUrl' in s) {
-          const url = (pts.url ?? pts.doc.mailUrl).trim();
+          const url = (pts.url ?? pts.set.mailUrl ?? '').trim();
           if (url && !ptsMailOk(url)) { showToast('That isn’t a script link. It starts with https://script.google.com and ends with /exec.', 'error'); return; }
-          if (await ptsSave(d => { d.mailUrl = url; })) { pts.url = null; renderPoints(true); showToast(url ? 'Link saved.' : 'Emails are off.'); }
+          if (await ptsSet({ mailUrl: url })) { pts.url = null; renderPoints(true); showToast(url ? 'Link saved.' : 'Emails are off.'); }
         }
         else if ('ptsMailtest' in s) { b.disabled = true; b.textContent = 'Sending…'; const r = await ptsMail('test'); renderPoints(true); showToast(r === 'sent' ? 'Sent! Check your inbox.' : 'The email did not send. Check the script link and its access setting.', r === 'sent' ? 'success' : 'error'); }
-        else if ('ptsPretend' in s) { if (await ptsSave(d => ptsLog(d, 'From a pretend coworker', 'Test kudos', 2))) showToast('+2 test points'); }
-        else if ('ptsReset' in s && await askConfirm('Start the test over?', `You’ll be back to ${PTS_COST} points, and test cards and counts are cleared. Your email link stays.`, 'Start over')) {
-          if (await ptsSave(d => { const keep = d.mailUrl; Object.assign(d, ptsFresh(), { mailUrl: keep }); })) openPoints();
+        else if ('ptsPretend' in s && pts.space === 'practice') {
+          const id = ptsId();
+          if (await ptsSave(async (tx) => {
+            tx.set(ptsDoc('gifts', id), { from: 'pretend', to: ptsMe(), n: 2, month: ptsMonth(), postId: '', note: 'Test kudos', at: serverTimestamp() });
+            tx.set(ptsAcct(ptsMe()), { earned: increment(2), last: id, why: 'gift' }, { merge: true });
+          })) showToast('+2 test points');
+        }
+        else if ('ptsReset' in s && await askConfirm('Start the practice over?', `You’ll be back to ${PTS_COST} points, and practice cards and counts are cleared. Your setup stays.`, 'Start over')) {
+          if (await ptsPractice(true)) openPoints();
         }
       });
     }
@@ -7672,7 +7992,7 @@ service cloud.firestore {
       });
 
       items.push(...schNotifItems());
-      items.push(...ptsNotifItems());
+      items.push(...ptsNotifItems(items));
 
       items.sort((a, b) => b.ts - a.ts);
       const live = items.filter(i => !state.dismissedNotifIds.has(i.id));
@@ -10529,7 +10849,7 @@ service cloud.firestore {
         document.getElementById('kudos-message-input').value = '';
         document.getElementById('modal-kudos').classList.add('hidden');
         fxKudos(badge);
-        ptsGiveNow(postId, giveTo, givePts);
+        ptsGiveNow(postId, giveTo, givePts, msg);
         kudosPicked = []; kudosGroupsPicked = [];
         if (groupsPicked.length) showToast(`Peer Kudos posted for ${groupsPicked.map(g => g.name).join(' & ')}! 🌟`); else showToast(recipients.length === 1 ? `Peer Kudos posted for ${recipients[0].name}! 🌟` : `Peer Kudos posted for ${recipients.length} coworkers! 🌟`);
       });
