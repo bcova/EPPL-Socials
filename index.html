@@ -214,6 +214,29 @@
     body button[data-like-post], body button[data-toggle-reply] { border: 2px solid #16301F; border-radius: 9999px; }
     body button[data-vote-post].border.rounded-xl.text-left { border: 2px solid #16301F; border-radius: 14px; }
     @media (max-width: 400px) { #kudos-count { padding-left: 0.4rem; padding-right: 0.4rem; font-size: 10px; } #kudos-card > div:first-child > div { gap: 0.2rem; } #kudos-card > div:first-child > div:last-child { gap: 0; } }
+    /* Kudos points */
+    .gc { position: relative; display: block; width: 100%; aspect-ratio: 1.586; border-radius: 0.75em; overflow: hidden; color: #fff; text-align: left; line-height: 1.2; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+    .gc-pic { position: absolute; right: -8%; bottom: -12%; font-size: 3.7em; line-height: 1; opacity: .3; }
+    .gc-name { position: absolute; left: 9%; top: 11%; font-size: 1.1em; } .gc-amt { position: absolute; right: 9%; top: 11%; font-size: 1em; } .gc-foot { position: absolute; left: 9%; bottom: 11%; font-size: .68em; font-weight: 600; }
+    .gc-s { display: block; width: 84px; flex: none; font-size: 9.5px; } .gc-l { font-size: 27px; }
+    .pts-h { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #6b7280; margin: 18px 0 6px; } #pts-body > .pts-h:first-child { margin-top: 0; }
+    .pts-big { font-size: 14px; color: #6b7280; margin-bottom: 8px; } .pts-big b { font-size: 30px; line-height: 1; color: #16301F; }
+    .pts-bar { height: 14px; border: 2px solid #16301F; border-radius: 9px; overflow: hidden; background: #fff; } .pts-bar i { display: block; height: 100%; background: #1F7A3F; transition: width .4s; }
+    .pts-btn { flex: 1; width: 100%; min-height: 42px; margin-top: 12px; padding: 8px 10px; border-radius: 12px; border: 2px solid #16301F; font-size: 13px; font-weight: 800; } .pts-btn.go { background: #1F7A3F; color: #fff; } .pts-btn.plain { background: #fff; color: #16301F; } .pts-btn:disabled { opacity: .5; }
+    .pts-link { font-size: 12.5px; font-weight: 700; color: #006877; padding: 6px 0; } .pts-link:hover { text-decoration: underline; }
+    .pts-row { display: grid; grid-template-columns: 1fr 48px 48px; align-items: center; padding: 8px 0; border-top: 1px solid #eee; font-size: 13px; color: #16301F; } .pts-row > :not(:first-child) { text-align: right; } .pts-row.pts-h { border: 0; margin: 14px 0 0; font-size: 11px; color: #6b7280; }
+    #modal-points small { font-size: 11.5px; color: #6b7280; } #modal-points small.text-red-700 { color: #b91c1c; } #modal-points small.text-amber-800 { color: #92400e; }
+    .pts-card-row, .pts-req { display: flex; gap: 12px; font-size: 13px; color: #16301F; } .pts-card-row { align-items: center; margin-top: 12px; padding: 10px; border: 2px solid #16301F; border-radius: 14px; } .pts-req { padding: 12px 0; border-top: 1px solid #eee; } .pts-req.items-center { align-items: center; }
+    .pts-dots { display: flex; gap: 6px; } .pts-dots i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #d1d5db; display: flex; align-items: center; justify-content: center; font-size: 13px; font-style: normal; } .pts-dots i.on { border-color: #16301F; background: #F6C445; }
+    .pts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .pts-pick { position: relative; padding: 7px; border: 3px solid transparent; border-radius: 16px; font-size: 13px; color: #16301F; } .pts-pick > b { display: block; margin-top: 7px; } .pts-pick:not(:disabled):hover, .pts-pick:focus-visible { border-color: #1F7A3F; background: #EAF5EE; } .pts-pick:disabled .gc { opacity: .45; } .pts-pick.is-out .gc { filter: grayscale(1); opacity: .35; }
+    .pts-out { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); background: #fff; border: 2px solid #16301F; border-radius: 99px; padding: 3px 11px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+    .pts-sum, .pts-note { background: #FEF3C7; border-radius: 12px; padding: 11px 14px; font-size: 13px; line-height: 1.55; color: #16301F; } .pts-note { margin-bottom: 10px; } .pts-sum { margin-top: 16px; } .pts-sum p { display: flex; justify-content: space-between; } .pts-sum p:last-child { border-top: 1px solid #e5d48f; margin-top: 4px; padding-top: 4px; }
+    .pts-step { width: 40px; height: 40px; flex: none; border: 2px solid #16301F; border-radius: 10px; font-size: 18px; font-weight: 800; } .pts-step:disabled { opacity: .35; }
+    .pts-past { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 12.5px; color: #16301F; } .pts-past small { text-align: right; }
+    #pts-tabs { display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid #eee; overflow-x: auto; } #pts-tabs.hidden { display: none; } #pts-tabs button { flex: 1; min-height: 38px; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #4b5563; white-space: nowrap; } #pts-tabs button[aria-pressed="true"] { background: #1F7A3F; color: #fff; }
+    #pts-tools { margin-top: 20px; padding-top: 12px; border-top: 2px dashed #e5d48f; font-size: 12px; color: #4b5563; } #pts-tools.hidden { display: none; } #pts-tools button { margin-right: 18px; }
+    #pts-line { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; min-height: 40px; padding: 8px 12px; border-radius: 12px; background: #FEF3C7; font-size: 12.5px; color: #16301F; } #pts-line.hidden { display: none; }
+    .pts-seg { display: flex; gap: 8px; } .pts-seg button { flex: 1; min-height: 42px; border: 2px solid #d1d5db; border-radius: 12px; background: #fff; font-size: 12.5px; font-weight: 700; color: #16301F; } .pts-seg button[aria-pressed="true"] { border-color: #16301F; background: #F6C445; } .pts-seg button:disabled { opacity: .4; }
     #birthday-widget-card.is-empty { padding: 0.7rem 1rem; }
     #birthday-widget-card.is-empty > div:first-child { margin-bottom: 0; }
     #birthday-widget-card.is-empty #birthday-carousel-mount { display: none; }
@@ -1129,6 +1152,7 @@ video{max-width:100%;height:auto}
 .ring-eppl-leaf{--tw-ring-opacity:1;--tw-ring-color:rgb(31 122 63 / var(--tw-ring-opacity, 1))}
 .ring-white{--tw-ring-opacity:1;--tw-ring-color:rgb(255 255 255 / var(--tw-ring-opacity, 1))}
 .blur{--tw-blur:blur(8px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}
+.grayscale{--tw-grayscale:grayscale(100%);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}
 .filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}
 .backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}
 .backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}
@@ -1437,6 +1461,10 @@ video{max-width:100%;height:auto}
                 <i data-lucide="calendar-days" class="w-4 h-4 text-eppl-leaf"></i>
                 <span>Schedule</span>
               </button>
+              <button id="menu-open-points" type="button" class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-amber-50 transition">
+                <span class="w-4 text-center">🎁</span>
+                <span>Kudos points (test)</span>
+              </button>
               <button id="btn-upload-avatar" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-gray-700 hover:bg-eppl-leafLight hover:text-eppl-dark transition">
                 <i data-lucide="camera" class="w-4 h-4 text-eppl-leaf"></i>
                 <span>Change my picture</span>
@@ -1646,6 +1674,7 @@ video{max-width:100%;height:auto}
             </div>
             <div id="kudos-viewport" class="overflow-hidden rounded-xl"><div id="kudos-track" class="flex transition-transform duration-500 ease-out"></div></div>
             <div id="kudos-dots" class="flex justify-center gap-1 mt-2"></div>
+            <button type="button" id="pts-line" class="hidden"></button>
             <button type="button" id="btn-kudos-card-give" class="mt-2.5 w-full py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold transition">🌟 Give Kudos</button>
             <button type="button" id="btn-kudos-all" class="hidden block mx-auto mt-1.5 px-3 py-1 text-xs font-bold text-eppl-teal hover:underline">See all kudos →</button>
           </section>
@@ -2034,12 +2063,28 @@ video{max-width:100%;height:auto}
           <textarea id="kudos-message-input" rows="3" required placeholder="Share how they helped out this week..." class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
           <p class="mt-1 text-[10px] text-gray-400">Tip: type <b>@</b> (or tap <b>@ Tag</b>) to tag a coworker or a group. They'll get a notification.</p>
         </div>
+        <div id="kudos-points" class="hidden"></div>
         </div>
         <div class="px-5 py-3 border-t border-gray-100 bg-white flex justify-end gap-2">
           <button type="button" data-close-modal="modal-kudos" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600 hover:bg-gray-50">Cancel</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm"><span id="kudos-submit-label">Post Kudos 🌟</span></button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Kudos points, test mode (one tester only) -->
+  <div id="modal-points" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hub-card w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="pts-title">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between bg-amber-50/60">
+        <h3 id="pts-title" class="font-serif text-lg text-eppl-dark">🌟 My points</h3>
+        <button type="button" data-close-modal="modal-points" aria-label="Close" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700">✕</button>
+      </div>
+      <div id="pts-tabs" class="hidden"></div>
+      <div id="pts-scroll" class="flex-1 overflow-y-auto p-5">
+        <div id="pts-body"></div>
+        <div id="pts-tools" class="hidden"><p>🧪 <b>Test mode.</b> Only you can see this, and none of it is real.</p><button type="button" data-pts-pretend class="pts-link">Pretend I got 2 points</button><button type="button" data-pts-reset class="pts-link">Start over</button></div>
+      </div>
     </div>
   </div>
 
@@ -2896,6 +2941,10 @@ service cloud.firestore {
     match /artifacts/{appId}/public/data/scheduleAdmin/{docId} {
       allow read, write: if isAdmin();
     }
+    match /artifacts/{appId}/public/data/pointsTest/{docId} {
+      allow read, write: if isSignedIn() &&
+        request.auth.token.email.lower() == 'bcovarrubias@elmwoodparklibrary.org';
+    }
   }
 }</pre>
         </div>
@@ -3703,6 +3752,7 @@ service cloud.firestore {
       };
       // The feed starts with the newest 50 posts, which may not reach back far enough for the Kudos card.
       // Kudos ids hold the time they were given (kudos_<time>), so they can be looked up on their own.
+      watchPoints();
       const kudosSince = (ms) => query(postsCol, where(documentId(), '>=', 'kudos_' + ms), where(documentId(), '<=', 'kudos_9999999999999'));
       const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
       state.kudosReady = false;
@@ -4155,7 +4205,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-26.6';
+    const APP_VERSION = '2026-12-26.7';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -4255,6 +4305,7 @@ service cloud.firestore {
 
       renderNavProfile();
       setupPreviewToggle();
+      renderPoints();
       applyAdminVisibility();
       renderAlertBanner();
       renderSidebarWidgets();
@@ -6036,6 +6087,340 @@ service cloud.firestore {
       setInterval(() => { if (!kudosUi.paused && document.visibilityState === 'visible') stepKudos(1); }, 6000);
     }
 
+    // =========================================================
+    // KUDOS POINTS (TEST MODE): one person tries the whole thing with pretend points.
+    // Everything lives in one private document (pointsTest/state) that only the tester can open; see the security rules.
+    // Before launch this needs real per-person records and rules that stop people from changing their own points.
+    // =========================================================
+    const PTS_COST = 20, PTS_MONTHLY = 5, PTS_PER_PERSON = 2, PTS_LOW = 1;
+    const PTS_CARDS = [
+      { id: 'pompei', name: 'Pompei', bg: '#7B1E22', pic: '🍕' },
+      { id: 'culvers', name: 'Culver’s', bg: '#0B5CAB', pic: '🍔' },
+      { id: 'dunkin', name: 'Dunkin’', bg: '#D9480F', pic: '🍩' },
+      { id: 'starbucks', name: 'Starbucks', bg: '#00704A', pic: '☕' },
+      { id: 'amazon', name: 'Amazon', bg: '#232F3E', pic: '📦' }
+    ];
+    const pts = { doc: null, ready: false, error: false, view: 'mine', card: '', busy: false, give: 0, fixing: '', reason: '', restock: true, all: false, url: null, sig: '', line: Promise.resolve(), taps: {}, shown: {}, tapTimer: 0 };
+    const ptsRef = () => doc(db, 'artifacts', APP_ID, 'public', 'data', 'pointsTest', 'state');
+    const ptsTester = () => state.user?.email === PREVIEW_EMAIL;
+    const ptsCard = (id) => PTS_CARDS.find(c => c.id === id) || { id, name: 'Gift card', bg: '#374151', pic: '🎁' };
+    const ptsMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+    const ptsDay = (ts) => new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const ptsId = () => `${Date.now()}${Math.random().toString(36).slice(2, 6)}`;
+    const ptsMailOk = (u) => /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+\/|macros\/)s\/[\w-]+\/exec$/.test(u || '');
+    const ptsFresh = () => ({
+      total: PTS_COST,
+      log: [{ id: ptsId(), at: Date.now(), label: 'Test points', note: 'To try a redemption', delta: PTS_COST, total: PTS_COST }],
+      give: { month: ptsMonth(), left: PTS_MONTHLY, to: {} },
+      gave: [], cards: [], stockLog: [], mailUrl: '',
+      stock: { pompei: 2, culvers: 3, dunkin: 1, starbucks: 0, amazon: 3 }
+    });
+    const ptsGive = (d) => d?.give?.month === ptsMonth() ? d.give : { month: ptsMonth(), left: PTS_MONTHLY, to: {} }; // a new month brings a new 5
+    const ptsLog = (d, label, note, delta) => { d.total += delta; d.log.unshift({ id: ptsId(), at: Date.now(), label, note, delta, total: d.total }); };
+    const ptsStock = (d, card, change, why) => {
+      const from = d.stock[card] || 0, to = Math.max(0, from + change);
+      if (from === to) return;
+      d.stock[card] = to;
+      d.stockLog.unshift({ id: ptsId(), at: Date.now(), card, from, to, why, who: state.user.name });
+      d.stockLog = d.stockLog.slice(0, 100);
+    };
+    // Every change reads the newest copy first, so a double tap or a second window can't spend the same points twice
+    async function ptsSave(change) {
+      if (!ptsTester() || pts.busy) return false;
+      pts.busy = true; savesInFlight++; renderPoints();
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(ptsRef());
+          const d = snap.exists() ? snap.data() : ptsFresh();
+          change(d);
+          tx.set(ptsRef(), d);
+        });
+        return true;
+      } catch (err) {
+        if (!err.forUser) console.error('Points save:', err);
+        showToast(err.forUser || 'That did not save. Check your connection and try again.', 'error');
+        return false;
+      } finally { pts.busy = false; savesInFlight--; renderPoints(); }
+    }
+    // Counting cards: the number moves with each tap, then one change is saved once the tapping stops
+    const PTS_TAP_WAIT = 1500;
+    const ptsCount = (card) => pts.shown[card] ?? (pts.doc?.stock[card] || 0);
+    function ptsTap(card, by) {
+      const now = ptsCount(card), next = Math.max(0, now + by);
+      if (next === now) return;
+      pts.taps[card] = (pts.taps[card] || 0) + next - now;
+      pts.shown[card] = next;
+      renderPoints();
+      clearTimeout(pts.tapTimer);
+      pts.tapTimer = setTimeout(ptsSaveTaps, PTS_TAP_WAIT);
+    }
+    function ptsSaveTaps() {
+      clearTimeout(pts.tapTimer);
+      const taps = Object.entries(pts.taps).filter(([, n]) => n);
+      const shown = { ...pts.shown };
+      pts.taps = {};
+      if (!taps.length) { if (!pts.busy) pts.shown = {}; renderPoints(); return pts.line; }
+      pts.line = pts.line.then(async () => {
+        while (pts.busy) await new Promise(ok => setTimeout(ok, 100)); // let another save finish first
+        await ptsSave(d => taps.forEach(([card, n]) => ptsStock(d, card, n, 'Changed by hand')));
+        Object.keys(shown).forEach(card => { if (!pts.taps[card]) delete pts.shown[card]; }); // back to the saved count, unless it was tapped again
+        renderPoints();
+      });
+      return pts.line;
+    }
+    const ptsStop = (msg) => { throw Object.assign(new Error(msg), { forUser: msg }); };
+
+    // Emails go out through a small Google script. It gets the sign-in pass and an id, never the words of the email.
+    async function ptsMail(event, id = '') {
+      const url = pts.doc?.mailUrl;
+      if (!ptsMailOk(url)) return 'off';
+      try {
+        const token = await auth.currentUser.getIdToken();
+        const res = await fetch(url, { method: 'POST', body: JSON.stringify({ token, event, id }) });
+        const out = await res.json();
+        if (!out.ok) console.error('Points email:', out.error);
+        return out.ok ? 'sent' : 'failed';
+      } catch (err) { console.error('Points email:', err); return 'failed'; }
+    }
+    const ptsMailNote = (r) => { if (r === 'failed') showToast('Saved, but the email did not send.', 'error'); };
+
+    async function ptsRedeem() {
+      const card = pts.card, id = ptsId();
+      const done = await ptsSave(d => {
+        if (d.total < PTS_COST) ptsStop('You don’t have enough points for a card.');
+        if (!(d.stock[card] > 0)) ptsStop('That card just ran out. Pick another one.');
+        ptsStock(d, card, -1, 'Redeemed');
+        ptsLog(d, `${ptsCard(card).name} $5 card`, 'Redeemed', -PTS_COST);
+        d.cards.unshift({ id, card, at: Date.now(), who: state.user.name, status: 'new', left: d.total, stockLeft: d.stock[card] });
+      });
+      if (!done) return;
+      pts.view = 'mine'; pts.card = ''; renderPoints(true);
+      showToast(`Redeemed! Your ${ptsCard(card).name} card is on its way.`);
+      ptsMailNote(await ptsMail('redeemed', id));
+    }
+    async function ptsMark(id, from, to) {
+      const done = await ptsSave(d => {
+        const c = d.cards.find(x => x.id === id);
+        if (!c || c.status !== from) ptsStop('That card was already updated.');
+        c.status = to; c[to + 'At'] = Date.now();
+      });
+      if (done && to === 'ready') ptsMailNote(await ptsMail('ready', id));
+    }
+    async function ptsFix(id) {
+      const reason = pts.reason.trim();
+      if (!reason) { showToast('Add a short reason first.', 'error'); return; }
+      const done = await ptsSave(d => {
+        const c = d.cards.find(x => x.id === id);
+        if (!c || !['new', 'ready'].includes(c.status)) ptsStop('That card was already updated.');
+        c.status = 'problem'; c.problemAt = Date.now(); c.reason = reason;
+        ptsLog(d, `${ptsCard(c.card).name} $5 card`, `Points returned: ${reason}`, PTS_COST);
+        if (pts.restock) ptsStock(d, c.card, 1, 'Returned');
+      });
+      if (done) { pts.fixing = ''; pts.reason = ''; renderPoints(true); showToast('Points returned.'); }
+    }
+
+    // Giving: the points row in the kudos form. In test mode the coworker is not told and gets nothing.
+    function ptsGiveMax(people) {
+      const g = ptsGive(pts.doc);
+      return people.length ? Math.max(0, Math.min(Math.floor(g.left / people.length), ...people.map(id => PTS_PER_PERSON - (g.to[id] || 0)))) : 0;
+    }
+    function renderPtsRow(people, groups, editing) {
+      const row = document.getElementById('kudos-points');
+      const show = ptsTester() && !!pts.doc && !editing;
+      row.classList.toggle('hidden', !show);
+      if (!show) { pts.give = 0; return; }
+      const left = ptsGive(pts.doc).left, max = ptsGiveMax(people);
+      pts.give = Math.min(pts.give, max);
+      const used = pts.give * people.length;
+      const note = !people.length ? (groups ? 'Points only go to people you pick by name, not groups.' : 'Pick a person first.')
+        : !left ? 'You’ve given all your points this month. More on the 1st.'
+        : !max ? (left < people.length ? 'Not enough points for this many people.' : 'You’ve already given someone here the most for this month.')
+        : used ? `Uses ${used}. You’ll have ${left - used} left this month.` : `Up to ${PTS_PER_PERSON} per person each month.`;
+      row.innerHTML = `<div class="flex items-center justify-between mb-1.5"><span class="block text-[11px] font-bold uppercase tracking-wide text-gray-500">Add points (optional)</span><span class="text-[11px] font-bold text-amber-800">${left} left to give</span></div>
+        <div class="pts-seg" role="group" aria-label="Points">${[0, 1, 2].map(n => `<button type="button" data-pts-give="${n}" aria-pressed="${pts.give === n}" ${n > max ? 'disabled' : ''}>${n ? `${n} point${n > 1 ? 's' : ''}` : 'No points'}</button>`).join('')}</div>
+        <p class="mt-1.5 text-[11px] text-gray-500">${note}</p>
+        <p class="mt-1 text-[11px] font-bold text-amber-800">🧪 Test: the kudos is real and everyone sees it, but nobody else gets or sees the points.</p>`;
+    }
+    async function ptsGiveNow(postId, people, n) {
+      if (!n || !people.length) return;
+      await ptsSave(d => {
+        const g = ptsGive(d);
+        if (g.left < n * people.length || people.some(id => (g.to[id] || 0) + n > PTS_PER_PERSON)) ptsStop('Your kudos posted, but there weren’t enough points left to add.');
+        people.forEach(id => { g.to[id] = (g.to[id] || 0) + n; d.gave.unshift({ id: ptsId(), at: Date.now(), to: id, n, postId, month: g.month }); });
+        g.left -= n * people.length;
+        d.give = g;
+      });
+    }
+    async function ptsTakeBack(postId) { // deleting a kudos brings its points back
+      if (!ptsTester() || !pts.doc?.gave.some(x => x.postId === postId)) return;
+      await ptsSave(d => {
+        const g = ptsGive(d);
+        d.gave.filter(x => x.postId === postId && x.month === g.month).forEach(x => { g.left += x.n; g.to[x.to] = Math.max(0, (g.to[x.to] || 0) - x.n); });
+        d.gave = d.gave.filter(x => x.postId !== postId);
+        d.give = g;
+      });
+    }
+
+    function ptsNotifItems() {
+      if (!ptsTester() || !pts.doc) return [];
+      const out = [];
+      pts.doc.cards.forEach(c => {
+        const name = ptsCard(c.card).name;
+        if (c.status === 'ready') out.push({ id: `pts_ready_${c.id}`, label: `🎁 Your ${name} gift card is ready to pick up!`, points: 'mine', ts: c.readyAt });
+        if (c.status === 'problem') out.push({ id: `pts_fix_${c.id}`, label: `🎁 Your ${PTS_COST} points are back. ${name} card: ${c.reason}`, points: 'mine', ts: c.problemAt });
+        if (c.status === 'new' && state.user.isAdmin) out.push({ id: `pts_new_${c.id}`, label: `🎁 ${c.who} redeemed a ${name} $5 card`, points: 'admin', ts: c.at });
+      });
+      if (state.user.isAdmin) PTS_CARDS.forEach(c => {
+        const last = pts.doc.stockLog.find(x => x.card === c.id);
+        if (last && last.to <= PTS_LOW && last.to < last.from) out.push({ id: `pts_low_${last.id}`, label: last.to ? `📦 ${c.name} gift cards are running low: ${last.to} left` : `📦 ${c.name} gift cards are out`, points: 'stock', ts: last.at });
+      });
+      return out;
+    }
+
+    const ptsArt = (id) => { const c = ptsCard(id); return `<span class="gc" style="background:${c.bg}"><span class="gc-pic" aria-hidden="true">${c.pic}</span><b class="gc-name">${c.name}</b><b class="gc-amt">$5</b><span class="gc-foot">Gift card</span></span>`; };
+    const ptsBtn = (attrs, text, kind = 'go', off = false) => `<button type="button" ${attrs} class="pts-btn ${kind}" ${off || pts.busy ? 'disabled' : ''}>${text}</button>`;
+    const ptsHead = (t) => `<h4 class="pts-h">${t}</h4>`;
+    const PTS_STATUS = { new: 'Redeemed. We’ll let you know when it’s ready', ready: 'Ready! See an admin to pick it up', done: 'Picked up', problem: 'Points returned' };
+
+    function ptsMineHtml(d) {
+      const g = ptsGive(d), log = pts.all ? d.log : d.log.slice(0, 5), open = d.cards.filter(c => ['new', 'ready'].includes(c.status));
+      const gave = d.gave.filter(x => x.month === g.month);
+      return `${ptsHead('Earned')}
+        <p class="pts-big"><b id="pts-total">${d.total}</b> ${d.total >= PTS_COST ? 'points' : `of ${PTS_COST}`}</p>
+        <div class="pts-bar"><i style="width:${Math.min(100, d.total / PTS_COST * 100)}%"></i></div>
+        ${ptsBtn('data-pts-view="choose"', d.total >= PTS_COST ? '🎁 Choose a gift card' : `🎁 See the gift cards · ${PTS_COST - d.total} more to go`, d.total >= PTS_COST ? 'go' : 'plain')}
+        ${open.map(c => `<div class="pts-card-row"><span class="gc-s">${ptsArt(c.card)}</span><span><b>${ptsCard(c.card).name} $5 card</b><br><span class="${c.status === 'ready' ? 'text-eppl-leaf font-bold' : 'text-gray-500'}">${PTS_STATUS[c.status]}</span></span></div>`).join('')}
+        <div class="pts-log" role="table" aria-label="Points history"><div class="pts-row pts-h" role="row"><span role="columnheader">History</span><span role="columnheader">Points</span><span role="columnheader">Total</span></div>
+          ${log.map(x => `<div class="pts-row" role="row"><span role="cell"><b>${escapeHtml(x.label)}</b><br><small>${ptsDay(x.at)} · ${escapeHtml(x.note)}</small></span><b role="cell" class="${x.delta < 0 ? 'text-red-700' : 'text-eppl-leaf'}">${x.delta < 0 ? '−' : '+'}${Math.abs(x.delta)}</b><b role="cell">${x.total}</b></div>`).join('')}</div>
+        ${d.log.length > 5 ? `<button type="button" data-pts-all class="pts-link">${pts.all ? 'Show less' : 'See all →'}</button>` : ''}
+        ${ptsHead('To give this month')}
+        <div class="flex items-center justify-between gap-3"><span class="pts-dots" role="img" aria-label="${g.left} of ${PTS_MONTHLY} left">${Array.from({ length: PTS_MONTHLY }, (_, i) => `<i class="${i < g.left ? 'on' : ''}">${i < g.left ? '🌟' : ''}</i>`).join('')}</span><span class="text-xs text-gray-500">${g.left} of ${PTS_MONTHLY} left. New ones on the 1st.</span></div>
+        ${gave.length ? `<p class="mt-2 text-xs text-gray-600">Given: ${gave.map(x => `${escapeHtml(personName(x.to))} ${x.n}`).join(', ')}</p>` : ''}`;
+    }
+    function ptsChooseHtml(d) {
+      const short = PTS_COST - d.total;
+      return `<button type="button" data-pts-view="mine" class="pts-link">← My points</button>
+        <p class="text-sm text-gray-600 mt-1 mb-2">${short > 0 ? `<b class="text-eppl-dark">${short} more point${short === 1 ? '' : 's'} to go.</b> You have ${d.total} of ${PTS_COST}.` : `Each one is $5 and uses ${PTS_COST} points. Tap the one you want.`}</p>
+        <div class="pts-grid">${PTS_CARDS.map(c => { const out = !(d.stock[c.id] > 0); return `<button type="button" data-pts-card="${c.id}" class="pts-pick ${out ? 'is-out' : ''}" ${out || short > 0 ? 'disabled' : ''}>${ptsArt(c.id)}${out ? '<span class="pts-out">Out right now</span>' : ''}<b>${c.name}</b></button>`; }).join('')}</div>`;
+    }
+    function ptsConfirmHtml(d) {
+      const c = ptsCard(pts.card);
+      return `<div class="gc-l">${ptsArt(c.id)}</div>
+        <div class="pts-sum"><p><span>You have</span><b>${d.total}</b></p><p><span>${c.name} $5 card</span><b class="text-red-700">−${PTS_COST}</b></p><p><b>You’ll have left</b><b>${d.total - PTS_COST}</b></p></div>
+        <p class="mt-3 text-center text-xs text-gray-600">All redemptions are final.</p>
+        <div class="flex gap-2">${ptsBtn('data-pts-view="choose"', 'Back', 'plain')}${ptsBtn('data-pts-redeem', pts.busy ? 'Redeeming…' : 'Redeem')}</div>`;
+    }
+    function ptsAdminHtml(d) {
+      const open = d.cards.filter(c => ['new', 'ready'].includes(c.status)), past = d.cards.filter(c => !['new', 'ready'].includes(c.status)).slice(0, 10);
+      const get = open.filter(c => c.status === 'new');
+      return `<div class="pts-note"><b>${get.length ? `Cards to get ready: ${get.length}` : 'Nothing waiting'}</b>${get.length ? `<br>${PTS_CARDS.map(c => [get.filter(x => x.card === c.id).length, c.name]).filter(x => x[0]).map(x => x.join(' ')).join(' · ')}` : ''}</div>
+        ${open.map(c => `<div class="pts-req"><span class="gc-s">${ptsArt(c.card)}</span><div class="min-w-0 flex-1"><b>${escapeHtml(c.who)}</b> · ${ptsCard(c.card).name} $5<br><small>${c.status === 'new' ? `Redeemed ${ptsDay(c.at)}` : `Ready since ${ptsDay(c.readyAt)}`}</small>
+          ${pts.fixing === c.id ? `<label class="block mt-2 text-xs font-bold">What went wrong?<input id="pts-reason" type="text" maxlength="120" value="${escapeHtml(pts.reason)}" placeholder="They’ll see this" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white font-normal"></label>
+            <label class="flex items-center gap-2 mt-2 text-xs"><input id="pts-restock" type="checkbox" ${pts.restock ? 'checked' : ''}> Put the card back in the count</label>
+            <div class="flex gap-2">${ptsBtn('data-pts-fix=""', 'Never mind', 'plain')}${ptsBtn(`data-pts-refund="${c.id}"`, 'Return points')}</div>`
+          : `<div class="flex gap-2">${c.status === 'new' ? ptsBtn(`data-pts-ready="${c.id}"`, 'Ready to pick up') : ptsBtn(`data-pts-done="${c.id}"`, 'Handed over')}${ptsBtn(`data-pts-fix="${c.id}"`, 'Problem', 'plain')}</div>`}</div></div>`).join('')}
+        ${past.length ? ptsHead('Finished') + past.map(c => `<p class="pts-past"><span>${escapeHtml(c.who)} · ${ptsCard(c.card).name} $5</span><small>${c.status === 'done' ? `Handed over ${ptsDay(c.doneAt)}` : `Points returned ${ptsDay(c.problemAt)}`}</small></p>`).join('') : ''}`;
+    }
+    function ptsStockHtml(d) {
+      const n = PTS_CARDS.reduce((s, c) => s + ptsCount(c.id), 0);
+      return `<div class="pts-note"><b>${n} card${n === 1 ? '' : 's'} left to redeem</b> · worth $${n * 5}<br>Cards already redeemed aren’t counted here.</div>
+        ${PTS_CARDS.map(c => { const k = ptsCount(c.id); return `<div class="pts-req items-center"><span class="gc-s">${ptsArt(c.id)}</span><div class="flex-1 min-w-0"><b>${c.name}</b><br><small class="${k ? k <= PTS_LOW ? 'text-amber-800 font-bold' : '' : 'text-red-700 font-bold'}">${k ? k <= PTS_LOW ? 'Running low' : 'Available' : 'Out'}</small></div>
+          <button type="button" class="pts-step" data-pts-stock="${c.id}" data-by="-1" aria-label="One less ${c.name}" ${k ? '' : 'disabled'}>−</button><b class="w-6 text-center" data-stock-n="${c.id}">${k}</b><button type="button" class="pts-step" data-pts-stock="${c.id}" data-by="1" aria-label="One more ${c.name}">+</button></div>`; }).join('')}
+        ${d.stockLog.length ? `<div class="pts-log" role="table" aria-label="Recent changes"><div class="pts-row pts-h" role="row"><span role="columnheader">Recent changes</span><span role="columnheader">Cards</span><span role="columnheader">Total</span></div>${d.stockLog.slice(0, 6).map(x => `<div class="pts-row" role="row"><span role="cell"><b>${ptsCard(x.card).name}</b><br><small>${ptsDay(x.at)} · ${escapeHtml(x.why)} · ${escapeHtml(x.who)}</small></span><b role="cell" class="${x.to < x.from ? 'text-red-700' : 'text-eppl-leaf'}">${x.to < x.from ? '−' : '+'}${Math.abs(x.to - x.from)}</b><b role="cell">${x.to}</b></div>`).join('')}</div>` : ''}`;
+    }
+    function ptsMailHtml(d) {
+      return `<p class="text-sm text-gray-700">Paste the web app link from your Google script. While testing, every email goes only to the person who set up that script.</p>
+        <label class="block mt-3 text-xs font-bold">Script link<input id="pts-url" type="url" value="${escapeHtml(pts.url ?? d.mailUrl)}" placeholder="https://script.google.com/…/exec" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white font-normal"></label>
+        <div class="flex gap-2">${ptsBtn('data-pts-url', 'Save link', d.mailUrl ? 'plain' : 'go')}${ptsBtn('data-pts-mailtest', 'Send a test email', d.mailUrl ? 'go' : 'plain', !d.mailUrl)}</div>
+        <p class="mt-3 text-xs text-gray-500">${d.mailUrl ? 'Emails are on.' : 'Emails are off. Everything else still works.'}</p>`;
+    }
+    function renderPoints(force = false) {
+      const on = ptsTester();
+      document.getElementById('menu-open-points').classList.toggle('hidden', !on);
+      const line = document.getElementById('pts-line');
+      line.classList.toggle('hidden', !on || !pts.doc);
+      if (!on) return;
+      const d = pts.doc;
+      if (d) line.innerHTML = `<span><b>${ptsGive(d).left}</b> to give · <b>${d.total}</b> earned</span><b class="text-eppl-teal">My points →</b>`;
+      const admin = Boolean(state.user.isAdmin);
+      if (!admin && !['mine', 'choose', 'confirm'].includes(pts.view)) pts.view = 'mine';
+      if (d && pts.view === 'confirm' && !pts.busy && (d.total < PTS_COST || !(d.stock[pts.card] > 0))) pts.view = 'choose';
+      const waiting = d ? d.cards.filter(c => c.status === 'new').length : 0;
+      const tab = ['choose', 'confirm'].includes(pts.view) ? 'mine' : pts.view;
+      document.getElementById('pts-title').textContent = { mine: '🌟 My points', choose: '🎁 Choose a gift card', confirm: '🎁 Redeem for this card?', admin: '🎁 Gift card requests', stock: '📦 Gift cards on hand', mail: '✉️ Emails' }[pts.view];
+      document.getElementById('pts-tabs').innerHTML = admin ? [['mine', 'My points'], ['admin', `Requests${waiting ? ` (${waiting})` : ''}`], ['stock', 'On hand'], ['mail', 'Emails']].map(([v, t]) => `<button type="button" data-pts-view="${v}" aria-pressed="${tab === v}">${t}</button>`).join('') : '';
+      document.getElementById('pts-tabs').classList.toggle('hidden', !admin);
+      document.getElementById('pts-tools').classList.toggle('hidden', !d);
+      const html = pts.error ? '<div class="pts-note"><b>One step left</b><br>Publish the new Firebase rules, then reload the Hub. Points can’t be saved until then.</div>'
+        : !pts.ready ? '<p class="text-sm text-gray-500 text-center py-6">Loading…</p>'
+        : !d ? `<p class="text-sm text-gray-700">You’ll start with ${PTS_COST} test points and ${PTS_MONTHLY} to give. Only you can see any of this.</p>${ptsBtn('data-pts-start', 'Start testing')}`
+        : { mine: ptsMineHtml, choose: ptsChooseHtml, confirm: ptsConfirmHtml, admin: ptsAdminHtml, stock: ptsStockHtml, mail: ptsMailHtml }[pts.view](d);
+      if (html === pts.sig && !force) return;
+      pts.sig = html;
+      const body = document.getElementById('pts-body'), was = body.contains(document.activeElement) ? document.activeElement : null;
+      const at = was?.selectionStart, key = was?.id ? `#${was.id}` : was?.dataset.ptsStock ? `[data-pts-stock="${was.dataset.ptsStock}"][data-by="${was.dataset.by}"]` : '';
+      body.innerHTML = html;
+      if (key) { const el = body.querySelector(key); el?.focus(); if (at != null && el?.setSelectionRange && el.type === 'text') el.setSelectionRange(at, at); }
+    }
+    function openPoints(view = 'mine') {
+      if (!ptsTester()) return;
+      Object.assign(pts, { view, card: '', fixing: '', reason: '', restock: true, all: false, url: null });
+      document.getElementById('profile-dropdown').classList.add('hidden');
+      renderPoints(true);
+      document.getElementById('modal-points').classList.remove('hidden');
+      document.getElementById('pts-scroll').scrollTop = 0;
+    }
+    function watchPoints() {
+      Object.assign(pts, { doc: null, ready: false, error: false });
+      if (String(state.firebaseUser?.email || '').toLowerCase() !== PREVIEW_EMAIL) return;
+      state.unsubscribers.push(onSnapshot(ptsRef(), (snap) => {
+        pts.ready = true; pts.error = false;
+        pts.doc = snap.exists() ? snap.data() : null;
+        renderPoints(); renderNotifications();
+      }, (err) => { console.warn('Points test:', err.code); pts.error = true; renderPoints(); }));
+    }
+    function initPoints() {
+      document.getElementById('menu-open-points').addEventListener('click', () => openPoints());
+      document.getElementById('pts-line').addEventListener('click', () => openPoints());
+      document.getElementById('kudos-points').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-pts-give]');
+        if (b) { pts.give = Number(b.dataset.ptsGive); document.dispatchEvent(new CustomEvent('pts-row')); document.querySelector(`#kudos-points [data-pts-give="${pts.give}"]`)?.focus(); }
+      });
+      const modal = document.getElementById('modal-points');
+      document.addEventListener('visibilitychange', () => { if (document.hidden && Object.keys(pts.taps).length) ptsSaveTaps(); });
+      modal.addEventListener('input', (e) => {
+        if (e.target.id === 'pts-reason') pts.reason = e.target.value;
+        if (e.target.id === 'pts-restock') pts.restock = e.target.checked;
+        if (e.target.id === 'pts-url') pts.url = e.target.value;
+      });
+      modal.addEventListener('click', async (e) => {
+        const b = e.target.closest('button');
+        if (!b || b.disabled) return;
+        const s = b.dataset;
+        if (!s.ptsStock && Object.keys(pts.taps).length) await ptsSaveTaps(); // leaving or doing something else: save the count now
+        if (s.ptsView) { pts.view = s.ptsView; pts.fixing = ''; pts.url = null; renderPoints(true); document.getElementById('pts-scroll').scrollTop = 0; }
+        else if (s.ptsCard) { pts.card = s.ptsCard; pts.view = 'confirm'; renderPoints(true); document.getElementById('pts-scroll').scrollTop = 0; }
+        else if ('ptsRedeem' in s) await ptsRedeem();
+        else if ('ptsAll' in s) { pts.all = !pts.all; renderPoints(true); }
+        else if ('ptsStart' in s) await ptsSave(() => {});
+        else if (s.ptsReady) await ptsMark(s.ptsReady, 'new', 'ready');
+        else if (s.ptsDone) await ptsMark(s.ptsDone, 'ready', 'done');
+        else if ('ptsFix' in s) { pts.fixing = s.ptsFix; pts.reason = ''; pts.restock = true; renderPoints(true); document.getElementById('pts-reason')?.focus(); }
+        else if (s.ptsRefund) await ptsFix(s.ptsRefund);
+        else if (s.ptsStock) ptsTap(s.ptsStock, Number(s.by));
+        else if ('ptsUrl' in s) {
+          const url = (pts.url ?? pts.doc.mailUrl).trim();
+          if (url && !ptsMailOk(url)) { showToast('That isn’t a script link. It starts with https://script.google.com and ends with /exec.', 'error'); return; }
+          if (await ptsSave(d => { d.mailUrl = url; })) { pts.url = null; renderPoints(true); showToast(url ? 'Link saved.' : 'Emails are off.'); }
+        }
+        else if ('ptsMailtest' in s) { b.disabled = true; b.textContent = 'Sending…'; const r = await ptsMail('test'); renderPoints(true); showToast(r === 'sent' ? 'Sent! Check your inbox.' : 'The email did not send. Check the script link and its access setting.', r === 'sent' ? 'success' : 'error'); }
+        else if ('ptsPretend' in s) { if (await ptsSave(d => ptsLog(d, 'From a pretend coworker', 'Test kudos', 2))) showToast('+2 test points'); }
+        else if ('ptsReset' in s && await askConfirm('Start the test over?', `You’ll be back to ${PTS_COST} points, and test cards and counts are cleared. Your email link stays.`, 'Start over')) {
+          if (await ptsSave(d => { const keep = d.mailUrl; Object.assign(d, ptsFresh(), { mailUrl: keep }); })) openPoints();
+        }
+      });
+    }
+
     function initScrollTop() {
       const btn = document.getElementById('btn-scroll-top');
       let shown = false;
@@ -7064,7 +7449,7 @@ service cloud.firestore {
           if (!canManagePost(state.posts.find(p => p.id === btn.dataset.deletePost))) return;
           const ok = await askConfirm('Delete Post', 'Permanently delete this post and its comments for everyone?');
           if (!ok) return;
-          if (await trySave(() => deleteDoc(postRef(btn.dataset.deletePost)), 'Could not delete the post. Try again.')) showToast('Post deleted.');
+          if (await trySave(() => deleteDoc(postRef(btn.dataset.deletePost)), 'Could not delete the post. Try again.')) { showToast('Post deleted.'); ptsTakeBack(btn.dataset.deletePost); }
         });
       });
     }
@@ -7176,6 +7561,7 @@ service cloud.firestore {
             window.focus(); n.close();
             if (i.meetingId) { switchTab('meetings'); openMeetingView(i.meetingId); }
             else if (i.schedWeek) openScheduleWeek(i.schedWeek);
+            else if (i.points) openPoints(i.points);
             else if (i.postId) openPostModal(i.postId);
             else switchTab('feed');
           };
@@ -7286,6 +7672,7 @@ service cloud.firestore {
       });
 
       items.push(...schNotifItems());
+      items.push(...ptsNotifItems());
 
       items.sort((a, b) => b.ts - a.ts);
       const live = items.filter(i => !state.dismissedNotifIds.has(i.id));
@@ -7305,7 +7692,7 @@ service cloud.firestore {
       const listEl = document.getElementById('notif-list');
       const row = (item) => `
         <div class="flex items-stretch gap-1">
-          <button type="button" data-notif-id="${item.id}" data-notif-post="${item.postId || ''}" data-notif-bday="${item.isBday ? '1' : ''}" data-notif-bdaycard="${item.isBdayCard ? '1' : ''}" data-notif-meeting="${item.meetingId || ''}" data-notif-sched="${item.schedWeek || ''}" class="flex-1 min-w-0 text-left p-2.5 rounded-xl text-xs transition flex items-start justify-between gap-2 ${state.readNotifIds.has(item.id) ? 'bg-white hover:bg-gray-50 text-gray-600' : 'bg-eppl-leafLight/60 text-eppl-dark font-semibold'}">
+          <button type="button" data-notif-id="${item.id}" data-notif-post="${item.postId || ''}" data-notif-bday="${item.isBday ? '1' : ''}" data-notif-bdaycard="${item.isBdayCard ? '1' : ''}" data-notif-meeting="${item.meetingId || ''}" data-notif-sched="${item.schedWeek || ''}" data-notif-points="${item.points || ''}" class="flex-1 min-w-0 text-left p-2.5 rounded-xl text-xs transition flex items-start justify-between gap-2 ${state.readNotifIds.has(item.id) ? 'bg-white hover:bg-gray-50 text-gray-600' : 'bg-eppl-leafLight/60 text-eppl-dark font-semibold'}">
             <span>${escapeHtml(item.label)}</span>
             <span class="text-[10px] text-gray-400 shrink-0">${formatRelativeTime(item.ts)}</span>
           </button>
@@ -7341,6 +7728,7 @@ service cloud.firestore {
           document.getElementById('notif-dropdown').classList.add('hidden');
           if (btn.dataset.notifMeeting) { switchTab('meetings'); openMeetingView(btn.dataset.notifMeeting); renderNotifications(); return; }
           if (btn.dataset.notifSched) { openScheduleWeek(btn.dataset.notifSched); renderNotifications(); return; }
+          if (btn.dataset.notifPoints) { openPoints(btn.dataset.notifPoints); renderNotifications(); return; }
           if (btn.dataset.notifBdaycard) { openBdayPrint(state.user.id); renderNotifications(); return; }
           const postId = btn.dataset.notifPost;
           if (postId) { openPostModal(postId); renderNotifications(); return; }
@@ -8128,7 +8516,7 @@ service cloud.firestore {
         const close = () => { if (closer) closer.click(); else if (id === 'create-sheet') top.classList.add('hidden'); else top.click(); };
         if (top.querySelector('[type=submit]:disabled')) return; // it is saving right now
         const changed = id === 'modal-meeting-view' ? mtgView.dirty : touched.has(id) && start.get(id) !== picture(top);
-        if (!changed || ['modal-confirm', 'modal-poll-deadline', 'modal-sch-scope', 'modal-sch-copy', 'modal-sch-publish', 'modal-avatar-picker'].includes(id)) { close(); return; }
+        if (!changed || ['modal-confirm', 'modal-poll-deadline', 'modal-sch-scope', 'modal-sch-copy', 'modal-sch-publish', 'modal-avatar-picker', 'modal-points'].includes(id)) { close(); return; }
         const back = document.activeElement;
         const post = id === 'modal-post-editor' || id === 'modal-kudos';
         const leave = await askConfirm(post ? 'Leave without posting?' : 'Leave without saving?', post ? 'What you typed has not been posted yet and will be lost.' : 'Your changes have not been saved yet and will be lost.', 'Discard', post ? 'Keep writing' : 'Keep editing');
@@ -9575,7 +9963,10 @@ service cloud.firestore {
           return x ? `<span class="inline-flex items-center gap-1 pl-2.5 pr-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">${escapeHtml(x.name)}<button type="button" data-kudos-unpick="${escapeHtml(id)}" class="opacity-60 hover:opacity-100" aria-label="Remove ${escapeHtml(x.name)}">✕</button></span>` : '';
         }).join('');
         { const bits = []; if (kudosGroupsPicked.length) bits.push(`${kudosGroupsPicked.length} group${kudosGroupsPicked.length === 1 ? '' : 's'}`); if (kudosPicked.length) bits.push(`${kudosPicked.length} ${kudosPicked.length === 1 ? 'person' : 'people'}`); document.getElementById('kudos-picked-count').textContent = bits.length ? bits.join(' + ') + ' selected' : 'none selected'; }
+        ptsRow();
       }
+      const ptsRow = () => renderPtsRow(kudosPicked, kudosGroupsPicked.length, Boolean(kudosEditId));
+      document.addEventListener('pts-row', ptsRow);
       document.getElementById('kudos-search').addEventListener('input', renderKudosPicker);
       document.getElementById('modal-kudos').addEventListener('click', (e) => {
         const on = e.target.closest('[data-kudos-pick]');
@@ -9589,6 +9980,7 @@ service cloud.firestore {
       document.getElementById('preview-exit').addEventListener('click', flipPreview);
       let kudosEditId = null;
       const setKudosMode = (editing) => {
+        pts.give = 0; ptsRow();
         document.getElementById('kudos-recip-wrap').classList.toggle('hidden', editing);
         document.getElementById('kudos-modal-title').textContent = editing ? 'Edit Peer Kudos' : '🌟 Give Peer Kudos';
         document.getElementById('kudos-submit-label').textContent = editing ? 'Save Changes' : 'Post Kudos 🌟';
@@ -10115,7 +10507,7 @@ service cloud.firestore {
         if (!msg) return;
         if (!(await guardAtAll(msg))) return;
 
-        const postId = 'kudos_' + Date.now();
+        const postId = 'kudos_' + Date.now(), givePts = pts.give, giveTo = recipients.map(p => p.id);
         const sent = await trySave(() => setDoc(postRef(postId), {
           id: postId,
           title: `${badge} — Kudos to ${nameList([...groupsPicked.map(g => '@' + g.name), ...recipients.map(r => '@' + r.name)])}!`,
@@ -10137,6 +10529,7 @@ service cloud.firestore {
         document.getElementById('kudos-message-input').value = '';
         document.getElementById('modal-kudos').classList.add('hidden');
         fxKudos(badge);
+        ptsGiveNow(postId, giveTo, givePts);
         kudosPicked = []; kudosGroupsPicked = [];
         if (groupsPicked.length) showToast(`Peer Kudos posted for ${groupsPicked.map(g => g.name).join(' & ')}! 🌟`); else showToast(recipients.length === 1 ? `Peer Kudos posted for ${recipients[0].name}! 🌟` : `Peer Kudos posted for ${recipients.length} coworkers! 🌟`);
       });
@@ -10884,6 +11277,7 @@ service cloud.firestore {
     initHelpPersonModal();
     initScrollTop();
     initKudosCard();
+    initPoints();
     initPollsCard();
     initTriviaCard();
     initUpdateCheck();
