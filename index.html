@@ -234,7 +234,7 @@
     .pts-step { width: 40px; height: 40px; flex: none; border: 2px solid #16301F; border-radius: 10px; font-size: 18px; font-weight: 800; } .pts-step:disabled { opacity: .35; }
     .pts-req.is-linked { background: #FEF3C7; border-radius: 12px; padding-left: 8px; padding-right: 8px; } .pts-who { display: flex; align-items: center; gap: 9px; min-height: 36px; font-size: 13px; color: #16301F; } .pts-who input { width: 18px; height: 18px; }
     .pts-past { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 12.5px; color: #16301F; } .pts-past small { text-align: right; }
-    #pts-tabs { display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid #eee; overflow-x: auto; } #pts-tabs.hidden { display: none; } #pts-tabs button { flex: 1; min-height: 38px; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #4b5563; white-space: nowrap; } #pts-tabs button[aria-pressed="true"] { background: #1F7A3F; color: #fff; }
+    #pts-tabs { display: flex; flex: none; gap: 4px; padding: 8px 12px; border-bottom: 1px solid #eee; overflow-x: auto; } #pts-tabs.hidden { display: none; } #pts-tabs button { flex: 1; min-height: 38px; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #4b5563; white-space: nowrap; } #pts-tabs button[aria-pressed="true"] { background: #1F7A3F; color: #fff; }
     #pts-tools { margin-top: 20px; padding-top: 12px; border-top: 2px dashed #e5d48f; font-size: 12px; color: #4b5563; } #pts-tools.hidden { display: none; } #pts-tools button { margin-right: 18px; }
     #pts-line { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; min-height: 40px; padding: 8px 12px; border-radius: 12px; background: #FEF3C7; font-size: 12.5px; color: #16301F; } #pts-line.hidden { display: none; }
     .pts-seg { display: flex; gap: 8px; } .pts-seg button { flex: 1; min-height: 42px; border: 2px solid #d1d5db; border-radius: 12px; background: #fff; font-size: 12.5px; font-weight: 700; color: #16301F; } .pts-seg button[aria-pressed="true"] { border-color: #16301F; background: #F6C445; } .pts-seg button:disabled { opacity: .4; }
@@ -4359,7 +4359,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-26.8';
+    const APP_VERSION = '2026-12-26.9';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
