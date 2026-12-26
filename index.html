@@ -195,16 +195,6 @@
     /* Headings use the chunky display face */
     .font-serif { font-weight: 800; letter-spacing: -0.015em; }
 
-    @keyframes leafPop {
-      0% { transform: scale(1) rotate(0deg); }
-      35% { transform: scale(1.32) rotate(-12deg); }
-      70% { transform: scale(0.92) rotate(6deg); }
-      100% { transform: scale(1) rotate(0deg); }
-    }
-    .animate-leaf-pop {
-      animation: leafPop 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
     @keyframes pillIn { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
     .animate-pill-in { animation: pillIn .25s ease-out; }
     @keyframes fadeUpIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -371,11 +361,22 @@
     html.modal-open, html.modal-open body { overflow: hidden; }
     [id^="modal-"] .overflow-y-auto, [id^="modal-"] [class*="overflow-y"] { overscroll-behavior: contain; }
     /* Redesign stage 2: nav pills, badges */
-    .nav-tab-btn { white-space: nowrap; flex-shrink: 0; padding: 0.4rem 1rem; border-radius: 9999px; border: 2px solid #16301F; background: #fff; color: #16301F; font-size: 0.8rem; font-weight: 700; transition: background .15s, color .15s; }
-    .nav-tab-btn:hover { background: #CDEBD3; }
+    .nav-tab-btn { white-space: nowrap; flex-shrink: 0; padding: 0.4rem 1rem; border-radius: 9999px; border: 2px solid #16301F; background: transparent; position: relative; color: #16301F; font-size: 0.8rem; font-weight: 700; transition: color .15s; }
+    #top-tabs { position: relative; isolation: isolate; }
+    .nav-tab-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 9999px; background: #fff; transition: background .15s; }
+    .nav-tab-btn:hover::before { background: #CDEBD3; }
     @media (min-width: 768px) and (max-width: 819px) { header img[src*="logo-long"] { height: 1.75rem; } }
     @media (min-width: 768px) and (max-width: 1099px) { .nav-long { display: none; } header nav { gap: 0.2rem !important; } .nav-tab-btn { padding: 0.35rem 0.4rem; font-size: 0.7rem; } #nav-user-name { display: none !important; } }
-    .nav-tab-btn.is-active { background: #16301F; color: #fff; }
+    .nav-tab-btn.is-active { color: #fff; }
+    .nav-tab-btn.is-active::before, .nav-tab-btn.is-active:hover::before { background: #16301F; }
+    #top-tabs.is-gliding .nav-tab-btn { transition: color .3s; }
+    #top-tabs.is-gliding .nav-tab-btn::before { background: #fff; transition: none; }
+    #tab-glide { position: absolute; z-index: -1; top: 0; left: 0; border-radius: 9999px; background: #16301F; pointer-events: none; }
+    /* small celebrations float above everything and never block a tap */
+    #fx-layer { position: fixed; inset: 0; z-index: 96; pointer-events: none; overflow: hidden; }
+    #fx-layer > * { position: absolute; left: 0; top: 0; }
+    .fx-stamp { display: flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.7rem; border: 3px solid #1F7A3F; border-radius: 0.7rem; background: #fff; color: #1F7A3F; font-size: 1.1rem; font-weight: 800; letter-spacing: .04em; }
+    .fx-badge { padding: 0.5rem 1.2rem; border: 2px solid #16301F; border-radius: 9999px; background: #F6C445; color: #16301F; font-size: 1.05rem; font-weight: 800; text-align: center; white-space: nowrap; box-shadow: 3px 3px 0 #16301F; }
     .mtg-badge { background: #F2694B !important; color: #16301F !important; border: 1.5px solid #16301F; }
     /* Redesign stage 3: buttons, pinned notes, side chips */
     button.bg-eppl-leaf { border: 2px solid #16301F; border-radius: 9999px; box-shadow: 2px 2px 0 #16301F; }
@@ -600,6 +601,7 @@ video{max-width:100%;height:auto}
 .top-1\.5{top:0.375rem}
 .top-1\/2{top:50%}
 .top-full{top:100%}
+.isolate{isolation:isolate}
 .z-0{z-index:0}
 .z-10{z-index:10}
 .z-20{z-index:20}
@@ -1133,6 +1135,7 @@ video{max-width:100%;height:auto}
 .transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}
 .transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}
 .duration-500{transition-duration:500ms}
+.ease-in{transition-timing-function:cubic-bezier(0.4, 0, 1, 1)}
 .ease-in-out{transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1)}
 .ease-out{transition-timing-function:cubic-bezier(0, 0, 0.2, 1)}
 .selection\:bg-eppl-leaf\/20 *::selection{background-color:rgb(31 122 63 / 0.2)}
@@ -1248,6 +1251,7 @@ video{max-width:100%;height:auto}
     </div>
   </div>
 
+  <div id="fx-layer" aria-hidden="true"></div>
   <div id="toast-container" class="fixed bottom-5 right-5 z-[95] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- =========================================================
@@ -1325,7 +1329,7 @@ video{max-width:100%;height:auto}
         </div>
 
         <!-- Center: Clean 2-Tab Switcher (Desktop) -->
-        <nav class="hidden md:flex items-center gap-2">
+        <nav id="top-tabs" class="hidden md:flex items-center gap-2">
           <button type="button" data-nav-tab="feed" class="nav-tab-btn is-active">
             Updates<span class="nav-long"> Feed</span>
           </button>
@@ -4116,7 +4120,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-26.4';
+    const APP_VERSION = '2026-12-26.5';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -5553,6 +5557,124 @@ service cloud.firestore {
       });
     }
 
+    // ---- Small animations ----
+    // Only play after something happens, never loop, and stay off for anyone whose device is set to reduce motion.
+    const fxOff = () => document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const FX_OUT = 'cubic-bezier(.2,.8,.2,1)', FX_SPRING = 'cubic-bezier(.34,1.56,.64,1)';
+    const fxWait = (ms) => new Promise(done => setTimeout(done, ms));
+    // the card on screen right now: a tap redraws it, so look it up again each time
+    const fxFind = (from, sel) => (from.closest('#post-view-body') ? document.getElementById('post-view-body') : document.getElementById('posts-feed-container'))?.querySelector(sel);
+    function fxAdd(html, x, y, frames, opts) { // centered on x,y; removes itself when done
+      const el = document.createElement('div');
+      el.innerHTML = html;
+      const inner = el.firstElementChild;
+      document.getElementById('fx-layer').appendChild(inner);
+      inner.style.left = (x - inner.offsetWidth / 2) + 'px'; inner.style.top = (y - inner.offsetHeight / 2) + 'px';
+      const a = inner.animate(frames, { fill: 'both', ...opts });
+      a.onfinish = a.oncancel = () => inner.remove();
+      return a;
+    }
+    function fxLeaves(btn) {
+      if (fxOff()) return;
+      const b = (btn.querySelector('.leaf-icon-wrap') || btn).getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+      for (let i = 0; i < 7; i++) {
+        const dx = (i - 3) * 22 + Math.random() * 12, up = -36 - Math.random() * 34, color = ['#009624', '#43A05A', '#F6C445'][i % 3];
+        fxAdd(`<span>${getElmLeafSvg(true, 'w-4 h-4').replaceAll('#009624', color)}</span>`, x, y, [
+          { transform: 'scale(.3)', opacity: 1 },
+          { transform: `translate(${dx * .7}px, ${up}px) rotate(${dx * 3}deg)`, opacity: 1, offset: .4 },
+          { transform: `translate(${dx * 1.4}px, 70px) rotate(${dx * 7}deg)`, opacity: 0 }
+        ], { duration: 950 + Math.random() * 250, easing: 'ease-out' });
+      }
+    }
+    async function fxLeafPop(btn, postId) {
+      await fxWait(40);
+      if (fxOff()) return;
+      fxFind(btn, `[data-like-post="${CSS.escape(postId)}"] .leaf-icon-wrap`)?.animate([{ transform: 'scale(.5) rotate(-35deg)' }, { transform: 'scale(1.45) rotate(10deg)', offset: .5 }, { transform: 'none' }], { duration: 420, easing: FX_OUT });
+    }
+    function fxReadStamp(root, postId) {
+      const card = document.getElementById((root ? 'post-view-card-' : 'post-card-') + postId);
+      if (fxOff() || !card) return;
+      const c = card.getBoundingClientRect(), head = document.querySelector('header').getBoundingClientRect().bottom;
+      const top = Math.max(c.top, head), low = Math.min(c.bottom, window.innerHeight - (window.innerWidth < 768 ? 70 : 0));
+      if (low - top < 60) return; // card is off screen
+      const a = fxAdd(`<div class="fx-stamp">READ <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1" d="M5 13l4.5 4.5L19 7.5"/></svg></div>`,
+        c.right - 82, (top + low) / 2, [
+        { transform: 'scale(2.4) rotate(-22deg)', opacity: 0, easing: 'ease-in' },
+        { transform: 'scale(.93) rotate(-9deg)', opacity: 1, offset: .15, easing: 'ease-out' },
+        { transform: 'scale(1) rotate(-9deg)', opacity: 1, offset: .22 },
+        { transform: 'scale(1) rotate(-9deg)', opacity: 1, offset: .82 },
+        { transform: 'scale(1) rotate(-9deg)', opacity: 0 }
+      ], { duration: 1500 });
+      a.effect.target.querySelector('path').animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 320, delay: 210, fill: 'both', easing: 'ease-out' });
+      window.addEventListener('scroll', () => a.cancel(), { once: true, passive: true }); // it belongs to the card, so don't float over other posts
+    }
+    function fxKudos(label) {
+      if (fxOff()) return;
+      const x = window.innerWidth / 2, y = window.innerHeight * .4;
+      for (let i = 0; i < 16; i++) {
+        const r = i / 16 * Math.PI * 2, q = 95 + Math.random() * 60, cx = Math.cos(r) * q, cy = Math.sin(r) * q * .8;
+        fxAdd(`<span style="font-size:${15 + i % 3 * 6}px;line-height:1">${i % 2 ? '⭐' : '✨'}</span>`, x, y, [
+          { transform: 'scale(0)', opacity: 1 },
+          { transform: `translate(${cx}px, ${cy}px) scale(1.1) rotate(120deg)`, opacity: 1, offset: .6 },
+          { transform: `translate(${cx * 1.2}px, ${cy * 1.1 + 18}px) scale(.4) rotate(200deg)`, opacity: 0 }
+        ], { duration: 1050, delay: 200, easing: FX_OUT });
+      }
+      fxAdd(`<div class="fx-badge">${escapeHtml(label)}</div>`, x, y, [
+        { transform: 'scale(.2) rotate(-200deg)', opacity: 0, easing: FX_SPRING },
+        { transform: 'none', opacity: 1, offset: .35 },
+        { transform: 'none', opacity: 1, offset: .85 },
+        { transform: 'translateY(-14px)', opacity: 0 }
+      ], { duration: 1700 });
+    }
+    // the first time you see kudos given to you (once per device, and not while a window is open)
+    function fxKudosForMe(unread) {
+      if (fxOff() || document.documentElement.classList.contains('modal-open')) return;
+      const KEY = 'eppl-kudos-seen', week = Date.now() - 7 * 86400000;
+      let seen = [];
+      try { seen = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+      if (!Array.isArray(seen)) seen = [];
+      const fresh = unread.map(i => i.id === `post_${i.postId}` && state.posts.find(p => p.id === i.postId)).filter(p => p && p.category === 'Peer Kudos' && p.createdAt > week && !seen.includes(p.id));
+      if (!fresh.length) return;
+      try { localStorage.setItem(KEY, JSON.stringify([...seen, ...fresh.map(p => p.id)].slice(-60))); } catch (e) { return; }
+      fxKudos(fresh.length > 1 ? `🌟 ${fresh.length} kudos for you!` : `🌟 Kudos from ${fresh[0].authorName || 'a coworker'}!`);
+    }
+    async function fxPollBars(find) { // find() returns the freshly drawn choices
+      await fxWait(40);
+      if (fxOff()) return;
+      find().forEach(row => {
+        const bar = row.querySelector('.absolute'), num = [...row.querySelectorAll('span')].find(n => /^\d+%/.test(n.textContent) && !n.children.length);
+        bar?.animate([{ transform: 'scaleX(0)', transformOrigin: 'left' }, { transform: 'none', transformOrigin: 'left' }], { duration: 750, easing: FX_OUT });
+        if (!num) return;
+        const final = num.textContent, to = parseInt(final, 10), rest = final.replace(/^\d+%/, ''), t0 = performance.now();
+        (function step(t) {
+          const k = Math.min(1, Math.max(0, (t - t0) / 750));
+          num.textContent = k < 1 ? Math.round(to * (1 - (1 - k) ** 3)) + '%' + rest : final;
+          if (k < 1 && num.isConnected) requestAnimationFrame(step);
+        })(t0);
+      });
+    }
+    let fxTabAnim = null;
+    function fxGlideTab(from, to) {
+      const nav = document.getElementById('top-tabs');
+      fxTabAnim?.cancel();
+      if (fxOff() || !from || !to || from === to || !nav.offsetWidth || !from.offsetWidth || !to.offsetWidth) return;
+      const pill = document.createElement('span');
+      pill.id = 'tab-glide';
+      pill.style.cssText = `width:${to.offsetWidth}px;height:${to.offsetHeight}px;transform-origin:left`;
+      nav.appendChild(pill); nav.classList.add('is-gliding');
+      const at = (el) => ({ width: el.offsetWidth + 'px', transform: `translate(${el.offsetLeft}px, ${el.offsetTop}px)` });
+      const a = fxTabAnim = pill.animate([at(from), at(to)], { duration: 300, easing: FX_OUT, fill: 'both' });
+      a.onfinish = a.oncancel = () => { pill.remove(); if (fxTabAnim === a) { fxTabAnim = null; nav.classList.remove('is-gliding'); } };
+    }
+    let fxBellSeen = null;
+    function fxBell(unread) { // ring only for something that was not there a moment ago
+      const ids = unread.map(i => i.id), fresh = fxBellSeen && ids.some(id => !fxBellSeen.has(id));
+      fxBellSeen = new Set([...(fxBellSeen || []), ...ids]);
+      if (!fresh || fxOff()) return;
+      document.querySelector('#btn-notif-bell [data-lucide="bell"]')?.animate([0, 20, -17, 13, -9, 5, 0].map(d => ({ transform: `rotate(${d}deg)`, transformOrigin: '50% 10%' })), { duration: 850, easing: 'ease-out' });
+      document.getElementById('notif-unread-badge').animate([{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 360, easing: FX_SPRING });
+    }
+
     async function castPollVote(postId, optId) {
       if (!state.user) return;
       const post = state.posts.find(p => p.id === postId);
@@ -5674,6 +5796,7 @@ service cloud.firestore {
           await castPollVote(id, v.dataset.cardOpt);
           if (post && !post.poll.allowMultiple) pollsUi.edit.delete(id); // single choice: one tap and you see results
           renderPollsCard();
+          fxPollBars(() => [...document.querySelectorAll(`#polls-list [data-goto-post="${CSS.escape(id)}"]`)].flatMap(b => [...b.parentElement.querySelectorAll('.relative.overflow-hidden')]));
           return;
         }
         const c = e.target.closest('[data-card-change]');
@@ -6661,9 +6784,8 @@ service cloud.firestore {
           const postId = btn.dataset.likePost;
           const post = state.posts.find(p => p.id === postId);
           if (!post) return;
-          const iconWrap = btn.querySelector('.leaf-icon-wrap');
-          if (iconWrap) iconWrap.classList.add('animate-leaf-pop');
-
+          if (!canonSet(post.likes).has(state.user.id)) fxLeaves(btn); // giving a leaf, not taking it back
+          fxLeafPop(btn, postId);
           await trySave(() => updateDoc(postRef(postId), { likes: myToggle(post.likes) }), 'That did not save. Try again.');
         });
       });
@@ -6770,7 +6892,11 @@ service cloud.firestore {
 
       // Poll Voting & Closing
       container.querySelectorAll('[data-vote-post]').forEach(btn => {
-        btn.addEventListener('click', () => castPollVote(btn.dataset.votePost, btn.dataset.voteOpt));
+        btn.addEventListener('click', () => {
+          const root = btn.closest('#post-view-body, #posts-feed-container'), id = btn.dataset.votePost;
+          castPollVote(id, btn.dataset.voteOpt);
+          fxPollBars(() => root ? [...root.querySelectorAll(`[data-vote-post="${CSS.escape(id)}"]`)] : []);
+        });
       });
 
       container.querySelectorAll('[data-toggle-poll-close]').forEach(btn => {
@@ -6801,7 +6927,9 @@ service cloud.firestore {
           const postId = btn.dataset.toggleMustread;
           const post = state.posts.find(p => p.id === postId);
           if (!post) return;
-          await trySave(() => updateDoc(postRef(postId), { readBy: myToggle(post.readBy) }), 'Your check-off did not save. Try again.');
+          const reading = !canonSet(post.readBy).has(state.user.id), inWindow = Boolean(btn.closest('#post-view-body'));
+          const saved = await trySave(() => updateDoc(postRef(postId), { readBy: myToggle(post.readBy) }), 'Your check-off did not save. Try again.');
+          if (saved && reading) { await fxWait(40); fxReadStamp(inWindow, postId); } // only once it is really saved
         });
       });
 
@@ -7098,7 +7226,7 @@ service cloud.firestore {
       const unread = live.filter(i => !state.readNotifIds.has(i.id));
       const earlier = live.filter(i => state.readNotifIds.has(i.id));
 
-      if (state.notifReady) desktopNotifyNew(unread);
+      if (state.notifReady) { desktopNotifyNew(unread); fxBell(unread); fxKudosForMe(unread); }
       const badge = document.getElementById('notif-unread-badge');
       if (unread.length > 0 && state.notifReady) {
         badge.textContent = unread.length;
@@ -8903,6 +9031,7 @@ service cloud.firestore {
     }
 
     function switchTab(tabName) {
+      const fromTab = document.querySelector('.nav-tab-btn.is-active');
       state.activeTab = tabName;
       document.getElementById('view-feed').classList.toggle('hidden', tabName !== 'feed');
       document.getElementById('view-resources').classList.toggle('hidden', tabName !== 'resources');
@@ -8914,6 +9043,7 @@ service cloud.firestore {
         btn.classList.toggle('is-active', active);
       });
       document.querySelectorAll('.bottom-tab-btn').forEach(btn => btn.classList.toggle('is-active', btn.dataset.navTab === tabName));
+      fxGlideTab(fromTab, document.querySelector('.nav-tab-btn.is-active'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -9938,6 +10068,7 @@ service cloud.firestore {
         if (!sent) return;
         document.getElementById('kudos-message-input').value = '';
         document.getElementById('modal-kudos').classList.add('hidden');
+        fxKudos(badge);
         kudosPicked = []; kudosGroupsPicked = [];
         if (groupsPicked.length) showToast(`Peer Kudos posted for ${groupsPicked.map(g => g.name).join(' & ')}! 🌟`); else showToast(recipients.length === 1 ? `Peer Kudos posted for ${recipients[0].name}! 🌟` : `Peer Kudos posted for ${recipients.length} coworkers! 🌟`);
       });
