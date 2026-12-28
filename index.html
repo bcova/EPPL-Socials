@@ -244,10 +244,20 @@
     /* Welcome tour */
     #tour { position: fixed; inset: 0; z-index: 90; overflow: hidden; }
     .tour-spot { position: absolute; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(15, 30, 20, .62); outline: 3px solid #F6C445; outline-offset: 3px; transition: all .28s cubic-bezier(.2,.8,.2,1); }
-    .tour-card { position: absolute; width: 300px; max-width: calc(100vw - 28px); padding: 16px; background: #fff; border: 2px solid #16301F; border-radius: 18px; box-shadow: 5px 5px 0 #16301F; color: #16301F; }
-    .tour-card h2 { font-size: 17px; font-weight: 800; } .tour-card p { margin: 6px 0 12px; font-size: 13.5px; line-height: 1.45; color: #374151; }
-    .tour-dots i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 9px; background: #d1d5db; } .tour-dots i.on { width: 20px; background: #1F7A3F; }
-    .tour-skip { min-height: 40px; padding: 0 12px; font-size: 12.5px; font-weight: 700; color: #4b5563; } .tour-next { min-height: 40px; padding: 0 16px; border: 2px solid #16301F; border-radius: 99px; background: #1F7A3F; color: #fff; font-size: 13px; font-weight: 800; }
+    .tour-spot.is-off { outline: 0; }
+    .tour-card { position: absolute; width: 370px; max-width: calc(100vw - 28px); max-height: calc(100vh - 24px); overflow-y: auto; padding: 18px; background: #fff; border: 2px solid #16301F; border-radius: 18px; box-shadow: 5px 5px 0 #16301F; color: #16301F; } .tour-card.is-mid { width: 430px; }
+    .tour-card h2 { font-size: 19px; font-weight: 800; line-height: 1.25; } .tour-card p { margin: 8px 0 14px; font-size: 14px; line-height: 1.45; color: #374151; }
+    .tour-top { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #1F7A3F; } .tour-top span:last-child { color: #4b5563; }
+    .tour-bar { height: 6px; margin-bottom: 13px; border-radius: 9px; background: #E5E7EB; overflow: hidden; } .tour-bar i { display: block; height: 100%; background: #1F7A3F; }
+    .tour-list { display: grid; gap: 7px; margin: 9px 0 14px; font-size: 13.5px; line-height: 1.4; } .tour-list li { display: flex; gap: 9px; }
+    .tour-foot { display: flex; align-items: center; justify-content: space-between; } .tour-foot button { min-height: 40px; padding: 0 10px; font-size: 13px; font-weight: 700; color: #4b5563; } .tour-foot .tour-next { padding: 0 18px; border: 2px solid #16301F; border-radius: 99px; background: #1F7A3F; color: #fff; font-weight: 800; }
+    .tour-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; } .tour-pick button { padding: 13px; border: 2px solid #16301F; border-radius: 14px; text-align: left; font-size: 12.5px; color: #374151; } .tour-pick b { display: block; margin-bottom: 3px; font-size: 15px; color: #16301F; } .tour-pick .is-main, .tour-pick .is-main b { background: #1F7A3F; color: #fff; }
+    .tour-art { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 12px; padding: 16px; border: 2px solid #16301F; border-radius: 14px; background: #FFF8E1; }
+    .tour-star { width: 42px; height: 42px; display: grid; place-items: center; border: 2px solid #16301F; border-radius: 50%; background: #F6C445; font-size: 20px; }
+    .tour-seg { flex: 1; padding: 10px 0; border: 2px solid #d1d5db; border-radius: 12px; background: #fff; text-align: center; font-size: 13px; font-weight: 700; } .tour-seg.on { border-color: #16301F; background: #F6C445; }
+    .tour-shops { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px; } .tour-shops b { padding: 8px 2px 12px; border-radius: 8px; background-image: linear-gradient(rgba(0,0,0,.14), rgba(0,0,0,.14)); color: #fff; text-align: center; font-size: 10.5px; line-height: 1.5; }
+    .tour-go { flex: 1; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.3; } .tour-go i { display: block; margin-bottom: 4px; font-style: normal; font-size: 26px; }
+    .tour-card .tour-note { margin: -4px 0 14px; padding: 8px 11px; border-radius: 10px; background: #F0F8F1; font-size: 12.5px; }
     @media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } }
     .pts-past { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 12.5px; color: #16301F; } .pts-past small { text-align: right; }
     #pts-tabs { display: flex; flex: none; gap: 4px; padding: 8px 12px; border-bottom: 1px solid #eee; overflow-x: auto; } #pts-tabs.hidden { display: none; } #pts-tabs button { flex: 1; min-height: 38px; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #4b5563; white-space: nowrap; } #pts-tabs button[aria-pressed="true"] { background: #1F7A3F; color: #fff; }
@@ -4385,7 +4395,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-26.10';
+    const APP_VERSION = '2026-12-28.1';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -6331,83 +6341,138 @@ service cloud.firestore {
       else { if (state.pendingNew.size) renderFeed(); window.scrollTo({ top: Math.max(0, document.getElementById('posts-feed-container').getBoundingClientRect().top + window.scrollY - 80), behavior: fxOff() ? 'auto' : 'smooth' }); }
     }
 
-    const TOUR = [
-      { at: ['#posts-feed-container article', '#btn-open-kudos'], t: '📰 Start here every day', p: 'News, polls and updates live here. Tap Elm Leaf when you like something.', side: true },
-      { at: ['#btn-open-kudos'], t: '🌟 Thank a coworker', p: 'Pick a person, write a line, done. They get a bell right away.' },
-      { at: ['.nav-tab-btn[data-nav-tab="meetings"]', '.bottom-tab-btn[data-nav-tab="meetings"]'], t: '📅 Find a time together', p: 'Ask when everyone is free. The Hub finds the time that works for the most people.' },
-      { at: ['#btn-profile-menu'], t: '😀 Make it yours', p: 'Add your photo or build a cartoon avatar. It takes a minute. To see this again, pick “Show me around” here.' }
-    ];
-    const tour = { i: -1, back: null };
-    const tourSpot = () => TOUR[tour.i].at.map(q => document.querySelector(q)).find(el => el && el.offsetWidth);
+    // The tour. A step points at the first of `at` that is on screen; a step without `at` is a card in the middle.
+    const tourList = (...rows) => `<ul class="tour-list">${rows.map(([icon, text]) => `<li><span aria-hidden="true">${icon}</span><span>${text}</span></li>`).join('')}</ul>`;
+    const TOUR = {
+      hello: { at: ['#hello-card'], h: '☀️ Your day, first thing', b: tourList(['🕘', 'Your shift and programs for today'], ['🔒', 'A heads-up when the library is closed'], ['💬', 'New posts since you were last here']) + '<p>Tap any of them to jump there. ✕ hides it until tomorrow.</p>' },
+      feed: { at: ['#posts-feed-container article', '#btn-open-kudos'], side: true, h: '📰 The Updates Feed', b: '<p>Library news goes here instead of getting lost in email.</p>' + tourList(['🍃', '<b>Elm Leaf</b> is our like button'], ['💬', '<b>Comment</b> to ask or answer'], ['📌', 'Pinned posts stay at the top']) },
+      post: { at: ['#btn-open-kudos'], card: true, h: '✏️ Share something', b: tourList(['📝', 'Tap the box to write a post'], ['📊', '<b>Poll</b> lets everyone vote'], ['🏷️', 'Type <b>@</b> and a name to tag someone. They get a bell.']) },
+      kudos: { at: ['#btn-open-kudos'], h: '🌟 Thank a coworker', b: '<p>Someone helped you out? Tell everyone.</p>' + tourList(['1️⃣', 'Pick a person, or a whole group'], ['2️⃣', 'Choose a badge'], ['3️⃣', 'Write one line and post it']) + '<p>They get a bell, and it shows on the Kudos card.</p>' },
+      schedule: { tab: 'schedule', at: ['.nav-tab-btn[data-nav-tab="schedule"]', '#view-schedule'], max: 330, h: '🗓️ The Schedule', b: tourList(['🙋', 'Your week is at the top'], ['👥', 'Below it, see who’s on each desk'], ['🔔', 'You get a bell when your schedule is posted or changes']) },
+      meetings: { tab: 'meetings', at: ['.nav-tab-btn[data-nav-tab="meetings"]', '.bottom-tab-btn[data-nav-tab="meetings"]'], h: '📅 Find a time to meet', b: tourList(['1️⃣', 'Say when you’re free'], ['2️⃣', 'Pick who should answer'], ['3️⃣', 'The Hub finds the time that works for the most people']) },
+      resources: { tab: 'resources', at: ['.nav-tab-btn[data-nav-tab="resources"]', '.bottom-tab-btn[data-nav-tab="resources"]'], h: '🧭 Not sure who to ask?', b: tourList(['🔗', 'Forms, policies and shared documents'], ['🧭', '<b>Where Do I Go For Help?</b> shows who handles what'], ['📞', 'Tap a person for their email and phone']) },
+      bell: { at: ['#btn-notif-bell'], h: '🔔 Your bell', b: '<p>It rings when something is for you: a tag, a kudos, a poll or your schedule. No need to check every post.</p>' },
+      me: { at: ['#btn-profile-menu'], h: '😀 Make it yours', b: tourList(['📸', 'Add a photo or build a cartoon avatar'], ['📱', 'Install the Hub on your phone or computer'], ['👋', '<b>Show me around</b> replays this any time']) }
+    };
+    const tourPoints = () => [
+      { h: `You get ${PTS_MONTHLY} points to give`, art: '<span class="tour-star">🌟</span>'.repeat(PTS_MONTHLY), b: `<p>Every month you get <b>${PTS_MONTHLY} points to give away</b> to coworkers. New ones arrive on the 1st. Leftovers don’t carry over, so use them!</p>${ptsLive() ? '' : '<p class="tour-note">🧪 Points are still off, so only you see these cards.</p>'}` },
+      { h: 'Add them to a kudos', art: '<span class="tour-seg">No points</span><span class="tour-seg">1 point</span><span class="tour-seg on">2 points</span>', b: `<p>When you thank someone by name, you can add 1 or 2 points. The most you can give one person is <b>${PTS_PER_PERSON} a month</b>. Points are optional.</p><p class="tour-note">🔒 Only you, they and admins see the points.</p>` },
+      { h: `${PTS_COST} points = a $5 gift card`, art: `<div class="w-full"><div class="pts-bar"><i style="width:70%"></i></div><div class="tour-shops">${PTS_CARDS.map(c => `<b style="background-color:${c.bg}">${c.pic}<br>${c.name}</b>`).join('')}</div></div>`, b: `<p>Points coworkers give <b>you</b> add up. At ${PTS_COST}, you pick a card. The points you earn never expire, so there’s no rush.</p>` },
+      { h: 'Redeem it and pick it up', art: '<span class="tour-go"><i>🎁</i>Pick your card</span><b>→</b><span class="tour-go"><i>🔔</i>We tell you it’s ready</span><b>→</b><span class="tour-go"><i>🤝</i>Get it from an admin</span>', b: `<p>You’ll get a bell${pts.set?.mailUrl ? ' and an email' : ''} when it’s ready. All redemptions are final. See your points any time under your name, in <b>Kudos points</b>.</p>` }
+    ].map(x => ({ ...x, points: true }));
+    const tour = { kind: '', steps: [], i: -1, back: null, after: null };
+    function tourSteps(kind) {
+      if (kind === 'points') return tourPoints();
+      if (kind === 'quick') return [TOUR.feed, TOUR.kudos, TOUR.meetings, TOUR.me];
+      const hello = !document.getElementById('hello-card').classList.contains('hidden'), sched = !document.querySelector('.nav-tab-btn[data-nav-tab="schedule"]').classList.contains('hidden');
+      return [hello && TOUR.hello, TOUR.feed, TOUR.post, TOUR.kudos, ...(ptsShown() ? tourPoints() : []), sched && TOUR.schedule, TOUR.meetings, TOUR.resources, TOUR.bell, TOUR.me].filter(Boolean);
+    }
+    function tourSpot() {
+      const step = tour.steps[tour.i], el = (step?.at || []).map(q => document.querySelector(q)).find(x => x && x.offsetWidth);
+      return step?.card ? el?.closest('.hub-card') : el;
+    }
     function tourPlace() {
-      const box = document.getElementById('tour'), el = box && tourSpot();
-      if (!el) return;
-      if (!el.closest('header, #bottom-bar')) { // bring it into view, also when late posts push it away
-        const b = el.getBoundingClientRect(), head = document.querySelector('header').getBoundingClientRect().bottom + 12, room = window.innerHeight - 90;
-        const gone = b.top < head - 1 || (b.bottom > room && b.top > head + 1);
-        if (gone) window.scrollTo({ top: Math.max(0, b.top + window.scrollY - head), behavior: 'instant' });
+      const box = document.getElementById('tour');
+      if (!box) return;
+      const spot = box.firstElementChild, card = box.lastElementChild, W = window.innerWidth, H = window.innerHeight, step = tour.steps[tour.i], el = tourSpot();
+      spot.classList.toggle('is-off', !el); card.classList.toggle('is-mid', !el); card.style.width = '';
+      let x, y;
+      if (!el) {
+        Object.assign(spot.style, { top: '-60px', left: '-60px', width: '10px', height: '10px' });
+        x = (W - card.offsetWidth) / 2; y = (H - card.offsetHeight) / 2;
+      } else {
+        const head = document.querySelector('header').getBoundingClientRect().bottom;
+        if (!el.closest('header, #bottom-bar') && !step.tab) { // bring it into view, also when late posts push it away
+          const b = el.getBoundingClientRect();
+          if (b.top < head + 11 || (b.bottom > H - 90 && b.top > head + 13)) window.scrollTo({ top: Math.max(0, b.top + window.scrollY - head - 12), behavior: 'instant' });
+        }
+        const r = el.getBoundingClientRect(), top = Math.max(4, r.top - 4), left = Math.max(4, r.left - 4), right = Math.min(W - 4, r.right + 4);
+        const bottom = Math.min(H - 8, r.bottom + 4, step.max ? top + step.max : Infinity);
+        Object.assign(spot.style, { top: top + 'px', left: left + 'px', width: right - left + 'px', height: Math.max(20, bottom - top) + 'px' });
+        const room = W - right - 38;
+        x = left; y = bottom + 18;
+        if (step.side && room >= 290) { if (room < 370) card.style.width = room + 'px'; x = right + 20; y = top; }
+        const h = card.offsetHeight;
+        if (y + h > H - 14 && x === left) y = top - h - 18 >= 14 ? top - h - 18 : H - h - 18; // no room below: go above, or sit at the bottom
       }
-      const W = window.innerWidth, H = window.innerHeight, r = el.getBoundingClientRect();
-      const top = Math.max(8, r.top - 4), bottom = Math.min(H - 8, r.bottom + 4), left = Math.max(4, r.left - 4), right = Math.min(W - 4, r.right + 4);
-      Object.assign(box.firstElementChild.style, { top: top + 'px', left: left + 'px', width: right - left + 'px', height: Math.max(20, bottom - top) + 'px' });
-      const card = box.lastElementChild, w = card.offsetWidth, h = card.offsetHeight;
-      let x = left, y = bottom + 18;
-      if (TOUR[tour.i].side && right + 24 + w < W) { x = right + 20; y = top; }
-      else if (y + h > H - 14) y = top - h - 18 >= 14 ? top - h - 18 : H - h - 18; // no room below: go above, or sit at the bottom
-      card.style.left = Math.max(14, Math.min(W - w - 14, x)) + 'px';
-      card.style.top = Math.max(14, Math.min(H - h - 14, y)) + 'px';
+      card.style.left = Math.max(14, Math.min(W - card.offsetWidth - 18, x)) + 'px';
+      card.style.top = Math.max(12, Math.min(H - card.offsetHeight - 14, y)) + 'px';
     }
     function tourShow(i) {
-      tour.i = i;
-      const step = TOUR[i], last = i === TOUR.length - 1, el = tourSpot();
-      if (!el) { if (last) tourEnd(); else tourShow(i + 1); return; }
       const card = document.querySelector('#tour .tour-card');
-      card.innerHTML = `<h2 id="tour-title">${step.t}</h2><p id="tour-text">${step.p}</p><div class="flex items-center justify-between"><span class="tour-dots" role="img" aria-label="Step ${i + 1} of ${TOUR.length}">${TOUR.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span><span>${last ? '' : '<button type="button" class="tour-skip">Skip</button>'}<button type="button" class="tour-next">${last ? 'Let’s go!' : 'Next'}</button></span></div>`;
+      tour.i = i;
+      const step = tour.steps[i], n = tour.steps.length, last = i === n - 1;
+      if (i < 0) { // the first card asks how much you want to see
+        if (state.activeTab !== 'feed') switchTab('feed');
+        card.innerHTML = `<h2 id="tour-title">👋 Welcome to the Hub, ${escapeHtml(String(state.user.name).split(' ')[0])}!</h2><p id="tour-text">News, schedules, meetings and thank-yous, all in one place. How do you want to look around?</p>
+          <div class="tour-pick"><button type="button" class="is-main" data-tour="full"><b>Full tour</b>Every part, about 2 minutes</button><button type="button" data-tour="quick"><b>Quick look</b>Just the 4 basics</button></div><div class="tour-foot"><button type="button" class="tour-skip">Not now</button></div>`;
+      } else {
+        if (step.at && state.activeTab !== (step.tab || 'feed')) { switchTab(step.tab || 'feed'); setTimeout(tourPlace, 320); } // once more when the page has settled
+        const name = step.points ? `🎁 How points work${ptsLive() ? '' : ' · practice'}` : tour.kind === 'quick' ? 'Quick look' : 'Full tour';
+        card.innerHTML = `<div class="tour-top"><span>${name}</span><span>${i + 1} of ${n}</span></div><div class="tour-bar"><i style="width:${(i + 1) / n * 100}%"></i></div>
+          <h2 id="tour-title">${step.h}</h2>${step.art ? `<div class="tour-art" aria-hidden="true">${step.art}</div>` : ''}<div id="tour-text">${step.b}</div>
+          <div class="tour-foot">${i || tour.kind !== 'points' ? '<button type="button" class="tour-back">← Back</button>' : '<span></span>'}<span>${last ? '' : '<button type="button" class="tour-skip">Skip</button>'}<button type="button" class="tour-next">${!last ? 'Next' : tour.kind === 'points' ? 'Got it!' : 'Let’s go!'}</button></span></div>`;
+        if (step.points && ptsLive()) keep(`eppl-points-guide-${state.user.id}`, '1');
+      }
+      card.scrollTop = 0;
       tourPlace();
-      card.querySelector('.tour-next').focus({ preventScroll: true });
+      card.querySelector('.tour-next, .is-main').focus({ preventScroll: true });
     }
-    function tourStart() {
+    const tourNext = () => { if (tour.i === tour.steps.length - 1) tourEnd(); else tourShow(tour.i + 1); };
+    const tourBack = () => { if (tour.i > (tour.kind === 'points' ? 0 : -1)) tourShow(tour.i - 1); };
+    function tourStart(kind = '', after = null) { // '' asks first; 'points' is just the points cards
       if (document.getElementById('tour')) return;
-      if (state.activeTab !== 'feed') switchTab('feed');
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      keep(`eppl-tour-${state.user.id}`, '1');
-      tour.back = document.activeElement;
+      if (kind !== 'points') { window.scrollTo({ top: 0, behavior: 'instant' }); keep(`eppl-tour-${state.user.id}`, '1'); }
+      Object.assign(tour, { kind, steps: kind ? tourSteps(kind) : [], back: document.activeElement, after });
       const box = document.createElement('div');
       box.id = 'tour'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'tour-title'); box.setAttribute('aria-describedby', 'tour-text');
       box.innerHTML = '<div class="tour-spot"></div><div class="tour-card"></div>';
       box.addEventListener('click', (e) => {
-        if (e.target.closest('.tour-skip')) tourEnd();
-        else if (e.target.closest('.tour-next')) { if (tour.i === TOUR.length - 1) tourEnd(); else tourShow(tour.i + 1); }
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.tour) { tour.kind = b.dataset.tour; tour.steps = tourSteps(tour.kind); tourShow(0); }
+        else if (b.matches('.tour-skip')) tourEnd();
+        else if (b.matches('.tour-back')) tourBack();
+        else tourNext();
       });
       document.body.appendChild(box);
-      ['wheel', 'touchmove'].forEach(t => box.addEventListener(t, (e) => e.preventDefault(), { passive: false })); // the page behind stays put
+      ['wheel', 'touchmove'].forEach(t => box.addEventListener(t, (e) => { const c = box.lastElementChild; if (!c.contains(e.target) || c.scrollHeight <= c.clientHeight) e.preventDefault(); }, { passive: false })); // the page behind stays put
       document.addEventListener('keydown', tourKeys, true);
       window.addEventListener('resize', tourPlace);
       tour.watch = setInterval(tourPlace, 500); // posts may still be arriving and moving things
-      tourShow(0);
+      tourShow(kind ? 0 : -1);
     }
     function tourKeys(e) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); tourEnd(); }
-      else if (/^(Arrow|Page|Home|End)/.test(e.key)) e.preventDefault();
+      else if (/^(Arrow|Page|Home|End)/.test(e.key)) { // arrows and presentation clickers turn the pages
+        e.preventDefault();
+        if (tour.i < 0) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') { if (tour.i < tour.steps.length - 1) tourNext(); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') tourBack();
+      }
       else if (e.key === 'Tab') { // stay on the tour's own buttons
         const b = [...document.querySelectorAll('#tour button')], k = b.indexOf(document.activeElement);
         e.preventDefault(); b[(k + (e.shiftKey ? -1 : 1) + b.length) % b.length]?.focus();
       }
     }
     function tourEnd() {
-      clearInterval(tour.watch);
+      clearInterval(tour.watch); clearTimeout(tour.wait); // one tour a visit
       document.removeEventListener('keydown', tourKeys, true);
       window.removeEventListener('resize', tourPlace);
       document.getElementById('tour')?.remove();
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (tour.kind !== 'points') { if (state.activeTab !== 'feed') switchTab('feed'); window.scrollTo({ top: 0, behavior: 'instant' }); }
       if (tour.back?.isConnected && tour.back.offsetWidth) tour.back.focus({ preventScroll: true });
+      const after = tour.after; tour.after = null; after?.();
     }
-    // First time in the Hub: wait for the posts and for a quiet moment, then show it once
+    // Shown once, at a quiet moment: the tour on your first visit, and the points cards once points are turned on
     function tourMaybe() {
-      if (state.user && saved(`eppl-tour-${state.user.id}`)) return;
-      const quiet = state.user && state.refreshPosts && state.activeTab === 'feed' && !document.hidden && !document.documentElement.classList.contains('modal-open') && !document.activeElement?.matches('input, textarea, [contenteditable="true"]');
-      if (quiet) tourStart(); else setTimeout(tourMaybe, 2000);
+      clearTimeout(tour.wait);
+      if (state.user && saved(`eppl-tour-${state.user.id}`) && !(ptsLive() && !saved(`eppl-points-guide-${state.user.id}`))) return;
+      const quiet = state.user && state.refreshPosts && state.activeTab === 'feed' && !document.hidden && !document.getElementById('tour') && !document.documentElement.classList.contains('modal-open') && !document.activeElement?.matches('input, textarea, [contenteditable="true"]');
+      if (!quiet) { tour.wait = setTimeout(tourMaybe, 2000); return; }
+      tourStart(saved(`eppl-tour-${state.user.id}`) ? 'points' : '');
     }
+
     function initHello() {
       document.getElementById('hello-card').addEventListener('click', (e) => { const b = e.target.closest('[data-hello]'); if (b) helloGo(b.dataset.hello); });
       document.getElementById('menu-tour').addEventListener('click', () => { document.getElementById('profile-dropdown').classList.add('hidden'); tourStart(); });
@@ -6507,8 +6572,10 @@ service cloud.firestore {
       Object.assign(pts, { key: null, set: null });
       if (!state.user) return;
       state.unsubscribers.push(ptsStopWatching, onSnapshot(ptsSetRef(), (snap) => {
+        const was = ptsLive();
         pts.set = snap.exists() ? snap.data() : {};
         ptsWatchSpace(); renderPoints(); renderNotifications(); ptsFollowLink();
+        if (ptsLive() && !was) setTimeout(tourMaybe, 1500);
       }, (err) => { console.warn('Points settings:', err.code); pts.error = true; renderPoints(); }));
     }
 
@@ -6722,7 +6789,8 @@ service cloud.firestore {
         ${d.log.length > 5 ? `<button type="button" data-pts-all class="pts-link">${pts.all ? 'Show less' : 'See all →'}</button>` : ''}
         ${ptsHead('To give this month')}
         <div class="flex items-center justify-between gap-3"><span class="pts-dots" role="img" aria-label="${g.left} of ${PTS_MONTHLY} left">${Array.from({ length: PTS_MONTHLY }, (_, i) => `<i class="${i < g.left ? 'on' : ''}">${i < g.left ? '🌟' : ''}</i>`).join('')}</span><span class="text-xs text-gray-500">${g.left} of ${PTS_MONTHLY} left. New ones on the 1st.</span></div>
-        <p class="mt-2 text-xs text-gray-600">${gave.length ? `Given: ${gave.map(([e, n]) => `${escapeHtml(ptsWho(e))} ${n}`).join(', ')}` : 'Add them when you give someone kudos. Leftovers don’t carry over.'}</p>`;
+        <p class="mt-2 text-xs text-gray-600">${gave.length ? `Given: ${gave.map(([e, n]) => `${escapeHtml(ptsWho(e))} ${n}`).join(', ')}` : 'Add them when you give someone kudos. Leftovers don’t carry over.'}</p>
+        <button type="button" data-pts-guide class="pts-link">How points work →</button>`;
     }
     function ptsChooseHtml(d) {
       const short = PTS_COST - d.total;
@@ -6892,6 +6960,7 @@ service cloud.firestore {
         if (s.ptsView) { pts.view = s.ptsView; pts.fixing = ''; pts.url = null; pts.link = ''; renderPoints(true); document.getElementById('pts-scroll').scrollTop = 0; }
         else if (s.ptsCard) { pts.card = s.ptsCard; pts.view = 'confirm'; renderPoints(true); document.getElementById('pts-scroll').scrollTop = 0; }
         else if ('ptsRedeem' in s) await ptsRedeem();
+        else if ('ptsGuide' in s) { modal.classList.add('hidden'); tourStart('points', () => openPoints()); }
         else if ('ptsAll' in s) { pts.all = !pts.all; renderPoints(true); }
         else if ('ptsStart' in s) await ptsPractice(false);
         else if (s.ptsReady) await ptsMark(s.ptsReady, 'new', 'ready');
