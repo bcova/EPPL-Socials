@@ -33,11 +33,11 @@ const theme = {
     colors: {
       eppl: {
         dark: '#16301F', leaf: '#1F7A3F', leafDark: '#166332', sage: '#43A05A', teal: '#006877',
-        tealLight: '#E6F2F4', leafLight: '#CDEBD3', bg: '#FBF4E4', border: '#D9CDB0'
+        tealLight: '#E6F2F4', leafLight: '#CDEBD3', bg: '#F3F3EC', border: '#E2E2D6'
       }
     },
     fontFamily: {
-      serif: ['Bricolage Grotesque', 'system-ui', 'sans-serif'],
+      serif: ['Outfit', 'system-ui', 'sans-serif'],
       sans: ['DM Sans', 'system-ui', 'sans-serif']
     }
   }
