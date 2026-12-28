@@ -257,6 +257,23 @@
     .tour-seg { flex: 1; padding: 10px 0; border: 2px solid #d1d5db; border-radius: 12px; background: #fff; text-align: center; font-size: 13px; font-weight: 700; } .tour-seg.on { border-color: #16301F; background: #F6C445; }
     .tour-shops { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px; } .tour-shops b { padding: 8px 2px 12px; border-radius: 8px; background-image: linear-gradient(rgba(0,0,0,.14), rgba(0,0,0,.14)); color: #fff; text-align: center; font-size: 10.5px; line-height: 1.5; }
     .tour-go { flex: 1; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.3; } .tour-go i { display: block; margin-bottom: 4px; font-style: normal; font-size: 26px; }
+    body:has(#tour) { padding-bottom: 340px; } /* room to slide a short page up behind the card */
+    /* Moving demos inside the tour */
+    .dm{position:relative;overflow:hidden;height:204px;margin:10px 0 12px;border:2px solid #16301F;border-radius:14px;background:#FFF8E1;font-size:12px;color:#16301F;user-select:none}
+    .dm-s{position:absolute;inset:0;padding:11px 13px}.dm-l{font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#4b5563;margin-bottom:4px}
+    .dm-r{display:flex;gap:6px;margin-bottom:7px}.dm-c{display:flex;align-items:center;gap:5px;padding:4px 10px 4px 4px;border:2px solid #d1d5db;border-radius:99px;background:#fff;font-weight:700;font-size:11.5px}.dm-c.b{padding:5px 8px;font-size:11px;letter-spacing:-.01em;white-space:nowrap}.dm-c.on{border-color:#16301F;background:#F6C445}
+    .dm-a{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:8.5px;font-weight:800;flex:none}.dm-a.g{width:40px;height:40px;font-size:14px}
+    .dm-n{height:32px;padding:7px 10px;border:2px solid #d1d5db;border-radius:10px;background:#fff;font-size:12px;white-space:nowrap;overflow:hidden}.dm-n.on{border-color:#1F7A3F}.dm-n i{display:inline-block;width:1.5px;height:13px;background:#16301F;vertical-align:-2px;margin-left:1px}
+    .dm-b{position:absolute;right:13px;bottom:8px;padding:6px 14px;border:2px solid #16301F;border-radius:99px;background:#1F7A3F;color:#fff;font-weight:800}
+    .dm-p{position:absolute;left:0;top:0;width:22px;height:22px;z-index:5;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}.dm-o{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px;border-radius:50%;background:rgba(31,122,63,.35);z-index:4}
+    .dm-k{padding:11px;border:2px solid #16301F;border-radius:14px;background:#fff;box-shadow:3px 3px 0 #16301F;display:flex;gap:10px;align-items:center}.dm-bell{display:flex;align-items:center;gap:9px;margin-top:13px;padding:8px 11px;border-radius:12px;background:#16301F;color:#fff;font-weight:700}.dm-bell span{font-size:19px;display:inline-block}
+    .dm-st{position:absolute;width:32px;height:32px;margin:-16px;display:grid;place-items:center;border:2px solid #16301F;border-radius:50%;background:#F6C445;font-size:16px;z-index:3}.dm-st.e{background:transparent;border:2px dashed #b9b08e;z-index:1}
+    .dm-seg{display:flex;gap:7px}.dm-seg div{flex:1;text-align:center;padding:8px 0;border:2px solid #d1d5db;border-radius:11px;background:#fff;font-weight:700}.dm-seg .on{border-color:#16301F;background:#F6C445}
+    .dm.k{height:226px}.dm.k .z,.dm.c .z{display:flex;flex-direction:column;justify-content:center}.dm-steps{display:grid;gap:4px;margin:0 0 12px;font-size:13px}.dm-steps li{display:flex;gap:9px;align-items:center;padding:4px 8px;border-radius:9px;color:#4b5563}.dm-steps b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#E5E7EB;color:#374151;font-size:11px}.dm-steps .on{background:#E4F3E6;color:#16301F;font-weight:700}.dm-steps .on b,.dm-steps .ok b{background:#1F7A3F;color:#fff}
+    .dm-pop{position:absolute;left:13px;top:74px;width:170px;border:2px solid #16301F;border-radius:11px;background:#fff;box-shadow:3px 3px 0 #16301F;overflow:hidden;font-weight:700}.dm-pop div{display:flex;gap:7px;align-items:center;padding:6px 9px}.dm-pop .on{background:#CDEBD3}.dm-tag{padding:1px 6px;border-radius:99px;background:#CFE9EC;color:#00525E;font-weight:800}
+    .dm-gc{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}.dm-gc b{padding:7px 1px 9px;border:3px solid transparent;border-radius:10px;background-clip:padding-box;color:#fff;text-align:center;font-size:9.5px;line-height:1.5}.dm-gc .on{border-color:#F6C445;box-shadow:0 0 0 2px #16301F}
+    .dm-row{display:flex;align-items:center;gap:8px;height:38px;margin-bottom:6px;padding:0 9px;border:2px solid #d1d5db;border-radius:11px;background:#fff;font-weight:700}.dm-row.on{border-color:#16301F;background:#CDEBD3}.dm-row em{flex:1;font-style:normal}.dm-row .dm-a{opacity:0}
+    @media(max-height:700px){.dm{margin:6px 0 8px}.dm-steps{margin-bottom:6px}.dm-steps li{padding:3px 8px}.dm-moving .dm-steps li:not(.on){display:none}.tour-card:has(.dm){padding-top:12px;padding-bottom:10px}}
     .tour-card .tour-note { margin: -4px 0 14px; padding: 8px 11px; border-radius: 10px; background: #F0F8F1; font-size: 12.5px; }
     @media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } }
     .pts-past { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 12.5px; color: #16301F; } .pts-past small { text-align: right; }
@@ -4395,7 +4412,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-28.1';
+    const APP_VERSION = '2026-12-28.2';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -6341,24 +6358,63 @@ service cloud.firestore {
       else { if (state.pendingNew.size) renderFeed(); window.scrollTo({ top: Math.max(0, document.getElementById('posts-feed-container').getBoundingClientRect().top + window.scrollY - 80), behavior: fxOff() ? 'auto' : 'smooth' }); }
     }
 
+    // Little moving demos for the tour. Each one is a drawing for a moment in time, draw(el, seconds), so it can loop, pause or hold still.
+    // Everything in them is made up: nothing is posted, sent or spent.
+    const dmClamp = (x) => Math.max(0, Math.min(1, x));
+    const dmSeg = (t, a, b) => { const x = dmClamp((t - a) / (b - a)); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+    const dmBadge = (i) => escapeHtml(((state.sidebar?.kudosBadges?.items || []).filter(b => String(b).length < 20)[i]) || ['🌟 Amazing Teamwork', '📚 Patron Hero'][i]);
+    function dmResult(el, t, k, bell) { // the "after" picture slides in, then the bell rings
+      const z = el.querySelector('.z'), b = el.querySelector('.dm-bell'), n = dmSeg(t, bell, bell + .3), r = t - bell - .1;
+      z.style.opacity = k; z.style.transform = `translateY(${(1 - k) * 18}px)`;
+      b.style.opacity = n; b.style.transform = `translateY(${(1 - n) * 10}px)`;
+      b.firstElementChild.style.transform = `rotate(${r > 0 && r < .9 ? Math.sin(r * 24) * 18 * (.9 - r) : 0}deg)`;
+    }
+    const dmPtr='<svg class="dm-p" viewBox="0 0 24 24"><path d="M5 2l14 11-6.500.8 3.700 7-2.900 1.400-3.600-7.100L5 19.500z" fill="#fff" stroke="#16301F" stroke-width="1.8" stroke-linejoin="round"/></svg><div class="dm-o"></div>';
+    const dmAv=(n,c,g='')=>`<span class="dm-a ${g}" style="background:${c}">${n}</span>`;
+    // stops: [arrive, x, y, tap?]
+    const dmPoint=(el,t,stops)=>{let x=stops[0][1],y=stops[0][2],tap=9;for(let i=1;i<stops.length;i++){const [a,X,Y,k]=stops[i],from=stops[i-1],k0=dmSeg(t,Math.max(from[0]+.25,a-.6),a);x+=(X-x)*k0;y+=(Y-y)*k0;if(k&&t>=a+.1&&t<a+.55)tap=(t-a-.1)/.45}const p=el.querySelector('.dm-p'),o=el.querySelector('.dm-o');const s=tap<.35?.86:1;p.style.transform=`translate(${x-4}px,${y-2}px) scale(${s})`;o.style.transform=`translate(${x}px,${y}px) scale(${tap<9?.4+tap:0})`;o.style.opacity=tap<9?1-tap:0;return p};
+    const dmMid=(el,q)=>{const e=el.querySelector(q);let x=e.offsetWidth/2,y=e.offsetHeight/2,n=e;while(n&&n!==el){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}return[x,y]};
+    const DM={kudos:()=>({dur:8,steps:['Pick a person','Choose a badge','Write one line and post it'],html:()=>`<div class="dm-s a"><div class="dm-l">Who is it for?</div><div class="dm-r"><span class="dm-c m">${dmAv('MY','#A21CAF')}Mya</span><span class="dm-c">${dmAv('KY','#1D4ED8')}Kyle</span><span class="dm-c">${dmAv('AL','#0F766E')}Alex</span></div><div class="dm-l">Badge</div><div class="dm-r"><span class="dm-c b">${dmBadge(0)}</span><span class="dm-c b h">${dmBadge(1)}</span></div><div class="dm-l">Your thank-you note</div><div class="dm-n"></div><div class="dm-b">Post Kudos</div></div><div class="dm-s z"><div class="dm-k">${dmAv('MY','#A21CAF','g')}<div><b style="font-size:14px">Kudos to Mya!</b><br><span style="color:#92400E;font-weight:700">${dmBadge(1)}</span><br>“Thanks for covering the desk!”</div></div><div class="dm-bell"><span>🔔</span>Mya gets a bell right away</div></div>`,
+    draw(el,t){const q=s=>el.querySelector(s),w=el.clientWidth,txt='Thanks for covering the desk!';const M=dmMid(el,'.m'),H=dmMid(el,'.h'),N=dmMid(el,'.dm-n'),B=dmMid(el,'.dm-b');const p=dmPoint(el,t,[[0,w*.75,170],[1,...M,1],[2.1,...H,1],[2.9,N[0]-60,N[1]+4,1],[5.1,...B,1]]);q('.m').classList.toggle('on',t>1.2);q('.h').classList.toggle('on',t>2.3);const n=Math.floor(dmClamp((t-3.2)/1.3)*txt.length);q('.dm-n').classList.toggle('on',t>3.1);q('.dm-n').innerHTML=txt.slice(0,n)+(t>3.1&&t<5?'<i></i>':'');const k=dmSeg(t,5.5,5.9);q('.a').style.opacity=1-k;p.style.opacity=1-k;dmResult(el,t,k,6);return t<1.6?0:t<2.7?1:2}}),
+    points:()=>({dur:7.5,steps:['Tap how many points to add','They go to your coworker','You have 3 left to give this month'],html:()=>`<div class="dm-s"><div style="display:flex;justify-content:space-between"><span class="dm-l">Yours to give</span><b class="n" style="color:#92400E">5 left</b></div><div style="height:38px"></div><div class="dm-seg" style="margin-top:5px"><div>No points</div><div>1 point</div><div class="t">2 points</div></div><div class="dm-k" style="margin-top:14px;padding:8px 11px">${dmAv('MY','#A21CAF','g')}<div style="flex:1"><div style="display:flex;justify-content:space-between"><b>Mya has earned</b><b class="m">12 of 20</b></div><div style="height:12px;margin-top:5px;border:2px solid #16301F;border-radius:9px;overflow:hidden"><i class="f" style="display:block;height:100%;background:#1F7A3F"></i></div></div></div></div>${[0,1,2,3,4].map(()=>'<span class="dm-st e"></span>').join('')}${[0,1,2,3,4].map(i=>`<span class="dm-st s${i}">🌟</span>`).join('')}`,
+    draw(el,t){const q=s=>el.querySelector(s),w=el.clientWidth,T=dmMid(el,'.t'),A=dmMid(el,'.dm-a');const sx=i=>30+i*40,sy=50;el.querySelectorAll('.dm-st.e').forEach((e,i)=>{e.style.left=sx(i)+'px';e.style.top=sy+'px'});for(let i=0;i<5;i++){const s=q('.s'+i);let x=sx(i),y=sy,z=1,o=1;if(i>2){const a=2+(4-i)*.35,k=dmSeg(t,a,a+.9);x+=(A[0]-x)*k;y+=(A[1]-y)*k-Math.sin(k*Math.PI)*26;z=1-.35*k;o=1-dmSeg(t,a+.85,a+1.05)}s.style.left=x+'px';s.style.top=y+'px';s.style.transform=`scale(${z})`;s.style.opacity=o}
+    q('.t').classList.toggle('on',t>1.4);el.querySelector('.dm-seg div').classList.toggle('on',t<=1.4);const g=(t>2.9)+(t>3.25);q('.n').textContent=(5-(t>2.1)-(t>2.45))+' left';q('.m').textContent=12+g+' of 20';q('.f').style.width=(12+dmSeg(t,2.9,3.2)+dmSeg(t,3.25,3.55))*5+'%';const p=dmPoint(el,t,[[0,w*.5,180],[1.2,...T,1],[2.6,w-26,sy+6]]);p.style.opacity=1-dmSeg(t,2.6,3);return t<2?0:t<4.3?1:2}}),
+    tag:()=>({dur:7.5,steps:['Type @ and a name','Tap the right person','Post it, and they get a bell'],html:()=>`<div class="dm-s a"><div class="dm-l">New post</div><div class="dm-n" style="height:62px;white-space:normal;line-height:1.7"></div><div class="dm-pop"><div class="m">${dmAv('MY','#A21CAF')}Mya</div><div>${dmAv('MA','#0F766E')}Marta</div></div><div class="dm-b">Post</div></div><div class="dm-s z"><div class="dm-k">${dmAv('HA','#15803D','g')}<div><b style="font-size:14px">Halle</b><br>Can you help Thursday, <span class="dm-tag">@Mya</span>?</div></div><div class="dm-bell"><span>🔔</span>Halle tagged you in a post</div></div>`,
+    draw(el,t){const q=s=>el.querySelector(s),txt='Can you help Thursday, @M',n=Math.floor(dmClamp((t-.7)/1.6)*txt.length),picked=t>3.3,M=dmMid(el,'.m'),B=dmMid(el,'.dm-b');const p=dmPoint(el,t,[[0,el.clientWidth*.6,120],[.5,120,46,1],[3.1,...M,1],[4.5,...B,1]]);q('.dm-n').classList.toggle('on',t>.6);q('.dm-n').innerHTML=picked?'Can you help Thursday, <span class="dm-tag">@Mya</span>?':txt.slice(0,n)+(t>.6?'<i></i>':'');const o=dmSeg(t,2.2,2.45)*(picked?0:1);q('.dm-pop').style.opacity=o;q('.m').classList.toggle('on',t>2.9);const k=dmSeg(t,4.9,5.3);q('.a').style.opacity=p.style.opacity=1-k;dmResult(el,t,k,5.4);return t<2.4?0:t<3.8?1:2}}),
+    redeem:()=>({dur:8,steps:['At 20 points, pick a card','We tell you when it’s ready','Get it from an admin'],html:()=>`<div class="dm-s a"><div style="display:flex;justify-content:space-between"><b>You’ve earned</b><b class="n"></b></div><div style="height:14px;margin-top:5px;border:2px solid #16301F;border-radius:9px;background:#fff;overflow:hidden"><i class="f" style="display:block;height:100%;background:#1F7A3F"></i></div><div class="dm-gc">${PTS_CARDS.map(c=>`<b class="c-${c.id}" style="background-color:${c.bg}">${c.pic}<br>${c.name}</b>`).join('')}</div><div class="dm-b">Redeem</div></div><div class="dm-s z"><div class="dm-k"><span style="font-size:32px">🍩</span><div><b style="font-size:14px">Dunkin’ $5 card</b><br><b class="g" style="color:#166534"></b></div></div><div class="dm-bell"><span>🔔</span>Your card is ready to pick up!</div></div>`,
+    draw(el,t){const q=s=>el.querySelector(s),C=dmMid(el,'.c-dunkin'),B=dmMid(el,'.dm-b'),e=18+(t>.8)+(t>1.2);const p=dmPoint(el,t,[[0,el.clientWidth*.35,170],[2.2,...C,1],[3.3,...B,1]]);q('.n').textContent=e+' of 20';q('.f').style.width=(18+dmSeg(t,.8,1.1)+dmSeg(t,1.2,1.5))*5+'%';el.querySelectorAll('.dm-gc b').forEach(c=>{c.style.opacity=t<1.5?.55:1});q('.c-dunkin').classList.toggle('on',t>2.4);q('.dm-b').style.opacity=t>2.4?1:.45;const k=dmSeg(t,3.7,4.1);q('.a').style.opacity=p.style.opacity=1-k;dmResult(el,t,k,4.5);q('.g').textContent=t<4.6?'We’re getting it ready…':t<6.2?'Ready!':'🤝 Picked up. Enjoy!';return t<3.8?0:t<6.2?1:2}}),
+    meet:()=>({dur:7.5,steps:['Say when you’re free','Pick who should answer','The Hub finds the best time'],html:()=>`<div class="dm-s"><div class="dm-l">Your times</div>${['Tue 10 AM','Wed 2 PM','Thu 11 AM'].map((x,i)=>`<div class="dm-row r${i}"><em>${x}</em>${dmAv('MY','#A21CAF')}${dmAv('KY','#1D4ED8')}${dmAv('AL','#0F766E')}</div>`).join('')}<div class="w" style="font-weight:800;text-align:center;color:#166534">✅ Wed 2 PM works for everyone</div></div>`,
+    draw(el,t){const rows=[0,1,2].map(i=>el.querySelector('.r'+i)),W=el.clientWidth;rows.forEach((r,i)=>{const k=dmSeg(t,.2+i*.45,.6+i*.45);r.style.opacity=k;r.style.transform=`translateX(${(1-k)*-20}px)`;r.classList.toggle('on',i===1&&t>5)});const says=[[1,0,1],[1,1,1],[0,1,0]];rows.forEach((r,i)=>r.querySelectorAll('.dm-a').forEach((a,p)=>{const k=says[i][p]?dmSeg(t,2.3+p*.75+i*.12,2.6+p*.75+i*.12):0;a.style.opacity=k;a.style.transform=`scale(${.4+.6*k})`}));const w=el.querySelector('.w'),k=dmSeg(t,5.1,5.5);w.style.opacity=k;w.style.transform=`translateY(${(1-k)*8}px)`;const p=dmPoint(el,t,[[0,W*.5,60],[1.5,W*.4,150]]);p.style.opacity=1-dmSeg(t,1.6,2);return t<2?0:t<4.9?1:2}})};
+    function dmPlay(box, name) { // returns { stop, toggle }
+      const d = DM[name]();
+      box.innerHTML = `<div class="dm ${name === 'kudos' ? 'k' : ['tag', 'redeem'].includes(name) ? 'c' : ''}" aria-hidden="true">${d.html()}${dmPtr}</div><ol class="dm-steps">${d.steps.map((x, i) => `<li><b aria-hidden="true">${i + 1}</b>${x}</li>`).join('')}</ol>`;
+      const el = box.firstElementChild, li = [...box.querySelectorAll('li')];
+      const at = (t) => { const k = d.draw(el, t); li.forEach((l, i) => { const c = i === k ? 'on' : i < k ? 'ok' : ''; if (l.className !== c) l.className = c; }); };
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { at(d.dur - .1); return { stop() {}, still: true }; } // reduced motion: just the finished picture
+      box.classList.add('dm-moving');
+      let t = 0, was = 0, id = 0, paused = false;
+      const step = (now) => { if (!el.isConnected) return; t = (t + Math.min(.1, was ? (now - was) / 1000 : 0)) % d.dur; was = now; at(t); id = requestAnimationFrame(step); };
+      at(0); id = requestAnimationFrame(step);
+      return { stop() { cancelAnimationFrame(id); }, toggle() { paused = !paused; cancelAnimationFrame(id); was = 0; if (!paused) id = requestAnimationFrame(step); return paused; }, at };
+    }
     // The tour. A step points at the first of `at` that is on screen; a step without `at` is a card in the middle.
     const tourList = (...rows) => `<ul class="tour-list">${rows.map(([icon, text]) => `<li><span aria-hidden="true">${icon}</span><span>${text}</span></li>`).join('')}</ul>`;
     const TOUR = {
       hello: { at: ['#hello-card'], h: '☀️ Your day, first thing', b: tourList(['🕘', 'Your shift and programs for today'], ['🔒', 'A heads-up when the library is closed'], ['💬', 'New posts since you were last here']) + '<p>Tap any of them to jump there. ✕ hides it until tomorrow.</p>' },
       feed: { at: ['#posts-feed-container article', '#btn-open-kudos'], side: true, h: '📰 The Updates Feed', b: '<p>Library news goes here instead of getting lost in email.</p>' + tourList(['🍃', '<b>Elm Leaf</b> is our like button'], ['💬', '<b>Comment</b> to ask or answer'], ['📌', 'Pinned posts stay at the top']) },
-      post: { at: ['#btn-open-kudos'], card: true, h: '✏️ Share something', b: tourList(['📝', 'Tap the box to write a post'], ['📊', '<b>Poll</b> lets everyone vote'], ['🏷️', 'Type <b>@</b> and a name to tag someone. They get a bell.']) },
-      kudos: { at: ['#btn-open-kudos'], h: '🌟 Thank a coworker', b: '<p>Someone helped you out? Tell everyone.</p>' + tourList(['1️⃣', 'Pick a person, or a whole group'], ['2️⃣', 'Choose a badge'], ['3️⃣', 'Write one line and post it']) + '<p>They get a bell, and it shows on the Kudos card.</p>' },
+      post: { at: ['#btn-open-kudos'], card: true, get max() { return window.innerHeight < 760 ? 78 : 0; }, demo: 'tag', h: '✏️ Share something, tag someone', b: '<p>Tap the box to write a post, or <b>Poll</b> to let everyone vote.</p>' },
+      kudos: { at: ['#btn-open-kudos'], demo: 'kudos', h: '🌟 Thank a coworker', b: '' },
       schedule: { tab: 'schedule', at: ['.nav-tab-btn[data-nav-tab="schedule"]', '#view-schedule'], max: 330, h: '🗓️ The Schedule', b: tourList(['🙋', 'Your week is at the top'], ['👥', 'Below it, see who’s on each desk'], ['🔔', 'You get a bell when your schedule is posted or changes']) },
-      meetings: { tab: 'meetings', at: ['.nav-tab-btn[data-nav-tab="meetings"]', '.bottom-tab-btn[data-nav-tab="meetings"]'], h: '📅 Find a time to meet', b: tourList(['1️⃣', 'Say when you’re free'], ['2️⃣', 'Pick who should answer'], ['3️⃣', 'The Hub finds the time that works for the most people']) },
+      meetings: { tab: 'meetings', at: ['.nav-tab-btn[data-nav-tab="meetings"]', '.bottom-tab-btn[data-nav-tab="meetings"]'], demo: 'meet', h: '📅 Find a time to meet', b: '' },
       resources: { tab: 'resources', at: ['.nav-tab-btn[data-nav-tab="resources"]', '.bottom-tab-btn[data-nav-tab="resources"]'], h: '🧭 Not sure who to ask?', b: tourList(['🔗', 'Forms, policies and shared documents'], ['🧭', '<b>Where Do I Go For Help?</b> shows who handles what'], ['📞', 'Tap a person for their email and phone']) },
       bell: { at: ['#btn-notif-bell'], h: '🔔 Your bell', b: '<p>It rings when something is for you: a tag, a kudos, a poll or your schedule. No need to check every post.</p>' },
       me: { at: ['#btn-profile-menu'], h: '😀 Make it yours', b: tourList(['📸', 'Add a photo or build a cartoon avatar'], ['📱', 'Install the Hub on your phone or computer'], ['👋', '<b>Show me around</b> replays this any time']) }
     };
     const tourPoints = () => [
       { h: `You get ${PTS_MONTHLY} points to give`, art: '<span class="tour-star">🌟</span>'.repeat(PTS_MONTHLY), b: `<p>Every month you get <b>${PTS_MONTHLY} points to give away</b> to coworkers. New ones arrive on the 1st. Leftovers don’t carry over, so use them!</p>${ptsLive() ? '' : '<p class="tour-note">🧪 Points are still off, so only you see these cards.</p>'}` },
-      { h: 'Add them to a kudos', art: '<span class="tour-seg">No points</span><span class="tour-seg">1 point</span><span class="tour-seg on">2 points</span>', b: `<p>When you thank someone by name, you can add 1 or 2 points. The most you can give one person is <b>${PTS_PER_PERSON} a month</b>. Points are optional.</p><p class="tour-note">🔒 Only you, they and admins see the points.</p>` },
+      { h: 'Add them to a kudos', demo: 'points', b: `<p>Up to <b>${PTS_PER_PERSON} per person</b> a month, for people you pick by name. Points are optional.</p><p class="tour-note">🔒 Only you, they and admins see the points.</p>` },
       { h: `${PTS_COST} points = a $5 gift card`, art: `<div class="w-full"><div class="pts-bar"><i style="width:70%"></i></div><div class="tour-shops">${PTS_CARDS.map(c => `<b style="background-color:${c.bg}">${c.pic}<br>${c.name}</b>`).join('')}</div></div>`, b: `<p>Points coworkers give <b>you</b> add up. At ${PTS_COST}, you pick a card. The points you earn never expire, so there’s no rush.</p>` },
-      { h: 'Redeem it and pick it up', art: '<span class="tour-go"><i>🎁</i>Pick your card</span><b>→</b><span class="tour-go"><i>🔔</i>We tell you it’s ready</span><b>→</b><span class="tour-go"><i>🤝</i>Get it from an admin</span>', b: `<p>You’ll get a bell${pts.set?.mailUrl ? ' and an email' : ''} when it’s ready. All redemptions are final. See your points any time under your name, in <b>Kudos points</b>.</p>` }
+      { h: 'Redeem it and pick it up', demo: 'redeem', b: `<p>You’ll get a bell${pts.set?.mailUrl ? ' and an email' : ''} when it’s ready. All redemptions are final. See your points any time under your name, in <b>Kudos points</b>.</p>` }
     ].map(x => ({ ...x, points: true }));
     const tour = { kind: '', steps: [], i: -1, back: null, after: null };
     function tourSteps(kind) {
@@ -6385,6 +6441,10 @@ service cloud.firestore {
         if (!el.closest('header, #bottom-bar') && !step.tab) { // bring it into view, also when late posts push it away
           const b = el.getBoundingClientRect();
           if (b.top < head + 11 || (b.bottom > H - 90 && b.top > head + 13)) window.scrollTo({ top: Math.max(0, b.top + window.scrollY - head - 12), behavior: 'instant' });
+          if (!step.side || W - b.right - 42 < 290) { // slide the page up when the card needs more room below
+            const at = el.getBoundingClientRect(), up = Math.min(at.bottom + 22 + card.offsetHeight - (H - 14), at.top - head - 12);
+            if (up > 1) window.scrollBy({ top: up, behavior: 'instant' });
+          }
         }
         const r = el.getBoundingClientRect(), top = Math.max(4, r.top - 4), left = Math.max(4, r.left - 4), right = Math.min(W - 4, r.right + 4);
         const bottom = Math.min(H - 8, r.bottom + 4, step.max ? top + step.max : Infinity);
@@ -6401,6 +6461,7 @@ service cloud.firestore {
     function tourShow(i) {
       const card = document.querySelector('#tour .tour-card');
       tour.i = i;
+      tour.demo?.stop();
       const step = tour.steps[i], n = tour.steps.length, last = i === n - 1;
       if (i < 0) { // the first card asks how much you want to see
         if (state.activeTab !== 'feed') switchTab('feed');
@@ -6410,10 +6471,12 @@ service cloud.firestore {
         if (step.at && state.activeTab !== (step.tab || 'feed')) { switchTab(step.tab || 'feed'); setTimeout(tourPlace, 320); } // once more when the page has settled
         const name = step.points ? `🎁 How points work${ptsLive() ? '' : ' · practice'}` : tour.kind === 'quick' ? 'Quick look' : 'Full tour';
         card.innerHTML = `<div class="tour-top"><span>${name}</span><span>${i + 1} of ${n}</span></div><div class="tour-bar"><i style="width:${(i + 1) / n * 100}%"></i></div>
-          <h2 id="tour-title">${step.h}</h2>${step.art ? `<div class="tour-art" aria-hidden="true">${step.art}</div>` : ''}<div id="tour-text">${step.b}</div>
-          <div class="tour-foot">${i || tour.kind !== 'points' ? '<button type="button" class="tour-back">← Back</button>' : '<span></span>'}<span>${last ? '' : '<button type="button" class="tour-skip">Skip</button>'}<button type="button" class="tour-next">${!last ? 'Next' : tour.kind === 'points' ? 'Got it!' : 'Let’s go!'}</button></span></div>`;
+          <h2 id="tour-title">${step.h}</h2>${step.art ? `<div class="tour-art" aria-hidden="true">${step.art}</div>` : ''}<div id="tour-text">${step.demo ? '<div class="tour-demo"></div>' : ''}${step.b}</div>
+          <div class="tour-foot">${i || tour.kind !== 'points' ? '<button type="button" class="tour-back">← Back</button>' : '<span></span>'}${step.demo ? '<button type="button" class="tour-pause">Pause</button>' : ''}<span>${last ? '' : '<button type="button" class="tour-skip">Skip</button>'}<button type="button" class="tour-next">${!last ? 'Next' : tour.kind === 'points' ? 'Got it!' : 'Let’s go!'}</button></span></div>`;
         if (step.points && ptsLive()) keep(`eppl-points-guide-${state.user.id}`, '1');
       }
+      tour.demo = i >= 0 && step.demo ? dmPlay(card.querySelector('.tour-demo'), step.demo) : null;
+      if (tour.demo?.still) card.querySelector('.tour-pause').remove();
       card.scrollTop = 0;
       tourPlace();
       card.querySelector('.tour-next, .is-main').focus({ preventScroll: true });
@@ -6433,6 +6496,7 @@ service cloud.firestore {
         if (b.dataset.tour) { tour.kind = b.dataset.tour; tour.steps = tourSteps(tour.kind); tourShow(0); }
         else if (b.matches('.tour-skip')) tourEnd();
         else if (b.matches('.tour-back')) tourBack();
+        else if (b.matches('.tour-pause')) b.textContent = tour.demo.toggle() ? 'Play' : 'Pause';
         else tourNext();
       });
       document.body.appendChild(box);
@@ -6456,6 +6520,7 @@ service cloud.firestore {
       }
     }
     function tourEnd() {
+      tour.demo?.stop(); tour.demo = null;
       clearInterval(tour.watch); clearTimeout(tour.wait); // one tour a visit
       document.removeEventListener('keydown', tourKeys, true);
       window.removeEventListener('resize', tourPlace);
