@@ -257,6 +257,25 @@
     .tour-seg { flex: 1; padding: 10px 0; border: 2px solid #d1d5db; border-radius: 12px; background: #fff; text-align: center; font-size: 13px; font-weight: 700; } .tour-seg.on { border-color: #16301F; background: #F6C445; }
     .tour-shops { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px; } .tour-shops b { padding: 8px 2px 12px; border-radius: 8px; background-image: linear-gradient(rgba(0,0,0,.14), rgba(0,0,0,.14)); color: #fff; text-align: center; font-size: 10.5px; line-height: 1.5; }
     .tour-go { flex: 1; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.3; } .tour-go i { display: block; margin-bottom: 4px; font-style: normal; font-size: 26px; }
+    /* Weekly Trivia flips over to last week's answer */
+    .trivia-strip { display: flex; align-items: center; gap: 9px; width: 100%; margin-top: 11px; padding: 7px 10px; border: 2px solid #F6C445; border-radius: 12px; background: #FFF8E1; color: #16301F; font-size: 12px; text-align: left; }
+    .trivia-strip:hover { background: #FDF0C4; }
+    .trivia-strip .who { flex: 1; min-width: 0; font-weight: 800; font-size: 13px; line-height: 1.25; }
+    .trivia-strip .who small { display: block; font-size: 10.5px; font-weight: 700; color: #92400E; }
+    .trivia-strip .who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .trivia-strip .go { flex: none; font-weight: 800; color: #00525E; }
+    .trivia-win { display: flex; align-items: center; gap: 11px; margin: 11px 3px 0 0; padding: 11px; border: 2px solid #16301F; border-radius: 14px; background: #F6C445; box-shadow: 3px 3px 0 #16301F; color: #16301F; font-size: 11.5px; }
+    .trivia-win b { display: block; font-size: 17px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+    #trivia-turn { display: none; flex: none; padding: 4px 10px; border: 2px solid #F6C445; border-radius: 99px; background: #FFF8E1; color: #16301F; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+    @media (max-width: 1023px) { /* phones cut the card short, so the way to turn it sits at the top */
+      #trivia-turn { display: block; }
+      #trivia-title { white-space: nowrap; }
+      @media (max-width: 380px) { #trivia-turn { padding: 4px 7px; font-size: 11px; } #side-aside #trivia-title { font-size: 1rem; } }
+      #trivia-cat, #trivia-card.is-back > .side-more { display: none !important; }
+    }
+    #trivia-card.is-back:not(.hidden) { display: flex; flex-direction: column; }
+    #trivia-card.is-back #trivia-body { flex: 1; display: flex; flex-direction: column; }
+    #trivia-card.is-back .trivia-strip { margin-top: auto; justify-content: center; border-color: #16301F; background: #fff; font-weight: 800; }
     body:has(#tour) { padding-bottom: 340px; } /* room to slide a short page up behind the card */
     /* Moving demos inside the tour */
     .dm{position:relative;overflow:hidden;height:204px;margin:10px 0 12px;border:2px solid #16301F;border-radius:14px;background:#FFF8E1;font-size:12px;color:#16301F;user-select:none}
@@ -724,6 +743,7 @@ video{max-width:100%;height:auto}
 .mt-3\.5{margin-top:0.875rem}
 .mt-4{margin-top:1rem}
 .mt-5{margin-top:1.25rem}
+.mt-auto{margin-top:auto}
 .box-content{box-sizing:content-box}
 .line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .line-clamp-3{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
@@ -1770,10 +1790,11 @@ video{max-width:100%;height:auto}
           <section id="trivia-card" class="hidden hub-card p-5 bg-gradient-to-br from-white via-white to-sky-50/60">
             <div class="flex items-center justify-between mb-2.5 gap-2">
               <div class="flex items-center gap-2">
-                <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-sm">🧠</span>
-                <h3 class="font-serif text-lg text-eppl-dark leading-none">Weekly Trivia</h3>
+                <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-sm" id="trivia-icon">🧠</span>
+                <h3 id="trivia-title" class="font-serif text-lg text-eppl-dark leading-none">Weekly Trivia</h3>
               </div>
               <span id="trivia-cat" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold truncate"></span>
+              <button type="button" id="trivia-turn" data-trivia-flip></button>
             </div>
             <div id="trivia-body"></div>
             <p class="mt-2.5 text-[9px] leading-snug text-gray-400">Questions from <a href="https://opentdb.com" target="_blank" rel="noopener noreferrer" class="underline">Open Trivia DB</a> (CC BY-SA 4.0)</p>
@@ -4412,7 +4433,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-28.2';
+    const APP_VERSION = '2026-12-28.3';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -6103,9 +6124,11 @@ service cloud.firestore {
 
     // ---- Weekly Trivia: one question per week from a built-in bank (trivia-bank.js, questions from Open Trivia DB, CC BY-SA 4.0) ----
     // Mon 12:00 AM: new question. Everyone locks in one answer. Fri 9:00 AM: answer revealed and a winner is drawn from the correct answers.
-    // Each person's pick lives in their own profile doc (trivia: {w, pick, at}), so no Firestore rules change is needed.
+    // Each person's pick lives in their own profile doc (trivia: {w, pick, at, prev: {w, pick}}), so no Firestore rules change is needed.
+    // prev keeps last week's pick when a new one is locked in, so last week's winner stays the same on the back of the card.
     const TRIVIA_ENABLED = true; // set to false to hide the Weekly Trivia card
-    const triviaUi = { bank: null, loading: false, failed: false, sel: null, busy: false };
+    const TRIVIA_PREV_FROM = '2027-01-04'; // the first week whose "last week" picks were all kept; before that, no winner is named on the back
+    const triviaUi = { bank: null, loading: false, failed: false, sel: null, busy: false, back: null, turning: false };
     const TRIVIA_EPOCH = Date.UTC(2026, 0, 5); // a Monday
     function triviaWeek(now = new Date()) {
       const mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
@@ -6114,6 +6137,15 @@ service cloud.firestore {
       const reveal = new Date(mon); reveal.setDate(reveal.getDate() + 4); reveal.setHours(9, 0, 0, 0);
       const num = Math.round((Date.UTC(mon.getFullYear(), mon.getMonth(), mon.getDate()) - TRIVIA_EPOCH) / 604800000);
       return { key, reveal: reveal.getTime(), num };
+    }
+    function triviaLastWeek(now = new Date()) { const d = new Date(now); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - 7); return triviaWeek(d); }
+    const triviaItem = (num) => { const n = triviaUi.bank.length; return triviaUi.bank[((num % n) + n) % n]; };
+    const triviaPick = (pr, key) => pr?.trivia?.w === key ? pr.trivia.pick : pr?.trivia?.prev?.w === key ? pr.trivia.prev.pick : null;
+    function triviaResult(key, item) { // who played that week, who got it right, and the winner drawn from them (the same on every phone)
+      const players = new Map(); // canonical id -> pick
+      Object.entries(state.profiles || {}).forEach(([id, pr]) => { const p = triviaPick(pr, key); if (p != null) players.set(canonId(id), p); });
+      const winners = [...players.entries()].filter(([, pick]) => pick === item.a).map(([id]) => id).sort();
+      return { players, winners, champ: winners.length ? winners[triviaHash(key) % winners.length] : null };
     }
     function triviaHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
     function triviaOptions(item, key) { // same order on every phone, but the right answer isn't always in the same spot
@@ -6137,16 +6169,24 @@ service cloud.firestore {
       if (!card || !TRIVIA_ENABLED) return;
       if (!state.user) { card.classList.add('hidden'); return; }
       if (!triviaUi.bank) { card.classList.add('hidden'); if (!triviaUi.failed) loadTriviaBank(); return; }
-      const wk = triviaWeek();
-      const bank = triviaUi.bank;
-      const item = bank[((wk.num % bank.length) + bank.length) % bank.length];
+      const wk = triviaWeek(), last = triviaLastWeek(), me = canonId(state.user.id);
+      const back = triviaUi.back === wk.key; // turned over; a new week turns it back
+      const item = triviaItem(back ? last.num : wk.num);
+      const old = wk.key >= TRIVIA_PREV_FROM ? triviaResult(last.key, triviaItem(last.num)) : null;
       const opts = triviaOptions(item, wk.key);
       const revealed = Date.now() >= wk.reveal;
       const mine = (state.profiles?.[state.user.id] || {}).trivia;
       const myPick = mine && mine.w === wk.key ? mine.pick : null;
       const q = `<p class="text-[13px] font-extrabold text-eppl-dark leading-snug">${escapeHtml(item.q)}</p>`;
       let html;
-      if (!revealed) {
+      if (back) {
+        const pick = triviaPick(state.profiles?.[state.user.id], last.key), n = old?.winners.length, all = old?.players.size;
+        const did = pick == null ? '' : pick === item.a ? '<b>You got it!</b> ' : `You picked “${escapeHtml(pick)}”. `;
+        html = `${q}<div class="mt-2 px-2.5 py-1.5 rounded-lg border-2 border-eppl-leaf bg-eppl-leafLight text-[13px] font-extrabold text-eppl-dark">✅ ${escapeHtml(item.a)}</div>
+          <p class="mt-1.5 text-xs text-gray-600">${did}${!old ? '' : !all ? 'Nobody played last week.' : !n ? 'Nobody got this one.' : `${n} of ${all} ${all === 1 ? 'player' : 'players'} got it right.`}</p>
+          ${old?.champ ? `<div class="trivia-win">${getAvatarHtml(old.champ, personName(old.champ), 'w-12 h-12 text-base')}<div class="min-w-0">🏆 Winner<b>${old.champ === me ? 'You! 🎉' : escapeHtml(personName(old.champ)) + ' 🎉'}</b>drawn from ${n} correct ${n === 1 ? 'answer' : 'answers'}</div></div>` : ''}
+          <div class="pt-3 mt-auto"><button type="button" data-trivia-flip class="trivia-strip">↻ Back to this week’s question</button></div>`;
+      } else if (!revealed) {
         if (myPick) {
           html = `${q}<div class="mt-2.5 space-y-1.5">${opts.map(o => `<div class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold ${o === myPick ? 'border-sky-400 bg-sky-50 text-eppl-dark' : 'border-gray-200 bg-white/70 text-gray-400'}">${o === myPick ? '🔒 ' : ''}${escapeHtml(o)}</div>`).join('')}</div>
             <p class="mt-2.5 text-xs font-bold text-sky-800">You're locked in! Come back Friday at 9 AM to see the answer.</p>`;
@@ -6156,11 +6196,7 @@ service cloud.firestore {
             <p class="mt-1.5 text-[10px] text-gray-500 text-center">One try. Answer is revealed Friday at 9 AM.</p>`;
         }
       } else {
-        const players = new Map(); // canonical id -> pick
-        Object.entries(state.profiles || {}).forEach(([id, pr]) => { if (pr?.trivia && pr.trivia.w === wk.key) players.set(canonId(id), pr.trivia.pick); });
-        const winners = [...players.entries()].filter(([, pick]) => pick === item.a).map(([id]) => id).sort();
-        const champ = winners.length ? winners[triviaHash(wk.key) % winners.length] : null;
-        const me = canonId(state.user.id);
+        const { players, winners, champ } = triviaResult(wk.key, item);
         const verdict = myPick == null ? 'You sat this one out.' : myPick === item.a ? '✅ You got it!' : `❌ You picked "${escapeHtml(myPick)}".`;
         html = `${q}<div class="mt-2 px-2.5 py-1.5 rounded-lg border-2 border-eppl-leaf bg-eppl-leafLight text-xs font-extrabold text-eppl-dark">✅ ${escapeHtml(item.a)}</div>
           <p class="mt-1.5 text-xs font-bold text-gray-600">${verdict}</p>
@@ -6173,14 +6209,46 @@ service cloud.firestore {
             : '<p class="mt-2 text-xs italic text-gray-500">Nobody got this one.</p>'}
           <p class="mt-1.5 text-[10px] text-gray-400">New question Monday.</p>`;
       }
+      if (!back) { // the way to the other side; from Friday the new winner is the news, so last week's isn't named here
+        const champ = revealed ? null : old?.champ;
+        html += `<button type="button" data-trivia-flip class="trivia-strip">${champ ? getAvatarHtml(champ, personName(champ), 'w-8 h-8 text-[10px]') : ''}<span class="who">${champ ? `<small>Last week’s winner</small><b>🏆 ${champ === me ? 'You!' : escapeHtml(personName(champ))}</b>` : 'Last week’s question'}</span><span class="go">See answer ↻</span></button>`;
+      }
+      if (back !== card.classList.contains('is-back')) {
+        if (back) { triviaUi.wasOpen = card.classList.contains('is-open'); card.style.minHeight = card.offsetHeight + 'px'; } // both sides the same size, so nothing below jumps
+        else card.style.minHeight = '';
+        card.classList.toggle('is-back', back);
+        card.classList.toggle('is-open', back || triviaUi.wasOpen); // phones: the back is short, so it shows in full
+        card.scrollTop = 0;
+      }
+      document.getElementById('trivia-turn').textContent = back ? '↻ This week' : 'Last week ↻';
+      document.getElementById('trivia-icon').textContent = back ? '🏆' : '🧠';
+      document.getElementById('trivia-title').textContent = back ? 'Last week' : 'Weekly Trivia';
       card.classList.remove('hidden');
       document.getElementById('trivia-cat').textContent = item.c;
       const body = document.getElementById('trivia-body');
       if (body.innerHTML !== html) body.innerHTML = html;
       document.getElementById('side-aside')?.dispatchEvent(new Event('scroll'));
     }
+    async function triviaFlip(top) { // turn to the edge, swap sides, turn the rest of the way
+      if (triviaUi.turning) return;
+      const card = document.getElementById('trivia-card'), key = triviaWeek().key, still = fxOff();
+      triviaUi.turning = true;
+      const turn = (from, to, easing) => still ? null : card.animate([{ transform: `perspective(1100px) rotateY(${from}deg)` }, { transform: `perspective(1100px) rotateY(${to}deg)` }], { duration: 210, easing, fill: 'forwards' });
+      const a = turn(0, 90, 'ease-in');
+      await a?.finished.catch(() => {});
+      triviaUi.back = triviaUi.back === key ? null : key;
+      renderTriviaCard();
+      const b = turn(-90, 0, 'ease-out');
+      a?.cancel();
+      card.querySelector(top ? '#trivia-turn' : '.trivia-strip')?.focus({ preventScroll: true });
+      await b?.finished.catch(() => {});
+      b?.cancel();
+      triviaUi.turning = false;
+    }
     function initTriviaCard() {
       document.getElementById('trivia-card').addEventListener('click', async (e) => {
+        const flip = e.target.closest('[data-trivia-flip]');
+        if (flip) { triviaFlip(flip.id === 'trivia-turn'); return; }
         const pick = e.target.closest('[data-trivia-pick]');
         if (pick) {
           const wk = triviaWeek(); const bank = triviaUi.bank; if (!bank) return;
@@ -6198,7 +6266,7 @@ service cloud.firestore {
           triviaUi.busy = true; renderTriviaCard();
           try {
             await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'profiles', state.user.id),
-              { name: state.user.name, email: state.user.email, trivia: { w: wk.key, pick: triviaUi.sel, at: Date.now() } }, { merge: true });
+              { name: state.user.name, email: state.user.email, trivia: { w: wk.key, pick: triviaUi.sel, at: Date.now(), prev: mine?.w ? { w: mine.w, pick: mine.pick } : null } }, { merge: true });
             triviaUi.sel = null;
           } catch (err) {
             showToast('Could not lock in your answer. Try again.', 'error');
