@@ -553,30 +553,73 @@
     .sch-grid th, .sch-grid td { border-right: 1px solid #E2E2D6; border-bottom: 1px solid #E2E2D6; vertical-align: top; padding: 6px; }
     .sch-grid th { background: #F3F3EC; font-size: 12px; font-weight: 800; color: #16301F; text-align: center; padding: 8px 4px; }
     .sch-grid th small { display: block; font-weight: 600; color: #5F6F64; font-size: 10.5px; margin-top: 2px; }
-    .sch-grid th.is-today { background: #FFCB3D; }
+    .sch-grid th.is-today { background: #FFCB3D; } .sch-grid th.is-today small { color: #16301F; }
     .sch-grid th button { width: 100%; border-radius: 8px; } .sch-grid th button:hover { background: rgba(22,48,31,.08); }
-    .sch-grid .sch-name { width: 132px; position: sticky; left: 0; z-index: 2; background: #FAFAF5; text-align: left; padding-left: 12px; border-right: 2px solid #16301F; }
+    .sch-grid .sch-name { width: 132px; position: sticky; left: 0; z-index: 2; background: #FAFAF5; text-align: left; padding-left: 12px; }
     .sch-grid .sch-name b { display: block; font-size: 13px; color: #16301F; line-height: 1.2; } .sch-grid .sch-name small { font-size: 11px; color: #5F6F64; font-weight: 600; }
     .sch-grid .sch-tot { width: 112px; background: #FAFAF5; text-align: center; }
-    .sch-grid td.is-closed { background: repeating-linear-gradient(45deg,#F1EEE6,#F1EEE6 6px,#FAF8F2 6px,#FAF8F2 12px); }
+    .sch-grid td { background: #fff; } .sch-grid td.is-closed { background: repeating-linear-gradient(45deg,#F1EEE6,#F1EEE6 6px,#FAF8F2 6px,#FAF8F2 12px); }
     .sch-chip { display: block; width: 100%; text-align: left; font-size: 11.5px; font-weight: 700; border-radius: 8px; padding: 4px 6px; margin-bottom: 4px; line-height: 1.25; border: 1.5px solid transparent; overflow-wrap: anywhere; }
     .sch-chip small { display: block; font-weight: 600; font-size: 10.5px; }
     button.sch-chip:hover { filter: brightness(.96); }
-    .sch-chip.as { background: #DDF3E3; border-color: #7FC596; color: #14532D; } .sch-chip.ys { background: #E0F2FB; border-color: #86C1DE; color: #0C4A6E; }
-    .sch-chip.pg { background: #FDEBB0; border-color: #E0AC1C; color: #6B4A00; }
+    .sch-chip.as { background: #BFE6C9; color: #16301F; } .sch-chip.ys { background: #BFE4F2; color: #16301F; }
+    .sch-chip.pg { background: #FFE9A8; color: #16301F; }
     .sch-chip.bad { border-color: #FF9270; box-shadow: 0 0 0 2px #FBD0C6; }
     .sch-add { display: block; width: 100%; border-radius: 8px; border: 1.5px dashed #CFC5A6; color: #6B7A6F; font-size: 13px; font-weight: 800; line-height: 1; padding: 5px 0; }
     .sch-add:hover { background: #CDEBD3; border-color: #28944F; color: #14532D; }
     .sch-ok { display: inline-block; font-size: 11px; font-weight: 700; color: #14532D; background: #E6F6EA; border-radius: 6px; padding: 2px 6px; }
     .sch-gap { display: inline-block; font-size: 11px; font-weight: 800; color: #9A2A10; background: #FDE3DC; border: 1.5px solid #FF9270; border-radius: 6px; padding: 1px 6px; margin: 0 2px 3px 0; }
     .sch-meter { height: 8px; border-radius: 6px; background: #E9E1C8; margin: 5px 6px 3px; overflow: hidden; } .sch-meter i { display: block; height: 100%; background: #28944F; } .sch-meter.over i { background: #FF9270; }
-    .sch-btn { font-size: 12px; font-weight: 800; padding: 7px 12px; border-radius: 9999px; border: 2px solid #16301F; background: #fff; color: #16301F; white-space: nowrap; }
-    .sch-btn:hover { background: #CDEBD3; } .sch-btn.sun { background: #FFCB3D; } .sch-btn.sun:hover { background: #F5BC1F; } .sch-btn.go { background: #1B7A3E; color: #fff; } .sch-btn.go:hover { background: #14532D; }
+    .sch-btn { font-size: 13px; font-weight: 700; min-height: 38px; padding: 7px 13px; border-radius: 13px; background: #F3F3EC; color: #16301F; white-space: nowrap; }
+    #view-schedule .hub-card .sch-btn { background: #fff; } .sch-btn:hover, #view-schedule .hub-card .sch-btn:hover { background: #CDEBD3; } .sch-btn.sun, #view-schedule .hub-card .sch-btn.sun { background: #FFCB3D; } .sch-btn.sun:hover, #view-schedule .hub-card .sch-btn.sun:hover { background: #F5BC1F; } .sch-btn.go, #view-schedule .hub-card .sch-btn.go { background: #16301F; color: #fff; } .sch-btn.go:hover, #view-schedule .hub-card .sch-btn.go:hover { background: #1F7A3F; }
     .sch-date { display: inline-flex; align-items: center; gap: 6px; } .sch-date input { border: 0; background: transparent; font: inherit; font-weight: 700; width: 118px; color: inherit; }
     .sch-scope { display: block; width: 100%; text-align: left; border: 2px solid #D9D9CC; border-radius: 12px; padding: 10px 14px; font-size: 14px; color: #16301F; } .sch-scope:hover { border-color: #1B7A3E; background: #EAF6ED; } .sch-scope small { display: block; color: #5F6F64; font-size: 12px; }
     .sch-btn:disabled { opacity: .5; cursor: default; }
     .sch-warn { display: flex; gap: 9px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid #E6E6DC; font-size: 12.5px; line-height: 1.4; } .sch-warn:last-child { border-bottom: 0; }
     .sch-day { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #E6E6DC; font-size: 13px; } .sch-day:last-child { border-bottom: 0; }
+    /* Schedule and Meetings pages: big heading, colored blocks */
+    .pg-h { font-family: 'Outfit', system-ui, sans-serif; font-size: 44px; font-weight: 800; line-height: 1.05; letter-spacing: -.03em; color: #16301F; }
+    .pg-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; } .pg-top p { margin-top: 5px; font-size: 14px; color: #435047; }
+    .pg-btns { display: flex; align-items: center; gap: 8px; flex: none; }
+    .pg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 46px; height: 46px; padding: 0 16px; border-radius: 16px; background: #F3F3EC; color: #16301F; font-size: 14px; font-weight: 700; white-space: nowrap; transition: background .15s; }
+    .pg-btn:hover { background: #CDEBD3; } .pg-btn.ink { background: #16301F; color: #fff; } .pg-btn.ink:hover { background: #1F7A3F; } .pg-btn.wt { background: #fff; } .pg-btn.wt:hover { background: #CDEBD3; } .pg-btn:disabled { opacity: .55; cursor: default; }
+    .pg-btn.sm { height: 40px; min-width: 40px; padding: 0 14px; border-radius: 14px; font-size: 13px; }
+    .pg-date { position: relative; } .pg-date input { width: 118px; border: 0; background: transparent; font: inherit; color: inherit; } .pg-date svg { display: none; }
+    .pg-date:focus-within { outline: 3px solid #16301F; outline-offset: 2px; } .pg-date input:focus { outline: none; }
+    .blk { overflow-wrap: anywhere; border-radius: 28px; padding: 22px; background: #F3F3EC; color: #16301F; min-width: 0; } .blk.coral { background: #FF9270; } .blk.mint { background: #D8EFDD; }
+    .blk-k { display: block; font-size: 14px; font-weight: 700; } .blk h2, .blk h3 { font-family: 'Outfit', system-ui, sans-serif; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; overflow-wrap: anywhere; } .blk h2 { font-size: 23px; } .blk h3 { font-size: 20px; }
+    .wk7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .wk-day { display: flex; flex-direction: column; min-width: 0; min-height: 138px; padding: 16px; border-radius: 24px; text-align: left; color: #16301F; background: #fff; box-shadow: inset 0 0 0 2px #E2E2D6; font-size: 14px; line-height: 1.35; transition: transform .15s; }
+    .wk-day:active { transform: scale(.98); } .wk-day > span { overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .wk-day em { margin-top: auto; padding-top: 8px; font: 800 29px/1.05 'Outfit', system-ui, sans-serif; letter-spacing: -.03em; } .wk-day em.long { font-size: 19px; }
+    .wk-day.off { color: #435047; } .wk-day.on { background: #D8EFDD; box-shadow: none; } .wk-day.now { background: #FFCB3D; color: #16301F; box-shadow: none; } .wk-day[aria-pressed=true] { box-shadow: inset 0 0 0 3px #16301F; }
+    .wo-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 9px 0; border-top: 1px solid #DDDDD0; }
+    .wo-who { display: flex; align-items: center; gap: 9px; min-width: 0; font-size: 14.5px; font-weight: 700; } .wo-who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wo-trk { position: relative; height: 34px; background: repeating-linear-gradient(90deg, #DDDDD0 0 1px, transparent 1px calc(100% / var(--n))); }
+    .wo-bar { position: absolute; top: 2px; bottom: 2px; display: flex; align-items: center; padding: 0 11px; border-radius: 12px; font-size: 13px; font-weight: 700; white-space: nowrap; } .wo-bar.end { justify-content: flex-end; }
+    .wo-bar.as { background: #A9DDB6; } .wo-bar.ys { background: #A9DBEE; } .wo-bar.pg { top: auto; height: 7px; padding: 0; border-radius: 4px; background: #E0A800; }
+    .wo-note { grid-column: 2; font-size: 12.5px; line-height: 1.4; color: #435047; overflow-wrap: anywhere; }
+    .wo-axis { position: relative; height: 22px; font-size: 13px; color: #435047; } .wo-axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; } .wo-axis span:first-child { transform: none; } .wo-axis span.z { transform: translateX(-100%); }
+    .wo-key { padding: 4px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+    .sch-more summary { cursor: pointer; font-weight: 700; font-size: 15px; min-height: 28px; }
+    .mt-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; } .mt-col { display: grid; gap: 14px; min-width: 0; }
+    .mt-slot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 8px 8px 8px 14px; border-radius: 16px; background: #FFD0C2; font-size: 14.5px; font-weight: 700; }
+    .mt-yn { display: flex; gap: 6px; flex: none; } .mt-yn button { min-height: 38px; padding: 0 13px; border-radius: 13px; background: #fff; font-size: 13.5px; font-weight: 700; } .mt-yn button:hover { background: #F3F3EC; } .mt-yn button[aria-pressed=true] { background: #16301F; color: #fff; }
+    .mt-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; font-size: 14px; }
+    .mt-row { display: flex; align-items: center; gap: 13px; width: 100%; margin-top: 12px; text-align: left; border-radius: 16px; font-size: 14px; } .mt-row b { display: block; font: 700 19px/1.2 'Outfit', system-ui, sans-serif; letter-spacing: -.02em; overflow-wrap: anywhere; } button.mt-row:hover b { text-decoration: underline; }
+    .mt-item + .mt-item { margin-top: 16px; padding-top: 16px; border-top: 1px solid #DDDDD0; }
+    .mt-bar { height: 8px; margin-top: 9px; border-radius: 6px; background: #DDDDD0; overflow: hidden; } .mt-bar i { display: block; height: 100%; border-radius: 6px; background: #1F7A3F; }
+    .mt-tag { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #FF9270; font-size: 12.5px; font-weight: 700; }
+    @media (max-width: 1023px) { .mt-cols { grid-template-columns: minmax(0, 1fr); } .mt-col { display: contents; } .wk7 { gap: 8px; } .wk-day { padding: 12px; min-height: 118px; border-radius: 20px; font-size: 13px; } .wk-day em { font-size: 21px; } .wk-day em.long { font-size: 16px; } }
+    @media (max-width: 639px) {
+      .pg-h { font-size: 32px; } .pg-top { margin-bottom: 12px; } .pg-btns { gap: 6px; } .pg-btn { min-width: 44px; height: 44px; padding: 0 13px; border-radius: 15px; }
+      .pg-date { width: 44px; padding: 0; } .pg-date b { display: none; } .pg-date svg { display: block; width: 20px; height: 20px; } .pg-date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .pg-date input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .blk { padding: 16px; border-radius: 22px; } .blk h2 { font-size: 21px; }
+      .wk7 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .wk-day { min-height: 94px; padding: 11px 10px; border-radius: 18px; font-size: 12.5px; } .wk-day.wide { grid-column: span 2; } .wk-day em { font-size: 19px; } .wk-day em.long { font-size: 15px; } .wk-day.wide em { font-size: 24px; }
+      .wo-row { grid-template-columns: 98px minmax(0, 1fr); gap: 4px 8px; } .wo-who { gap: 6px; font-size: 13px; letter-spacing: -.01em; } .wo-who .av-sq { width: 25px; height: 25px; font-size: 9.5px; } .wo-bar { padding: 0 8px; font-size: 12px; } .wo-axis { font-size: 11.5px; } .wo-note { grid-column: 1 / -1; }
+      .mt-slot { padding-left: 11px; font-size: 13.5px; } .mt-yn { gap: 4px; } .mt-yn button { min-height: 40px; padding: 0 10px; font-size: 13px; }
+    }
+    @media (max-width: 374px) { .pg-h { font-size: 27px; } .wk-day { padding: 9px 7px; font-size: 12px; } .wk-day em { font-size: 16px; } .wk-day em.long { font-size: 13px; } .wo-axis span:nth-child(even) { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .wk-day { transition: none; } }
     .sch-day > b { width: 84px; flex: none; padding-top: 3px; } .sch-day .sch-chip { width: auto; display: inline-block; margin: 0 4px 4px 0; }
   </style>
 
@@ -763,7 +806,6 @@ video{max-width:100%;height:auto}
 .mt-auto{margin-top:auto}
 .line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .block{display:block}
-.\!inline-block{display:inline-block !important}
 .inline-block{display:inline-block}
 .inline{display:inline}
 .flex{display:flex}
@@ -846,7 +888,6 @@ video{max-width:100%;height:auto}
 .w-9{width:2.25rem}
 .w-\[130px\]{width:130px}
 .w-\[42px\]{width:42px}
-.w-\[52px\]{width:52px}
 .w-\[72px\]{width:72px}
 .w-\[92vw\]{width:92vw}
 .w-auto{width:auto}
@@ -965,6 +1006,7 @@ video{max-width:100%;height:auto}
 .border-t{border-top-width:1px}
 .border-t-2{border-top-width:2px}
 .border-dashed{border-style:dashed}
+.border-\[\#DDDDD0\]{--tw-border-opacity:1;border-color:rgb(221 221 208 / var(--tw-border-opacity, 1))}
 .border-amber-100{--tw-border-opacity:1;border-color:rgb(254 243 199 / var(--tw-border-opacity, 1))}
 .border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}
 .border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}
@@ -991,10 +1033,8 @@ video{max-width:100%;height:auto}
 .bg-\[\#A9DBEE\]{--tw-bg-opacity:1;background-color:rgb(169 219 238 / var(--tw-bg-opacity, 1))}
 .bg-\[\#CDEBD3\]{--tw-bg-opacity:1;background-color:rgb(205 235 211 / var(--tw-bg-opacity, 1))}
 .bg-\[\#CFEBC9\]{--tw-bg-opacity:1;background-color:rgb(207 235 201 / var(--tw-bg-opacity, 1))}
-.bg-\[\#FBD5CC\]{--tw-bg-opacity:1;background-color:rgb(251 213 204 / var(--tw-bg-opacity, 1))}
 .bg-\[\#FBE9E9\]{--tw-bg-opacity:1;background-color:rgb(251 233 233 / var(--tw-bg-opacity, 1))}
 .bg-\[\#FBF9F2\]{--tw-bg-opacity:1;background-color:rgb(251 249 242 / var(--tw-bg-opacity, 1))}
-.bg-\[\#FDF3D3\]{--tw-bg-opacity:1;background-color:rgb(253 243 211 / var(--tw-bg-opacity, 1))}
 .bg-\[\#FEF0B8\]{--tw-bg-opacity:1;background-color:rgb(254 240 184 / var(--tw-bg-opacity, 1))}
 .bg-\[\#FF9270\]{--tw-bg-opacity:1;background-color:rgb(255 146 112 / var(--tw-bg-opacity, 1))}
 .bg-\[\#FFCB3D\]{--tw-bg-opacity:1;background-color:rgb(255 203 61 / var(--tw-bg-opacity, 1))}
@@ -1041,7 +1081,6 @@ video{max-width:100%;height:auto}
 .bg-gray-50\/60{background-color:rgb(249 250 251 / 0.6)}
 .bg-gray-900{--tw-bg-opacity:1;background-color:rgb(17 24 39 / var(--tw-bg-opacity, 1))}
 .bg-green-200{--tw-bg-opacity:1;background-color:rgb(187 247 208 / var(--tw-bg-opacity, 1))}
-.bg-red-100{--tw-bg-opacity:1;background-color:rgb(254 226 226 / var(--tw-bg-opacity, 1))}
 .bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}
 .bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}
 .bg-red-700{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}
@@ -1079,6 +1118,7 @@ video{max-width:100%;height:auto}
 .p-5{padding:1.25rem}
 .p-6{padding:1.5rem}
 .p-8{padding:2rem}
+.\!py-10{padding-top:2.5rem !important;padding-bottom:2.5rem !important}
 .px-0\.5{padding-left:0.125rem;padding-right:0.125rem}
 .px-1{padding-left:0.25rem;padding-right:0.25rem}
 .px-1\.5{padding-left:0.375rem;padding-right:0.375rem}
@@ -1103,7 +1143,6 @@ video{max-width:100%;height:auto}
 .pb-1{padding-bottom:0.25rem}
 .pb-2{padding-bottom:0.5rem}
 .pb-3{padding-bottom:0.75rem}
-.pb-4{padding-bottom:1rem}
 .pl-1{padding-left:0.25rem}
 .pl-2{padding-left:0.5rem}
 .pl-2\.5{padding-left:0.625rem}
@@ -1112,7 +1151,6 @@ video{max-width:100%;height:auto}
 .pr-1\.5{padding-right:0.375rem}
 .pr-3{padding-right:0.75rem}
 .pr-6{padding-right:1.5rem}
-.pt-0\.5{padding-top:0.125rem}
 .pt-1{padding-top:0.25rem}
 .pt-1\.5{padding-top:0.375rem}
 .pt-2{padding-top:0.5rem}
@@ -1238,7 +1276,6 @@ video{max-width:100%;height:auto}
 .hover\:bg-amber-50:hover{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}
 .hover\:bg-amber-600:hover{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}
 .hover\:bg-eppl-bg:hover{--tw-bg-opacity:1;background-color:rgb(243 243 236 / var(--tw-bg-opacity, 1))}
-.hover\:bg-eppl-bg\/60:hover{background-color:rgb(243 243 236 / 0.6)}
 .hover\:bg-eppl-bg\/70:hover{background-color:rgb(243 243 236 / 0.7)}
 .hover\:bg-eppl-leafDark:hover{--tw-bg-opacity:1;background-color:rgb(22 99 50 / var(--tw-bg-opacity, 1))}
 .hover\:bg-eppl-leafLight:hover{--tw-bg-opacity:1;background-color:rgb(205 235 211 / var(--tw-bg-opacity, 1))}
@@ -1281,7 +1318,7 @@ video{max-width:100%;height:auto}
 .disabled\:opacity-50:disabled{opacity:0.5}
 .has-\[\:checked\]\:border-eppl-leaf:has(:checked){--tw-border-opacity:1;border-color:rgb(31 122 63 / var(--tw-border-opacity, 1))}
 .has-\[\:checked\]\:bg-eppl-leafLight:has(:checked){--tw-bg-opacity:1;background-color:rgb(205 235 211 / var(--tw-bg-opacity, 1))}
-@media (min-width: 640px){.sm\:sticky{position:sticky}.sm\:top-0{top:0px}.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:mx-5{margin-left:1.25rem;margin-right:1.25rem}.sm\:ml-auto{margin-left:auto}.sm\:mt-2{margin-top:0.5rem}.sm\:block{display:block}.sm\:inline-block{display:inline-block}.sm\:inline{display:inline}.sm\:hidden{display:none}.sm\:h-10{height:2.5rem}.sm\:h-40{height:10rem}.sm\:h-\[120px\]{height:120px}.sm\:w-\[120px\]{width:120px}.sm\:max-w-xs{max-width:20rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.sm\:grid-cols-\[130px_1fr\]{grid-template-columns:130px 1fr}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-8{padding:2rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-\[13px\]{font-size:13px}}
+@media (min-width: 640px){.sm\:sticky{position:sticky}.sm\:top-0{top:0px}.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:mx-5{margin-left:1.25rem;margin-right:1.25rem}.sm\:ml-auto{margin-left:auto}.sm\:mt-2{margin-top:0.5rem}.sm\:block{display:block}.sm\:inline-block{display:inline-block}.sm\:inline{display:inline}.sm\:inline-flex{display:inline-flex}.sm\:hidden{display:none}.sm\:h-10{height:2.5rem}.sm\:h-40{height:10rem}.sm\:h-\[120px\]{height:120px}.sm\:w-\[120px\]{width:120px}.sm\:max-w-xs{max-width:20rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.sm\:grid-cols-\[130px_1fr\]{grid-template-columns:130px 1fr}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:p-4{padding:1rem}.sm\:p-8{padding:2rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-\[13px\]{font-size:13px}}
 @media (min-width: 768px){.md\:sticky{position:sticky}.md\:bottom-4{bottom:1rem}.md\:bottom-5{bottom:1.25rem}.md\:bottom-6{bottom:1.5rem}.md\:top-0{top:0px}.md\:col-span-2{grid-column:span 2 / span 2}.md\:flex{display:flex}.md\:hidden{display:none}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-\[minmax\(0\2c 1\.6fr\)_minmax\(0\2c 1fr\)\]{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.md\:border-l{border-left-width:1px}}
 @media (min-width: 1024px){.lg\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:px-6{padding-left:1.5rem;padding-right:1.5rem}}
 @media (min-width: 1280px){.xl\:block{display:block}.xl\:inline{display:inline}}
@@ -1766,22 +1803,19 @@ video{max-width:100%;height:auto}
 
     <!-- MEETINGS TAB: find-a-time polls -->
     <section id="view-meetings" class="hidden flex-1 max-w-[1280px] w-full mx-auto px-3.5 lg:px-6 py-5">
-      <div class="flex items-end justify-between gap-3 mb-4">
-        <div>
-          <h1 class="font-serif text-3xl sm:text-4xl text-eppl-dark">Meetings</h1>
-          <p class="text-sm text-eppl-dark/70 mt-1">Find a time that works for everyone, without the email chain.</p>
-        </div>
-        <button id="btn-new-meeting" type="button" class="shrink-0 px-4 py-2.5 rounded-full bg-eppl-leaf text-white text-sm font-bold border-2 border-eppl-dark hover:bg-eppl-leafDark transition" style="box-shadow:3px 3px 0 #16301F">＋ New Meeting</button>
+      <div class="pg-top">
+        <div class="min-w-0"><h1 class="pg-h">Meetings</h1><p class="hidden sm:block">Find a time that works for everyone, without the email chain.</p></div>
+        <button id="btn-new-meeting" type="button" class="pg-btn ink">New meeting</button>
       </div>
       <div id="meetings-mount" class="space-y-4"></div>
     </section>
 
     <!-- SCHEDULE TAB: admins plan the week, staff see what is published -->
     <section id="view-schedule" class="hidden flex-1 max-w-[1280px] w-full mx-auto px-3.5 lg:px-6 py-5">
-      <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+      <div id="sch-head" class="pg-top flex-wrap">
         <div>
-          <h1 class="font-serif text-3xl sm:text-4xl text-eppl-dark">Schedule</h1>
-          <p id="sch-sub" class="text-sm text-eppl-dark/70 mt-1"></p>
+          <h1 class="pg-h">Schedule</h1>
+          <p id="sch-sub"></p>
         </div>
         <button id="btn-sch-setup" type="button" class="sch-btn hidden">Staff &amp; programs setup</button>
       </div>
@@ -8675,15 +8709,6 @@ service cloud.firestore {
     // "answered" = has an answer for every time option (people who answered before new times were added count as pending again)
     const mtgDone = (m, resp, id) => { const a = resp.get(id); return Boolean(a) && mtgSlots(m).every(s => a[s.id]); };
     const mtgBySoon = (a, b) => ((a.deadline || Infinity) - (b.deadline || Infinity)) || ((b.createdAt || 0) - (a.createdAt || 0));
-    function mtgDeadlineChip(m) {
-      if (!m.deadline || m.status === 'final') return '';
-      const ms = m.deadline - Date.now(), base = 'px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap';
-      if (ms <= 0) return `<span class="${base} bg-red-100 text-red-700">deadline passed</span>`;
-      if (ms < 86400000) return `<span class="${base} bg-red-100 text-red-700">${ico('clock')} closes in ${ms < 3600000 ? '<1' : Math.ceil(ms / 3600000)}h</span>`;
-      const tom = new Date(); tom.setDate(tom.getDate() + 1);
-      if (mtgYmd(new Date(m.deadline)) === mtgYmd(tom)) return `<span class="${base} bg-amber-100 text-amber-800">closes tomorrow</span>`;
-      return `<span class="${base} bg-eppl-tealLight text-eppl-teal">closes ${escapeHtml(mtgFmtDayShort(m.deadline))}</span>`;
-    }
     // per slot: how many said yes / if-needed, plus which slot is best (most available, then most "yes", then earliest)
     function mtgStats(m, resp = mtgResponses(m)) {
       const slots = mtgSlots(m);
@@ -8702,102 +8727,82 @@ service cloud.firestore {
       return slots.length ? slots[slots.length - 1].end < now : false;
     }
 
-    // ---- Home: lists of meetings ----
-    function mtgCardHtml(m, kind) {
-      const me = mtgMe();
-      const resp = mtgResponses(m);
-      const invited = mtgInvitees(m);
-      const total = invited.size || 1;
-      const answered = [...invited].filter(id => mtgDone(m, resp, id)).length;
-      const pct = Math.round((answered / total) * 100);
-      const slots = mtgSlots(m);
-      const st = mtgStats(m, resp);
-            const final = slots.find(s => s.id === m.finalSlotId);
-      const sub = `${m.authorName || 'Someone'} · ${m.duration} min · ${slots.length} time options`;
-      const open = `data-open-meeting="${escapeHtml(m.id)}"`;
-      if (kind === 'confirmed' && final) {
-        const d = new Date(final.start);
-        return `
-          <div class="hub-card overflow-hidden">
-            <div class="px-4 py-2 border-b-2 border-eppl-dark bg-eppl-leafLight text-xs font-bold text-eppl-dark">Time chosen</div>
-            <div class="p-4">
-            <h4 class="font-serif text-lg text-eppl-dark mt-2 leading-snug">${escapeHtml(m.title)}</h4>
-            <div class="flex items-center gap-3 mt-2">
-              <div class="w-[52px] rounded-xl overflow-hidden border border-eppl-border text-center bg-white shrink-0"><b class="block bg-eppl-dark text-white text-[10px] tracking-wider py-0.5">${MTG_MONTHS[d.getMonth()].toUpperCase()}</b><span class="block text-xl font-extrabold text-eppl-dark py-0.5">${d.getDate()}</span></div>
-              <div class="min-w-0"><b class="text-sm text-eppl-dark">${escapeHtml(MTG_DAYS[d.getDay()])} ${escapeHtml(mtgFmtRange(final))}</b><p class="text-xs text-gray-500 truncate">${m.place ? escapeHtml(m.place) + ' · ' : ''}${answered} of ${invited.size} answered</p></div>
-            </div>
-            <button type="button" ${open} class="mt-3 w-full py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-eppl-dark hover:bg-gray-50">View details</button>
-            </div>
-          </div>`;
-      }
-      const tone = kind === 'needs' ? 'bg-[#FFCB3D]' : mtgIsClosed(m) ? 'bg-[#FBD5CC]' : 'bg-[#A9DBEE]';
-      const nudgedMe = kind === 'needs' && (m.nudges || {})[me];
-      const chip = kind === 'needs' ? `<span class="text-xs font-bold text-eppl-dark">${nudgedMe ? 'Reminder: waiting on you' : 'Waiting on you'}</span>`
-        : mtgIsClosed(m) ? '<span class="text-xs font-bold text-eppl-dark">Closed to new answers</span>'
-        : '<span class="text-xs font-bold text-eppl-dark">Collecting answers</span>';
-      let btn;
-      if (kind === 'needs') btn = `<button type="button" ${open} class="mt-3 w-full py-2.5 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-sm font-bold">Choose my times →</button>`;
-      else if (kind === 'created') btn = `<button type="button" ${open} class="mt-3 w-full py-2.5 rounded-xl bg-white border border-gray-200 hover:bg-eppl-leafLight text-eppl-dark text-sm font-bold">${mtgDone(m, resp, me) ? 'View results' : 'View results &amp; add your answers'}</button>`;
-      else btn = `<button type="button" ${open} class="mt-3 w-full py-2.5 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-eppl-dark text-sm font-bold">View or change my answers</button>`;
-      if (kind === 'created') {
-        const canExtend = m.status === 'closed' || (m.deadline && Date.now() > m.deadline);
-        btn = btn.replace('class="mt-3 w-full', 'class="flex-1')
-        btn = `<div class="mt-3 flex gap-2">${btn}${canExtend ? `<button type="button" data-extend-meeting="${escapeHtml(m.id)}" class="px-3 py-2.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200">${ico('clock')} Extend</button>` : ''}<button type="button" data-edit-meeting="${escapeHtml(m.id)}" class="px-3 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-xs font-bold hover:bg-gray-50">${ico('pencil')} Edit</button></div>`;
-      }
-      const bestLine = (kind === 'created' && st.best >= 0)
-        ? `<p class="text-xs text-eppl-dark mt-1"><b>Best so far:</b> ${escapeHtml(mtgFmtDayShort(slots[st.best].start))} at ${escapeHtml(mtgFmtTime(slots[st.best].start))} <span class="text-gray-500">(${st.score[st.best]} available)</span></p>` : '';
-      return `
-        <div class="hub-card overflow-hidden">
-          <div class="px-4 py-2 border-b-2 border-eppl-dark flex items-center justify-between gap-2 ${tone}">${chip}${mtgDeadlineChip(m)}</div>
-          <div class="p-4">
-          <h4 class="font-serif text-lg text-eppl-dark leading-snug">${escapeHtml(m.title)}</h4>
-          <p class="text-xs text-gray-500">${escapeHtml(sub)}</p>
-          <div class="mt-3 h-2.5 rounded-full bg-white border-2 border-eppl-dark overflow-hidden"><div class="h-full ${pct >= 100 ? 'bg-eppl-leaf' : 'bg-[#FFCB3D]'}" style="width:${pct}%"></div></div>
-          <p class="text-[11px] text-gray-500 mt-1">${answered} of ${invited.size} have answered</p>
-          ${bestLine}
-          ${btn}
-          </div>
-        </div>`;
+    // ---- The Meetings page ----
+    // Answers tapped on a card but not sent yet. Kept here so a refresh of the page can't wipe them.
+    const mtgDraft = new Map(), MTG_INLINE = 8; // more times than this open in the pop-up instead
+    let mtgSending = '';
+    const mtgAnswersNow = (m) => ({ ...(mtgResponses(m).get(mtgMe()) || {}), ...(mtgDraft.get(m.id) || {}) });
+    const mtgCount = (m) => { const inv = mtgInvitees(m), r = mtgResponses(m); return { n: [...inv].filter(id => mtgDone(m, r, id)).length, of: inv.size }; };
+    const mtgLen = (n) => n < 60 ? `${n} min` : n === 60 ? '1 hour' : `${Math.round(n / 6) / 10} hours`;
+    function mtgByText(m) {
+      if (!m.deadline) return '';
+      const ms = m.deadline - Date.now(), t = helloTime(new Date(m.deadline).getHours() * 60 + new Date(m.deadline).getMinutes());
+      if (ms < 86400000) return `Closes in ${ms < 3600000 ? 'less than an hour' : Math.ceil(ms / 3600000) + ' hours'}`;
+      return `Answer by ${ms < 6 * 86400000 ? new Date(m.deadline).toLocaleDateString('en-US', { weekday: 'long' }) : mtgFmtDay(m.deadline)} at ${t}`;
     }
-
+    function mtgNeedsHtml(m) {
+      const id = escapeHtml(m.id), slots = mtgSlots(m), a = mtgAnswersNow(m), c = mtgCount(m), few = slots.length <= MTG_INLINE, picked = slots.filter(s => a[s.id]).length;
+      const rows = few ? slots.map(s => { const when = `${mtgFmtDay(s.start)}, ${mtgFmtTime(s.start).replace(':00', '')}`; return `<div class="mt-slot" role="group" aria-label="${escapeHtml(when)}"><span>${escapeHtml(when)}</span><span class="mt-yn">${[['y', 'Yes'], ['m', 'Maybe'], ['n', 'No']].map(([v, l]) => `<button type="button" data-mt-set="${id}|${escapeHtml(s.id)}|${v}" aria-pressed="${a[s.id] === v}">${l}</button>`).join('')}</span></div>`; }).join('') : '';
+      return `<section class="blk coral"><span class="blk-k">${(m.nudges || {})[mtgMe()] ? 'Reminder: needs your answer' : 'Needs your answer'}</span><h2 class="mt-1">${escapeHtml(m.title)}</h2>
+        <p class="text-sm mt-1">${escapeHtml([`From ${m.authorName || 'a coworker'}`, mtgLen(m.duration || 30), m.place].filter(Boolean).join(', '))}.${m.deadline ? ` <b>${escapeHtml(mtgByText(m))}.</b>` : ''}</p>${m.notes ? `<p class="text-sm mt-2 line-clamp-2">${escapeHtml(m.notes)}</p>` : ''}${rows ? `<div class="mt-3">${rows}</div>` : ''}
+        <div class="mt-foot">${few ? `<button type="button" class="pg-btn ink" data-mt-send="${id}" ${picked && mtgSending !== m.id ? '' : 'disabled'}>${mtgSending === m.id ? 'Sending…' : 'Send my times'}</button>` : `<button type="button" class="pg-btn ink" data-open-meeting="${id}">Choose from ${slots.length} times</button>`}<span>${few && picked && picked < slots.length ? 'Blanks count as No' : `${c.n} of ${c.of} answered`}</span>${few ? `<button type="button" class="font-bold underline py-2 ml-auto" data-open-meeting="${id}">Details</button>` : ''}</div></section>`;
+    }
+    function mtgSetRow(m) {
+      const x = mtgSlots(m).find(s => s.id === m.finalSlotId), d = new Date(x.start);
+      return `<button type="button" class="mt-row" data-open-meeting="${escapeHtml(m.id)}"><span class="date-box"><small>${d.toLocaleDateString('en-US', x.start - Date.now() > 6 * 86400000 ? { month: 'short' } : { weekday: 'short' })}</small>${d.getDate()}</span><span class="min-w-0"><b>${escapeHtml(m.title)}</b>${escapeHtml([homeSpan(x), m.place].filter(Boolean).join(', '))}</span></button>`;
+    }
+    function mtgWaitItem(m, mine) {
+      const id = escapeHtml(m.id), c = mtgCount(m), closed = mtgIsClosed(m), slots = mtgSlots(m), st = mtgStats(m), ready = mine && (closed || c.n >= c.of), canExtend = m.status === 'closed' || (m.deadline && Date.now() > m.deadline);
+      return `<div class="mt-item">${ready ? '<span class="mt-tag mb-1.5">Ready for you to pick a time</span>' : ''}<h3>${escapeHtml(m.title)}</h3>
+        <p class="text-sm mt-1">${mine ? '' : `From ${escapeHtml(m.authorName || 'a coworker')}. `}${c.n} of ${c.of} have answered.${closed ? ' Closed to new answers.' : m.deadline ? ' ' + escapeHtml(mtgByText(m).replace('Answer by', 'Open until')) + '.' : ''}</p>
+        <div class="mt-bar" aria-hidden="true"><i style="width:${Math.round(c.n / (c.of || 1) * 100)}%"></i></div>
+        ${mine && st.best >= 0 ? `<p class="text-sm mt-2"><b>Best so far:</b> ${escapeHtml(mtgFmtDay(slots[st.best].start))}, ${escapeHtml(mtgFmtTime(slots[st.best].start).replace(':00', ''))} (${st.score[st.best]} can make it)</p>` : ''}
+        <div class="mt-foot"><button type="button" class="pg-btn sm ${ready ? 'ink' : 'wt'}" data-open-meeting="${id}">${ready ? 'Pick a time' : mine ? (mtgDone(m, mtgResponses(m), mtgMe()) ? 'See answers' : 'See answers and add yours') : closed ? 'See details' : 'Change my answers'}</button>${mine ? `<button type="button" class="pg-btn sm wt" data-edit-meeting="${id}">Edit</button>${canExtend ? `<button type="button" class="pg-btn sm wt" data-extend-meeting="${id}">Extend</button>` : ''}` : ''}</div></div>`;
+    }
     function renderMeetings() {
       const mount = document.getElementById('meetings-mount');
       if (!mount || !state.user) return;
       const me = mtgMe();
       const rel = state.meetings.filter(m => mtgIsAuthor(m) || mtgInvitees(m).has(me));
-      const past = rel.filter(mtgIsPast);
-      const live = rel.filter(m => !mtgIsPast(m));
-      const hasMine = (m) => mtgDone(m, mtgResponses(m), me);
-      const needs = live.filter(m => !mtgIsAuthor(m) && m.status === 'open' && !mtgIsClosed(m) && !hasMine(m));
-      const confirmed = live.filter(m => m.status === 'final');
-      const created = live.filter(m => mtgIsAuthor(m) && m.status !== 'final');
-      const answered = live.filter(m => !mtgIsAuthor(m) && m.status !== 'final' && !needs.includes(m));
+      const past = rel.filter(mtgIsPast), live = rel.filter(m => !mtgIsPast(m));
+      const needs = live.filter(m => !mtgIsAuthor(m) && m.status === 'open' && !mtgIsClosed(m) && !mtgDone(m, mtgResponses(m), me)).sort(mtgBySoon);
+      const finalAt = (m) => mtgSlots(m).find(s => s.id === m.finalSlotId)?.start || 0;
+      const set = live.filter(m => m.status === 'final' && finalAt(m)).sort((a, b) => finalAt(a) - finalAt(b));
+      const created = live.filter(m => mtgIsAuthor(m) && m.status !== 'final').sort(mtgBySoon);
+      const answered = live.filter(m => !mtgIsAuthor(m) && m.status !== 'final' && !needs.includes(m)).sort(mtgBySoon);
       const byNewest = (a, b) => (b.createdAt || 0) - (a.createdAt || 0);
-      const section = (title, list, kind, extra = '') => list.length ? `
-        <div class="p-1">
-          <h2 class="font-serif text-xl text-eppl-dark mb-3">${title}${extra}</h2>
-          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${list.sort(kind === 'needs' || kind === 'created' ? mtgBySoon : byNewest).map(m => mtgCardHtml(m, kind)).join('')}</div>
-        </div>` : '';
-      let html = section('Needs your answer', needs, 'needs', ` <span class="align-middle px-2 py-0.5 rounded-full mtg-badge !inline-block text-xs font-bold">${needs.length}</span>`)
-        + section('Meetings you created', created, 'created')
-        + section('Confirmed times', confirmed, 'confirmed')
-        + section('You answered, waiting for a time', answered, 'answered');
+      // [html, about how tall]: each block goes to the shorter column, so neither side is left empty
+      const blocks = needs.map(m => [mtgNeedsHtml(m), mtgSlots(m).length <= MTG_INLINE ? 190 + mtgSlots(m).length * 62 : 200]);
+      if (set.length) blocks.push([`<section class="blk mint"><span class="blk-k">It’s set</span>${set.map(mtgSetRow).join('')}</section>`, 65 + set.length * 66]);
+      if (created.length) blocks.push([`<section class="blk"><span class="blk-k mb-3">Your meetings</span>${created.map(m => mtgWaitItem(m, true)).join('')}</section>`, 60 + created.length * 190]);
+      if (answered.length) blocks.push([`<section class="blk"><span class="blk-k mb-3">Waiting on others</span>${answered.map(m => mtgWaitItem(m, false)).join('')}</section>`, 60 + answered.length * 160]);
+      const cols = [[], []], tall = [0, 0];
+      blocks.forEach(([h, t], i) => { const c = tall[1] < tall[0] ? 1 : 0; tall[c] += t + 14; cols[c].push(h.replace('<section ', `<section style="order:${i}" `)); });
+      let html = blocks.length ? `<div class="mt-cols">${cols.map(c => `<div class="mt-col">${c.join('')}</div>`).join('')}</div>` : '';
+      if (!blocks.length) html = `<div class="blk text-center !py-10">${EMPTY_ART}<h2>${past.length ? 'Nothing coming up' : 'No meetings yet'}</h2><p class="text-sm mt-1 max-w-md mx-auto">Press “New meeting”, say when you’re free, and pick who should answer. We’ll find the time that works for the most people.</p></div>`;
       if (past.length) {
         html += `
-        <details class="hub-card p-4 sm:p-5">
-          <summary class="cursor-pointer font-serif text-xl text-eppl-dark">Past meetings <span class="text-sm text-gray-400 font-sans">(${past.length})</span></summary>
-          <ul class="mt-3 divide-y divide-gray-100">${past.sort(byNewest).map(m => `
-            <li><button type="button" data-open-meeting="${escapeHtml(m.id)}" class="w-full text-left py-2.5 flex items-center justify-between gap-3 hover:bg-eppl-bg/60 rounded-lg px-2">
-              <span class="min-w-0"><span class="block text-sm font-semibold text-eppl-dark truncate">${escapeHtml(m.title)}</span><span class="block text-[11px] text-gray-500">${m.status === 'final' ? 'Held ' + escapeHtml(mtgFmtFull(mtgSlots(m).find(s => s.id === m.finalSlotId) || mtgSlots(m)[0] || { start: 0, end: 0 })) : 'No time was chosen'}</span></span>
-              <span class="text-gray-300">›</span></button></li>`).join('')}</ul>
+        <details class="blk" data-mt-past ${mount.querySelector('[data-mt-past]')?.open ? 'open' : ''}>
+          <summary class="cursor-pointer font-bold">Past meetings (${past.length})</summary>
+          <div class="mt-2">${past.sort(byNewest).map(m => `
+            <button type="button" data-open-meeting="${escapeHtml(m.id)}" class="w-full text-left py-2.5 border-t border-[#DDDDD0] text-sm"><b class="block truncate">${escapeHtml(m.title)}</b>${m.status === 'final' ? 'Held ' + escapeHtml(mtgFmtFull(mtgSlots(m).find(s => s.id === m.finalSlotId) || mtgSlots(m)[0] || { start: 0, end: 0 })) : 'No time was chosen'}</button>`).join('')}</div>
         </details>`;
       }
-      if (!html) {
-        html = `<div class="hub-card p-8 text-center">${EMPTY_ART}<h2 class="font-serif text-xl text-eppl-dark">No meetings yet</h2><p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">Press “New Meeting”, say when you're free, and pick who should answer. We'll find the time that works for the most people.</p></div>`;
+      if (mount.__html !== html) { // redraw only when something changed, and keep the keyboard where it was
+        const on = mount.contains(document.activeElement) ? document.activeElement : null, key = on && ['data-mt-set', 'data-mt-send', 'data-edit-meeting', 'data-extend-meeting', 'data-open-meeting'].find(k => on.hasAttribute(k)), val = key && on.getAttribute(key);
+        mount.innerHTML = mount.__html = html;
+        if (key) mount.querySelector(`[${key}="${CSS.escape(val)}"]`)?.focus({ preventScroll: true });
       }
-      mount.innerHTML = html;
       renderTiles();
       document.querySelectorAll('.mtg-badge').forEach(b => { b.textContent = needs.length; b.classList.toggle('hidden', !needs.length); });
+    }
+    async function mtgSendCard(id) {
+      const m = state.meetings.find(x => x.id === id); if (!m || mtgSending) return;
+      if (mtgIsClosed(m)) { showToast('This one just closed to new answers.', 'error'); renderMeetings(); return; }
+      const a = mtgAnswersNow(m), answers = {}; mtgSlots(m).forEach(s => { answers[s.id] = a[s.id] || 'n'; });
+      mtgSending = id; renderMeetings();
+      if (await mtgPatch(id, { responses: { [mtgMe()]: answers } }, 'Answers saved!')) mtgDraft.delete(id);
+      mtgSending = ''; renderMeetings();
     }
 
     // ---- Create form ----
@@ -8927,8 +8932,7 @@ service cloud.firestore {
     function openMeetingView(id) {
       const m = state.meetings.find(x => x.id === id); if (!m) { mtgView.waitFor = id; return; }
       mtgView.waitFor = null;
-      const mine = mtgResponses(m).get(mtgMe()) || {};
-      mtgView = { id, answers: { ...mine }, dirty: false, pick: null, waitFor: null };
+      mtgView = { id, answers: mtgAnswersNow(m), dirty: mtgDraft.has(id), pick: null, waitFor: null };
       renderMeetingView();
       document.getElementById('modal-meeting-view').classList.remove('hidden');
     }
@@ -9303,6 +9307,9 @@ service cloud.firestore {
         const ed = e.target.closest('[data-edit-meeting]'), ex = e.target.closest('[data-extend-meeting]');
         if (ed) return openMeetingEdit(ed.dataset.editMeeting);
         if (ex) return openMeetingExtend(ex.dataset.extendMeeting);
+        const st = e.target.closest('[data-mt-set]'), send = e.target.closest('[data-mt-send]');
+        if (st) { const [id, slot, v] = st.dataset.mtSet.split('|'), m = state.meetings.find(x => x.id === id); if (m && mtgSending !== id) { mtgDraft.set(id, { ...(mtgDraft.get(id) || {}), [slot]: mtgAnswersNow(m)[slot] === v ? '' : v }); renderMeetings(); } return; }
+        if (send) return mtgSendCard(send.dataset.mtSend);
         const b = e.target.closest('[data-open-meeting]'); if (b) openMeetingView(b.dataset.openMeeting);
       });
       document.getElementById('btn-mtg-view-close').addEventListener('click', closeMeetingView);
@@ -9327,7 +9334,7 @@ service cloud.firestore {
         const id = e.target.closest('button')?.id;
         if (id === 'btn-mtg-save') {
           const answers = {}; mtgSlots(m).forEach(s => { answers[s.id] = mtgView.answers[s.id] || 'n'; });
-          if (await mtgPatch(m.id, { responses: { [mtgMe()]: answers } }, 'Answers saved!')) { mtgView.answers = { ...answers }; mtgView.dirty = false; renderMeetingView(); }
+          if (await mtgPatch(m.id, { responses: { [mtgMe()]: answers } }, 'Answers saved!')) { mtgDraft.delete(m.id); mtgView.answers = { ...answers }; mtgView.dirty = false; renderMeetings(); renderMeetingView(); }
         } else if (id === 'btn-mtg-final') {
           const slots = mtgSlots(m), st = mtgStats(m);
           const slot = mtgView.pick ? slots.find(s => s.id === mtgView.pick) : slots[st.best];
@@ -9905,14 +9912,15 @@ service cloud.firestore {
     const schLegend = () => `<div class="flex flex-wrap items-center gap-2 px-4 py-2.5 border-t border-eppl-border text-[11px] text-gray-700"><span class="sch-chip as !w-auto !mb-0">AS shift</span><span class="sch-chip ys !w-auto !mb-0">YS shift</span><span class="sch-chip pg !w-auto !mb-0">📚 Program</span></div>`;
     function schNavHtml(extra) {
       const now = schWeekOf(new Date());
-      return `<div class="flex flex-wrap items-center gap-2 px-4 py-3 border-b-2 border-eppl-dark bg-[#FDF3D3]">
-        <h2 class="font-serif text-xl text-eppl-dark mr-auto">${escapeHtml(schWeekLabel(sched.week))}</h2>
+      return `<div class="flex flex-wrap items-center gap-2 px-5 py-4">
+        <h2 class="font-serif text-2xl text-eppl-dark mr-auto">${escapeHtml(schWeekLabel(sched.week))}</h2>
         <button type="button" class="sch-btn" data-sch-go="-1" aria-label="Previous week">‹ Prev</button>${sched.week !== now ? '<button type="button" class="sch-btn" data-sch-go="0">This week</button>' : ''}<button type="button" class="sch-btn" data-sch-go="1" aria-label="Next week">Next ›</button><label class="sch-btn sch-date">Go to <input type="date" data-sch-date value="${sched.week}" aria-label="Go to date"></label>${extra}</div>`;
     }
     function renderSchedule() {
       const mount = document.getElementById('schedule-mount');
       if (!mount || !state.user || state.activeTab !== 'schedule') return;
       const admin = Boolean(state.user.isAdmin);
+      document.getElementById('sch-head').classList.toggle('hidden', !admin && !sched.denied); // staff get their own heading, with the arrows in it
       document.getElementById('sch-sub').textContent = admin ? 'Plan the desks. Staff only see a week after you publish it.' : 'Your shifts and programs, plus who is on each desk.';
       if (sched.denied) {
         mount.innerHTML = admin
@@ -9946,23 +9954,49 @@ service cloud.firestore {
       mount.innerHTML = `<div class="hub-card overflow-hidden">${nav}${bar}${grid}</div><div class="grid lg:grid-cols-2 gap-4 items-start">${warnHtml}${progs}</div>`;
       const wrap = mount.querySelector('.sch-wrap'); if (wrap) wrap.scrollLeft = left;
     }
-    // One person's days from a published week
-    function schMine(pub, pid) {
-      const shifts = schShifts(pub).filter(s => s.p === pid), programs = schPubPrograms(pub).filter(g => g.all || g.p.includes(pid));
-      return SCH_ALL_DAYS.map(d => ({ d, closed: (pub.days || {})[d]?.closed, items: [...shifts.filter(s => s.d === d).map(s => ({ a: s.a, h: `<span class="sch-chip ${schDeskCls(s.desk)}">${schShiftInner(s)}</span>` })), ...programs.filter(g => g.d === d).map(g => ({ a: g.a, h: schProgChip(g) }))].sort((x, y) => x.a - y.a).map(x => x.h) }));
+    // Staff: my seven days on top, then who is on the day that is picked
+    const schSpan = (x) => `${homeHour(x.a)} to ${homeHour(x.b)}`;
+    function schStaffTop(line) {
+      const away = sched.week !== schWeekOf(new Date());
+      return `<div class="pg-top"><div class="min-w-0"><h1 class="pg-h">Your week</h1><p><b>${escapeHtml(schWeekLabel(sched.week))}</b>${line ? ' · ' + line : ''}${away ? ' <button type="button" class="sm:hidden font-bold underline py-1 ml-1" data-sch-go="0">This week</button>' : ''}</p></div>
+        <div class="pg-btns"><label class="pg-btn pg-date"><b>Go to</b>${ico('calendar')}<input type="date" data-sch-date value="${sched.week}" aria-label="Go to date"></label>${away ? '<button type="button" class="pg-btn hidden sm:inline-flex" data-sch-go="0">This week</button>' : ''}<button type="button" class="pg-btn" data-sch-go="-1" aria-label="Previous week"><span class="text-xl leading-none" aria-hidden="true">←</span></button><button type="button" class="pg-btn" data-sch-go="1" aria-label="Next week"><span class="text-xl leading-none" aria-hidden="true">→</span></button></div></div>`;
+    }
+    function schWhoOn(d, day, rows, shifts, programs, isToday) {
+      const name = schDate(sched.week, d).toLocaleDateString('en-US', { weekday: 'long' }), title = `Who’s on ${isToday ? 'today' : name}`, all = programs.filter(g => g.d === d && g.all);
+      const list = rows.map(r => ({ ...r, s: shifts.filter(x => x.p === r.id && x.d === d), g: programs.filter(x => x.d === d && !x.all && x.p.includes(r.id)) })).filter(r => r.s.length || r.g.length)
+        .sort((x, y) => (y.id === mtgMe()) - (x.id === mtgMe()) || Math.min(...[...x.s, ...x.g].map(i => i.a)) - Math.min(...[...y.s, ...y.g].map(i => i.a)) || x.name.localeCompare(y.name));
+      const progLine = (g) => `📚 ${escapeHtml(g.name)}, ${schSpan(g)}${g.room ? ', ' + escapeHtml(g.room) : ''}${g.sa < g.a || g.sb > g.b ? `. Off desk ${schSpan({ a: g.sa, b: g.sb })}` : ''}`;
+      const head = `<div class="flex flex-wrap items-center gap-2 mb-3"><h2 class="mr-auto">${escapeHtml(title)}</h2>${list.length ? '<span class="wo-key" style="background:#A9DDB6">AS desk</span><span class="wo-key" style="background:#A9DBEE">YS desk</span>' : ''}</div>${all.map(g => `<p class="wo-note mb-2"><b>All staff:</b> ${progLine(g)}</p>`).join('')}`;
+      if (!list.length) return `<section class="blk" id="sch-who">${head}<p class="text-sm">${day.closed ? `The library is closed${day.label && !/^(library )?closed$/i.test(day.label) ? ': ' + escapeHtml(day.label) : ''}.` : 'No one is on the schedule this day.'}</p></section>`;
+      const every = list.flatMap(r => [...r.s, ...r.g]), a = Math.floor(Math.min(day.closed ? 1440 : day.a, ...every.map(x => x.a)) / 60), z = Math.ceil(Math.max(day.closed ? 0 : day.b, ...every.map(x => x.b)) / 60), n = Math.max(1, z - a);
+      const at = (m) => (m / 60 - a) / n * 100, step = n <= 5 ? 1 : n <= 8 ? 2 : 3, ticks = []; for (let h = a; h <= z; h += step) ticks.push(h);
+      const bar = (x, cls, text) => `<span class="wo-bar ${cls}${at(x.a) > 55 ? ' end' : ''}" style="left:${at(x.a)}%;width:${at(x.b) - at(x.a)}%"${text ? '' : ' aria-hidden="true"'}>${text}</span>`;
+      const axis = `<div class="wo-row" style="border:0;padding:0" aria-hidden="true"><span></span><div class="wo-axis">${ticks.map(h => `<span${h === z ? ' class="z"' : ''} style="left:${at(h * 60)}%">${helloTime(h * 60)}</span>`).join('')}</div></div>`;
+      return `<section class="blk" id="sch-who">${head}${axis}${list.map(r => `<div class="wo-row"><div class="wo-who">${getAvatarHtml(r.id, r.name, 'w-8 h-8 text-[11px]')}<span>${r.id === mtgMe() ? 'You' : escapeHtml(r.name)}</span></div><div class="wo-trk" style="--n:${n}">${r.s.map(x => bar(x, schDeskCls(x.desk), `<span class="sr-only">${escapeHtml(x.desk)} desk, </span>${schSpan(x)}`)).join('')}${r.g.map(x => bar(x, 'pg', '')).join('')}</div>${[...r.s.filter(x => x.note).map(x => escapeHtml(x.note)), ...r.g.map(progLine)].map(t => `<p class="wo-note">${t}</p>`).join('')}</div>`).join('')}</section>`;
     }
     function renderScheduleStaff(mount) {
-      if (!sched.pubReady) { mount.innerHTML = '<div class="hub-card p-6 text-sm text-gray-600">Loading the schedule…</div>'; return; }
-      const pub = sched.weekPub, me = mtgMe();
-      if (!pub) { mount.innerHTML = `<div class="hub-card overflow-hidden">${schNavHtml('')}<div class="p-8 text-center">${EMPTY_ART}<p class="text-sm text-gray-600">This week hasn’t been posted yet.</p></div></div>`; return; }
+      const pub = sched.weekPub, me = mtgMe(), focus = mount.contains(document.activeElement) ? ['schSee', 'schGo'].map(k => document.activeElement.dataset[k] != null ? `[data-${k === 'schSee' ? 'sch-see' : 'sch-go'}="${document.activeElement.dataset[k]}"]` : '').join('') : '';
+      const refocus = () => { if (focus) [...mount.querySelectorAll(focus)].find(b => b.offsetWidth)?.focus({ preventScroll: true }); };
+      if (sched.see?.week !== sched.week) sched.see = null; // a new week starts on today, or on my first day
+      if (!sched.pubReady) { mount.innerHTML = `${schStaffTop('')}<div class="blk text-sm">Loading the schedule…</div>`; refocus(); return; }
+      if (!pub) { mount.innerHTML = `${schStaffTop('')}<div class="blk text-center !py-10">${EMPTY_ART}<p class="text-sm">This week hasn’t been posted yet.</p></div>`; refocus(); return; }
       const shifts = schShifts(pub), programs = schPubPrograms(pub), days = SCH_ALL_DAYS.map(d => (pub.days || {})[d] || { a: SCH_OPEN[d][0], b: SCH_OPEN[d][1] });
       const min = schMinutes(me, shifts, programs), deskOf = (id) => shifts.find(s => s.p === id)?.desk || '';
       const rows = [...new Set([...shifts.map(s => s.p), ...programs.flatMap(g => g.p)])].map(id => ({ id, name: personName(id), desk: deskOf(id) })).sort((x, y) => (y.id === me) - (x.id === me) || (SCH_DESKS.indexOf(x.desk) + 9) % 9 - (SCH_DESKS.indexOf(y.desk) + 9) % 9 || x.name.localeCompare(y.name));
-      const mine = schMine(pub, me).map(x => `<div class="sch-day"><b>${escapeHtml(schDayLabel(sched.week, x.d))}</b><span class="flex-1">${x.items.join('') || `<span class="text-gray-500 inline-block pt-0.5">${x.closed ? 'Library closed' : 'Not scheduled'}</span>`}</span></div>`).join('');
+      const byStart = (x, y) => x.a - y.a, mine = SCH_ALL_DAYS.map(d => ({ s: shifts.filter(x => x.p === me && x.d === d).sort(byStart), g: programs.filter(x => x.d === d && (x.all || x.p.includes(me))).sort(byStart) }));
+      const today = SCH_ALL_DAYS.find(d => mtgYmd(schDate(sched.week, d)) === mtgYmd(new Date())), firstOn = mine.findIndex(x => x.s.length || x.g.length), lead = today ?? Math.max(0, firstOn);
+      const see = sched.see?.d ?? lead;
+      const strip = SCH_ALL_DAYS.map(d => {
+        const { s, g } = mine[d], on = s.length || g.length, date = schDate(sched.week, d);
+        const sub = s.length ? [[...new Set(s.map(x => x.desk))].join(' and ') + ' desk', ...g.map(x => '+ ' + x.name)] : g.map(x => x.name);
+        const big = s.length ? s.map(schSpan).join(', ') : g.length ? schSpan(g[0]) : days[d].closed ? 'Closed' : 'Off';
+        return `<button type="button" data-sch-see="${d}" aria-pressed="${d === see}" class="wk-day ${on ? 'on' : 'off'}${d === today ? ' now' : ''}${d === lead ? ' wide' : ''}"><b>${MTG_DAYS[d]} ${date.getDate()}</b>${sub.slice(0, 2).map(t => `<span>${escapeHtml(t)}</span>`).join('')}${sub.length > 2 ? `<span>+ ${sub.length - 2} more</span>` : ''}<em class="${big.length > 7 ? 'long' : ''}">${escapeHtml(big)}</em></button>`;
+      }).join('');
       const left = mount.querySelector('.sch-wrap')?.scrollLeft || 0;
-      mount.innerHTML = `<div class="hub-card overflow-hidden">${schNavHtml('')}<div class="p-4"><h3 class="font-serif text-lg text-eppl-dark">My week · ${schH(min)}</h3>${mine}</div></div>
-        <div class="hub-card overflow-hidden"><h3 class="font-serif text-lg text-eppl-dark px-4 py-3">Everyone</h3>${rows.length ? schGridHtml({ week: sched.week, days, rows, shifts, programs, admin: false }) + schLegend() : '<p class="px-4 pb-4 text-sm text-gray-600">No shifts this week.</p>'}</div>`;
+      mount.innerHTML = `${schStaffTop(min ? `${schH(min).replace('h', '')} hours` : 'no shifts for you')}<div class="wk7" style="margin-top:0">${strip}</div>${schWhoOn(see, days[see], rows, shifts, programs, see === today)}
+        ${rows.length ? `<details class="blk sch-more" data-sch-all ${sched.allOpen ? 'open' : ''}><summary>See everyone’s whole week</summary><div class="mt-3 rounded-2xl overflow-hidden bg-white">${schGridHtml({ week: sched.week, days, rows, shifts, programs, admin: false })}${schLegend()}</div></details>` : ''}`;
       const wrap = mount.querySelector('.sch-wrap'); if (wrap) wrap.scrollLeft = left;
+      refocus();
     }
     function renderScheduleCard() { renderHello(); }
     // Weeks published together share one time, so they become one notification
@@ -10093,6 +10127,7 @@ service cloud.firestore {
       const $ = (id) => document.getElementById(id);
       const showRules = () => $('modal-setup-info').classList.remove('hidden');
       $('schedule-mount').addEventListener('click', (e) => {
+        const see = e.target.closest('[data-sch-see]'); if (see) { sched.see = { week: sched.week, d: Number(see.dataset.schSee) }; renderSchedule(); return; }
         const b = e.target.closest('button'); if (!b) return; const k = b.dataset;
         if ('schGo' in k) schWatchWeek(k.schGo === '0' ? schWeekOf(new Date()) : schShiftWeek(sched.week, Number(k.schGo)));
         if (!state.user?.isAdmin) return;
@@ -10114,7 +10149,7 @@ service cloud.firestore {
         try { await setDoc(schRef('scheduleAdmin', 'settings'), { aliases: { [s.dataset.schAlias]: s.value } }, { merge: true }); showToast('Got it, the Hub will remember that.'); }
         catch (err) { console.error(err); showToast('Could not save that. Try again.', 'error'); }
       });
-      $('schedule-mount').addEventListener('toggle', (e) => { if (e.target.matches('[data-sch-prog]')) sched.progOpen = e.target.open; }, true);
+      $('schedule-mount').addEventListener('toggle', (e) => { if (e.target.matches('[data-sch-prog]')) sched.progOpen = e.target.open; if (e.target.matches('[data-sch-all]')) sched.allOpen = e.target.open; }, true);
       $('btn-sch-setup').addEventListener('click', openSchSetup);
       $('menu-open-schedule').addEventListener('click', () => { $('profile-dropdown').classList.add('hidden'); switchTab('schedule'); });
       $('sch-shift-days').addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b) return; const d = Number(b.dataset.d), s = sched.edit.days; if (sched.edit.id) { s.clear(); s.add(d); } else if (s.has(d)) s.delete(d); else s.add(d); renderShiftForm(); });
