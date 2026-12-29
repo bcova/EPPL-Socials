@@ -310,6 +310,7 @@
     .tile-big { margin-top: 5px; font-size: 44px; font-weight: 800; line-height: 1.02; letter-spacing: -.03em; white-space: nowrap; }
     .tile-p { margin-top: 7px; font-size: 14px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } .tile-big + .tile-p { -webkit-line-clamp: 2; }
     .tile-go { margin-top: auto; padding-top: 10px; font-weight: 700; } .tile-go i { display: inline-block; font-style: normal; transition: transform .15s; }
+    .hello-me { position: absolute; right: 10px; bottom: 0; width: 190px; height: 190px; } .hello-me.is-framed { right: 24px; bottom: 24px; width: 132px; height: 132px; border-radius: 32%; object-fit: cover; background: #A9DBEE; box-shadow: 0 0 0 6px #7ED492; }
     .hello-words { position: relative; z-index: 1; max-width: 68%; display: flex; flex-direction: column; align-items: flex-start; height: 100%; }
     .home h1 { font-size: 44px; font-weight: 800; line-height: 1.04; letter-spacing: -.03em; margin-bottom: 8px; } .home h1 span { display: block; }
     .hello-day { line-height: 1.45; } .hello-day span { display: block; }
@@ -334,6 +335,9 @@
     .mr-band { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: -20px -24px 18px; padding: 12px 24px; border-radius: 28px 28px 0 0; background: #16301F; color: #fff; font-size: 14.5px; line-height: 1.35; } .mr-band b { display: flex; align-items: center; gap: 10px; margin-right: auto; font: 700 18px/1.2 'Outfit', system-ui, sans-serif; } .mr-band i { display: grid; place-items: center; flex: none; width: 27px; height: 27px; border-radius: 9px; background: #FF9270; color: #16301F; font-style: normal; } .mr-band.is-read { background: #D6EEDB; color: #16301F; } .mr-band.is-read i { background: #1F7A3F; color: #fff; } .mr-band button { min-height: 32px; font-weight: 700; text-decoration: underline; }
     #polls-card, .home #polls-card.hub-card { padding: 0; background: none; } .pl { padding: 20px 22px; border-radius: 28px; background: #D5EDF6; font-size: 15px; line-height: 1.4; } .pl + .pl { margin-top: 12px; } .pl-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .pl-q { display: block; width: 100%; margin-top: 8px; text-align: left; font-weight: 700; overflow-wrap: anywhere; } .pl-q:hover, .pl-go:hover { text-decoration: underline; } .pl-s { margin-top: 2px; font-size: 14px; } .home .pl-o { display: block; width: 100%; margin-top: 8px; padding: 11px 15px; border-radius: 14px; background: #fff; text-align: left; font-weight: 700; overflow-wrap: anywhere; } .pl-o:hover { box-shadow: inset 0 0 0 2px #16301F; } .pl-o.is-on { background: #16301F; color: #fff; } .pl-win { margin-top: 12px; padding: 13px 16px; border-radius: 18px; background: #FFCB3D; font-size: 14px; } .pl-win b { display: block; font: 700 23px/1.2 'Outfit', system-ui, sans-serif; overflow-wrap: anywhere; } .pl-go { margin-top: 10px; min-height: 36px; font-size: 14px; font-weight: 700; } .pl.is-ok { display: flex; align-items: center; gap: 13px; background: #D6EEDB; } .pl.is-ok i { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 14px; background: #1F7A3F; color: #fff; font-style: normal; font-weight: 700; font-size: 19px; } .pl.is-ok b { display: block; font-size: 16px; }
     .post, .home .hub-card { overflow-wrap: anywhere; }
+    .cl-pad { padding: 20px 24px 4px; } #cl-search { width: 100%; margin: 14px 0 12px; padding: 13px 16px; border: 0; border-radius: 15px; background: #F3F3EC; font-size: 16px; } .cl-kind { min-height: 40px; padding: 0 14px; border-radius: 13px; background: #F3F3EC; font-size: 14px; font-weight: 700; } .cl-kind[aria-pressed="true"] { background: #16301F; color: #fff; } #cl-list { padding: 4px 24px 14px; } #cl-list > .pg-btn { width: 100%; margin-top: 12px; }
+    .cl-row { display: flex; align-items: center; gap: 13px; width: 100%; margin-top: 8px; padding: 12px 14px; border-radius: 18px; background: #F3F3EC; text-align: left; font-size: 14px; line-height: 1.35; } .cl-row i { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 9px; background: #fff; box-shadow: inset 0 0 0 2px #16301F; color: #fff; font-style: normal; font-weight: 700; } .cl-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .cl-row b { display: block; font-size: 15px; } .cl-row em { flex: none; padding: 5px 10px; border-radius: 10px; background: #fff; font-style: normal; font-size: 12.5px; font-weight: 700; } .cl-row em.kudos { background: #FFE59A; } .cl-row em.poll { background: #A9DBEE; } .cl-row[aria-checked="true"] { background: #FFD9CC; } .cl-row[aria-checked="true"] i { background: #16301F; }
+    .cl-foot { display: flex; align-items: center; gap: 10px; padding: 14px 24px 20px; box-shadow: 0 -1px 0 rgba(22,48,31,.1); font-size: 14px; } .cl-foot > span { flex: 1; min-width: 0; line-height: 1.3; } .pg-btn.cl-red { background: #B42318; color: #fff; } .pg-btn.cl-red:hover { background: #8F1B12; } .cl-check { padding: 24px; font-size: 15px; line-height: 1.5; } .cl-check p { margin: 10px 0; } .cl-check ul { max-height: 230px; overflow-y: auto; padding: 10px 16px; border-radius: 16px; background: #F3F3EC; font-weight: 700; } .cl-check li { padding: 3px 0; overflow-wrap: anywhere; } .cl-note { padding: 11px 14px; border-radius: 14px; background: #FFF1C6; font-size: 14px; }
     .post-title { margin-top: 12px; font-size: 21px; font-weight: 700; line-height: 1.2; letter-spacing: -.015em; }
     .post-sub { font-size: 13px; color: #4B5A50; }
     .post-tag { max-width: 15rem; padding: 4px 12px; border-radius: 99px; background: #fff; font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -376,9 +380,9 @@
       .is-filtered #kudos-card, .is-filtered #side-aside > *, .is-filtered #tile-trivia, .is-filtered #tile-fact { display: none; }
       .tile { padding: 15px 16px; border-radius: 22px; min-height: 112px; } .tile-h { font-size: 18px; } .tile-big { font-size: 30px; margin-top: 3px; } .tile-p { margin-top: 4px; font-size: 13px; line-height: 1.35; -webkit-line-clamp: 2; } .tile-go { padding-top: 6px; font-size: 14px; } .tile-n { margin-top: 4px; font-size: 14px; } .tile .coming-row { margin-top: 7px; gap: 8px; } .tile .date-box { width: 38px; height: 40px; font-size: 16px; } .tile .coming-row > span:last-child > span { display: none; }
       .fact-row { flex-wrap: wrap; } .fact-row > .min-w-0 { flex-basis: 100%; }
-      .home h1 { font-size: 24px; margin-bottom: 3px; } .home h1 span { display: inline; } #hello-card { min-height: 0; } .hello-words { max-width: none; } .hello-day { font-size: 14px; max-width: 74%; } .hello-words button { padding: 6px 0 4px; font-size: 14px; } .hello-art { width: 108px; right: -8px; bottom: -18px; }
+      .home h1 { font-size: 24px; margin-bottom: 3px; } .home h1 span { display: inline; } #hello-card { min-height: 0; } .hello-words { max-width: none; } .hello-day { font-size: 14px; max-width: 74%; } .hello-words button { padding: 6px 0 4px; font-size: 14px; } .hello-art { width: 108px; right: -8px; bottom: -18px; } .hello-me { right: 4px; width: 100px; height: 100px; } .hello-me.is-framed { right: 16px; bottom: 16px; width: 72px; height: 72px; box-shadow: 0 0 0 4px #7ED492; }
       #kudos-card { min-height: 0; } .kudos-foot { gap: 0 12px; } .kudos-foot button:not(:first-child) { font-size: 13px; } #kudos-count { display: none; } .kudos-note { font-size: 15px; }
-      .post, .home .hub-card { padding: 16px; border-radius: 22px; } .mr-band { margin: -16px -16px 14px; padding: 11px 16px; border-radius: 22px 22px 0 0; } .mr-band.is-read b { flex-basis: 100%; } .mr-band.is-read span { margin-left: 37px; } .pl { padding: 16px 18px; border-radius: 22px; } .post-title { margin-top: 10px; font-size: 19px; }
+      .cl-pad { padding: 16px 16px 4px; } #cl-list { padding: 4px 16px 12px; } .cl-foot { flex-wrap: wrap; padding: 12px 16px 16px; } .cl-foot > span { flex-basis: 100%; } .cl-foot button { flex: 1; } .post, .home .hub-card { padding: 16px; border-radius: 22px; } .mr-band { margin: -16px -16px 14px; padding: 11px 16px; border-radius: 22px 22px 0 0; } .mr-band.is-read b { flex-basis: 100%; } .mr-band.is-read span { margin-left: 37px; } .pl { padding: 16px 18px; border-radius: 22px; } .post-title { margin-top: 10px; font-size: 19px; }
       #composer { gap: 8px; padding: 10px 12px; } #btn-open-new-poll.soft-btn, .soft-btn .lbl { display: none; } .soft-btn.is-kudos { width: 48px; padding: 0; font-size: 18px; } .post-tag { max-width: 9.5rem; padding: 4px 10px; }
       .home-pop > :not(button) { padding: 20px; }
     }
@@ -937,6 +941,8 @@ video{max-width:100%;height:auto}
 .min-h-\[130px\]{min-height:130px}
 .min-h-\[40px\]{min-height:40px}
 .min-h-\[42px\]{min-height:42px}
+.min-h-\[44px\]{min-height:44px}
+.min-h-\[7rem\]{min-height:7rem}
 .min-h-\[8rem\]{min-height:8rem}
 .min-h-screen{min-height:100vh}
 .\!w-24{width:6rem !important}
@@ -1546,6 +1552,7 @@ video{max-width:100%;height:auto}
               <button type="button" id="menu-open-groups" class="mi"><span class="mi-ic m" aria-hidden="true">🏷️</span><span class="min-w-0">Groups<small>For @tags and must-reads</small></span></button>
               <button type="button" id="menu-open-alert-modal" class="mi"><span class="mi-ic c" aria-hidden="true">📣</span><span class="min-w-0">Alert strip<small>Show a message on every screen</small></span></button>
               <button type="button" data-edit-sidebar="categories" class="mi"><span class="mi-ic " aria-hidden="true">🗂️</span><span class="min-w-0">Post topics<small>Rename or add topics</small></span></button>
+              <button type="button" id="menu-cleanup" class="mi"><span class="mi-ic " aria-hidden="true">🧹</span><span class="min-w-0">Clean up posts<small>Delete a bunch at once</small></span></button>
               <button type="button" id="menu-backup" class="mi"><span class="mi-ic " aria-hidden="true">💾</span><span class="min-w-0">Download a backup<small>Save a copy of everything</small></span></button>
               <button type="button" id="menu-open-setup-modal" class="mi"><span class="mi-ic " aria-hidden="true">⚙️</span><span class="min-w-0">Setup<small>Phone app and database rules</small></span></button>
             </div>
@@ -3120,6 +3127,30 @@ service cloud.firestore {
     </div>
   </div>
 
+  <!-- CLEAN UP POSTS (admins): tick posts, then delete them together -->
+  <div id="modal-cleanup" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="hub-card w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="cl-title">
+      <div class="cl-pad shrink-0">
+        <div class="flex items-center justify-between gap-3"><h3 id="cl-title" class="font-serif text-xl text-eppl-dark">Clean up posts</h3><button type="button" data-close-modal="modal-cleanup" class="pop-x" aria-label="Close">✕</button></div>
+        <input id="cl-search" type="search" autocomplete="off" placeholder="Search by title or person" aria-label="Search posts by title or person">
+        <div id="cl-kinds" class="flex flex-wrap gap-2"></div>
+        <div class="flex items-center justify-between gap-3 mt-2 text-sm"><span id="cl-showing"></span><button type="button" id="cl-all" class="min-h-[40px] font-bold underline"></button></div>
+      </div>
+      <div id="cl-list" class="flex-1 overflow-y-auto min-h-[7rem]"></div>
+      <div class="cl-foot shrink-0"><span id="cl-count" role="status"></span><button type="button" id="cl-none" class="pg-btn">Untick all</button><button type="button" id="cl-delete" class="pg-btn cl-red"></button></div>
+    </div>
+  </div>
+  <div id="modal-cleanup-check" class="hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hub-card w-full max-w-sm max-h-[90vh] overflow-y-auto cl-check" role="alertdialog" aria-modal="true" aria-labelledby="cl-check-title">
+      <h3 id="cl-check-title" class="font-serif text-xl text-eppl-dark"></h3>
+      <p id="cl-check-msg"></p>
+      <ul id="cl-check-list"></ul>
+      <p id="cl-check-kudos" class="cl-note"></p>
+      <button type="button" id="cl-backup" class="min-h-[44px] font-bold underline">Download a backup first</button>
+      <div class="flex gap-2.5 mt-2"><button type="button" id="cl-keep" data-close-modal="modal-cleanup-check" class="pg-btn flex-1"></button><button type="button" id="cl-go" class="pg-btn cl-red flex-1"></button></div>
+    </div>
+  </div>
+
   <div id="modal-confirm" class="hidden fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="hub-card w-full max-w-sm p-5 space-y-3">
       <h3 id="confirm-modal-title" class="font-serif text-base text-eppl-dark">Are you sure?</h3>
@@ -3558,6 +3589,9 @@ service cloud.firestore {
     }
     window.addEventListener('beforeunload', (e) => { if (savesInFlight) { e.preventDefault(); e.returnValue = ''; } });
 
+    // Posts deleted on this screen: a lookup already on its way must not bring one back
+    const deletedHere = new Set();
+    async function deletePost(id) { await deleteDoc(postRef(id)); deletedHere.add(id); state.refreshPosts?.(); }
     function postRef(id) { return doc(db, 'artifacts', APP_ID, 'public', 'data', 'posts', id); }
     function sidebarRef(id) { return doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', id); }
     // Add or take away just me from a list on a post, so two people tapping at once both count
@@ -3618,6 +3652,113 @@ service cloud.firestore {
         downloadFileBlob(`eppl-hub-backup-${bdayKey(now)}.json`, new Blob([JSON.stringify({ app: APP_ID, version: APP_VERSION, savedAt: now.toISOString(), data }, null, 1)], { type: 'application/json' }));
         showToast(`Backup saved: ${Object.keys(data.posts).length} posts and everything else.`);
       }, 'Backup did not work, so no file was saved. Check your connection and try again.');
+    }
+
+    // ---- Clean up posts (admins): tick posts, then delete them together ----
+    const cleanup = { ticked: new Set(), kind: 'all', q: '', ids: [], busy: false, sig: '' };
+    const CLEAN_KINDS = [['all', 'All'], ['post', 'Posts'], ['kudos', 'Kudos'], ['poll', 'Polls'], ['must', 'Must-reads']];
+    const cleanKind = (p) => p.mustRead ? 'must' : p.category === 'Peer Kudos' ? 'kudos' : p.poll ? 'poll' : 'post';
+    const manyPosts = (n) => `${n} post${n === 1 ? '' : 's'}`;
+    function cleanTitle(p) {
+      if (p.category !== 'Peer Kudos') return postTitle(p);
+      const kp = kudosParts(p), note = plainText(kp.bodyHtml);
+      return kudosHead(kp) + (note ? `: “${note.length > 60 ? note.slice(0, 57).trim() + '…' : note}”` : '');
+    }
+    function cleanShown() {
+      const words = cleanup.q.toLowerCase().split(/\s+/).filter(Boolean);
+      const found = state.posts.filter(p => { const t = `${cleanTitle(p)} ${p.authorName || ''} ${plainText(p.contentHtml)}`.toLowerCase(); return words.every(w => t.includes(w)); });
+      return { found, list: found.filter(p => cleanup.kind === 'all' || cleanKind(p) === cleanup.kind).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) };
+    }
+    function renderCleanup() {
+      const box = document.getElementById('modal-cleanup'), $ = (id) => document.getElementById(id);
+      if (box.classList.contains('hidden')) return;
+      if (!state.user?.isAdmin) { box.classList.add('hidden'); $('modal-cleanup-check').classList.add('hidden'); return; }
+      const here = new Set(state.posts.map(p => p.id));
+      if (!cleanup.busy) cleanup.ticked.forEach(id => { if (!here.has(id)) cleanup.ticked.delete(id); }); // someone else deleted it
+      const { found, list } = cleanShown(), n = cleanup.ticked.size, shown = list.filter(p => cleanup.ticked.has(p.id)).length, all = list.length > 0 && shown === list.length;
+      $('cl-kinds').innerHTML = CLEAN_KINDS.map(([k, name]) => `<button type="button" class="cl-kind" data-cl-kind="${k}" aria-pressed="${cleanup.kind === k}">${name} ${k === 'all' ? found.length : found.filter(p => cleanKind(p) === k).length}</button>`).join('');
+      $('cl-showing').textContent = 'Newest first';
+      $('cl-all').textContent = list.length === 1 ? (all ? 'Untick it' : 'Tick it') : all ? `Untick these ${list.length}` : `Tick all ${list.length}`;
+      $('cl-all').classList.toggle('hidden', !list.length);
+      const older = state.older || {};
+      const html = (list.map(p => {
+        const kind = cleanKind(p), on = cleanup.ticked.has(p.id), leaves = (p.likes || []).length, said = (p.comments || []).length;
+        const mine = (p.authorEmail || '').toLowerCase() === state.user.email;
+        const extra = [leaves && `${leaves} ${leaves === 1 ? 'leaf' : 'leaves'}`, said && `${said} comment${said === 1 ? '' : 's'}`].filter(Boolean).join(', ');
+        const tag = { must: 'Must-read', kudos: 'Kudos', poll: 'Poll' }[kind] || (p.pinned ? 'Pinned' : '');
+        return `<button type="button" role="checkbox" aria-checked="${on}" data-cl-tick="${escapeHtml(p.id)}" class="cl-row"><i aria-hidden="true">${on ? '✓' : ''}</i><span><b>${escapeHtml(cleanTitle(p))}</b>${mine ? 'You' : escapeHtml(p.authorName || 'A coworker')}, ${escapeHtml(formatRelativeTime(p.createdAt))}${extra ? '. ' + extra : ''}</span>${tag ? `<em class="${kind}">${tag}</em>` : ''}</button>`;
+      }).join('') || '<p class="py-8 text-center text-[15px]">No posts match.</p>')
+        + (older.more && !older.end ? `<button type="button" id="cl-older" class="pg-btn" ${older.busy ? 'disabled' : ''}>${older.busy ? 'Loading…' : 'Load older posts'}</button>` : '');
+      if (html !== cleanup.sig) {
+        const at = document.activeElement?.closest?.('[data-cl-tick]')?.dataset.clTick;
+        cleanup.sig = html; $('cl-list').innerHTML = html;
+        if (at) $('cl-list').querySelector(`[data-cl-tick="${CSS.escape(at)}"]`)?.focus({ preventScroll: true });
+      }
+      $('cl-count').innerHTML = n ? `<b>${n} ticked</b>${n > shown ? `<br>${n - shown} not in this list` : ''}` : 'Tick the ones you want gone';
+      $('cl-none').classList.toggle('hidden', !n);
+      $('cl-delete').disabled = !n || cleanup.busy;
+      $('cl-delete').textContent = cleanup.busy ? 'Deleting…' : n ? `Delete ${manyPosts(n)}` : 'Delete';
+    }
+    function cleanCheck() { // the last look: exactly these posts, nothing that turns up later
+      const list = state.posts.filter(p => cleanup.ticked.has(p.id)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)), n = list.length, $ = (id) => document.getElementById(id);
+      if (!n || cleanup.busy) return;
+      cleanup.ids = list.map(p => p.id);
+      const kudos = ptsShown() && pts.space ? list.filter(p => /^kudos_/.test(p.id)).length : 0;
+      $('cl-check-title').textContent = `Delete ${manyPosts(n)}?`;
+      $('cl-check-msg').textContent = `${n === 1 ? 'It’ll be gone for everyone, with its' : 'They’ll be gone for everyone, with their'} comments. This can’t be undone.`;
+      $('cl-check-list').innerHTML = list.map(p => `<li>${escapeHtml(cleanTitle(p))}</li>`).join('');
+      $('cl-check-kudos').classList.toggle('hidden', !kudos);
+      $('cl-check-kudos').textContent = `${kudos} ${kudos === 1 ? 'is a kudos. Any points it came with go' : 'are kudos. Any points they came with go'} back to the person who gave them, unless they were already spent.`;
+      $('cl-keep').textContent = n === 1 ? 'Keep it' : 'Keep them';
+      $('cl-go').textContent = `Delete ${n}`;
+      $('modal-cleanup-check').classList.remove('hidden');
+      $('cl-keep').focus({ preventScroll: true });
+    }
+    async function cleanDelete() {
+      if (cleanup.busy || !state.user?.isAdmin) return;
+      const ids = cleanup.ids.filter(id => canManagePost(state.posts.find(p => p.id === id)));
+      cleanup.ids = [];
+      document.getElementById('modal-cleanup-check').classList.add('hidden');
+      if (!ids.length) { renderCleanup(); return; }
+      cleanup.busy = true; renderCleanup();
+      const gone = [], pointsBack = { kept: 0, failed: 0 };
+      await trySave(async () => {
+        const tries = await Promise.allSettled(ids.map(deletePost));
+        tries.forEach((t, i) => { if (t.status === 'fulfilled') { gone.push(ids[i]); cleanup.ticked.delete(ids[i]); } else console.error('Clean up:', t.reason); });
+        for (const id of gone) { const r = await ptsTakeBack(id, true); if (r in pointsBack) pointsBack[r]++; } // one at a time, so the counts stay right
+      }, 'Something went wrong. Check the list and try again.');
+      cleanup.busy = false; renderCleanup();
+      const left = ids.length - gone.length;
+      if (gone.length) showToast(`${manyPosts(gone.length)} deleted.`);
+      if (left) showToast(`${manyPosts(left)} did not delete. ${left === 1 ? 'It is' : 'They are'} still ticked, so try again.`, 'error');
+      if (pointsBack.kept) showToast(`Points from ${pointsBack.kept} kudos stayed, because they were already spent.`, 'info');
+      if (pointsBack.failed) showToast(`Points from ${pointsBack.failed} kudos could not go back. Check your connection.`, 'error');
+    }
+    function initCleanup() {
+      const $ = (id) => document.getElementById(id);
+      $('menu-cleanup').addEventListener('click', () => {
+        $('admin-dropdown').classList.add('hidden');
+        if (!state.user?.isAdmin) return;
+        if (!cleanup.busy) cleanup.ticked.clear();
+        Object.assign(cleanup, { kind: 'all', q: '', sig: '' });
+        $('cl-search').value = ''; $('modal-cleanup').classList.remove('hidden');
+        renderCleanup(); $('cl-list').scrollTop = 0;
+      });
+      $('cl-search').addEventListener('input', (e) => { cleanup.q = e.target.value; renderCleanup(); $('cl-list').scrollTop = 0; });
+      $('modal-cleanup').addEventListener('click', (e) => {
+        const kind = e.target.closest('[data-cl-kind]'), row = e.target.closest('[data-cl-tick]');
+        if (kind) { cleanup.kind = kind.dataset.clKind; renderCleanup(); $('cl-list').scrollTop = 0; $('cl-kinds').querySelector(`[data-cl-kind="${cleanup.kind}"]`).focus({ preventScroll: true }); return; }
+        if (e.target.closest('#cl-older')) { state.older?.load?.(); return; }
+        if (e.target.closest('#cl-delete')) { cleanCheck(); return; }
+        if (cleanup.busy) return;
+        if (row) { const id = row.dataset.clTick; if (!cleanup.ticked.delete(id)) cleanup.ticked.add(id); }
+        else if (e.target.closest('#cl-none')) cleanup.ticked.clear();
+        else if (e.target.closest('#cl-all')) { const { list } = cleanShown(), all = list.every(p => cleanup.ticked.has(p.id)); list.forEach(p => { if (all) cleanup.ticked.delete(p.id); else cleanup.ticked.add(p.id); }); }
+        else return;
+        renderCleanup();
+      });
+      $('cl-go').addEventListener('click', cleanDelete);
+      $('cl-backup').addEventListener('click', downloadBackup);
     }
 
     // Reopening a poll whose deadline passed: resolves to a time (ms), null (no deadline) or undefined (cancelled)
@@ -3877,6 +4018,7 @@ service cloud.firestore {
       const rebuildPosts = () => {
         const merged = new Map();
         Object.values(postSources).forEach(m => m.forEach((v, k) => merged.set(k, v)));
+        deletedHere.forEach(id => merged.delete(id));
         const loaded = Array.from(merged.values());
         loaded.sort((a, b) => {
           if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
@@ -3897,6 +4039,7 @@ service cloud.firestore {
         renderScheduled();
         syncFeed();
         renderOlderBar();
+        renderCleanup();
         renderKudosCard();
         renderPollsCard();
         renderSidebarPostLists();
@@ -3973,13 +4116,13 @@ service cloud.firestore {
       });
       older.load = async () => {
         if (older.busy || older.end) return;
-        older.busy = true; renderOlderBar();
+        older.busy = true; renderOlderBar(); renderCleanup();
         const before = feedFiltered().length;
         try {
           // with a search or filter on, keep going (up to 100 posts) until something matches
           for (let i = 0; i < 4 && !older.end; i++) { await loadOlderPage(); if (feedFiltered().length > before) break; }
         } catch (err) { showToast('Could not load older posts. Check your connection and try again.', 'error'); }
-        older.busy = false; renderOlderBar();
+        older.busy = false; renderOlderBar(); renderCleanup();
       };
       older.since = () => older.floor ?? (postSources.recent.size ? oldest(postSources.recent) : null);
 
@@ -4064,6 +4207,7 @@ service cloud.firestore {
           const wasReady = state.notifReady; state.notifReady = true;
           if (!wasReady || state.readNotifIds.size + state.dismissedNotifIds.size !== before) { renderNotifications(); renderMustReadTracker(); renderPollsCard(); }
           syncFeed();
+          renderHello(); // my picture is on it
           renderKudosCard();
           renderPollsCard();
           renderTriviaCard();
@@ -4358,7 +4502,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-29.4';
+    const APP_VERSION = '2026-12-29.5';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -6340,13 +6484,35 @@ service cloud.firestore {
       const hours = shut ? shut.text : open.closed ? 'Library closed' : `Open ${helloTime(open.a)} to ${helloTime(open.b)}`;
       const html = `<div class="hello-words"><h1>${hi}, <span>${escapeHtml(String(state.user.name).split(' ')[0])}</span></h1>
         <p class="hello-day"><span>${now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span> <span>${escapeHtml(hours)}</span></p>
-        ${soon ? `<p class="hello-day"><b>Closed tomorrow:</b> ${escapeHtml(soon.text)}</p>` : ''}${fresh ? `<button type="button" data-hello="feed">${fresh} new post${fresh === 1 ? '' : 's'} ${helloSince()} <span aria-hidden="true">→</span></button>` : ''}</div>${HELLO_ART}`;
+        ${soon ? `<p class="hello-day"><b>Closed tomorrow:</b> ${escapeHtml(soon.text)}</p>` : ''}${fresh ? `<button type="button" data-hello="feed">${fresh} new post${fresh === 1 ? '' : 's'} ${helloSince()} <span aria-hidden="true">→</span></button>` : ''}</div>${helloArt()}`;
       renderTiles();
       if (html === hello.sig) return;
       const at = card.contains(document.activeElement) ? document.activeElement.dataset.hello : '';
       hello.sig = card.innerHTML = html;
       if (at) card.querySelector(`[data-hello="${at}"]`)?.focus();
       placeNewPostsPill();
+    }
+    // My own picture, or the books for anyone without one. Cartoon characters stand on the card with their
+    // background taken off; photos, patterns and the face-only styles keep theirs, in a frame.
+    const STANDING = { avataaars: 0, micah: 0, miniavs: 0, notionists: 0, openPeeps: 0, personas: 0, pixelArt: 0, thumbs: 0, toonHead: 0, adventurer: 0, bigSmile: 0, bottts: 0, croodles: 0, dylan: 0, bigEars: 7, lorelei: 7 }; // how far (%) to sink the ones whose neck stops short of the edge
+    const cutOut = { key: '', html: '' };
+    function helloArt() {
+      if (!state.notifReady) return ''; // profiles are still loading: no books that turn into a face a moment later
+      const { photoUrl, avatarCfg } = profileFor(state.user.id, state.user.email);
+      if (!photoUrl) return HELLO_ART;
+      const key = photoUrl + (avatarCfg || '');
+      if (key === cutOut.key) return cutOut.html;
+      let style = '', bare = '';
+      try {
+        style = JSON.parse(avatarCfg || 'null')?.style || '';
+        if (style in STANDING && photoUrl.startsWith(SVG_URL)) bare = decodeURIComponent(photoUrl.slice(SVG_URL.length))
+          .replace(/(<g mask="url\(#viewboxMask\)">)<rect [^>]*\/>/, '$1')
+          .replace(/<rect data-corners[^>]*\/>/, '').replace(/<circle cx="132" cy="160" r="120" [^>]*\/>/, '').replace(' mask="url(#styleCircle-a)"', '');
+      } catch (e) { bare = ''; }
+      cutOut.key = key;
+      return cutOut.html = bare
+        ? `<img class="hello-me" src="${escapeHtml(SVG_URL + encodeURIComponent(bare))}" alt="" ${STANDING[style] ? `style="transform:translateY(${STANDING[style]}%)"` : ''}>`
+        : `<img class="hello-me is-framed" src="${escapeHtml(squarePic(photoUrl))}" alt="">`;
     }
     const HELLO_ART = `<svg class="hello-art" viewBox="0 -26 230 196" aria-hidden="true"><rect x="22" y="136" width="186" height="34" rx="8" fill="#DCCFF5"/><rect x="20" y="104" width="180" height="30" rx="8" fill="#FFCB3D" transform="rotate(-3 110 120)"/><rect x="34" y="72" width="156" height="30" rx="8" fill="#FF9270" transform="rotate(2 110 86)"/><rect x="26" y="40" width="166" height="29" rx="8" fill="#A9DBEE" transform="rotate(-4 110 54)"/><path d="M112 42V14" stroke="#7ED492" stroke-width="5" stroke-linecap="round"/><path d="M112 26C88 28 76 14 74-6c22-2 38 10 38 32M112 18c0-22 12-38 36-40 2 24-12 40-36 40" fill="#7ED492"/></svg>`;
 
@@ -6893,8 +7059,8 @@ service cloud.firestore {
       }
       if (missed.length) showToast(`Your kudos posted, but the points for ${missed.join(', ')} didn’t go through.`, 'error');
     }
-    async function ptsTakeBack(postId) { // deleting a kudos brings its points back, unless they were spent
-      if (!ptsShown() || !pts.space || !/^kudos_/.test(postId)) return;
+    async function ptsTakeBack(postId, quiet) { // deleting a kudos brings its points back, unless they were spent
+      if (!ptsShown() || !pts.space || !/^kudos_/.test(postId)) return 'none';
       try {
         const about = state.user.isAdmin ? [where('postId', '==', postId)] : [where('from', '==', ptsMe()), where('postId', '==', postId)];
         const found = (await getDocs(query(ptsCol('gifts'), ...about))).docs;
@@ -6910,8 +7076,9 @@ service cloud.firestore {
           }, '');
           if (!ok) kept++;
         }
-        if (kept) showToast('The kudos is gone, but its points stayed because they were already spent.', 'info');
-      } catch (err) { console.error('Points take back:', err); }
+        if (kept && !quiet) showToast('The kudos is gone, but its points stayed because they were already spent.', 'info');
+        return kept ? 'kept' : 'back';
+      } catch (err) { console.error('Points take back:', err); return 'failed'; }
     }
 
     function ptsNotifItems(items) {
@@ -8206,7 +8373,7 @@ service cloud.firestore {
           if (!canManagePost(state.posts.find(p => p.id === btn.dataset.deletePost))) return;
           const ok = await askConfirm('Delete Post', 'Permanently delete this post and its comments for everyone?');
           if (!ok) return;
-          if (await trySave(() => deleteDoc(postRef(btn.dataset.deletePost)), 'Could not delete the post. Try again.')) { showToast('Post deleted.'); ptsTakeBack(btn.dataset.deletePost); }
+          if (await trySave(() => deletePost(btn.dataset.deletePost), 'Could not delete the post. Try again.')) { showToast('Post deleted.'); ptsTakeBack(btn.dataset.deletePost); }
         });
       });
     }
@@ -9230,7 +9397,7 @@ service cloud.firestore {
         const close = () => { if (closer) closer.click(); else if (id === 'create-sheet') top.classList.add('hidden'); else top.click(); };
         if (top.querySelector('[type=submit]:disabled')) return; // it is saving right now
         const changed = id === 'modal-meeting-view' ? mtgView.dirty : touched.has(id) && start.get(id) !== picture(top);
-        if (!changed || ['modal-confirm', 'modal-poll-deadline', 'modal-sch-scope', 'modal-sch-copy', 'modal-sch-publish', 'modal-avatar-picker', 'modal-points'].includes(id)) { close(); return; }
+        if (!changed || ['modal-confirm', 'modal-poll-deadline', 'modal-sch-scope', 'modal-sch-copy', 'modal-sch-publish', 'modal-avatar-picker', 'modal-points', 'modal-cleanup', 'modal-cleanup-check'].includes(id)) { close(); return; }
         const back = document.activeElement;
         const post = id === 'modal-post-editor' || id === 'modal-kudos';
         const leave = await askConfirm(post ? 'Leave without posting?' : 'Leave without saving?', post ? 'What you typed has not been posted yet and will be lost.' : 'Your changes have not been saved yet and will be lost.', 'Discard', post ? 'Keep writing' : 'Keep editing');
@@ -10881,6 +11048,7 @@ service cloud.firestore {
       setupEscToClose();
       initScheduledPosts();
       document.getElementById('menu-backup').addEventListener('click', downloadBackup);
+      initCleanup();
       document.getElementById('btn-groups-save').addEventListener('click', async () => {
         if (!state.user?.isAdmin || !groupsDraft) return;
         const rows = groupsDraft.map(g => ({ ...g, name: g.name.trim().replace(/\s+/g, ' ') }));
@@ -11177,7 +11345,7 @@ service cloud.firestore {
           authorEmail: state.user.email,
           authorTitle: state.user.title,
           createdAt: Date.now(),
-          likes: [state.user.id],
+          likes: [],
           comments: [],
           readBy: []
         }), 'Your kudos did not post. It is still in this window, so try again.', e.target.querySelector('[type=submit]'));
