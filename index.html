@@ -356,7 +356,6 @@
     .date-box { flex: none; width: 48px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 15px; background: #fff; font-size: 20px; font-weight: 800; line-height: 1; } .date-box small { font-size: 11px; font-weight: 700; }
     .week-row { display: block; width: 100%; padding: 9px 0; border-top: 1px solid rgba(22,48,31,.1); text-align: left; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; } .week-row b { display: block; font-size: 15px; } .week-row:hover b { text-decoration: underline; }
     .home-pop { position: relative; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; border-radius: 32px; }
-    .home-pop:has(> .is-turning) { overflow: hidden; }
     .home-pop > :not(button) { padding: 26px; border-radius: 32px; } .home-pop #trivia-card { background: #DCCFF5; } .home-pop #fact-card { background: #A9DBEE; }
     #modal-home-card[data-show="trivia"] #trivia-card ~ *, #modal-home-card[data-show="fact"] #trivia-card, #modal-home-card:not([data-show="coming"]) #coming-pop, #modal-home-card[data-show="coming"] #coming-pop ~ * { display: none; }
     .home-pop > #coming-pop { display: flex; flex-direction: column; max-height: 92vh; overflow-y: auto; background: #D6EEDB; } #coming-pop h2 { font-size: 24px; font-weight: 700; } [data-show="coming"] .home-pop-x { background: #fff; }
@@ -4502,7 +4501,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-29.5';
+    const APP_VERSION = '2026-12-29.6';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -6324,8 +6323,8 @@ service cloud.firestore {
       if (triviaUi.turning) return;
       const card = document.getElementById('trivia-card'), key = triviaWeek().key, still = fxOff();
       triviaUi.turning = true;
-      card.classList.add('is-turning'); // the turning edge swells past the window, so no scroll bar until it lands
-      const turn = (from, to, easing) => still ? null : card.animate([{ transform: `perspective(1100px) rotateY(${from}deg)` }, { transform: `perspective(1100px) rotateY(${to}deg)` }], { duration: 210, easing, fill: 'forwards' });
+      const pop = card.closest('.home-pop'); // turn the whole window, ✕ and all: nothing gets cut off, and no scroll bar appears
+      const turn = (from, to, easing) => still ? null : pop.animate([{ transform: `perspective(1100px) rotateY(${from}deg)` }, { transform: `perspective(1100px) rotateY(${to}deg)` }], { duration: 210, easing, fill: 'forwards' });
       const a = turn(0, 90, 'ease-in');
       await a?.finished.catch(() => {});
       triviaUi.back = triviaUi.back === key ? null : key;
@@ -6335,7 +6334,6 @@ service cloud.firestore {
       card.querySelector('.trivia-strip')?.focus({ preventScroll: true });
       await b?.finished.catch(() => {});
       b?.cancel();
-      card.classList.remove('is-turning');
       triviaUi.turning = false;
     }
     function initTriviaCard() {
