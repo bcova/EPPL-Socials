@@ -340,7 +340,7 @@
     .home h2.font-serif, .home h3.font-serif { font-size: 21px; line-height: 1.2; }
     #coming-card { background: #D6EEDB; } #birthday-widget-card { background: #FFE9A8; } #polls-card { background: #D5EDF6; } #install-banner { background: #FFE9A8; }
     .coming-row { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; text-align: left; line-height: 1.35; } .coming-row b { display: block; font-weight: 700; } .coming-row > span:last-child > span { display: block; font-size: 13.5px; } button.coming-row:hover b { text-decoration: underline; }
-    .coming-k { margin-top: 14px; font-size: 14px; font-weight: 700; } .shut { margin-top: 16px; padding: 14px 16px 16px; border-radius: 20px; background: #fff; } .shut .date-box, .date-box.shut-d { background: #16301F; color: #fff; } .shut > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 700; }
+    .coming-k { margin-top: 14px; font-size: 14px; font-weight: 700; } .shut { margin-top: 16px; padding: 14px 16px 16px; border-radius: 20px; background: #fff; } .date-box.shut-d { background: #16301F; color: #fff; } .shut h3 { font-weight: 700; }
     .tile-n { margin-top: 7px; font-size: 15px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .tile-n + .tile-p { margin-top: 2px; }
     .tile .coming-row { margin-top: 9px; gap: 10px; font-size: 14px; } .tile .date-box { width: 42px; height: 44px; border-radius: 13px; font-size: 17px; } .tile .coming-row b, .tile .coming-row > span:last-child > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .k-faces { display: flex; flex: none; } .k-faces > * + * { margin-left: -14px; } .k-faces > * { box-shadow: 0 0 0 3px #FFF1C6; border-radius: 15px; } .k-more { display: grid; place-items: center; width: 44px; height: 44px; background: #16301F; color: #fff; font-size: 13px; font-weight: 700; }
@@ -350,7 +350,9 @@
     .week-row { display: flex; gap: 12px; width: 100%; padding: 6px 0; text-align: left; line-height: 1.4; } .week-row b { flex: none; width: 34px; } .week-row:hover span { text-decoration: underline; }
     .home-pop { position: relative; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; border-radius: 32px; }
     .home-pop > :not(button) { padding: 26px; border-radius: 32px; } .home-pop #trivia-card { background: #DCCFF5; } .home-pop #fact-card { background: #A9DBEE; }
-    [data-show="trivia"] #fact-card, [data-show="fact"] #trivia-card { display: none; }
+    #modal-home-card[data-show="trivia"] #trivia-card ~ *, #modal-home-card[data-show="fact"] #trivia-card, #modal-home-card:not([data-show="coming"]) #coming-pop, #modal-home-card[data-show="coming"] #coming-pop ~ * { display: none; }
+    .home-pop > #coming-pop { display: flex; flex-direction: column; max-height: 92vh; overflow-y: auto; background: #D6EEDB; } #coming-pop h2 { font-size: 24px; font-weight: 700; } [data-show="coming"] .home-pop-x { background: #fff; }
+    .coming-all { margin-top: 10px; min-height: 40px; font-size: 14px; font-weight: 700; } .coming-all:hover { text-decoration: underline; } .coming-all i { font-style: normal; }
     #trivia-body > p:first-child { font-family: 'Outfit', system-ui, sans-serif; font-size: 20px; font-weight: 700; line-height: 1.25; }
     #trivia-body .rounded-lg.border { padding: 11px 15px; border-radius: 14px; border-color: transparent; font-size: 14px; } #trivia-body button.rounded-lg.border:hover { box-shadow: inset 0 0 0 2px #16301F; }
     #btn-trivia-lock { min-height: 46px; border-radius: 14px; font-size: 14px; } #trivia-body p:not(:first-child) { font-size: 13px; color: #16301F; }
@@ -1691,7 +1693,7 @@ video{max-width:100%;height:auto}
             <ul id="mustread-tracker-list"></ul>
           </section>
 
-          <!-- BIRTHDAYS: on the day and for a few days after, with cheers and wishes. Later ones are listed in Coming up -->
+          <!-- BIRTHDAYS: on the day and for a few days after, with cheers and wishes. Later ones are in the Coming up pop-up -->
           <section id="birthday-widget-card" class="hub-card p-5">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
@@ -1709,14 +1711,12 @@ video{max-width:100%;height:auto}
             <div id="birthday-carousel-mount"></div>
           </section>
 
-          <!-- COMING UP: meetings, closures and birthdays in one list -->
+          <!-- LIBRARY CLOSED: every closure ahead. Meetings and birthdays are in the Coming up pop-up -->
           <section id="coming-card" class="hub-card">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="font-serif">Coming up</h2>
+              <h2 class="font-serif">Library closed</h2>
+              <button type="button" data-edit-sidebar="closures" class="admin-only-btn hidden text-sm font-bold text-eppl-dark underline" aria-label="Edit closures">Edit</button>
             </div>
-            <div id="coming-list"></div>
-            <div class="shut" id="closures-box">
-              <div><h3>Library closed</h3><button type="button" data-edit-sidebar="closures" class="admin-only-btn hidden text-sm font-bold text-eppl-dark underline" aria-label="Edit closures">Edit</button></div>
               <div id="closures-list"></div>
             <div id="closures-more-wrap" class="hidden mt-3">
               <button id="btn-toggle-closures" type="button" class="flex items-center gap-1.5 text-xs font-bold text-gray-700 hover:text-eppl-dark transition">
@@ -1725,12 +1725,12 @@ video{max-width:100%;height:auto}
               </button>
               <div id="sidebar-closures-list" class="hidden"></div>
             </div>
-            </div>
+            <button type="button" data-home="coming" class="coming-all">Everything coming up&nbsp;<i aria-hidden="true">→</i></button>
           </section>
 
-          <!-- THIS WEEK: posts from this week, listed automatically (tap one to open it) -->
+          <!-- NEW POSTS: posts from this week, listed automatically (tap one to open it) -->
           <section id="week-card" class="hub-card">
-            <h2 class="font-serif">This week</h2>
+            <h2 class="font-serif">New posts</h2>
             <div id="sidebar-week-posts"></div>
           </section>
 
@@ -1807,6 +1807,13 @@ video{max-width:100%;height:auto}
   <div id="modal-home-card" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="home-pop" role="dialog" aria-modal="true" aria-label="Weekly trivia">
       <button type="button" data-close-modal="modal-home-card" aria-label="Close" class="home-pop-x">✕</button>
+          <!-- COMING UP: my set meetings, birthdays and closed days -->
+          <section id="coming-pop" class="hub-card">
+            <div><h2 class="font-serif">Coming up</h2></div>
+            <div id="coming-list"></div>
+            <div class="shut"><div class="flex items-center justify-between gap-2"><h3>Library closed</h3><button type="button" data-edit-sidebar="closures" class="admin-only-btn hidden text-sm font-bold text-eppl-dark underline" aria-label="Edit closures">Edit</button></div><div id="coming-closed"></div></div>
+          </section>
+
           <!-- WEEKLY TRIVIA: one multiple-choice question a week, answers revealed Friday 9 AM -->
           <section id="trivia-card" class="hidden hub-card p-5">
             <div class="flex items-center justify-between mb-2.5 gap-2">
@@ -4340,7 +4347,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-29.1';
+    const APP_VERSION = '2026-12-29.2';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -5146,7 +5153,8 @@ service cloud.firestore {
       state.closuresNext = dated;
       renderHello();
       const all = [...dated, ...undated.map(t => ({ d: null, text: t }))], shown = all.length > 6 ? 5 : 6; // a long year of closures folds away after the first few
-      const row = (c) => `<div class="coming-row">${c.d ? dateBox(c.d.getTime()) : ''}<span class="min-w-0"><b>${escapeHtml(closureName(c.text) || 'Closed')}</b></span></div>`;
+      const row = (c) => `<div class="coming-row">${c.d ? dateBox(c.d.getTime(), 'shut-d') : ''}<span class="min-w-0"><b>${escapeHtml(closureName(c.text) || 'Closed')}</b></span></div>`;
+      document.getElementById('coming-closed').innerHTML = all.map(row).join('') || '<p class="mt-2 text-sm">No closures coming up.</p>';
       document.getElementById('closures-list').innerHTML = all.slice(0, shown).map(row).join('') || '<p class="mt-2 text-sm">No closures coming up.</p>';
       document.getElementById('closures-more-wrap').classList.toggle('hidden', all.length <= shown);
       document.getElementById('sidebar-closures-list').innerHTML = all.slice(shown).map(row).join('');
@@ -6376,7 +6384,7 @@ service cloud.firestore {
       const org = rel.filter(m => mtgIsAuthor(m) && m.status === 'open').sort(mtgBySoon);
       if (org[0] && !needs[0]) { const m = org[0], inv = mtgInvitees(m), r = mtgResponses(m); tile('tile-mint', 'meeting:' + m.id, 'Meetings', '', `${[...inv].filter(id => mtgDone(m, r, id)).length} of ${inv.size} have answered${org.length > 1 ? `. ${org.length - 1} more open` : ''}`, 'See answers', m.title || 'A meeting'); }
       const soon = homeComing(true).filter(x => x.when - now < 8 * 86400000).slice(0, 2);
-      if (soon.length) out.push({ cls: 'tile-mint', go: 'closures', html: `<b class="tile-h">Coming up</b>${soon.map(x => comingRow(x, true)).join('')}<span class="tile-go">See all&nbsp;<i aria-hidden="true">→</i></span>` });
+      if (soon.length) out.push({ cls: 'tile-mint', go: 'coming', html: `<b class="tile-h">Coming up</b>${soon.map(x => comingRow(x, true)).join('')}<span class="tile-go">See all&nbsp;<i aria-hidden="true">→</i></span>` });
       tile('tile-mint', 'newmeeting', 'Need to meet?', '', 'The Hub finds a time that works for everyone.', 'Find a time');
       tile('tile-gray', 'post', 'Have some news?', '', 'Share it here instead of in an email.', 'Write a post');
       return { two: out.slice(0, 2) };
@@ -6397,14 +6405,14 @@ service cloud.firestore {
       if (!state.user) return;
       const { two } = homeTiles();
       ['tile-a', 'tile-b'].forEach((id, i) => { const el = document.getElementById(id); el.className = 'tile ' + two[i].cls; el.dataset.home = two[i].go; tileHtml(el, two[i].html); });
-      const list = homeComing().slice(0, 6), end = new Date(), group = (h, xs) => xs.length ? `<p class="coming-k">${h}</p>${xs.map(x => comingRow(x)).join('')}` : '';
+      const list = homeComing(), end = new Date(), group = (h, xs) => xs.length ? `<p class="coming-k">${h}</p>${xs.map(x => comingRow(x)).join('')}` : '';
       end.setHours(0, 0, 0, 0); end.setDate(end.getDate() + 7);
       const near = list.filter(x => x.when < end.getTime()), later = list.filter(x => x.when >= end.getTime());
       tileHtml(document.getElementById('coming-list'), group('Next 7 days', near) + group('Later', later) || '<p class="mt-2 text-sm">No meetings or birthdays coming up.</p>');
       const fact = document.getElementById('resources-fun-fact').textContent.trim();
       tileHtml(document.getElementById('tile-fact'), `<b class="tile-h">Library fact</b><span class="tile-p">${escapeHtml(fact)}</span><span class="tile-go">Read today’s&nbsp;<i aria-hidden="true">→</i></span>`);
     }
-    function homeGo(to) {
+    function homeGo(to, from) {
       const at = to.indexOf(':'), what = at < 0 ? to : to.slice(0, at), id = at < 0 ? '' : to.slice(at + 1);
       if (what === 'schedule') openScheduleWeek(schWeekOf(new Date()));
       else if (what === 'meeting') { switchTab('meetings'); openMeetingView(id); }
@@ -6412,28 +6420,33 @@ service cloud.firestore {
       else if (what === 'post' && id) openPostModal(id);
       else if (what === 'post') document.getElementById('btn-open-new-post').click();
       else if (what === 'bday') pulseEl(document.getElementById('birthday-widget-card'));
-      else if (what === 'trivia' || what === 'fact') openHomeCard(what);
-      else helloGo(what);
+      else if (what === 'trivia' || what === 'fact' || what === 'coming') openHomeCard(what, from);
     }
     let homeCardFrom = null;
-    function openHomeCard(which) {
+    function openHomeCard(which, from) {
       const box = document.getElementById('modal-home-card');
-      homeCardFrom = document.getElementById('tile-' + which);
+      homeCardFrom = from || document.getElementById('tile-' + which);
       box.dataset.show = which;
-      box.firstElementChild.setAttribute('aria-label', which === 'trivia' ? 'Weekly trivia' : 'Library fact');
+      box.firstElementChild.setAttribute('aria-label', { trivia: 'Weekly trivia', fact: 'Library fact', coming: 'Coming up' }[which]);
       box.classList.remove('hidden');
+      box.querySelector('#coming-pop').scrollTop = 0;
       box.querySelector('.home-pop-x').focus({ preventScroll: true });
     }
     function initHome() {
-      document.getElementById('view-feed').addEventListener('click', (e) => { const b = e.target.closest('[data-home]'); if (b?.dataset.home) homeGo(b.dataset.home); });
+      document.getElementById('view-feed').addEventListener('click', (e) => { const b = e.target.closest('[data-home]'); if (b?.dataset.home) homeGo(b.dataset.home, b); });
       const box = document.getElementById('modal-home-card');
-      box.addEventListener('click', (e) => { if (e.target === box) box.classList.add('hidden'); });
+      box.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-home]'); // a meeting in Coming up: leave the pop-up and open it
+        if (b) homeCardFrom = null;
+        if (b || e.target === box) box.classList.add('hidden');
+        if (b) homeGo(b.dataset.home, b);
+      });
       new MutationObserver(() => { if (box.classList.contains('hidden') && homeCardFrom) { homeCardFrom.focus({ preventScroll: true }); homeCardFrom = null; } }).observe(box, { attributes: true, attributeFilter: ['class'] });
       new MutationObserver(renderTiles).observe(document.getElementById('resources-fun-fact'), { childList: true, characterData: true, subtree: true });
     }
-    function helloGo(where) {
-      if (where === 'closures') document.getElementById('coming-card').scrollIntoView({ block: 'center', behavior: fxOff() ? 'auto' : 'smooth' });
-      else { if (state.pendingNew.size) renderFeed(); window.scrollTo({ top: Math.max(0, feedTop() + window.scrollY - 80), behavior: fxOff() ? 'auto' : 'smooth' }); }
+    function helloGo() { // "4 new posts" in the greeting goes to the feed
+      if (state.pendingNew.size) renderFeed();
+      window.scrollTo({ top: Math.max(0, feedTop() + window.scrollY - 80), behavior: fxOff() ? 'auto' : 'smooth' });
     }
 
     // Little moving demos for the tour. Each one is a drawing for a moment in time, draw(el, seconds), so it can loop, pause or hold still.
@@ -6618,7 +6631,7 @@ service cloud.firestore {
 
     function initHello() {
       initHome();
-      document.getElementById('hello-card').addEventListener('click', (e) => { const b = e.target.closest('[data-hello]'); if (b) helloGo(b.dataset.hello); });
+      document.getElementById('hello-card').addEventListener('click', (e) => { const b = e.target.closest('[data-hello]'); if (b) helloGo(); });
       document.getElementById('menu-tour').addEventListener('click', () => { document.getElementById('profile-dropdown').classList.add('hidden'); tourStart(); });
       window.matchMedia('(min-width: 1024px)').addEventListener('change', renderHello);
       setInterval(renderHello, 60000); // the greeting changes with the day
