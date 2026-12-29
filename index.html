@@ -310,6 +310,7 @@
     .tile-big { margin-top: 5px; font-size: 44px; font-weight: 800; line-height: 1.02; letter-spacing: -.03em; white-space: nowrap; }
     .tile-p { margin-top: 7px; font-size: 14px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } .tile-big + .tile-p { -webkit-line-clamp: 2; }
     .tile-go { margin-top: auto; padding-top: 10px; font-weight: 700; } .tile-go i { display: inline-block; font-style: normal; transition: transform .15s; }
+    .hello-me { position: absolute; right: 10px; bottom: 0; width: 190px; height: 190px; } .hello-me.is-framed { right: 24px; bottom: 24px; width: 132px; height: 132px; border-radius: 32%; object-fit: cover; background: #A9DBEE; box-shadow: 0 0 0 6px #7ED492; }
     .hello-words { position: relative; z-index: 1; max-width: 68%; display: flex; flex-direction: column; align-items: flex-start; height: 100%; }
     .home h1 { font-size: 44px; font-weight: 800; line-height: 1.04; letter-spacing: -.03em; margin-bottom: 8px; } .home h1 span { display: block; }
     .hello-day { line-height: 1.45; } .hello-day span { display: block; }
@@ -379,7 +380,7 @@
       .is-filtered #kudos-card, .is-filtered #side-aside > *, .is-filtered #tile-trivia, .is-filtered #tile-fact { display: none; }
       .tile { padding: 15px 16px; border-radius: 22px; min-height: 112px; } .tile-h { font-size: 18px; } .tile-big { font-size: 30px; margin-top: 3px; } .tile-p { margin-top: 4px; font-size: 13px; line-height: 1.35; -webkit-line-clamp: 2; } .tile-go { padding-top: 6px; font-size: 14px; } .tile-n { margin-top: 4px; font-size: 14px; } .tile .coming-row { margin-top: 7px; gap: 8px; } .tile .date-box { width: 38px; height: 40px; font-size: 16px; } .tile .coming-row > span:last-child > span { display: none; }
       .fact-row { flex-wrap: wrap; } .fact-row > .min-w-0 { flex-basis: 100%; }
-      .home h1 { font-size: 24px; margin-bottom: 3px; } .home h1 span { display: inline; } #hello-card { min-height: 0; } .hello-words { max-width: none; } .hello-day { font-size: 14px; max-width: 74%; } .hello-words button { padding: 6px 0 4px; font-size: 14px; } .hello-art { width: 108px; right: -8px; bottom: -18px; }
+      .home h1 { font-size: 24px; margin-bottom: 3px; } .home h1 span { display: inline; } #hello-card { min-height: 0; } .hello-words { max-width: none; } .hello-day { font-size: 14px; max-width: 74%; } .hello-words button { padding: 6px 0 4px; font-size: 14px; } .hello-art { width: 108px; right: -8px; bottom: -18px; } .hello-me { right: 4px; width: 100px; height: 100px; } .hello-me.is-framed { right: 16px; bottom: 16px; width: 72px; height: 72px; box-shadow: 0 0 0 4px #7ED492; }
       #kudos-card { min-height: 0; } .kudos-foot { gap: 0 12px; } .kudos-foot button:not(:first-child) { font-size: 13px; } #kudos-count { display: none; } .kudos-note { font-size: 15px; }
       .cl-pad { padding: 16px 16px 4px; } #cl-list { padding: 4px 16px 12px; } .cl-foot { flex-wrap: wrap; padding: 12px 16px 16px; } .cl-foot > span { flex-basis: 100%; } .cl-foot button { flex: 1; } .post, .home .hub-card { padding: 16px; border-radius: 22px; } .mr-band { margin: -16px -16px 14px; padding: 11px 16px; border-radius: 22px 22px 0 0; } .mr-band.is-read b { flex-basis: 100%; } .mr-band.is-read span { margin-left: 37px; } .pl { padding: 16px 18px; border-radius: 22px; } .post-title { margin-top: 10px; font-size: 19px; }
       #composer { gap: 8px; padding: 10px 12px; } #btn-open-new-poll.soft-btn, .soft-btn .lbl { display: none; } .soft-btn.is-kudos { width: 48px; padding: 0; font-size: 18px; } .post-tag { max-width: 9.5rem; padding: 4px 10px; }
@@ -4206,6 +4207,7 @@ service cloud.firestore {
           const wasReady = state.notifReady; state.notifReady = true;
           if (!wasReady || state.readNotifIds.size + state.dismissedNotifIds.size !== before) { renderNotifications(); renderMustReadTracker(); renderPollsCard(); }
           syncFeed();
+          renderHello(); // my picture is on it
           renderKudosCard();
           renderPollsCard();
           renderTriviaCard();
@@ -6482,13 +6484,35 @@ service cloud.firestore {
       const hours = shut ? shut.text : open.closed ? 'Library closed' : `Open ${helloTime(open.a)} to ${helloTime(open.b)}`;
       const html = `<div class="hello-words"><h1>${hi}, <span>${escapeHtml(String(state.user.name).split(' ')[0])}</span></h1>
         <p class="hello-day"><span>${now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span> <span>${escapeHtml(hours)}</span></p>
-        ${soon ? `<p class="hello-day"><b>Closed tomorrow:</b> ${escapeHtml(soon.text)}</p>` : ''}${fresh ? `<button type="button" data-hello="feed">${fresh} new post${fresh === 1 ? '' : 's'} ${helloSince()} <span aria-hidden="true">→</span></button>` : ''}</div>${HELLO_ART}`;
+        ${soon ? `<p class="hello-day"><b>Closed tomorrow:</b> ${escapeHtml(soon.text)}</p>` : ''}${fresh ? `<button type="button" data-hello="feed">${fresh} new post${fresh === 1 ? '' : 's'} ${helloSince()} <span aria-hidden="true">→</span></button>` : ''}</div>${helloArt()}`;
       renderTiles();
       if (html === hello.sig) return;
       const at = card.contains(document.activeElement) ? document.activeElement.dataset.hello : '';
       hello.sig = card.innerHTML = html;
       if (at) card.querySelector(`[data-hello="${at}"]`)?.focus();
       placeNewPostsPill();
+    }
+    // My own picture, or the books for anyone without one. Cartoon characters stand on the card with their
+    // background taken off; photos, patterns and the face-only styles keep theirs, in a frame.
+    const STANDING = { avataaars: 0, micah: 0, miniavs: 0, notionists: 0, openPeeps: 0, personas: 0, pixelArt: 0, thumbs: 0, toonHead: 0, adventurer: 0, bigSmile: 0, bottts: 0, croodles: 0, dylan: 0, bigEars: 7, lorelei: 7 }; // how far (%) to sink the ones whose neck stops short of the edge
+    const cutOut = { key: '', html: '' };
+    function helloArt() {
+      if (!state.notifReady) return ''; // profiles are still loading: no books that turn into a face a moment later
+      const { photoUrl, avatarCfg } = profileFor(state.user.id, state.user.email);
+      if (!photoUrl) return HELLO_ART;
+      const key = photoUrl + (avatarCfg || '');
+      if (key === cutOut.key) return cutOut.html;
+      let style = '', bare = '';
+      try {
+        style = JSON.parse(avatarCfg || 'null')?.style || '';
+        if (style in STANDING && photoUrl.startsWith(SVG_URL)) bare = decodeURIComponent(photoUrl.slice(SVG_URL.length))
+          .replace(/(<g mask="url\(#viewboxMask\)">)<rect [^>]*\/>/, '$1')
+          .replace(/<rect data-corners[^>]*\/>/, '').replace(/<circle cx="132" cy="160" r="120" [^>]*\/>/, '').replace(' mask="url(#styleCircle-a)"', '');
+      } catch (e) { bare = ''; }
+      cutOut.key = key;
+      return cutOut.html = bare
+        ? `<img class="hello-me" src="${escapeHtml(SVG_URL + encodeURIComponent(bare))}" alt="" ${STANDING[style] ? `style="transform:translateY(${STANDING[style]}%)"` : ''}>`
+        : `<img class="hello-me is-framed" src="${escapeHtml(squarePic(photoUrl))}" alt="">`;
     }
     const HELLO_ART = `<svg class="hello-art" viewBox="0 -26 230 196" aria-hidden="true"><rect x="22" y="136" width="186" height="34" rx="8" fill="#DCCFF5"/><rect x="20" y="104" width="180" height="30" rx="8" fill="#FFCB3D" transform="rotate(-3 110 120)"/><rect x="34" y="72" width="156" height="30" rx="8" fill="#FF9270" transform="rotate(2 110 86)"/><rect x="26" y="40" width="166" height="29" rx="8" fill="#A9DBEE" transform="rotate(-4 110 54)"/><path d="M112 42V14" stroke="#7ED492" stroke-width="5" stroke-linecap="round"/><path d="M112 26C88 28 76 14 74-6c22-2 38 10 38 32M112 18c0-22 12-38 36-40 2 24-12 40-36 40" fill="#7ED492"/></svg>`;
 
