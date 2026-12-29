@@ -315,7 +315,7 @@
     .hello-day { line-height: 1.45; } .hello-day span { display: block; }
     .hello-words button { margin-top: auto; padding-top: 10px; font-weight: 700; text-align: left; } .hello-words button:hover { text-decoration: underline; }
     .hello-art { position: absolute; right: -14px; bottom: -34px; width: 212px; }
-    .kudos-to { display: flex; align-items: center; gap: 12px; padding-right: 92px; min-height: 44px; } .kudos-to .av-sq { box-shadow: 0 0 0 3px #FFE9A8; }
+    .kudos-to { display: flex; align-items: center; gap: 12px; padding-right: 92px; min-height: 44px; } .kudos-to .av-sq { box-shadow: 0 0 0 3px #FFF1C6; }
     .kudos-note { margin-top: 8px; font-size: 16px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .kudos-by { display: block; margin-top: 4px; font-size: 13px; }
     .kudos-nav { position: absolute; right: 16px; top: 18px; display: flex; align-items: center; gap: 2px; background: #FFE9A8; } .kudos-nav button { width: 32px; height: 40px; border-radius: 12px; font-size: 22px; font-weight: 700; line-height: 1; } .kudos-nav button:hover { background: #fff; } .kudos-nav #kudos-dots { display: none; }
     .kudos-foot { margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; } .kudos-foot button { min-height: 28px; font-weight: 700; } .kudos-foot button:hover { text-decoration: underline; } .kudos-foot button:not(:first-child) { font-size: 13.5px; font-weight: 500; } .kudos-foot b { font-weight: 700; }
@@ -340,6 +340,12 @@
     .home h2.font-serif, .home h3.font-serif { font-size: 21px; line-height: 1.2; }
     #coming-card { background: #D6EEDB; } #birthday-widget-card { background: #FFE9A8; } #polls-card { background: #D5EDF6; } #install-banner { background: #FFE9A8; }
     .coming-row { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; text-align: left; line-height: 1.35; } .coming-row b { display: block; font-weight: 700; } .coming-row > span:last-child > span { display: block; font-size: 13.5px; } button.coming-row:hover b { text-decoration: underline; }
+    .coming-k { margin-top: 14px; font-size: 14px; font-weight: 700; } .shut { margin-top: 16px; padding: 14px 16px 16px; border-radius: 20px; background: #fff; } .shut .date-box, .date-box.shut-d { background: #16301F; color: #fff; } .shut > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 700; }
+    .tile-n { margin-top: 7px; font-size: 15px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .tile-n + .tile-p { margin-top: 2px; }
+    .tile .coming-row { margin-top: 9px; gap: 10px; font-size: 14px; } .tile .date-box { width: 42px; height: 44px; border-radius: 13px; font-size: 17px; } .tile .coming-row b, .tile .coming-row > span:last-child > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .k-faces { display: flex; flex: none; } .k-faces > * + * { margin-left: -14px; } .k-faces > * { box-shadow: 0 0 0 3px #FFF1C6; border-radius: 15px; } .k-more { display: grid; place-items: center; width: 44px; height: 44px; background: #16301F; color: #fff; font-size: 13px; font-weight: 700; }
+    .fact-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: #F3F3EC; font-size: 14.5px; } .fact-row p { margin-top: 2px; font-size: 13.5px; line-height: 1.45; color: #435047; } .fact-row.is-open { display: block; } .fact-row label { display: block; margin-bottom: 10px; font-size: 14px; font-weight: 700; } #modal-facts-editor .fact-row :is(input, textarea) { display: block; width: 100%; margin-top: 5px; padding: 10px 13px; background: #fff; font-weight: 400; }
+    .mv-pick { display: flex; align-items: center; gap: 13px; width: 100%; margin-top: 8px; padding: 13px 16px; border-radius: 18px; background: #F3F3EC; text-align: left; font-size: 15px; line-height: 1.4; } .mv-pick:hover { background: #E4E4DA; } .mv-pick b { margin-right: 6px; } .mv-pick small { display: block; font-size: 13.5px; } .mv-pick i { flex: none; width: 24px; height: 24px; border: 2px solid #16301F; border-radius: 50%; background: #fff; } .mv-pick[aria-checked=true] { background: #FFCB3D; } .mv-pick[aria-checked=true] i { border-width: 7px; } .mv-pick[aria-checked=true] .tag-y { background: #fff; } .mv-foot .go { flex: 1 1 100%; background: #1F7A3F; color: #fff; } .mv-foot .go:hover:not(:disabled) { background: #17622F; } .mv-foot .go:disabled { opacity: .55; }
     .date-box { flex: none; width: 48px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 15px; background: #fff; font-size: 20px; font-weight: 800; line-height: 1; } .date-box small { font-size: 11px; font-weight: 700; }
     .week-row { display: flex; gap: 12px; width: 100%; padding: 6px 0; text-align: left; line-height: 1.4; } .week-row b { flex: none; width: 34px; } .week-row:hover span { text-decoration: underline; }
     .home-pop { position: relative; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; border-radius: 32px; }
@@ -362,7 +368,8 @@
       #tile-trivia, #tile-fact { order: 15; } #posts-feed-container > :nth-child(3) { order: 20; } #kudos-card { order: 25; } #posts-feed-container > :nth-child(4) { order: 30; }
       #coming-card { order: 35; } #week-card { order: 36; } #mustread-tracker-card, #polls-card { order: 37; } #feed-col > #feed-older { order: 90; }
       .is-filtered #kudos-card, .is-filtered #side-aside > *, .is-filtered #tile-trivia, .is-filtered #tile-fact { display: none; }
-      .tile { padding: 15px 16px; border-radius: 22px; min-height: 112px; } .tile-h { font-size: 18px; } .tile-big { font-size: 30px; margin-top: 3px; } .tile-p { margin-top: 4px; font-size: 13px; line-height: 1.35; -webkit-line-clamp: 2; } .tile-go { padding-top: 6px; font-size: 14px; }
+      .tile { padding: 15px 16px; border-radius: 22px; min-height: 112px; } .tile-h { font-size: 18px; } .tile-big { font-size: 30px; margin-top: 3px; } .tile-p { margin-top: 4px; font-size: 13px; line-height: 1.35; -webkit-line-clamp: 2; } .tile-go { padding-top: 6px; font-size: 14px; } .tile-n { margin-top: 4px; font-size: 14px; } .tile .coming-row { margin-top: 7px; gap: 8px; } .tile .date-box { width: 38px; height: 40px; font-size: 16px; } .tile .coming-row > span:last-child > span { display: none; }
+      .fact-row { flex-wrap: wrap; } .fact-row > .min-w-0 { flex-basis: 100%; }
       .home h1 { font-size: 24px; margin-bottom: 3px; } .home h1 span { display: inline; } #hello-card { min-height: 0; } .hello-words { max-width: none; } .hello-day { font-size: 14px; max-width: 74%; } .hello-words button { padding: 6px 0 4px; font-size: 14px; } .hello-art { width: 108px; right: -8px; bottom: -18px; }
       #kudos-card { min-height: 0; } .kudos-foot { gap: 0 12px; } .kudos-foot button:not(:first-child) { font-size: 13px; } #kudos-count { display: none; } .kudos-note { font-size: 15px; }
       .post, .home .hub-card { padding: 16px; border-radius: 22px; } .post-title { margin-top: 10px; font-size: 19px; }
@@ -827,7 +834,6 @@ video{max-width:100%;height:auto}
 .isolate{isolation:isolate}
 .z-0{z-index:0}
 .z-10{z-index:10}
-.z-20{z-index:20}
 .z-30{z-index:30}
 .z-40{z-index:40}
 .z-50{z-index:50}
@@ -841,10 +847,12 @@ video{max-width:100%;height:auto}
 .z-\[90\]{z-index:90}
 .z-\[95\]{z-index:95}
 .-my-1{margin-top:-0.25rem;margin-bottom:-0.25rem}
+.-my-2{margin-top:-0.5rem;margin-bottom:-0.5rem}
 .mx-0\.5{margin-left:0.125rem;margin-right:0.125rem}
 .mx-auto{margin-left:auto;margin-right:auto}
 .my-2\.5{margin-top:0.625rem;margin-bottom:0.625rem}
 .\!mb-0{margin-bottom:0px !important}
+.\!mt-0{margin-top:0px !important}
 .-mr-1\.5{margin-right:-0.375rem}
 .-mt-5{margin-top:-1.25rem}
 .mb-0\.5{margin-bottom:0.125rem}
@@ -945,7 +953,6 @@ video{max-width:100%;height:auto}
 .w-36{width:9rem}
 .w-4{width:1rem}
 .w-40{width:10rem}
-.w-44{width:11rem}
 .w-5{width:1.25rem}
 .w-56{width:14rem}
 .w-6{width:1.5rem}
@@ -1238,6 +1245,7 @@ video{max-width:100%;height:auto}
 .font-sans{font-family:DM Sans, system-ui, sans-serif}
 .font-serif{font-family:Outfit, system-ui, sans-serif}
 .\!text-\[20px\]{font-size:20px !important}
+.\!text-lg{font-size:1.125rem !important;line-height:1.75rem !important}
 .\!text-xl{font-size:1.25rem !important;line-height:1.75rem !important}
 .text-2xl{font-size:1.5rem;line-height:2rem}
 .text-3xl{font-size:1.875rem;line-height:2.25rem}
@@ -1249,6 +1257,7 @@ video{max-width:100%;height:auto}
 .text-\[12px\]{font-size:12px}
 .text-\[13\.5px\]{font-size:13.5px}
 .text-\[13px\]{font-size:13px}
+.text-\[14\.5px\]{font-size:14.5px}
 .text-\[15px\]{font-size:15px}
 .text-\[17px\]{font-size:17px}
 .text-\[9px\]{font-size:9px}
@@ -1384,7 +1393,7 @@ video{max-width:100%;height:auto}
 .disabled\:opacity-50:disabled{opacity:0.5}
 .has-\[\:checked\]\:border-eppl-leaf:has(:checked){--tw-border-opacity:1;border-color:rgb(31 122 63 / var(--tw-border-opacity, 1))}
 .has-\[\:checked\]\:bg-eppl-leafLight:has(:checked){--tw-bg-opacity:1;background-color:rgb(205 235 211 / var(--tw-bg-opacity, 1))}
-@media (min-width: 640px){.sm\:sticky{position:sticky}.sm\:top-0{top:0px}.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:ml-auto{margin-left:auto}.sm\:mt-2{margin-top:0.5rem}.sm\:block{display:block}.sm\:inline-block{display:inline-block}.sm\:inline{display:inline}.sm\:inline-flex{display:inline-flex}.sm\:hidden{display:none}.sm\:h-10{height:2.5rem}.sm\:h-40{height:10rem}.sm\:h-\[120px\]{height:120px}.sm\:w-\[120px\]{width:120px}.sm\:max-w-xs{max-width:20rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.sm\:grid-cols-\[130px_1fr\]{grid-template-columns:130px 1fr}.sm\:items-center{align-items:center}.sm\:p-4{padding:1rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}
+@media (min-width: 640px){.sm\:sticky{position:sticky}.sm\:top-0{top:0px}.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:ml-auto{margin-left:auto}.sm\:mt-2{margin-top:0.5rem}.sm\:mt-3{margin-top:0.75rem}.sm\:block{display:block}.sm\:inline-block{display:inline-block}.sm\:inline{display:inline}.sm\:inline-flex{display:inline-flex}.sm\:hidden{display:none}.sm\:h-10{height:2.5rem}.sm\:h-40{height:10rem}.sm\:h-\[120px\]{height:120px}.sm\:w-\[120px\]{width:120px}.sm\:max-w-xs{max-width:20rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.sm\:grid-cols-\[130px_1fr\]{grid-template-columns:130px 1fr}.sm\:items-center{align-items:center}.sm\:p-4{padding:1rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}
 @media (min-width: 768px){.md\:sticky{position:sticky}.md\:bottom-4{bottom:1rem}.md\:bottom-5{bottom:1.25rem}.md\:bottom-6{bottom:1.5rem}.md\:top-0{top:0px}.md\:flex{display:flex}.md\:hidden{display:none}.md\:grid-cols-\[minmax\(0\2c 1\.6fr\)_minmax\(0\2c 1fr\)\]{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.md\:border-l{border-left-width:1px}}
 @media (min-width: 1024px){.lg\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.lg\:px-6{padding-left:1.5rem;padding-right:1.5rem}}
 @media (min-width: 1280px){.xl\:block{display:block}.xl\:inline{display:inline}}
@@ -1704,15 +1713,18 @@ video{max-width:100%;height:auto}
           <section id="coming-card" class="hub-card">
             <div class="flex items-center justify-between gap-2">
               <h2 class="font-serif">Coming up</h2>
-              <button type="button" data-edit-sidebar="closures" class="admin-only-btn hidden text-xs font-bold text-eppl-dark underline">Edit closures</button>
             </div>
             <div id="coming-list"></div>
-            <div id="closures-more-wrap" class="hidden mt-2">
+            <div class="shut" id="closures-box">
+              <div><h3>Library closed</h3><button type="button" data-edit-sidebar="closures" class="admin-only-btn hidden text-sm font-bold text-eppl-dark underline" aria-label="Edit closures">Edit</button></div>
+              <div id="closures-list"></div>
+            <div id="closures-more-wrap" class="hidden mt-3">
               <button id="btn-toggle-closures" type="button" class="flex items-center gap-1.5 text-xs font-bold text-gray-700 hover:text-eppl-dark transition">
                 <i id="closures-chevron" data-lucide="chevron-right" class="w-3.5 h-3.5 text-eppl-teal transition-transform"></i>
                 <span id="closures-toggle-label">Show all</span>
               </button>
-              <ul id="sidebar-closures-list" class="hidden mt-2.5 space-y-2 text-xs"></ul>
+              <div id="sidebar-closures-list" class="hidden"></div>
+            </div>
             </div>
           </section>
 
@@ -1811,12 +1823,8 @@ video{max-width:100%;height:auto}
         <div id="fact-card" class="hub-card p-5">
           <div class="flex items-center justify-between gap-3 mb-3">
             <span class="text-[11px] font-bold uppercase tracking-widest text-eppl-dark"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Librarians Love to Learn!</span>
-            <span class="relative admin-only-btn hidden">
-              <button id="btn-fact-gear" type="button" class="w-7 h-7 rounded-lg text-eppl-dark hover:bg-white/50 text-base leading-none" aria-label="Fact settings" title="Fact settings">⚙</button>
-              <div id="fact-gear-menu" class="hidden absolute right-0 mt-1 w-44 rounded-xl bg-white text-gray-700 shadow-xl p-1 z-20 text-xs font-semibold">
-                <button type="button" data-edit-sidebar="factCategories" class="w-full text-left px-3 py-2 rounded-lg hover:bg-eppl-leafLight">Fact categories…</button>
-                <button type="button" data-edit-sidebar="funFact" class="w-full text-left px-3 py-2 rounded-lg hover:bg-eppl-leafLight">Backup fact…</button>
-              </div>
+            <span class="admin-only-btn hidden">
+              <button id="btn-fact-gear" type="button" class="w-10 h-10 -my-2 rounded-xl text-eppl-dark hover:bg-white/50 text-lg leading-none" aria-label="Edit the facts" title="Edit the facts">⚙</button>
             </span>
           </div>
           <p id="fun-fact-title" class="hidden text-lg font-bold text-eppl-dark mb-1"></p>
@@ -2187,6 +2195,31 @@ video{max-width:100%;height:auto}
         <div class="flex gap-2">
           <button type="button" id="btn-closure-save" class="pop-go px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save changes</button>
           <button type="button" data-close-modal="modal-closures-editor" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIBRARY FACTS: only facts on this list can show on the card -->
+  <div id="modal-facts-editor" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="hub-card w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-serif text-lg text-eppl-dark">Library facts</h3>
+          <p class="text-xs text-gray-500">Only facts on this list can show up. Everyone sees one a day.</p>
+        </div>
+        <button type="button" data-close-modal="modal-facts-editor" class="pop-x" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="px-5 py-2.5 border-b border-gray-100 flex items-center justify-between gap-2">
+        <span id="facts-editor-count" class="text-xs text-gray-500"></span>
+        <button type="button" id="btn-fact-add" class="px-3.5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold whitespace-nowrap">＋ Add a fact</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-3"><div id="facts-editor-list" class="space-y-2"></div><button type="button" id="btn-facts-restore" class="hidden mt-2 px-3 py-2.5 text-sm font-bold text-eppl-teal hover:underline">Put back the built-in facts I removed</button></div>
+      <div class="pop-foot">
+        <span class="text-[11px] text-gray-500">Nothing is saved until you press Save.</span>
+        <div class="flex gap-2">
+          <button type="button" id="btn-facts-save" class="pop-go px-5 py-2 rounded-xl bg-eppl-leaf hover:bg-eppl-leafDark text-white text-xs font-bold">Save changes</button>
+          <button type="button" data-close-modal="modal-facts-editor" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
         </div>
       </div>
     </div>
@@ -3331,25 +3364,6 @@ service cloud.firestore {
             'Gimlet Tracking: Keep track of patron entrances and library usage through Gimlet.'
           ]
         },
-        factCategories: {
-          items: [
-            'Libraries', 'Library science', 'Public libraries', 'National libraries',
-            'Digital libraries', 'Library history', 'Library cataloging and classification'
-          ]
-        },
-        factTopics: {
-          items: [
-            'Library of Alexandria', 'Dewey Decimal Classification', 'Library of Congress', 'Carnegie library',
-            'Mobile library', 'Library card', 'Public library', 'Library classification', 'Library of Celsus',
-            'Bodleian Library', 'British Library', 'New York Public Library', 'Little Free Library',
-            'Interlibrary loan', 'Library catalog', 'Bookplate', 'Librarian', 'Library Bill of Rights',
-            'Banned Books Week', 'Gutenberg Bible', 'Library of Ashurbanipal', 'Bibliotheca Alexandrina',
-            'Chained library', 'Scriptorium', 'Illuminated manuscript', 'Ex libris'
-          ]
-        },
-        funFact: {
-          text: 'The Library of Ashurbanipal in 7th-century B.C. Nineveh (modern-day Iraq) held around 30,000 cuneiform clay tablets organized by subject. Shelving books might be a hassle sometimes, but imagine having to reshelve tablets!'
-        },
         birthdays: {
           dates: rosterBdays,
           cheers: {},
@@ -3741,9 +3755,10 @@ service cloud.firestore {
     }
     // "Kudos to Mya & Kyle", without the @ signs
     const kudosHead = (kp) => (kp.title.match(/Kudos to (.*?)!?$/)?.[0] || 'Kudos').replace(/@/g, '').replace(/!$/, '');
-    function kudosFaces(kp) { // under a kudos post: faces only, the names are in its title
-      const r = kudosRecipients(kp);
-      return r.people.length ? `<div class="flex gap-1.5 mt-3">${r.people.slice(0, 8).map(q => getAvatarHtml(q.id, q.name, 'w-9 h-9 text-[11px]')).join('')}</div>` : '';
+    function kudosFaces(kp) { // the people being thanked, at the top of a kudos post (up to three, then "+2")
+      const { people, groups } = kudosRecipients(kp), show = people.slice(0, people.length > 3 ? 2 : 3), more = people.length - show.length;
+      const faces = show.map(q => getAvatarHtml(q.id, q.name, 'w-11 h-11 text-sm')).join('') + (more ? `<span class="k-more">+${more}</span>` : '');
+      return `<div class="k-faces">${faces || `<span class="k-more !bg-white !text-lg" aria-hidden="true">${groups.length ? '👥' : '🌟'}</span>`}</div>`;
     }
     function getAvatarHtml(personIdOrEmail, fallbackName = 'Staff', sizeClass = 'w-8 h-8 text-xs') {
       const staff = getStaffByIdOrEmail(personIdOrEmail, fallbackName);
@@ -4325,7 +4340,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-28.4';
+    const APP_VERSION = '2026-12-29.1';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -5096,6 +5111,8 @@ service cloud.firestore {
     }
 
     // Closures: parse "M/D: text" lines, show the next one as a big date badge, the rest on demand
+    const closureName = (t) => /^(library )?closed$/i.test(t.trim()) ? '' : t.trim().replace(/^library closed\s*\((.*)\)$/i, '$1').replace(/^(library )?closed(\s*[:\-–]|\s+for\b\s*[:\-–]?)\s*/i, '').replace(/^./, c => c.toUpperCase());
+    const dateBox = (when, cls = '') => { const d = new Date(when); return `<span class="date-box ${cls}"><small>${d.toLocaleDateString('en-US', when - Date.now() > 6 * 86400000 ? { month: 'short' } : { weekday: 'short' })}</small>${d.getDate()}</span>`; };
     function renderClosures() {
       const lines = state.sidebar?.closures?.items || [];
       const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -5128,15 +5145,12 @@ service cloud.firestore {
       dated.sort((a, b) => a.d - b.d);
       state.closuresNext = dated;
       renderHello();
-      const rest = dated.slice(1);
-      const all = [...rest.map(c => ({ d: c.d, text: c.text })), ...undated.map(t => ({ d: null, text: t }))];
-      document.getElementById('closures-more-wrap').classList.toggle('hidden', !all.length);
-      document.getElementById('closures-toggle-label').textContent = `${all.length} more closure${all.length === 1 ? '' : 's'}`;
-      document.getElementById('sidebar-closures-list').innerHTML = all.map(c => `
-        <li class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white text-eppl-dark font-medium">
-          ${c.d ? `<span class="px-2 py-0.5 rounded-md bg-eppl-leafLight text-[11px] font-bold whitespace-nowrap">${escapeHtml(c.d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}</span>` : ''}
-          <span>${escapeHtml(c.text)}</span>
-        </li>`).join('');
+      const all = [...dated, ...undated.map(t => ({ d: null, text: t }))], shown = all.length > 6 ? 5 : 6; // a long year of closures folds away after the first few
+      const row = (c) => `<div class="coming-row">${c.d ? dateBox(c.d.getTime()) : ''}<span class="min-w-0"><b>${escapeHtml(closureName(c.text) || 'Closed')}</b></span></div>`;
+      document.getElementById('closures-list').innerHTML = all.slice(0, shown).map(row).join('') || '<p class="mt-2 text-sm">No closures coming up.</p>';
+      document.getElementById('closures-more-wrap').classList.toggle('hidden', all.length <= shown);
+      document.getElementById('sidebar-closures-list').innerHTML = all.slice(shown).map(row).join('');
+      document.getElementById('closures-toggle-label').textContent = state.closuresOpen ? 'Hide' : `Show ${all.length - shown} more`;
     }
 
     function renderSidebarPostLists() {
@@ -5366,134 +5380,154 @@ service cloud.firestore {
       applyAdminVisibility();
     }
 
-    // ---- Librarians Love to Learn: a library fact pulled from Wikipedia (one per day, no API key) ----
-    const factUi = { sig: '', offset: 0, live: false, token: 0, shown: new Set() };
-
-    function getFactTopics() {
-      const raw = state.sidebar?.factTopics?.items;
-      const list = (Array.isArray(raw) && raw.length ? raw : buildDefaultSidebar().factTopics.items)
-        .map(x => String(x).trim()).filter(Boolean);
-      return list;
+    // ---- Librarians Love to Learn: one fact a day from an approved list. Nothing is fetched from the internet. ----
+    // Each one: title, text, and (if it has one) the Wikipedia page for "Read more".
+    // Admins can change the list from the gear on the card; their version is saved in sidebar/libraryFacts and replaces this one.
+    const LIBRARY_FACTS = [
+      ["Ships full of books", "The Library of Alexandria wanted a copy of every book in the world. The ancient doctor Galen wrote that ships docking there had their books taken and copied, and the owners were handed the copies.", "Library of Alexandria"],
+      ["A library made of clay", "King Ashurbanipal’s library in Nineveh, more than 2,600 years ago, held thousands of clay tablets. Reshelving must have been a workout.", "Library of Ashurbanipal"],
+      ["The biggest library", "The Library of Congress in Washington, D.C. is one of the largest libraries in the world, with more than 170 million items.", "Library of Congress"],
+      ["Jefferson’s books", "After the British burned the Capitol in 1814, Thomas Jefferson sold Congress his own library, more than 6,000 books, so the Library of Congress could start again.", "Library of Congress"],
+      ["Dewey’s big idea", "The Dewey Decimal System was first published in 1876. It sorts every subject into ten big groups, from 000 to 999.", "Dewey Decimal Classification"],
+      ["Books on chains", "In the Middle Ages, some libraries chained their books to the shelves because each one cost so much to make. Hereford Cathedral in England still has its chained library.", "Chained library"],
+      ["The library builder", "Andrew Carnegie’s money built more than 2,500 libraries around the world, most of them in the United States.", "Carnegie library"],
+      ["The first book wagon", "In 1905, librarian Mary Titcomb sent a horse-drawn wagon full of books to farms in Washington County, Maryland. It was one of the first bookmobiles in America.", "Bookmobile"],
+      ["Librarians on horseback", "In the 1930s and 40s, librarians on horses and mules carried books to families deep in the mountains of eastern Kentucky.", "Pack Horse Library Project"],
+      ["No fires, please", "To use the Bodleian Library in Oxford, readers promise not to bring in or light “any fire or flame”.", "Bodleian Library"],
+      ["Patience and Fortitude", "The stone lions outside the New York Public Library are named Patience and Fortitude. Mayor Fiorello La Guardia picked the names in the 1930s.", "New York Public Library Main Branch"],
+      ["A library on a post", "The first Little Free Library went up in Hudson, Wisconsin in 2009. Todd Bol built it to look like a one-room schoolhouse, in honor of his mother, a teacher.", "Little Free Library"],
+      ["A week for libraries", "The first National Library Week was in 1958. Its theme was “Wake Up and Read!”", "National Library Week"],
+      ["Walls that glow", "Yale’s Beinecke rare book library has no regular windows in its walls. Thin marble panels let in a soft glow and keep harsh sunlight off the books.", "Beinecke Rare Book & Manuscript Library"],
+      ["Bats on the night shift", "Two old libraries in Portugal have bats living in them. At night the bats eat insects that would damage the books, and at one of them, staff cover the tables with leather to catch the mess.", "Joanina Library"],
+      ["A library from 859", "The al-Qarawiyyin library in Fez, Morocco belongs to a mosque and school that tradition says was founded in 859 by a woman named Fatima al-Fihri.", "University of al-Qarawiyyin"],
+      ["Phone box libraries", "In Britain, many old red phone boxes have been turned into tiny libraries where neighbors swap books."],
+      ["221 years overdue", "George Washington borrowed “The Law of Nations” from the New York Society Library in 1789 and it never came back. In 2010, his Mount Vernon estate gave the library another copy.", "New York Society Library"],
+      ["Ben Franklin’s book club", "In 1731, Benjamin Franklin and his friends pooled their money to buy books they could share. Their Library Company of Philadelphia is still open.", "Library Company of Philadelphia"],
+      ["Free for everyone", "The town library in Peterborough, New Hampshire began in 1833. It is often called the first free public library in the country paid for by taxes.", "Peterborough Town Library"],
+      ["Playing card catalogs", "In the 1790s, French officials told workers to list books on the blank backs of playing cards. They were some of the first catalog cards.", "Library catalog"],
+      ["The last catalog card", "OCLC printed its last library catalog cards on October 1, 2015. Over the years it had made nearly 2 billion of them.", "OCLC"],
+      ["Library hand", "Before typewriters took over, librarians were taught a special neat, round handwriting called “library hand”, so that anyone could read the catalog cards.", "Library hand"],
+      ["Five simple laws", "In 1931, S. R. Ranganathan wrote five laws for libraries. The first is “Books are for use”, and the last is “The library is a growing organism”.", "Five laws of library science"],
+      ["Gutenberg’s Bible", "Johannes Gutenberg printed his famous Bible in the 1450s. Fewer than 50 copies survive, and many of those are missing pages.", "Gutenberg Bible"],
+      ["The oldest dated book", "A copy of the Diamond Sutra from China is the oldest printed book that carries a date. It was made in the year 868.", "Diamond Sutra"],
+      ["Clay letters", "Around 1040, about 400 years before Gutenberg, Bi Sheng of China was printing with movable letters made of baked clay.", "Bi Sheng"],
+      ["Korea’s metal type", "The oldest surviving book printed with movable metal type is the Jikji, made in Korea in 1377.", "Jikji"],
+      ["Books in the cradle", "Books printed in Europe before 1501 are called incunabula. The word comes from the Latin for “cradle”, because printing was still a baby.", "Incunable"],
+      ["Why it’s upper case", "Printers used to keep their metal letters in cases. Capitals went in the upper case and small letters in the lower case, and the names stuck.", "Letter case"],
+      ["Where italics come from", "Slanted italic letters were first printed in Venice around 1500, by Aldus Manutius. They were based on the handwriting of the time.", "Italic type"],
+      ["Two words from printers", "“Stereotype” and “cliché” both began as printing words. Each one meant a metal plate that printed the same thing again and again.", "Cliché"],
+      ["The sixpence paperback", "Penguin’s first paperbacks came out in Britain in 1935 and cost just sixpence each, so good books could fit in a pocket and a budget.", "Penguin Books"],
+      ["Where ISBNs came from", "The number on the back of every book began in Britain in the 1960s as a nine-digit code to help booksellers keep track of their stock.", "ISBN"],
+      ["Pages that shine", "Medieval books with gold on the pages are called “illuminated” because the gold catches the light when you turn the page.", "Illuminated manuscript"],
+      ["Knights and snails", "Look in the margins of medieval books and you may find knights fighting giant snails. Experts still argue about why."],
+      ["The Book of Kells", "Monks made the richly decorated Book of Kells around the year 800. Today it lives at Trinity College Dublin, where visitors line up to see it.", "Book of Kells"],
+      ["A 165-pound book", "One of the largest medieval books in Europe is the Codex Gigas in Sweden. It weighs about 165 pounds.", "Codex Gigas"],
+      ["Hidden pictures", "Some old books have a secret painting on the edge of their pages. You can only see it when you fan the pages out.", "Fore-edge painting"],
+      ["This book belongs to", "“Ex libris” means “from the books of”. People have pasted bookplates with those words into their books for hundreds of years.", "Bookplate"],
+      ["Jackets in the trash", "Early dust jackets were just wrapping paper, and most people threw them away. Today an original jacket can be worth more than the book inside.", "Dust jacket"],
+      ["Bookworms are real", "There isn’t one bug called a bookworm. The name covers any insect that eats through books, and many of them are baby beetles.", "Bookworm (insect)"],
+      ["That old book smell", "The smell of old books comes from paper and glue slowly breaking down. Scientists who studied it described hints of grass and vanilla."],
+      ["The book nobody can read", "The Voynich manuscript is about 600 years old, full of strange plants and written in a script nobody has ever been able to read. It lives at Yale.", "Voynich manuscript"],
+      ["Easter Island’s mystery", "Rongorongo is a set of tiny carved symbols from Easter Island. Nobody today knows how to read it.", "Rongorongo"],
+      ["One solved, one not", "Michael Ventris, an architect who loved puzzles, cracked the ancient Greek script Linear B in 1952. Its older cousin, Linear A, is still a mystery.", "Linear B"],
+      ["The stone with the answers", "The Rosetta Stone says the same thing in three scripts. That helped Jean-François Champollion work out Egyptian hieroglyphs in 1822.", "Rosetta Stone"],
+      ["A missing Shakespeare play", "A list from 1598 mentions a Shakespeare play called “Love’s Labour’s Won”. No copy has ever been found.", "Love’s Labour’s Won"],
+      ["Saved from the fire", "Beowulf survives in just one old handwritten copy. It was damaged in a fire in 1731, but the story made it through.", "Beowulf"],
+      ["The hidden Archimedes", "In the 1200s, someone scraped the ink off old pages to make a prayer book. Underneath were lost works by Archimedes, which scientists have since brought back using special light.", "Archimedes Palimpsest"],
+      ["82 First Folios", "The Folger Shakespeare Library in Washington, D.C. owns 82 copies of Shakespeare’s First Folio, more than anyone else in the world.", "Folger Shakespeare Library"],
+      ["Fifty little words", "Dr. Seuss wrote “Green Eggs and Ham” after his publisher bet him he couldn’t write a book with only 50 different words. He won.", "Green Eggs and Ham"],
+      ["A cat and 236 words", "“The Cat in the Hat” came out in 1957. Dr. Seuss used just 236 different words, so new readers could manage it on their own.", "The Cat in the Hat"],
+      ["A novel with no E", "In 1939, Ernest Vincent Wright published “Gadsby”, a novel of about 50,000 words. The story never uses the letter E.", "Gadsby (novel)"],
+      ["Backwards and forwards", "A palindrome reads the same both ways, like “A man, a plan, a canal: Panama”. The word comes from Greek for “running back again”.", "Palindrome"],
+      ["Two words in a suitcase", "A portmanteau was a suitcase that opens into two halves. Lewis Carroll borrowed the word for two words packed into one, like “brunch”.", "Portmanteau"],
+      ["Chortle", "Lewis Carroll made up the word “chortle” in his poem “Jabberwocky”. It seems to mix “chuckle” and “snort”.", "Jabberwocky"],
+      ["The Burnside behind sideburns", "Sideburns are named after Ambrose Burnside, a Civil War general with famous whiskers. His name just got flipped around.", "Sideburns"],
+      ["The word that never was", "For years, a big Webster’s dictionary listed “dord” as a word meaning density. It was a mistake: a note that said “D or d” got misread.", "Dord"],
+      ["A pile of unread books", "Japanese has a word for buying books and letting them pile up unread: tsundoku. No judgment here.", "Tsundoku"]
+    ];
+    const builtInFacts = () => LIBRARY_FACTS.map(([title, text, wiki]) => ({ title, text, url: wiki ? 'https://en.wikipedia.org/wiki/' + encodeURIComponent(wiki.replace(/ /g, '_')) : '' }));
+    function getFacts() {
+      const raw = state.sidebar?.libraryFacts?.items;
+      const mine = (Array.isArray(raw) ? raw : []).map(f => ({ title: String(f?.title || '').trim(), text: String(f?.text || '').trim(), url: String(f?.url || '') })).filter(f => f.text);
+      return mine.length ? mine : builtInFacts();
     }
-
-    function showBackupFact() {
-      document.getElementById('fun-fact-title').classList.add('hidden');
-      document.getElementById('fun-fact-link').classList.add('hidden');
-      document.getElementById('btn-fun-fact-next').classList.add('hidden');
-      document.getElementById('resources-fun-fact').textContent = state.sidebar?.funFact?.text || '';
+    const factUi = { back: 0 };
+    let factDraft = null;
+    function renderFact() {
+      const list = getFacts(), now = new Date(), n = list.length;
+      const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000); // the same fact for everyone all day, and every fact gets a turn
+      const f = list[(((day - factUi.back) % n) + n) % n];
+      const title = document.getElementById('fun-fact-title'), link = document.getElementById('fun-fact-link'), ok = /^https:\/\//i.test(f.url);
+      title.textContent = f.title; title.classList.toggle('hidden', !f.title);
+      if (document.getElementById('resources-fun-fact').textContent !== f.text) document.getElementById('resources-fun-fact').textContent = f.text;
+      if (ok) link.href = f.url; else link.removeAttribute('href');
+      link.textContent = /^https:\/\/en\.wikipedia\.org\//.test(f.url) ? 'Read more on Wikipedia ↗' : 'Read more ↗';
+      link.classList.toggle('hidden', !ok);
+      document.getElementById('btn-fun-fact-next').classList.toggle('hidden', n < 2);
     }
-
-    function trimFact(text, max = 320) {
-      const t = String(text || '').replace(/\s+/g, ' ').trim();
-      if (t.length <= max) return t;
-      const cut = t.slice(0, max);
-      const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
-      return end > 120 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, '') + '…';
+    function openFactsEditor() {
+      if (!state.user?.isAdmin) return;
+      factDraft = getFacts().map(f => ({ ...f }));
+      renderFactsEditor();
+      document.getElementById('modal-facts-editor').classList.remove('hidden');
+      document.getElementById('facts-editor-list').parentElement.scrollTop = 0;
     }
-
-    async function fetchWikiSummary(title) {
-      const key = 'eppl_fact_v1:' + title;
-      try {
-        const cached = JSON.parse(localStorage.getItem(key) || 'null');
-        if (cached && cached.extract) return cached;
-      } catch (e) { /* ignore bad cache */ }
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 7000);
-      try {
-        const res = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')), { signal: ctrl.signal });
-        if (!res.ok) return null;
-        const data = await res.json();
-        if (!data || !data.extract || data.type === 'disambiguation') return null;
-        const out = { title: String(data.title || title), extract: String(data.extract), url: data.content_urls?.desktop?.page || '' };
-        try { localStorage.setItem(key, JSON.stringify(out)); } catch (e) { /* storage full or blocked */ }
-        return out;
-      } catch (e) {
-        return null;
-      } finally {
-        clearTimeout(timer);
-      }
+    function renderFactsEditor() {
+      const n = factDraft.length;
+      document.getElementById('facts-editor-count').textContent = `${n} fact${n === 1 ? '' : 's'}`;
+      document.getElementById('facts-editor-list').innerHTML = factDraft.map((f, i) => f.open ? `
+        <div class="fact-row is-open">
+          <label>Title<input type="text" data-fact="${i}:title" value="${escapeHtml(f.title)}" maxlength="80" placeholder="e.g. Bats on the night shift"></label>
+          <label>Fact<textarea data-fact="${i}:text" rows="4" maxlength="400" placeholder="One or two sentences">${escapeHtml(f.text)}</textarea></label>
+          <label>Link to read more (optional)<input type="url" data-fact="${i}:url" value="${escapeHtml(f.url)}" maxlength="300" placeholder="https://"></label>
+          <div class="flex gap-2"><button type="button" class="pg-btn sm wt" data-fact-open="${i}">Done</button><button type="button" class="pg-btn sm wt" data-fact-del="${i}">Remove</button></div>
+        </div>` : `
+        <div class="fact-row"><div class="min-w-0 flex-1"><b>${escapeHtml(f.title || 'No title')}</b><p>${escapeHtml(f.text)}</p></div>
+          <div class="flex gap-2 shrink-0"><button type="button" class="pg-btn sm wt" data-fact-open="${i}" aria-label="Edit ${escapeHtml(f.title)}">Edit</button><button type="button" class="pg-btn sm wt" data-fact-del="${i}" aria-label="Remove ${escapeHtml(f.title)}">Remove</button></div></div>`).join('');
+      const have = new Set(factDraft.map(f => f.title));
+      document.getElementById('btn-facts-restore').classList.toggle('hidden', builtInFacts().every(f => have.has(f.title)));
     }
-
-    function getFactCategories() {
-      const raw = state.sidebar?.factCategories?.items;
-      return (Array.isArray(raw) && raw.length ? raw : buildDefaultSidebar().factCategories.items)
-        .map(x => String(x).replace(/^category:/i, '').trim()).filter(Boolean);
-    }
-
-    async function fetchCategoryTitles(name) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 8000);
-      try {
-        const url = 'https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle='
-          + encodeURIComponent('Category:' + name.replace(/ /g, '_'))
-          + '&cmnamespace=0&cmtype=page&cmlimit=500&format=json&formatversion=2&origin=*';
-        const res = await fetch(url, { signal: ctrl.signal });
-        if (!res.ok) return [];
-        const data = await res.json();
-        return (data?.query?.categorymembers || []).map(m => String(m.title || '')).filter(Boolean);
-      } catch (e) {
-        return [];
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    // Pool of candidate pages from all categories (cached per day so every phone picks from the same list)
-    async function getFactPool(cats) {
-      const day = new Date().toISOString().slice(0, 10);
-      const key = 'eppl_factpool_v1:' + day + ':' + cats.join('|');
-      try {
-        const cached = JSON.parse(localStorage.getItem(key) || 'null');
-        if (Array.isArray(cached) && cached.length) return cached;
-      } catch (e) { /* ignore */ }
-      const lists = await Promise.all(cats.map(fetchCategoryTitles));
-      const skip = /^(list|lists|index|outline|timeline|glossary|template|portal|wikipedia|help|draft)\b|\(disambiguation\)|^category:/i;
-      const pool = [...new Set(lists.flat())].filter(t => !skip.test(t)).sort();
-      if (pool.length) {
+    function initFactsEditor() {
+      try { Object.keys(localStorage).filter(k => /^eppl_fact(pool)?_v1:/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage blocked */ } // pages saved by the old random fact card
+      const list = document.getElementById('facts-editor-list');
+      list.addEventListener('input', (e) => { const [i, k] = (e.target.dataset.fact || '').split(':'); if (k) factDraft[Number(i)][k] = e.target.value; });
+      list.addEventListener('click', (e) => {
+        const del = e.target.closest('[data-fact-del]'), open = e.target.closest('[data-fact-open]');
+        if (del) factDraft.splice(Number(del.dataset.factDel), 1);
+        else if (open) { const f = factDraft[Number(open.dataset.factOpen)]; f.open = !f.open; }
+        else return;
+        renderFactsEditor();
+        if (open) (list.querySelector(`[data-fact="${open.dataset.factOpen}:title"]`) || list.querySelector(`[data-fact-open="${open.dataset.factOpen}"]`))?.focus();
+      });
+      document.getElementById('btn-fact-add').addEventListener('click', () => {
+        factDraft.unshift({ title: '', text: '', url: '', open: true });
+        renderFactsEditor();
+        list.parentElement.scrollTop = 0;
+        list.querySelector('[data-fact="0:title"]').focus();
+      });
+      document.getElementById('btn-facts-restore').addEventListener('click', () => {
+        const have = new Set(factDraft.map(f => f.title));
+        factDraft.push(...builtInFacts().filter(f => !have.has(f.title)));
+        renderFactsEditor();
+      });
+      document.getElementById('btn-facts-save').addEventListener('click', async () => {
+        if (!state.user?.isAdmin || !factDraft) return;
+        const items = factDraft.map(f => ({ title: f.title.trim(), text: f.text.trim(), url: f.url.trim() })).filter(f => f.title || f.text || f.url);
+        const noText = items.find(f => !f.text), badUrl = items.find(f => f.url && !/^https:\/\/\S+$/i.test(f.url));
+        if (noText) return showToast(`“${noText.title || 'One fact'}” needs some words in the Fact box.`, 'error');
+        if (badUrl) return showToast(`The link for “${badUrl.title || badUrl.text.slice(0, 30)}” has to start with https://`, 'error');
+        if (!items.length) return showToast('Keep at least one fact.', 'error');
+        const btn = document.getElementById('btn-facts-save'); btn.disabled = true;
         try {
-          Object.keys(localStorage).filter(k => k.startsWith('eppl_factpool_v1:') && k !== key).forEach(k => localStorage.removeItem(k));
-          localStorage.setItem(key, JSON.stringify(pool));
-        } catch (e) { /* storage blocked */ }
-      }
-      return pool;
-    }
-
-    async function loadLibraryFact() {
-      const my = ++factUi.token;
-      let pool = await getFactPool(getFactCategories());
-      if (my !== factUi.token) return;
-      if (!pool.length) pool = getFactTopics(); // categories unreachable: use the built-in hand-picked list
-      if (!pool.length) { factUi.live = false; showBackupFact(); return; }
-
-      const now = new Date();
-      const dayNum = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
-      const tried = new Set();
-      for (let attempt = 0; attempt < 6; attempt++) {
-        // deterministic "random" pick: same page for everyone on the same day, a new one per "Another fact" tap
-        let idx = Math.abs(Math.imul(dayNum + 1, 2654435761) ^ Math.imul(factUi.offset + 1, 40503) ^ Math.imul(attempt + 1, 977)) % pool.length;
-        if (factUi.shown.size >= pool.length) factUi.shown.clear(); // seen everything this visit: start over
-        for (let guard = 0; guard < pool.length && (tried.has(idx) || factUi.shown.has(pool[idx])); guard++) idx = (idx + 1) % pool.length;
-        tried.add(idx);
-        const fact = await fetchWikiSummary(pool[idx]);
-        if (my !== factUi.token) return; // a newer request replaced this one
-        if (!fact || fact.extract.length < 140) continue; // skip missing or too-short pages
-        factUi.live = true;
-        factUi.shown.add(pool[idx]);
-        document.getElementById('fun-fact-title').textContent = fact.title;
-        document.getElementById('fun-fact-title').classList.remove('hidden');
-        document.getElementById('resources-fun-fact').textContent = trimFact(fact.extract);
-        const link = document.getElementById('fun-fact-link');
-        if (/^https:\/\/en\.wikipedia\.org\//.test(fact.url)) {
-          link.href = fact.url;
-          link.classList.remove('hidden');
-        } else {
-          link.classList.add('hidden');
-        }
-        document.getElementById('btn-fun-fact-next').classList.remove('hidden');
-        return;
-      }
-      factUi.live = false;
-      showBackupFact();
+          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'sidebar', 'libraryFacts'), { items });
+          factUi.back = 0;
+          document.getElementById('modal-facts-editor').classList.add('hidden');
+          showToast('Facts saved!');
+        } catch (err) {
+          console.error(err);
+          showToast('Could not save. Try again.', 'error');
+        } finally { btn.disabled = false; }
+      });
     }
 
     // ---- Important Links: groups of links stored in Firestore (sidebar/importantLinks) ----
@@ -6318,7 +6352,7 @@ service cloud.firestore {
       return { posted, today: days.find(x => x.day === today), next: days.find(x => x.day > today) };
     }
     function homeTiles() { // most useful first; the top two are shown
-      const out = [], tile = (cls, go, h, big, p, link) => out.push({ cls, go, html: `<b class="tile-h">${escapeHtml(h)}</b>${big ? `<b class="tile-big">${escapeHtml(big)}</b>` : ''}${p ? `<span class="tile-p">${escapeHtml(p)}</span>` : ''}<span class="tile-go">${escapeHtml(link)}&nbsp;<i aria-hidden="true">→</i></span>` });
+      const out = [], tile = (cls, go, h, big, p, link, name) => out.push({ cls, go, html: `<b class="tile-h">${escapeHtml(h)}</b>${name ? `<b class="tile-n">${escapeHtml(name)}</b>` : ''}${big ? `<b class="tile-big">${escapeHtml(big)}</b>` : ''}${p ? `<span class="tile-p">${escapeHtml(p)}</span>` : ''}<span class="tile-go">${escapeHtml(link)}&nbsp;<i aria-hidden="true">→</i></span>` });
       const hrs = (x) => `${homeHour(x.a)} to ${homeHour(x.b)}`, desks = (x) => `${x.desk} desk`;
       const { posted, today, next } = homeShift(), now = Date.now(), me = mtgMe();
       const nextLine = next ? `Next: ${next.label}, ${next.shifts[0] ? hrs(next.shifts[0]) : next.progs[0].name}` : '';
@@ -6332,37 +6366,41 @@ service cloud.firestore {
       const needs = rel.filter(m => !mtgIsAuthor(m) && m.status === 'open' && !mtgIsClosed(m) && !mtgDone(m, mtgResponses(m), me)).sort(mtgBySoon);
       if (needs[0]) {
         const m = needs[0], by = m.deadline ? new Date(m.deadline).toLocaleDateString('en-US', { weekday: 'long' }) : '', days = m.deadline ? (m.deadline - now) / 86400000 : 99;
-        tile('tile-coral', 'meeting:' + m.id, m.title, '', `${m.authorName || 'A coworker'} needs your times${days < 6 ? ' by ' + by : ''}${needs.length > 1 ? `, and ${needs.length - 1} more` : ''}`, 'Choose times');
+        tile('tile-coral', 'meeting:' + m.id, 'Meetings', '', `${m.authorName || 'A coworker'} needs your times${days < 6 ? ' by ' + by : ''}${needs.length > 1 ? `, and ${needs.length - 1} more` : ''}`, 'Choose times', m.title || 'A meeting');
       }
       const myC = canonId(state.user.id);
       const poll = state.posts.find(p => p.poll?.options?.length && !pollIsClosed(p) && inAudience(p, state.user.id) && p.createdAt <= now && !canonSet(Object.values(p.pollVotes || {}).flat()).has(myC));
-      if (poll) tile('tile-coral', 'post:' + poll.id, String(poll.title || '').trim() || poll.poll.question, '', `${poll.authorName || 'A coworker'} started a poll.`, 'Vote');
+      if (poll) tile('tile-coral', 'post:' + poll.id, 'Poll', '', `${poll.authorName || 'A coworker'} wants your vote.`, 'Vote', String(poll.title || '').trim() || poll.poll.question);
       const bdays = STAFF_ROSTER.length ? getUpcomingBirthdays() : [], cake = bdays.find(x => x.daysAway === 0);
       if (cake) tile('tile-kudos', 'bday', cake.id === state.user.id ? 'Happy birthday!' : `It’s ${cake.name}’s birthday`, '', '', cake.id === state.user.id ? 'See your wishes' : 'Send a wish');
       const org = rel.filter(m => mtgIsAuthor(m) && m.status === 'open').sort(mtgBySoon);
-      if (org[0]) { const m = org[0], inv = mtgInvitees(m), r = mtgResponses(m); tile('tile-mint', 'meeting:' + m.id, m.title, '', `${[...inv].filter(id => mtgDone(m, r, id)).length} of ${inv.size} have answered`, 'Open'); }
-      const soon = homeComing()[0];
-      if (soon && soon.when - now < 8 * 86400000) tile('tile-mint', soon.go, soon.title, '', `${new Date(soon.when).toLocaleDateString('en-US', { weekday: 'long' })}${soon.sub ? ', ' + soon.sub : ''}`, 'Coming up');
+      if (org[0] && !needs[0]) { const m = org[0], inv = mtgInvitees(m), r = mtgResponses(m); tile('tile-mint', 'meeting:' + m.id, 'Meetings', '', `${[...inv].filter(id => mtgDone(m, r, id)).length} of ${inv.size} have answered${org.length > 1 ? `. ${org.length - 1} more open` : ''}`, 'See answers', m.title || 'A meeting'); }
+      const soon = homeComing(true).filter(x => x.when - now < 8 * 86400000).slice(0, 2);
+      if (soon.length) out.push({ cls: 'tile-mint', go: 'closures', html: `<b class="tile-h">Coming up</b>${soon.map(x => comingRow(x, true)).join('')}<span class="tile-go">See all&nbsp;<i aria-hidden="true">→</i></span>` });
       tile('tile-mint', 'newmeeting', 'Need to meet?', '', 'The Hub finds a time that works for everyone.', 'Find a time');
       tile('tile-gray', 'post', 'Have some news?', '', 'Share it here instead of in an email.', 'Write a post');
-      return { two: out.slice(0, 2), org };
+      return { two: out.slice(0, 2) };
     }
-    function homeComing() {
+    function homeComing(shut) { // my set meetings and birthdays, plus closed days when asked
       const now = Date.now(), me = mtgMe(), list = [];
       (state.meetings || []).filter(m => m.status === 'final' && (mtgIsAuthor(m) || mtgInvitees(m).has(me))).forEach(m => { const x = mtgSlots(m).find(q => q.id === m.finalSlotId); if (x && x.end > now) list.push({ when: x.start, title: m.title, sub: homeSpan(x), go: 'meeting:' + m.id }); });
-      (state.closuresLoaded ? state.closuresNext || [] : []).slice(0, 1).forEach(c => { const t = c.text.replace(/^closed( for)?\s*[:\-–]?\s*/i, ''); list.push({ when: c.d.getTime(), title: 'Closed', sub: /^library closed$/i.test(c.text) ? '' : t, go: 'closures' }); });
+      if (shut && state.closuresLoaded) (state.closuresNext || []).forEach(c => list.push({ when: c.d.getTime(), title: 'Closed', sub: closureName(c.text), go: 'closures' }));
       const day0 = new Date(); day0.setHours(0, 0, 0, 0);
       (STAFF_ROSTER.length ? getUpcomingBirthdays() : []).filter(x => x.daysAway > 0).forEach(x => { const d = new Date(day0); d.setDate(d.getDate() + x.daysAway); list.push({ when: d.getTime(), title: x.id === state.user.id ? '🎂 Your birthday' : `🎂 ${x.name}’s birthday`, sub: '', go: '' }); });
       return list.sort((a, b) => a.when - b.when);
     }
+    function comingRow(x, inTile) {
+      const inner = `${dateBox(x.when, x.go === 'closures' ? 'shut-d' : '')}<span class="min-w-0"><b>${escapeHtml(x.title)}</b>${x.sub ? `<span>${escapeHtml(x.sub)}</span>` : ''}</span>`;
+      return inTile ? `<span class="coming-row">${inner}</span>` : x.go ? `<button type="button" class="coming-row" data-home="${escapeHtml(x.go)}">${inner}</button>` : `<div class="coming-row">${inner}</div>`;
+    }
     function renderTiles() {
       if (!state.user) return;
-      const { two, org } = homeTiles();
+      const { two } = homeTiles();
       ['tile-a', 'tile-b'].forEach((id, i) => { const el = document.getElementById(id); el.className = 'tile ' + two[i].cls; el.dataset.home = two[i].go; tileHtml(el, two[i].html); });
-      const row = (x) => { const d = new Date(x.when), in7 = `<span class="date-box"><small>${d.toLocaleDateString('en-US', x.when - Date.now() > 6 * 86400000 ? { month: 'short' } : { weekday: 'short' })}</small>${d.getDate()}</span><span class="min-w-0"><b>${escapeHtml(x.title)}</b>${x.sub ? `<span>${escapeHtml(x.sub)}</span>` : ''}</span>`; return x.go && x.go !== 'closures' ? `<button type="button" class="coming-row" data-home="${escapeHtml(x.go)}">${in7}</button>` : `<div class="coming-row">${in7}</div>`; };
-      const list = homeComing().slice(0, 6);
-      tileHtml(document.getElementById('coming-list'), (list.map(row).join('') || '<p class="mt-2 text-sm">Nothing on the calendar yet.</p>')
-        + (org.length ? `<p class="mt-3 font-bold text-sm">Your meetings, waiting on answers</p>${org.slice(0, 3).map(m => { const inv = mtgInvitees(m), r = mtgResponses(m); return `<button type="button" class="coming-row" data-home="meeting:${escapeHtml(m.id)}"><span class="min-w-0"><b>${escapeHtml(m.title)}</b><span>${[...inv].filter(id => mtgDone(m, r, id)).length} of ${inv.size} have answered</span></span></button>`; }).join('')}` : ''));
+      const list = homeComing().slice(0, 6), end = new Date(), group = (h, xs) => xs.length ? `<p class="coming-k">${h}</p>${xs.map(x => comingRow(x)).join('')}` : '';
+      end.setHours(0, 0, 0, 0); end.setDate(end.getDate() + 7);
+      const near = list.filter(x => x.when < end.getTime()), later = list.filter(x => x.when >= end.getTime());
+      tileHtml(document.getElementById('coming-list'), group('Next 7 days', near) + group('Later', later) || '<p class="mt-2 text-sm">No meetings or birthdays coming up.</p>');
       const fact = document.getElementById('resources-fun-fact').textContent.trim();
       tileHtml(document.getElementById('tile-fact'), `<b class="tile-h">Library fact</b><span class="tile-p">${escapeHtml(fact)}</span><span class="tile-go">Read today’s&nbsp;<i aria-hidden="true">→</i></span>`);
     }
@@ -7179,14 +7217,7 @@ service cloud.firestore {
       if (helpPersonIdx !== null && !helpPersonEditing) renderHelpPersonModal();
 
       // Fun Fact
-      const factSig = getFactCategories().join('|') + '||' + getFactTopics().join('|');
-      if (factUi.sig !== factSig) {
-        factUi.sig = factSig;
-        factUi.offset = 0;
-        factUi.shown.clear();
-        loadLibraryFact();
-      }
-      if (!factUi.live) showBackupFact();
+      renderFact();
       applyAdminVisibility();
     }
 
@@ -7487,22 +7518,24 @@ service cloud.firestore {
             <!-- Post Header -->
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-2.5 min-w-0">
+                ${isKudos ? `${kudosFaces(kp)}
+                <div class="min-w-0"><h3 class="post-title !mt-0">${escapeHtml(kudosHead(kp))}</h3><div class="post-sub">From ${escapeHtml(post.authorName)}, ${formatRelativeTime(post.createdAt)}</div></div>` : `
                 ${getAvatarHtml(post.authorEmail || post.authorName, post.authorName, 'w-10 h-10 text-sm')}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-[15px] font-bold text-eppl-dark">${escapeHtml(post.authorName)}</span>
                   </div>
                   <div class="post-sub">${formatRelativeTime(post.createdAt)}<span class="hidden sm:inline"> · ${escapeHtml(post.authorTitle || 'Library Staff')}</span></div>
-                </div>
+                </div>`}
               </div>
               <div class="flex items-center gap-1 shrink-0 min-w-0">
               ${post.pinned ? `<span class="post-tag">${ico('pin')} Pinned</span>` : ''}
-              ${(isKudos || post.category) ? `<span class="post-tag${post.pinned ? ' hidden sm:inline-block' : ''}">${escapeHtml(isKudos ? (kp.badge || 'Peer Kudos') : post.category)}</span>` : ''}
+              ${(isKudos || post.category) ? `<span class="post-tag${post.pinned || isKudos ? ' hidden sm:inline-block' : ''}">${escapeHtml(isKudos ? (kp.badge || 'Peer Kudos') : post.category)}</span>` : ''}
 
               <!-- Post ⋯ Menu (author or admin) -->
               ${canManage ? `
                 <div class="relative shrink-0">
-                  <button type="button" data-post-menu-btn="${post.id}" class="pop-x" aria-label="Close">
+                  <button type="button" data-post-menu-btn="${post.id}" class="pop-x" aria-label="Post options">
                     <i data-lucide="more-horizontal" class="w-4 h-4"></i>
                   </button>
                   <div id="post-menu-${post.id}" class="post-admin-dropdown hidden absolute right-0 mt-1 w-40 hub-card p-1 z-30 shadow-lg text-xs">
@@ -7522,14 +7555,13 @@ service cloud.firestore {
             </div>
 
             <!-- Post Title & Formatted Body -->
-            ${isKudos ? `<h3 class="post-title">${escapeHtml(kudosHead(kp))}</h3>` : String(post.title || '').trim() ? `<h3 class="post-title">${escapeHtml(post.title || '')}</h3>` : ''}
-            <div class="mt-1">
+            ${isKudos ? (kp.badge ? `<p class="sm:hidden mt-3 text-[13px] font-bold">${escapeHtml(kp.badge)}</p>` : '') : String(post.title || '').trim() ? `<h3 class="post-title">${escapeHtml(post.title || '')}</h3>` : ''}
+            <div class="${isKudos ? 'mt-1 sm:mt-3' : 'mt-1'}">
               <div data-post-body="${post.id}" class="post-body rich-content text-[15px] text-eppl-dark leading-normal ${state.expandedBodies.has(post.id) ? '' : 'is-clamped'}">
                 ${sanitizeRichHtml(isKudos ? kp.bodyHtml : (post.contentHtml || ''))}
               </div>
               <button type="button" data-toggle-body="${post.id}" class="post-more ${state.expandedBodies.has(post.id) ? '' : 'hidden'} mt-1 text-xs font-bold text-eppl-teal hover:underline">${state.expandedBodies.has(post.id) ? 'Show less ▴' : 'Show more ▾'}</button>
             </div>
-            ${isKudos ? kudosFaces(kp) : ''}
 
             <!-- Optional HD Compressed Photo -->
             ${post.imageUrl ? `
@@ -8900,7 +8932,7 @@ service cloud.firestore {
     function openMeetingView(id) {
       const m = state.meetings.find(x => x.id === id); if (!m) { mtgView.waitFor = id; return; }
       mtgView.waitFor = null;
-      mtgView = { id, answers: mtgAnswersNow(m), dirty: mtgDraft.has(id), pick: null, waitFor: null, all: null };
+      mtgView = { id, answers: mtgAnswersNow(m), dirty: mtgDraft.has(id), pick: null, picking: false, waitFor: null, all: null };
       renderMeetingView();
       document.getElementById('modal-meeting-view').classList.remove('hidden');
     }
@@ -8928,9 +8960,7 @@ service cloud.firestore {
       const days = []; slots.forEach(s => { const k = mtgFmtDay(s.start); const last = days[days.length - 1]; if (last && last.k === k) last.n++; else days.push({ k, n: 1 }); });
       const sym = (v) => v === 'y' ? '✓' : v === 'm' ? '(✓)' : v === 'n' ? '' : '';
       const sumRow = `<tr class="sum"><td class="name">Can make it</td>${slots.map((s, i) => `<td class="${i === hiCol ? 'best' : ''}"><span>${st.score[i]}</span></td>`).join('')}</tr>`;
-      const starRow = (final || canPick) ? `<tr class="final"><td class="name">${final ? 'Chosen time' : 'Final time'}</td>${slots.map((s, i) => {
-        const on = final ? i === finalIdx : i === pickIdx;
-        return `<td><span class="mtg-star ${on ? 'is-on' : ''} ${canPick ? 'is-pickable' : ''}" ${canPick ? `data-mtg-pick="${escapeHtml(s.id)}"` : ''}>★</span></td>`; }).join('')}</tr>` : '';
+      const starRow = final ? `<tr class="final"><td class="name">Chosen time</td>${slots.map((s, i) => `<td><span class="mtg-star ${i === finalIdx ? 'is-on' : ''}">★</span></td>`).join('')}</tr>` : '';
       const rows = people.map(p => {
         const isMe = p.id === me;
         return `<tr><td class="name"><span class="inline-flex align-middle mr-2">${getAvatarHtml(p.id, p.name, 'w-8 h-8 text-xs')}</span>${escapeHtml(p.name)}${isMe ? ' <span class="ml-1 px-2 py-0.5 rounded-full bg-eppl-leafLight text-eppl-leafDark text-[10px] font-bold">You</span>' : ''}${!mtgDone(m, resp, p.id) && !(isMe && mtgView.dirty) ? ' <span class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">waiting</span>' : ''}</td>${slots.map((s, i) => {
@@ -8961,12 +8991,29 @@ service cloud.firestore {
             <p class="text-sm mt-1">${yesNames.length ? 'Can make it: ' + escapeHtml(yesNames.join(', ')) : 'Nobody has marked this time yet.'}</p></div>
         </div>` : '';
 
+      const setText = (title, html) => { document.getElementById('mtg-view-title').textContent = title; document.getElementById('mtg-view-meta').innerHTML = html; };
+      if (!canPick) mtgView.picking = false;
+      if (mtgView.picking) { // the organizer's second screen: choose one time and set it
+        const you = (ids) => mtgNames([...ids.filter(id => id !== me).map(id => personName(id)), ...(ids.includes(me) ? ['you'] : [])]);
+        const chosen = pickIdx >= 0 ? slots[pickIdx] : null, short = (x) => `${mtgFmtDay(x.start)}, ${mtgFmtTime(x.start).replace(':00', '')}`, held = body.querySelector('[data-mtg-pick]') && body.contains(document.activeElement) ? document.activeElement.dataset.mtgPick : null, top = body.scrollTop;
+        setText('Pick the final time', escapeHtml(m.title || 'Meeting'));
+        document.querySelector('#modal-meeting-view > .hub-card').classList.remove('is-wide');
+        const rows = slots.map((x, i) => { const who = (v) => people.map(p => p.id).filter(id => answerOf(id, x.id) === v), y = who('y'), mb = who('m');
+          return `<button type="button" role="radio" aria-checked="${i === pickIdx}" class="mv-pick" data-mtg-pick="${escapeHtml(x.id)}"><i aria-hidden="true"></i><span class="min-w-0"><b>${escapeHtml(short(x))}</b>${i === st.best ? '<span class="tag-y">Best so far</span>' : ''}<small>${[y.length ? `${y.length} can: ${escapeHtml(you(y))}` : '', mb.length ? `${mb.length} maybe: ${escapeHtml(you(mb))}` : ''].filter(Boolean).join('. ') || 'Nobody has said yes yet'}</small></span></button>`; }).join('');
+        const late = waiting.filter(p => p.id !== me).map(p => p.name);
+        body.innerHTML = `<div class="px-4 sm:px-6 pb-4 text-eppl-dark"><div role="radiogroup" aria-label="Pick the final time">${rows}</div>
+            ${late.length ? `<p class="mt-3 px-4 py-3 rounded-[18px] bg-[#FFE9A8] text-[14.5px]">${late.length > 3 ? late.length + ' people haven’t' : `${escapeHtml(mtgNames(late))} ${late.length === 1 ? 'hasn’t' : 'haven’t'}`} answered yet. You can still pick now.</p>` : ''}</div>
+          <div class="mv-foot"><button type="button" id="btn-mtg-final" class="go" ${chosen ? '' : 'disabled'}>${chosen ? `Set it for ${escapeHtml(short(chosen))}` : 'Choose a time first'}</button><p class="basis-full text-center text-[13.5px] text-gray-600">Everyone invited gets a notification, and the poll closes.</p><button type="button" id="btn-mtg-back" class="basis-full">Back</button></div>`;
+        body.scrollTop = held ? top : 0;
+        (held ? body.querySelector(`[data-mtg-pick="${CSS.escape(held)}"]`) : body.querySelector('[aria-checked=true]') || body.querySelector('[data-mtg-pick]'))?.focus({ preventScroll: true });
+        return;
+      }
+
       // footer actions
       let actions = '';
       if (editable) actions += `<button type="button" id="btn-mtg-save" class="main">${mtgDone(m, resp, me) ? mtgView.dirty ? 'Update my times' : 'Your times are in ✓' : 'Send my times'}</button>`;
       if (isAuthor && !final) {
-        const chosen = pickIdx >= 0 ? slots[pickIdx] : null;
-        actions += `<button type="button" id="btn-mtg-final" ${chosen ? '' : 'disabled'} class="sun">${chosen ? ico('star') + ' Choose ' + escapeHtml(mtgFmtDay(chosen.start) + ', ' + mtgFmtTime(chosen.start).replace(':00', '')) + ' and tell everyone' : 'Tap a ★ below to choose the time'}</button>`;
+        actions += '<button type="button" id="btn-mtg-pick" class="sun">Pick the final time</button>';
         actions += `<button type="button" id="btn-mtg-edit">${ico('pencil')} Edit</button>`;
         if (m.deadline || m.status === 'closed') actions += `<button type="button" id="btn-mtg-extend">${ico('clock')} Extend deadline</button>`;
       }
@@ -8978,7 +9025,7 @@ service cloud.firestore {
       if (final && isAuthor) actions += '<button type="button" id="btn-mtg-unfinal">Change the chosen time</button>';
       if (isAuthor || isAdmin) actions += '<button type="button" id="btn-mtg-delete" class="red">Delete</button>';
 
-      const bestHint = (!final && isAuthor && st.best >= 0)
+      const bestHint = (!final && isAuthor && !editable && st.best >= 0)
         ? `<div class="mt-4 px-4 py-3 rounded-[18px] bg-[#FFE9A8] text-[15px]"><b>Best so far:</b> ${escapeHtml(mtgFmtDay(slots[st.best].start))}, ${escapeHtml(mtgFmtTime(slots[st.best].start).replace(':00', ''))}. ${st.yes[st.best]} yes${st.maybe[st.best] ? `, ${st.maybe[st.best]} maybe` : ''}.</div>` : '';
       const DAY = 86400000, nudges = m.nudges || {};
       const waitingOthers = waiting.filter(p => p.id !== me);
@@ -8994,8 +9041,7 @@ service cloud.firestore {
           : !final && isAdmin && !isAuthor && waitingOthers.length ? `<p class="mt-2 text-sm text-gray-600">Only ${escapeHtml(m.authorName || 'the person who made it')} can nudge them.</p>` : ''}` : '';
       // the full grid is one tap away, and already open for anyone who isn't answering (or who made the meeting and has answered)
       const all = mtgView.all ?? (!editable || (isAuthor && mtgDone(m, resp, me)));
-      document.getElementById('mtg-view-title').textContent = m.title || 'Meeting';
-      document.getElementById('mtg-view-meta').innerHTML = meta;
+      setText(m.title || 'Meeting', meta);
       document.querySelector('#modal-meeting-view > .hub-card').classList.toggle('is-wide', all && slots.length > 5);
       const gridAt = body.querySelector('.mtg-gridwrap')?.scrollLeft || 0, was = body.contains(document.activeElement) ? document.activeElement : null;
       const back = was ? was.dataset.mtgSet ? `[data-mtg-set="${CSS.escape(was.dataset.mtgSet)}"]` : was.id ? `#${was.id}` : was.hasAttribute('data-mtg-all') ? '[data-mtg-all]' : '' : '';
@@ -9005,7 +9051,7 @@ service cloud.firestore {
           ${m.notes ? `<div class="mt-1 p-4 rounded-[18px] bg-eppl-bg text-[15px] whitespace-pre-line [overflow-wrap:anywhere]">${escapeHtml(m.notes)}</div>` : ''}
           ${finalBanner}${bestHint}${phoneList}${whoList}
           <div class="mv-all"><button type="button" data-mtg-all aria-expanded="${all}"><span>See everyone’s answers</span><span aria-hidden="true">${all ? '⌃' : '⌄'}</span></button>
-            ${all ? `<div class="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-[13px]"><span><i class="inline-block w-4 h-4 rounded-[5px] bg-[#D8EFDD] align-[-3px] mr-1.5"></i>Yes</span><span><i class="inline-block w-4 h-4 rounded-[5px] bg-[#FFE9A8] align-[-3px] mr-1.5"></i>Maybe</span><span><i class="inline-block w-4 h-4 rounded-[5px] bg-[#FFD0C2] align-[-3px] mr-1.5"></i>No</span>${canPick ? '<span class="font-bold">Tap a ★ to pick that time</span>' : ''}</div><div class="mt-3 mtg-gridwrap">${grid}</div>` : ''}</div>
+            ${all ? `<div class="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-[13px]"><span><i class="inline-block w-4 h-4 rounded-[5px] bg-[#D8EFDD] align-[-3px] mr-1.5"></i>Yes</span><span><i class="inline-block w-4 h-4 rounded-[5px] bg-[#FFE9A8] align-[-3px] mr-1.5"></i>Maybe</span><span><i class="inline-block w-4 h-4 rounded-[5px] bg-[#FFD0C2] align-[-3px] mr-1.5"></i>No</span></div><div class="mt-3 mtg-gridwrap">${grid}</div>` : ''}</div>
         </div>
         ${actions ? `<div class="mv-foot">${editable && slots.some(x => !mtgView.answers[x.id]) ? '<p class="basis-full text-[13.5px] text-gray-600">Anything you leave blank counts as No.</p>' : ''}${actions}</div>` : ''}`;
       const wrap = body.querySelector('.mtg-gridwrap'); if (wrap) wrap.scrollLeft = gridAt;
@@ -9120,7 +9166,7 @@ service cloud.firestore {
       const isOpen = (el) => !el.classList.contains('hidden');
       const wins = [...document.querySelectorAll('[id^="modal-"], #create-sheet')];
       // editors: compare everything in the window. Other windows: only what's typed in their boxes.
-      const EDITORS = new Set(['post-editor', 'kudos', 'alert-banner', 'bday-roster', 'help-editor', 'closures-editor', 'sch-shift', 'sch-day', 'sch-setup', 'meeting-create', 'meeting-edit', 'meeting-extend', 'groups-editor', 'cat-editor', 'links-editor', 'sidebar-editor', 'edit-comment', 'help-person'].map(x => 'modal-' + x));
+      const EDITORS = new Set(['post-editor', 'kudos', 'alert-banner', 'bday-roster', 'help-editor', 'closures-editor', 'facts-editor', 'sch-shift', 'sch-day', 'sch-setup', 'meeting-create', 'meeting-edit', 'meeting-extend', 'groups-editor', 'cat-editor', 'links-editor', 'sidebar-editor', 'edit-comment', 'help-person'].map(x => 'modal-' + x));
       const start = new Map(), touched = new Set();
       const picture = (w) => [...w.querySelectorAll('input, textarea, select, [contenteditable="true"]')].map(f => f.type === 'checkbox' || f.type === 'radio' ? f.checked : f.isContentEditable ? f.innerHTML : f.value).join('\u0001') + (EDITORS.has(w.id) ? w.innerHTML : '');
       wins.forEach(w => {
@@ -9294,12 +9340,15 @@ service cloud.firestore {
         if (id === 'btn-mtg-save') {
           const answers = {}; mtgSlots(m).forEach(s => { answers[s.id] = mtgView.answers[s.id] || 'n'; });
           if (await mtgPatch(m.id, { responses: { [mtgMe()]: answers } }, 'Answers saved!')) { mtgDraft.delete(m.id); mtgView.answers = { ...answers }; mtgView.dirty = false; renderMeetings(); renderMeetingView(); }
+        } else if (id === 'btn-mtg-pick' || id === 'btn-mtg-back') {
+          mtgView.picking = id === 'btn-mtg-pick'; renderMeetingView();
+          document.getElementById('meeting-view-body').scrollTop = 0;
+          document.getElementById('btn-mtg-pick')?.focus({ preventScroll: true });
         } else if (id === 'btn-mtg-final') {
           const slots = mtgSlots(m), st = mtgStats(m);
           const slot = mtgView.pick ? slots.find(s => s.id === mtgView.pick) : slots[st.best];
           if (!slot) return;
           if (!mtgIsAuthor(m)) return;
-          if (!(await askConfirm('Choose this time?', `${mtgFmtFull(slot)}. Everyone invited will be notified and the poll will close.`))) return;
           // choosing a time also fills in the creator's own row: Yes on the chosen time, otherwise keep their answers (or No)
           const base = mtgView.dirty ? mtgView.answers : (mtgResponses(m).get(mtgMe()) || {});
           const mine = {}; slots.forEach(s => { mine[s.id] = s.id === slot.id ? 'y' : (base[s.id] || 'n'); });
@@ -10467,19 +10516,12 @@ service cloud.firestore {
         state.helpSearchQuery = e.target.value;
         renderResourcesTab();
       });
-      document.getElementById('btn-fact-gear').addEventListener('click', (e) => {
-        e.stopPropagation();
-        document.getElementById('fact-gear-menu').classList.toggle('hidden');
-      });
-      document.addEventListener('click', (e) => {
-        if (!e.target.closest('#fact-gear-menu') && !e.target.closest('#btn-fact-gear')) document.getElementById('fact-gear-menu')?.classList.add('hidden');
-        if (e.target.closest('#fact-gear-menu [data-edit-sidebar]')) document.getElementById('fact-gear-menu')?.classList.add('hidden');
-      });
+      document.getElementById('btn-fact-gear').addEventListener('click', openFactsEditor);
       document.getElementById('btn-toggle-closures').addEventListener('click', () => {
         state.closuresOpen = !state.closuresOpen;
         document.getElementById('sidebar-closures-list').classList.toggle('hidden', !state.closuresOpen);
         document.getElementById('closures-chevron').style.transform = state.closuresOpen ? 'rotate(90deg)' : '';
-        const n = document.querySelectorAll('#sidebar-closures-list li').length;
+        const n = document.querySelectorAll('#sidebar-closures-list > div').length;
         document.getElementById('closures-toggle-label').textContent = state.closuresOpen ? 'Hide' : `Show ${n} more`;
       });
 
@@ -10876,8 +10918,8 @@ service cloud.firestore {
       });
 
       document.getElementById('btn-fun-fact-next').addEventListener('click', () => {
-        factUi.offset += 1;
-        loadLibraryFact();
+        factUi.back += 1;
+        renderFact();
       });
 
       // Click any [data-goto-post] (sidebar lists, This Week links) to open that post in a window
@@ -11583,8 +11625,6 @@ service cloud.firestore {
         commsGuide: { title: 'Edit the guide', help: 'One per line. Words before a colon become the heading, like “Email: for things that can wait.”' },
         kudosBadges: { title: 'Kudos badges', help: 'One badge per line. Start with an emoji if you like (e.g. 🏆 Rockstar).' },
         categories: { title: 'Edit Post Topics', help: 'One category per line. Optional display name: Value | Label (e.g. Programming | Programming & AppSheet). Existing posts keep their old category.' },
-        factCategories: { title: 'Fact categories', help: 'One Wikipedia category name per line (e.g. National libraries). Each day the card picks a random page from these categories. A name with no matching category is simply skipped.' },
-        funFact: { title: 'Backup fact', help: 'Shown only if the live Wikipedia fact can\'t load (offline, blocked, etc.).' }
       };
 
       document.querySelectorAll('[data-edit-sidebar]').forEach(btn => {
@@ -11599,9 +11639,7 @@ service cloud.firestore {
           document.getElementById('sidebar-edit-key').value = key;
           document.getElementById('sidebar-modal-title').textContent = meta.title;
           document.getElementById('sidebar-modal-help').textContent = meta.help;
-          document.getElementById('sidebar-edit-textarea').value = key === 'funFact'
-            ? (state.sidebar.funFact?.text || '')
-            : (state.sidebar[key]?.items || []).join('\n');
+          document.getElementById('sidebar-edit-textarea').value = (state.sidebar[key]?.items || []).join('\n');
           document.getElementById('modal-sidebar-editor').classList.remove('hidden');
         });
       });
@@ -11611,9 +11649,7 @@ service cloud.firestore {
         if (!state.user?.isAdmin) return;
         const key = document.getElementById('sidebar-edit-key').value;
         const raw = document.getElementById('sidebar-edit-textarea').value;
-        const payload = key === 'funFact'
-          ? { text: raw.trim() }
-          : { items: raw.split('\n').map(l => l.trim()).filter(Boolean) };
+        const payload = { items: raw.split('\n').map(l => l.trim()).filter(Boolean) };
         if (!sharedReady() || !(await trySave(() => setDoc(sidebarRef(key), payload), 'Could not save. Try again.', e.target.querySelector('[type=submit]')))) return;
         document.getElementById('modal-sidebar-editor').classList.add('hidden');
         showToast('Section updated!');
@@ -11861,6 +11897,7 @@ service cloud.firestore {
     initTriviaCard();
     initUpdateCheck();
     initClosuresEditor();
+    initFactsEditor();
     initBirthdayToggles();
     initApp();
   </script>
