@@ -3835,13 +3835,28 @@ service cloud.firestore {
       if (found) return found;
       const localPart = lower.split('@')[0];
       return {
-        id: localPart.replace(/[^a-z0-9_]/g, '_'),
+        id: getStaffByIdOrEmail.fromEmail(lower),
         name: fallbackName || localPart,
         email: lower.includes('@') ? lower : `${localPart}@elmwoodparklibrary.org`,
         title: isEmailAdmin(lower) ? 'Administrator' : 'Library Staff',
         color: '#006877'
       };
     }
+
+    getStaffByIdOrEmail.fromEmail = (email) => String(email || '').toLowerCase().split('@')[0].replace(/[^a-z0-9_]/g, '_');
+
+    // Sign-in happens before the saved staff list arrives, so someone added in the Staff window starts out with an id made
+    // from their email. Once the list is here, use their real id, or their own taps would never look like theirs.
+    function settleMe() {
+      const u = state.user, me = u && STAFF_ROSTER.find(x => x.email.toLowerCase() === u.email);
+      if (!me || (me.id === u.id && me.name === u.name)) return;
+      Object.assign(u, { id: me.id, name: me.name, title: me.title || u.title, color: me.color || u.color });
+      renderNavProfile();
+      state.refreshPosts?.();
+      renderMeetings();
+    }
+    // Their profile (photo, alerts seen, trivia pick) and what this device remembers stay under the id they signed in with
+    const myProfileId = () => state.user && !STAFF_ROSTER.some(x => x.id === state.user.signInId && x.email.toLowerCase() !== state.user.email) ? state.user.signInId : state.user?.id;
 
     // A person's profile: by their current id first, then by the email stored on the profile
     // (covers people who signed in and uploaded a photo before being added to the roster).
@@ -3859,7 +3874,7 @@ service cloud.firestore {
       if (!id) return id;
       if (STAFF_ROSTER.some(s => s.id === id)) return id;
       const email = String(state.profiles?.[id]?.email || '').toLowerCase();
-      const hit = email && STAFF_ROSTER.find(s => s.email.toLowerCase() === email);
+      const hit = email ? STAFF_ROSTER.find(s => s.email.toLowerCase() === email) : STAFF_ROSTER.find(s => getStaffByIdOrEmail.fromEmail(s.email) === id); // no profile yet: the id was made from their email
       return hit ? hit.id : id;
     }
     const canonSet = (ids) => new Set((Array.isArray(ids) ? ids : []).map(canonId));
@@ -4188,6 +4203,7 @@ service cloud.firestore {
             populateStaffDropdowns();
           }
           state.sidebar = freshSidebar;
+          settleMe();
           announceUpdate(freshSidebar.appVersion?.version); // instant signal published by the GitHub Action
           renderKudosBadgeSelect();
           renderPollsCard(); // the roster may have just arrived, which changes who counts as voted
@@ -4215,7 +4231,7 @@ service cloud.firestore {
           state.profilesByEmail = {};
           Object.values(nextProfiles).forEach(pr => { if (pr?.email) state.profilesByEmail[String(pr.email).toLowerCase()] = pr; });
           renderNavProfile();
-          const myProf = nextProfiles[state.user?.id] || {};
+          const myProf = nextProfiles[myProfileId()] || {};
           const before = state.readNotifIds.size + state.dismissedNotifIds.size;
           if (Array.isArray(myProf.readNotifs)) myProf.readNotifs.forEach(id => state.readNotifIds.add(id));
           if (Array.isArray(myProf.dismissedNotifs)) myProf.dismissedNotifs.forEach(id => state.dismissedNotifIds.add(id));
@@ -4507,7 +4523,7 @@ service cloud.firestore {
       if (!state.user) return;
       if (photoUrl && photoUrl.length > 300000) { showToast('That avatar is too big to save. Try another one.', 'error'); return; }
       try {
-        await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'profiles', state.user.id), {
+        await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'profiles', myProfileId()), {
           name: state.user.name, email: state.user.email, photoUrl, avatarCfg: cfg ? JSON.stringify(cfg) : '', updatedAt: Date.now()
         }, { merge: true });
         document.getElementById('modal-avatar-picker').classList.add('hidden');
@@ -4518,7 +4534,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-29.6';
+    const APP_VERSION = '2026-12-29.7';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -4605,6 +4621,7 @@ service cloud.firestore {
       const emailLower = String(staffObj.email || '').trim().toLowerCase();
       state.user = {
         id: staffObj.id,
+        signInId: staffObj.id,
         name: staffObj.name,
         email: emailLower,
         title: staffObj.title || 'Library Staff',
@@ -5130,11 +5147,11 @@ service cloud.firestore {
           if (!state.user) return;
           const targetId = btn.dataset.bdayCongratulate;
           const me = state.user.id;
-          const add = !bdayView(targetId).cheers.includes(me);
+          const add = !canonSet(bdayView(targetId).cheers).has(me);
           if (add) state.openBdayWishBoxId = targetId;
           await trySave(() => changeBirthdays(fresh => {
             const d = bdayDocFor(targetId, fresh);
-            d.cheers[targetId] = (Array.isArray(d.cheers[targetId]) ? d.cheers[targetId] : []).filter(x => x !== me);
+            d.cheers[targetId] = (Array.isArray(d.cheers[targetId]) ? d.cheers[targetId] : []).filter(x => canonId(x) !== me);
             if (add) d.cheers[targetId].push(me);
             return d;
           }), 'That did not save. Try again.', btn);
@@ -6101,11 +6118,12 @@ service cloud.firestore {
 
       // change only my own vote, so people voting at the same moment all count
       const me = state.user.id, votes = post.pollVotes || {};
-      const already = (votes[optId] || []).includes(me);
-      const args = [new FieldPath('pollVotes', optId), already ? arrayRemove(me) : arrayUnion(me)];
+      const already = canonSet(votes[optId]).has(me);
+      const mine = [...new Set([me, ...Object.values(votes).flat().filter(x => canonId(x) === me)])]; // every id my votes were saved under
+      const args = [new FieldPath('pollVotes', optId), already ? arrayRemove(...mine) : arrayUnion(me)];
       if (!post.poll.allowMultiple && !already) {
         new Set([...Object.keys(votes), ...(post.poll.options || []).map(o => o.id)]).forEach(k => {
-          if (k !== optId) args.push(new FieldPath('pollVotes', k), arrayRemove(me));
+          if (k !== optId) args.push(new FieldPath('pollVotes', k), arrayRemove(...mine));
         });
       }
       const first = !already && !canonSet(Object.values(votes).flat()).has(me);
@@ -6278,12 +6296,12 @@ service cloud.firestore {
       const old = wk.key >= TRIVIA_PREV_FROM ? triviaResult(last.key, triviaItem(last.num)) : null;
       const opts = triviaOptions(item, wk.key);
       const revealed = Date.now() >= wk.reveal;
-      const mine = (state.profiles?.[state.user.id] || {}).trivia;
+      const mine = (state.profiles?.[myProfileId()] || {}).trivia;
       const myPick = mine && mine.w === wk.key ? mine.pick : null;
       const q = `<p class="text-[13px] font-extrabold text-eppl-dark leading-snug">${escapeHtml(item.q)}</p>`;
       let html;
       if (back) {
-        const pick = triviaPick(state.profiles?.[state.user.id], last.key), n = old?.winners.length, all = old?.players.size;
+        const pick = triviaPick(state.profiles?.[myProfileId()], last.key), n = old?.winners.length, all = old?.players.size;
         const did = pick == null ? '' : pick === item.a ? '<b>You got it!</b> ' : `You picked “${escapeHtml(pick)}”. `;
         html = `${q}<div class="mt-2 px-2.5 py-1.5 rounded-lg border-2 border-eppl-leaf bg-eppl-leafLight text-[13px] font-extrabold text-eppl-dark">✅ ${escapeHtml(item.a)}</div>
           <p class="mt-1.5 text-xs text-gray-600">${did}${!old ? '' : !all ? 'Nobody played last week.' : !n ? 'Nobody got this one.' : `${n} of ${all} ${all === 1 ? 'player' : 'players'} got it right.`}</p>
@@ -6369,11 +6387,11 @@ service cloud.firestore {
           if (!state.user || !triviaUi.sel || triviaUi.busy) return;
           const wk = triviaWeek();
           if (Date.now() >= wk.reveal) { renderTriviaCard(); return; }
-          const mine = (state.profiles?.[state.user.id] || {}).trivia;
+          const mine = (state.profiles?.[myProfileId()] || {}).trivia;
           if (mine && mine.w === wk.key) return; // already locked in this week
           triviaUi.busy = true; renderTriviaCard();
           try {
-            await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'profiles', state.user.id),
+            await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'profiles', myProfileId()),
               { name: state.user.name, email: state.user.email, trivia: { w: wk.key, pick: triviaUi.sel, at: Date.now(), prev: mine?.w ? { w: mine.w, pick: mine.pick } : null } }, { merge: true });
             triviaUi.sel = null;
           } catch (err) {
@@ -6473,7 +6491,7 @@ service cloud.firestore {
     const keep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
     // Remembers when you were last here, so "new" means new since your last day in the Hub
     function helloVisit() {
-      const key = `eppl-visit-${state.user.id}`, today = mtgYmd(new Date());
+      const key = `eppl-visit-${myProfileId()}`, today = mtgYmd(new Date());
       let v = {};
       try { v = JSON.parse(saved(key)) || {}; } catch (e) {}
       if (v.day !== today) v = { day: today, since: v.seen || Date.now() - 7 * 86400000, first: !v.seen };
@@ -6490,7 +6508,7 @@ service cloud.firestore {
       const card = document.getElementById('hello-card');
       if (!card || !state.user) return;
       const now = new Date(), today = mtgYmd(now), open0 = SCH_OPEN[now.getDay()];
-      if (hello.id !== state.user.id || hello.day !== today) { hello.id = state.user.id; hello.day = today; helloVisit(); }
+      if (hello.id !== myProfileId() || hello.day !== today) { hello.id = myProfileId(); hello.day = today; helloVisit(); }
       const h = now.getHours(), d = now.getDay(), pub = sched.recent.get(schWeekOf(now));
       const hi = h >= 4 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening';
       const sky = h >= 4 && h < 12 ? 'morning' : h >= 12 && h < 17 ? 'day' : 'night', newSky = card.dataset.sky !== sky;
@@ -6515,7 +6533,7 @@ service cloud.firestore {
     // Once a day: the blocks pop in one after another, then my avatar rises up. They wait (a second and a half at most) for my picture.
     function helloCurtain() {
       hello.opened = true;
-      const key = `eppl-open-${state.user.id}`, today = mtgYmd(new Date());
+      const key = `eppl-open-${myProfileId()}`, today = mtgYmd(new Date());
       if (fxOff() || state.activeTab !== 'feed' || saved(key) === today) return;
       keep(key, today);
       hello.curtain = true;
@@ -6792,7 +6810,7 @@ service cloud.firestore {
         card.innerHTML = `<div class="tour-top"><span>${name}</span><span>${i + 1} of ${n}</span></div><div class="tour-bar"><i style="width:${(i + 1) / n * 100}%"></i></div>
           <h2 id="tour-title">${step.h}</h2>${step.art ? `<div class="tour-art" aria-hidden="true">${step.art}</div>` : ''}<div id="tour-text">${step.demo ? '<div class="tour-demo"></div>' : ''}${step.b}</div>
           <div class="tour-foot">${i || tour.kind !== 'points' ? '<button type="button" class="tour-back">Back</button>' : '<span></span>'}${step.demo ? '<button type="button" class="tour-pause">Pause</button>' : ''}<span>${last ? '' : '<button type="button" class="tour-skip">Skip</button>'}<button type="button" class="tour-next">${!last ? 'Next' : tour.kind === 'points' ? 'Got it!' : 'Let’s go!'}</button></span></div>`;
-        if (step.points && ptsLive()) keep(`eppl-points-guide-${state.user.id}`, '1');
+        if (step.points && ptsLive()) keep(`eppl-points-guide-${myProfileId()}`, '1');
       }
       tour.demo = i >= 0 && step.demo ? dmPlay(card.querySelector('.tour-demo'), step.demo) : null;
       if (tour.demo?.still) card.querySelector('.tour-pause').remove();
@@ -6804,7 +6822,7 @@ service cloud.firestore {
     const tourBack = () => { if (tour.i > (tour.kind === 'points' ? 0 : -1)) tourShow(tour.i - 1); };
     function tourStart(kind = '', after = null) { // '' asks first; 'points' is just the points cards
       if (document.getElementById('tour')) return;
-      if (kind !== 'points') { window.scrollTo({ top: 0, behavior: 'instant' }); keep(`eppl-tour-${state.user.id}`, '1'); }
+      if (kind !== 'points') { window.scrollTo({ top: 0, behavior: 'instant' }); keep(`eppl-tour-${myProfileId()}`, '1'); }
       Object.assign(tour, { kind, steps: kind ? tourSteps(kind) : [], back: document.activeElement, after });
       const box = document.createElement('div');
       box.id = 'tour'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'tour-title'); box.setAttribute('aria-describedby', 'tour-text');
@@ -6851,10 +6869,10 @@ service cloud.firestore {
     // Shown once, at a quiet moment: the tour on your first visit, and the points cards once points are turned on
     function tourMaybe() {
       clearTimeout(tour.wait);
-      if (state.user && saved(`eppl-tour-${state.user.id}`) && !(ptsLive() && !saved(`eppl-points-guide-${state.user.id}`))) return;
+      if (state.user && saved(`eppl-tour-${myProfileId()}`) && !(ptsLive() && !saved(`eppl-points-guide-${myProfileId()}`))) return;
       const quiet = state.user && state.refreshPosts && state.activeTab === 'feed' && !document.hidden && !document.getElementById('tour') && !document.documentElement.classList.contains('modal-open') && !document.activeElement?.matches('input, textarea, [contenteditable="true"]');
       if (!quiet) { tour.wait = setTimeout(tourMaybe, 2000); return; }
-      tourStart(saved(`eppl-tour-${state.user.id}`) ? 'points' : '');
+      tourStart(saved(`eppl-tour-${myProfileId()}`) ? 'points' : '');
     }
 
     function initHello() {
@@ -7691,7 +7709,7 @@ service cloud.firestore {
 
               <div class="space-y-2">
                 ${post.poll.options.map(opt => {
-                  const voters = Array.isArray(votesMap[opt.id]) ? votesMap[opt.id] : [];
+                  const voters = [...canonSet(votesMap[opt.id])];
                   const pct = totalVotes > 0 ? Math.round((voters.length / totalVotes) * 100) : 0;
                   const votedThis = voters.includes(myId);
                   return `
@@ -7836,7 +7854,7 @@ service cloud.firestore {
                   </button>
                 ` : ''}
                 ${visibleComments.map(c => {
-                  const canEditComment = isAdmin || c.authorId === myId || (c.authorEmail && c.authorEmail.toLowerCase() === state.user?.email);
+                  const canEditComment = isAdmin || canonId(c.authorId) === myId || (c.authorEmail && c.authorEmail.toLowerCase() === state.user?.email);
                   return `
                     <div class="flex items-start gap-2.5 py-1 text-sm">
                       ${getAvatarHtml(c.authorId || c.authorEmail, c.authorName, 'w-8 h-8 text-xs mt-0.5')}
@@ -8436,7 +8454,7 @@ service cloud.firestore {
       if (!state.user?.id) return;
       const ids = Array.from(state.readNotifIds).slice(-300);
       const gone = Array.from(state.dismissedNotifIds).slice(-300);
-      setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'profiles', state.user.id),
+      setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'profiles', myProfileId()),
         { name: state.user.name, email: state.user.email, readNotifs: ids, dismissedNotifs: gone }, { merge: true })
         .catch(err => console.warn('Could not sync notifications:', err));
     }
@@ -8584,7 +8602,7 @@ service cloud.firestore {
         (p.comments || []).forEach(c => {
           const cAll = hasAtAll(c.text) && isEmailAdmin(c.authorEmail);
           const cGrp = myGroupTagged(c.text);
-          if (((c.text || '').toLowerCase().includes(myNameLower) || cAll || cGrp) && c.authorId !== state.user.id) {
+          if (((c.text || '').toLowerCase().includes(myNameLower) || cAll || cGrp) && canonId(c.authorId) !== state.user.id) {
             items.push({
               id: `c_${c.id}`,
               label: (cAll && !(c.text || '').toLowerCase().includes(myNameLower))
@@ -8612,7 +8630,7 @@ service cloud.firestore {
         });
       }
       myWishes.forEach(w => {
-        if (w.authorId !== state.user.id) {
+        if (canonId(w.authorId) !== state.user.id) {
           items.push({
             id: `bday_${w.id}`,
             label: `🎂 ${w.authorName} sent you a birthday wish!`,
@@ -10724,7 +10742,7 @@ service cloud.firestore {
         if (!file || !state.user) return;
         try {
           const dataUrl = await compressImageFile(file, 200, 0.82, true);
-          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'profiles', state.user.id), {
+          await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'profiles', myProfileId()), {
             name: state.user.name,
             email: state.user.email,
             photoUrl: dataUrl,
