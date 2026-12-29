@@ -305,6 +305,22 @@
     .tile.hidden { display: none; }
     button.tile { transition: transform .15s; } button.tile:hover .tile-go i { transform: translateX(4px); } button.tile:active { transform: scale(.98); }
     .tile-green { background: #1F7A3F; color: #fff; } .tile-yellow { background: #FFCB3D; } .tile-coral { background: #FF9270; } .tile-blue { background: #A9DBEE; } .tile-purple { background: #DCCFF5; } .tile-kudos { background: #FFE9A8; } .tile-mint { background: #D6EEDB; } .tile-gray { background: #F3F3EC; }
+    /* Soft wrapping-paper prints on the home blocks only. Patterns by Hero Patterns (heropatterns.com), CC BY 4.0, recolored */
+    .tile { isolation: isolate; } .tile::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+    .tile-green::before { background-image: url('data:image/svg+xml,%3Csvg%20width%3D%2280%22%20height%3D%2240%22%20viewBox%3D%220%200%2080%2040%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ctitle%3Eleaf%3C%2Ftitle%3E%3Cg%20fill%3D%22%230b3d1d%22%20fill-opacity%3D%220.24%22%20fill-rule%3D%22evenodd%22%3E%3Cpath%20d%3D%22M2.011%2039.976c.018-4.594%201.785-9.182%205.301-12.687.475-.474.97-.916%201.483-1.326v9.771L4.54%2039.976H2.01zm5.373%200L23.842%2023.57c.687%205.351-1.031%2010.95-5.154%2015.06-.483.483-.987.931-1.508%201.347H7.384zm-7.384%200c.018-5.107%201.982-10.208%205.89-14.104%205.263-5.247%2012.718-6.978%2019.428-5.192%201.783%206.658.07%2014.053-5.137%2019.296H.001zm10.806-15.41c3.537-2.116%207.644-2.921%2011.614-2.415L10.806%2033.73v-9.163zM65.25.75C58.578-1.032%2051.164.694%2045.93%205.929c-5.235%205.235-6.961%2012.649-5.18%2019.321%206.673%201.782%2014.087.056%2019.322-5.179%205.235-5.235%206.961-12.649%205.18-19.321zM43.632%2023.783c5.338.683%2010.925-1.026%2015.025-5.126%204.1-4.1%205.809-9.687%205.126-15.025l-20.151%2020.15zm7.186-19.156c3.518-2.112%207.602-2.915%2011.55-2.41l-11.55%2011.55v-9.14zm-3.475%202.716c-4.1%204.1-5.809%209.687-5.126%2015.025l6.601-6.6V6.02c-.51.41-1.002.85-1.475%201.323zM.071%200C.065%201.766.291%203.533.75%205.25%207.422%207.032%2014.836%205.306%2020.07.071l.07-.071H.072zm17.086%200C13.25%203.125%208.345%204.386%203.632%203.783L7.414%200h9.743zM2.07%200c-.003.791.046%201.582.146%202.368L4.586%200H2.07z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E'); }
+    .tile-yellow::before { background-image: url('data:image/svg+xml,%3Csvg%20width%3D%2252%22%20height%3D%2226%22%20viewBox%3D%220%200%2052%2026%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M10%2010c0-2.21-1.79-4-4-4-3.314%200-6-2.686-6-6h2c0%202.21%201.79%204%204%204%203.314%200%206%202.686%206%206%200%202.21%201.79%204%204%204%203.314%200%206%202.686%206%206%200%202.21%201.79%204%204%204v2c-3.314%200-6-2.686-6-6%200-2.21-1.79-4-4-4-3.314%200-6-2.686-6-6zm25.464-1.95l8.486%208.486-1.414%201.414-8.486-8.486%201.414-1.414z%22%20fill%3D%22%238a5a00%22%20fill-opacity%3D%220.14%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E'); }
+    .tile-coral::before { background-image: url('data:image/svg+xml,%3Csvg%20width%3D%2280%22%20height%3D%2280%22%20viewBox%3D%220%200%2080%2080%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M50%2050c0-5.523%204.477-10%2010-10s10%204.477%2010%2010-4.477%2010-10%2010c0%205.523-4.477%2010-10%2010s-10-4.477-10-10%204.477-10%2010-10zM10%2010c0-5.523%204.477-10%2010-10s10%204.477%2010%2010-4.477%2010-10%2010c0%205.523-4.477%2010-10%2010S0%2025.523%200%2020s4.477-10%2010-10zm10%208c4.418%200%208-3.582%208-8s-3.582-8-8-8-8%203.582-8%208%203.582%208%208%208zm40%2040c4.418%200%208-3.582%208-8s-3.582-8-8-8-8%203.582-8%208%203.582%208%208%208z%22%20fill%3D%22%23c2431c%22%20fill-opacity%3D%220.16%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E'); }
+    .tile-kudos::before { background-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20height%3D%2224%22%20width%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20fill%3D%22%23c98a00%22%20fill-opacity%3D%220.17%22%20d%3D%22M8%204l4%202-4%202-2%204-2-4-4-2%204-2%202-4%202%204z%22%2F%3E%3C%2Fsvg%3E'); }
+    .tile-purple::before { background-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22192%22%20height%3D%22192%22%20viewBox%3D%220%200%20192%20192%22%20fill%3D%22%236b4bb0%22%20fill-opacity%3D%220.14%22%3E%3Cpath%20d%3D%22M192%2015v2a11%2011%200%200%200-11%2011c0%201.94%201.16%204.75%202.53%206.11l2.36%202.36a6.93%206.93%200%200%201%201.22%207.56l-.43.84a8.08%208.08%200%200%201-6.66%204.13H145v35.02a6.1%206.1%200%200%200%203.03%204.87l.84.43c1.58.79%204%20.4%205.24-.85l2.36-2.36a12.04%2012.04%200%200%201%207.51-3.11%2013%2013%200%201%201%20.02%2026%2012%2012%200%200%201-7.53-3.11l-2.36-2.36a4.93%204.93%200%200%200-5.24-.85l-.84.43a6.1%206.1%200%200%200-3.03%204.87V143h35.02a8.08%208.08%200%200%201%206.66%204.13l.43.84a6.91%206.91%200%200%201-1.22%207.56l-2.36%202.36A10.06%2010.06%200%200%200%20181%20164a11%2011%200%200%200%2011%2011v2a13%2013%200%200%201-13-13%2012%2012%200%200%201%203.11-7.53l2.36-2.36a4.93%204.93%200%200%200%20.85-5.24l-.43-.84a6.1%206.1%200%200%200-4.87-3.03H145v35.02a8.08%208.08%200%200%201-4.13%206.66l-.84.43a6.91%206.91%200%200%201-7.56-1.22l-2.36-2.36A10.06%2010.06%200%200%200%20124%20181a11%2011%200%200%200-11%2011h-2a13%2013%200%200%201%2013-13c2.47%200%205.79%201.37%207.53%203.11l2.36%202.36a4.94%204.94%200%200%200%205.24.85l.84-.43a6.1%206.1%200%200%200%203.03-4.87V145h-35.02a8.08%208.08%200%200%201-6.66-4.13l-.43-.84a6.91%206.91%200%200%201%201.22-7.56l2.36-2.36A10.06%2010.06%200%200%200%20107%20124a11%2011%200%200%200-22%200c0%201.94%201.16%204.75%202.53%206.11l2.36%202.36a6.93%206.93%200%200%201%201.22%207.56l-.43.84a8.08%208.08%200%200%201-6.66%204.13H49v35.02a6.1%206.1%200%200%200%203.03%204.87l.84.43c1.58.79%204%20.4%205.24-.85l2.36-2.36a12.04%2012.04%200%200%201%207.51-3.11A13%2013%200%200%201%2081%20192h-2a11%2011%200%200%200-11-11c-1.94%200-4.75%201.16-6.11%202.53l-2.36%202.36a6.93%206.93%200%200%201-7.56%201.22l-.84-.43a8.08%208.08%200%200%201-4.13-6.66V145H11.98a6.1%206.1%200%200%200-4.87%203.03l-.43.84c-.79%201.58-.4%204%20.85%205.24l2.36%202.36a12.04%2012.04%200%200%201%203.11%207.51A13%2013%200%200%201%200%20177v-2a11%2011%200%200%200%2011-11c0-1.94-1.16-4.75-2.53-6.11l-2.36-2.36a6.93%206.93%200%200%201-1.22-7.56l.43-.84a8.08%208.08%200%200%201%206.66-4.13H47v-35.02a6.1%206.1%200%200%200-3.03-4.87l-.84-.43c-1.59-.8-4-.4-5.24.85l-2.36%202.36A12%2012%200%200%201%2028%20109a13%2013%200%201%201%200-26c2.47%200%205.79%201.37%207.53%203.11l2.36%202.36a4.94%204.94%200%200%200%205.24.85l.84-.43A6.1%206.1%200%200%200%2047%2084.02V49H11.98a8.08%208.08%200%200%201-6.66-4.13l-.43-.84a6.91%206.91%200%200%201%201.22-7.56l2.36-2.36A10.06%2010.06%200%200%200%2011%2028%2011%2011%200%200%200%200%2017v-2a13%2013%200%200%201%2013%2013c0%202.47-1.37%205.79-3.11%207.53l-2.36%202.36a4.94%204.94%200%200%200-.85%205.24l.43.84A6.1%206.1%200%200%200%2011.98%2047H47V11.98a8.08%208.08%200%200%201%204.13-6.66l.84-.43a6.91%206.91%200%200%201%207.56%201.22l2.36%202.36A10.06%2010.06%200%200%200%2068%2011%2011%2011%200%200%200%2079%200h2a13%2013%200%200%201-13%2013%2012%2012%200%200%201-7.53-3.11l-2.36-2.36a4.93%204.93%200%200%200-5.24-.85l-.84.43A6.1%206.1%200%200%200%2049%2011.98V47h35.02a8.08%208.08%200%200%201%206.66%204.13l.43.84a6.91%206.91%200%200%201-1.22%207.56l-2.36%202.36A10.06%2010.06%200%200%200%2085%2068a11%2011%200%200%200%2022%200c0-1.94-1.16-4.75-2.53-6.11l-2.36-2.36a6.93%206.93%200%200%201-1.22-7.56l.43-.84a8.08%208.08%200%200%201%206.66-4.13H143V11.98a6.1%206.1%200%200%200-3.03-4.87l-.84-.43c-1.59-.8-4-.4-5.24.85l-2.36%202.36A12%2012%200%200%201%20124%2013a13%2013%200%200%201-13-13h2a11%2011%200%200%200%2011%2011c1.94%200%204.75-1.16%206.11-2.53l2.36-2.36a6.93%206.93%200%200%201%207.56-1.22l.84.43a8.08%208.08%200%200%201%204.13%206.66V47h35.02a6.1%206.1%200%200%200%204.87-3.03l.43-.84c.8-1.59.4-4-.85-5.24l-2.36-2.36A12%2012%200%200%201%20179%2028a13%2013%200%200%201%2013-13zM84.02%20143a6.1%206.1%200%200%200%204.87-3.03l.43-.84c.8-1.59.4-4-.85-5.24l-2.36-2.36A12%2012%200%200%201%2083%20124a13%2013%200%201%201%2026%200c0%202.47-1.37%205.79-3.11%207.53l-2.36%202.36a4.94%204.94%200%200%200-.85%205.24l.43.84a6.1%206.1%200%200%200%204.87%203.03H143v-35.02a8.08%208.08%200%200%201%204.13-6.66l.84-.43a6.91%206.91%200%200%201%207.56%201.22l2.36%202.36A10.06%2010.06%200%200%200%20164%20107a11%2011%200%200%200%200-22c-1.94%200-4.75%201.16-6.11%202.53l-2.36%202.36a6.93%206.93%200%200%201-7.56%201.22l-.84-.43a8.08%208.08%200%200%201-4.13-6.66V49h-35.02a6.1%206.1%200%200%200-4.87%203.03l-.43.84c-.79%201.58-.4%204%20.85%205.24l2.36%202.36a12.04%2012.04%200%200%201%203.11%207.51A13%2013%200%201%201%2083%2068a12%2012%200%200%201%203.11-7.53l2.36-2.36a4.93%204.93%200%200%200%20.85-5.24l-.43-.84A6.1%206.1%200%200%200%2084.02%2049H49v35.02a8.08%208.08%200%200%201-4.13%206.66l-.84.43a6.91%206.91%200%200%201-7.56-1.22l-2.36-2.36A10.06%2010.06%200%200%200%2028%2085a11%2011%200%200%200%200%2022c1.94%200%204.75-1.16%206.11-2.53l2.36-2.36a6.93%206.93%200%200%201%207.56-1.22l.84.43a8.08%208.08%200%200%201%204.13%206.66V143h35.02z%22%2F%3E%3C%2Fsvg%3E'); }
+    .tile-blue::before { background-image: url('data:image/svg+xml,%3Csvg%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ctitle%3Econnections%3C%2Ftitle%3E%3Cpath%20d%3D%22M36%200H0v36h36V0zM15.126%202H2v13.126c.367.094.714.24%201.032.428L15.554%203.032c-.188-.318-.334-.665-.428-1.032zM18%204.874V18H4.874c-.094-.367-.24-.714-.428-1.032L16.968%204.446c.318.188.665.334%201.032.428zM22.874%202h11.712L20%2016.586V4.874c1.406-.362%202.512-1.468%202.874-2.874zm10.252%2018H20v13.126c.367.094.714.24%201.032.428l12.522-12.522c-.188-.318-.334-.665-.428-1.032zM36%2022.874V36H22.874c-.094-.367-.24-.714-.428-1.032l12.522-12.522c.318.188.665.334%201.032.428zm0-7.748V3.414L21.414%2018h11.712c.362-1.406%201.468-2.512%202.874-2.874zm-18%2018V21.414L3.414%2036h11.712c.362-1.406%201.468-2.512%202.874-2.874zM4.874%2020h11.712L2%2034.586V22.874c1.406-.362%202.512-1.468%202.874-2.874z%22%20fill%3D%22%231f6f93%22%20fill-opacity%3D%220.18%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E'); }
+    .tile-mint::before { background-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2288%22%20height%3D%2224%22%20viewBox%3D%220%200%2088%2024%22%3E%3Cpath%20d%3D%22M10%200l30%2015%202%201V2.18A10%2010%200%200%200%2041.76%200H39.7a8%208%200%200%201%20.3%202.18v10.58L14.47%200H10zm31.76%2024a10%2010%200%200%200-5.29-6.76L4%201%202%200v13.82a10%2010%200%200%200%205.53%208.94L10%2024h4.47l-6.05-3.02A8%208%200%200%201%204%2013.82V3.24l31.58%2015.78A8%208%200%200%201%2039.7%2024h2.06zM78%2024l2.47-1.24A10%2010%200%200%200%2086%2013.82V0l-2%201-32.47%2016.24A10%2010%200%200%200%2046.24%2024h2.06a8%208%200%200%201%204.12-4.98L84%203.24v10.58a8%208%200%200%201-4.42%207.16L73.53%2024H78zm0-24L48%2015l-2%201V2.18A10%2010%200%200%201%2046.24%200h2.06a8%208%200%200%200-.3%202.18v10.58L73.53%200H78z%22%20fill%3D%22%231F7A3F%22%20fill-opacity%3D%220.13%22%20fill-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E'); }
+    /* The welcome card's sky follows the clock */
+    #hello-card[data-sky="morning"] { background: linear-gradient(112deg, #1F7A3F 52%, #D9912B 135%); } #hello-card[data-sky="day"] { background: linear-gradient(112deg, #1F7A3F 52%, #4FB3D9 135%); } #hello-card[data-sky="night"] { background: linear-gradient(112deg, #14502D 35%, #2B2F6B 100%); }
+    .hello-orb { position: absolute; z-index: -1; right: 20px; top: 16px; width: 44px; height: 44px; border-radius: 50%; background: #FFCB3D; box-shadow: 0 0 0 9px rgba(255,255,255,.13), 0 0 0 20px rgba(255,255,255,.08); } [data-sky="day"] .hello-orb { background: #FFE27A; } [data-sky="night"] .hello-orb { background: #F3F3EC; box-shadow: inset -10px -5px 0 #B9BCD8; }
+    .hello-star { position: absolute; z-index: -1; width: 4px; height: 4px; border-radius: 50%; background: #fff; }
+    .hello-words { pointer-events: none; } .hello-words button { pointer-events: auto; } .hello-me { cursor: pointer; transform-origin: 50% 100%; }
+    .bento.is-opening > * { opacity: 0; }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) { .tile { transition: transform .25s cubic-bezier(.2,.8,.3,1.2), box-shadow .25s; } .tile::before { transition: background-position 1.2s ease-out; } .tile:hover { transform: translateY(-5px); box-shadow: 0 14px 26px rgba(22,48,31,.17); } .tile:hover::before { background-position: 26px -26px; } button.tile:active { transform: scale(.98); } }
     #hello-card, #kudos-card { grid-column: span 2; }
     .tile-h { font-size: 23px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; overflow-wrap: anywhere; }
     .tile-big { margin-top: 5px; font-size: 44px; font-weight: 800; line-height: 1.02; letter-spacing: -.03em; white-space: nowrap; }
@@ -318,7 +334,7 @@
     .hello-art { position: absolute; right: -14px; bottom: -34px; width: 212px; }
     .kudos-to { display: flex; align-items: center; gap: 12px; padding-right: 92px; min-height: 44px; } .kudos-to .av-sq + .av-sq { box-shadow: 0 0 0 3px #FFF1C6; }
     .kudos-note { margin-top: 8px; font-size: 16px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .kudos-by { display: block; margin-top: 4px; font-size: 13px; }
-    .kudos-nav { position: absolute; right: 16px; top: 18px; display: flex; align-items: center; gap: 2px; background: #FFE9A8; } .kudos-nav button { width: 32px; height: 40px; border-radius: 12px; font-size: 22px; font-weight: 700; line-height: 1; } .kudos-nav button:hover { background: #fff; } .kudos-nav #kudos-dots { display: none; }
+    .kudos-nav { position: absolute; right: 16px; top: 18px; display: flex; align-items: center; gap: 2px; } .kudos-nav button { width: 32px; height: 40px; border-radius: 12px; font-size: 22px; font-weight: 700; line-height: 1; } .kudos-nav button:hover { background: #fff; } .kudos-nav #kudos-dots { display: none; }
     .kudos-foot { margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; } .kudos-foot button { min-height: 28px; font-weight: 700; } .kudos-foot button:hover { text-decoration: underline; } .kudos-foot button:not(:first-child) { font-size: 13.5px; font-weight: 500; } .kudos-foot b { font-weight: 700; }
     #btn-kudos-all { margin-left: auto; } #btn-kudos-all.hidden, #pts-line.hidden { display: none; }
     #sidebar-mustread-card { grid-column: 1 / -1; border-radius: 28px; }
@@ -356,7 +372,6 @@
     .date-box { flex: none; width: 48px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 15px; background: #fff; font-size: 20px; font-weight: 800; line-height: 1; } .date-box small { font-size: 11px; font-weight: 700; }
     .week-row { display: block; width: 100%; padding: 9px 0; border-top: 1px solid rgba(22,48,31,.1); text-align: left; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; } .week-row b { display: block; font-size: 15px; } .week-row:hover b { text-decoration: underline; }
     .home-pop { position: relative; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; border-radius: 32px; }
-    .home-pop:has(> .is-turning) { overflow: hidden; }
     .home-pop > :not(button) { padding: 26px; border-radius: 32px; } .home-pop #trivia-card { background: #DCCFF5; } .home-pop #fact-card { background: #A9DBEE; }
     #modal-home-card[data-show="trivia"] #trivia-card ~ *, #modal-home-card[data-show="fact"] #trivia-card, #modal-home-card:not([data-show="coming"]) #coming-pop, #modal-home-card[data-show="coming"] #coming-pop ~ * { display: none; }
     .home-pop > #coming-pop { display: flex; flex-direction: column; max-height: 92vh; overflow-y: auto; background: #D6EEDB; } #coming-pop h2 { font-size: 24px; font-weight: 700; } [data-show="coming"] .home-pop-x { background: #fff; }
@@ -380,7 +395,7 @@
       .is-filtered #kudos-card, .is-filtered #side-aside > *, .is-filtered #tile-trivia, .is-filtered #tile-fact { display: none; }
       .tile { padding: 15px 16px; border-radius: 22px; min-height: 112px; } .tile-h { font-size: 18px; } .tile-big { font-size: 30px; margin-top: 3px; } .tile-p { margin-top: 4px; font-size: 13px; line-height: 1.35; -webkit-line-clamp: 2; } .tile-go { padding-top: 6px; font-size: 14px; } .tile-n { margin-top: 4px; font-size: 14px; } .tile .coming-row { margin-top: 7px; gap: 8px; } .tile .date-box { width: 38px; height: 40px; font-size: 16px; } .tile .coming-row > span:last-child > span { display: none; }
       .fact-row { flex-wrap: wrap; } .fact-row > .min-w-0 { flex-basis: 100%; }
-      .home h1 { font-size: 24px; margin-bottom: 3px; } .home h1 span { display: inline; } #hello-card { min-height: 0; } .hello-words { max-width: none; } .hello-day { font-size: 14px; max-width: 74%; } .hello-words button { padding: 6px 0 4px; font-size: 14px; } .hello-art { width: 108px; right: -8px; bottom: -18px; } .hello-me { right: 4px; width: 100px; height: 100px; } .hello-me.is-framed { right: 16px; bottom: 16px; width: 72px; height: 72px; box-shadow: 0 0 0 4px #7ED492; }
+      .home h1 { font-size: 24px; margin-bottom: 3px; } .home h1 span { display: inline; } #hello-card { min-height: 0; } .hello-words { max-width: none; } .hello-day { font-size: 14px; max-width: 74%; } .hello-words button { padding: 6px 0 4px; font-size: 14px; } .hello-art { width: 108px; right: -8px; bottom: -18px; } #hello-card[data-sky="morning"] { background: linear-gradient(112deg, #1F7A3F 72%, #D9912B 150%); } #hello-card[data-sky="day"] { background: linear-gradient(112deg, #1F7A3F 72%, #4FB3D9 150%); } .hello-orb { right: 88px; top: 52px; width: 24px; height: 24px; box-shadow: 0 0 0 4px rgba(255,255,255,.13), 0 0 0 9px rgba(255,255,255,.08); } [data-sky="night"] .hello-orb { box-shadow: inset -6px -3px 0 #B9BCD8; } .hello-me { right: 4px; width: 100px; height: 100px; } .hello-me.is-framed { right: 16px; bottom: 16px; width: 72px; height: 72px; box-shadow: 0 0 0 4px #7ED492; }
       #kudos-card { min-height: 0; } .kudos-foot { gap: 0 12px; } .kudos-foot button:not(:first-child) { font-size: 13px; } #kudos-count { display: none; } .kudos-note { font-size: 15px; }
       .cl-pad { padding: 16px 16px 4px; } #cl-list { padding: 4px 16px 12px; } .cl-foot { flex-wrap: wrap; padding: 12px 16px 16px; } .cl-foot > span { flex-basis: 100%; } .cl-foot button { flex: 1; } .post, .home .hub-card { padding: 16px; border-radius: 22px; } .mr-band { margin: -16px -16px 14px; padding: 11px 16px; border-radius: 22px 22px 0 0; } .mr-band.is-read b { flex-basis: 100%; } .mr-band.is-read span { margin-left: 37px; } .pl { padding: 16px 18px; border-radius: 22px; } .post-title { margin-top: 10px; font-size: 19px; }
       #composer { gap: 8px; padding: 10px 12px; } #btn-open-new-poll.soft-btn, .soft-btn .lbl { display: none; } .soft-btn.is-kudos { width: 48px; padding: 0; font-size: 18px; } .post-tag { max-width: 9.5rem; padding: 4px 10px; }
@@ -1609,7 +1624,7 @@ video{max-width:100%;height:auto}
               <button type="button" id="btn-desktop-notif" class="mi"><span class="mi-ic " aria-hidden="true">🔔</span><span class="min-w-0" id="desktop-notif-label">Desktop pop-ups: off</span></button>
               <button type="button" id="menu-tour" class="mi"><span class="mi-ic " aria-hidden="true">👋</span><span class="min-w-0">Show me around</span></button>
               <button id="btn-sign-out" type="button" class="mi !text-[#B42318]"><span class="mi-ic" aria-hidden="true"><i data-lucide="log-out" class="w-[18px] h-[18px]"></i></span><span>Sign out</span></button>
-              <div class="pt-2 pb-1 text-center text-[12px] text-gray-500">Version <span id="menu-app-version"></span></div>
+              <div class="pt-2 pb-1 text-center text-[12px] text-gray-500">Version <span id="menu-app-version"></span><br>Patterns by <a href="https://heropatterns.com" target="_blank" rel="noopener noreferrer" class="underline">Hero Patterns</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" class="underline">CC BY 4.0</a>), recolored</div>
             </div>
           </div>
         </div>
@@ -4208,6 +4223,7 @@ service cloud.firestore {
           if (!wasReady || state.readNotifIds.size + state.dismissedNotifIds.size !== before) { renderNotifications(); renderMustReadTracker(); renderPollsCard(); }
           syncFeed();
           renderHello(); // my picture is on it
+          helloOpen();
           renderKudosCard();
           renderPollsCard();
           renderTriviaCard();
@@ -4502,7 +4518,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-29.5';
+    const APP_VERSION = '2026-12-29.6';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -6324,8 +6340,8 @@ service cloud.firestore {
       if (triviaUi.turning) return;
       const card = document.getElementById('trivia-card'), key = triviaWeek().key, still = fxOff();
       triviaUi.turning = true;
-      card.classList.add('is-turning'); // the turning edge swells past the window, so no scroll bar until it lands
-      const turn = (from, to, easing) => still ? null : card.animate([{ transform: `perspective(1100px) rotateY(${from}deg)` }, { transform: `perspective(1100px) rotateY(${to}deg)` }], { duration: 210, easing, fill: 'forwards' });
+      const pop = card.closest('.home-pop'); // turn the whole window, ✕ and all: nothing gets cut off, and no scroll bar appears
+      const turn = (from, to, easing) => still ? null : pop.animate([{ transform: `perspective(1100px) rotateY(${from}deg)` }, { transform: `perspective(1100px) rotateY(${to}deg)` }], { duration: 210, easing, fill: 'forwards' });
       const a = turn(0, 90, 'ease-in');
       await a?.finished.catch(() => {});
       triviaUi.back = triviaUi.back === key ? null : key;
@@ -6335,7 +6351,6 @@ service cloud.firestore {
       card.querySelector('.trivia-strip')?.focus({ preventScroll: true });
       await b?.finished.catch(() => {});
       b?.cancel();
-      card.classList.remove('is-turning');
       triviaUi.turning = false;
     }
     function initTriviaCard() {
@@ -6478,19 +6493,48 @@ service cloud.firestore {
       if (hello.id !== state.user.id || hello.day !== today) { hello.id = state.user.id; hello.day = today; helloVisit(); }
       const h = now.getHours(), d = now.getDay(), pub = sched.recent.get(schWeekOf(now));
       const hi = h >= 4 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening';
+      const sky = h >= 4 && h < 12 ? 'morning' : h >= 12 && h < 17 ? 'day' : 'night', newSky = card.dataset.sky !== sky;
+      card.dataset.sky = sky;
+      if (!hello.opened) helloCurtain();
       const closures = state.closuresLoaded ? state.closuresNext || [] : [], shut = closures.find(c => c.days === 0), soon = closures.find(c => c.days === 1);
       const open = (pub?.days || {})[d] || { a: open0[0], b: open0[1] };
       const fresh = state.posts.filter(p => p.createdAt > hello.since && p.createdAt <= now.getTime() && String(p.authorEmail || '').toLowerCase() !== state.user.email).length;
       const hours = shut ? shut.text : open.closed ? 'Library closed' : `Open ${helloTime(open.a)} to ${helloTime(open.b)}`;
       const html = `<div class="hello-words"><h1>${hi}, <span>${escapeHtml(String(state.user.name).split(' ')[0])}</span></h1>
         <p class="hello-day"><span>${now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span> <span>${escapeHtml(hours)}</span></p>
-        ${soon ? `<p class="hello-day"><b>Closed tomorrow:</b> ${escapeHtml(soon.text)}</p>` : ''}${fresh ? `<button type="button" data-hello="feed">${fresh} new post${fresh === 1 ? '' : 's'} ${helloSince()} <span aria-hidden="true">→</span></button>` : ''}</div>${helloArt()}`;
+        ${soon ? `<p class="hello-day"><b>Closed tomorrow:</b> ${escapeHtml(soon.text)}</p>` : ''}${fresh ? `<button type="button" data-hello="feed">${fresh} new post${fresh === 1 ? '' : 's'} ${helloSince()} <span aria-hidden="true">→</span></button>` : ''}</div>${helloSky(sky)}${helloArt()}`;
       renderTiles();
       if (html === hello.sig) return;
       const at = card.contains(document.activeElement) ? document.activeElement.dataset.hello : '';
       hello.sig = card.innerHTML = html;
+      if (newSky && !fxOff()) card.querySelector('.hello-orb').animate([{ transform: 'translateY(150px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 1300, easing: FX_OUT });
       if (at) card.querySelector(`[data-hello="${at}"]`)?.focus();
       placeNewPostsPill();
+    }
+    const helloSky = (sky) => '<i class="hello-orb" aria-hidden="true"></i>' + (sky === 'night' ? [[60, 3], [64, 60], [75, 2.5], [72, 38], [94, 48], [62, 88], [97, 74]].map(([x, y]) => `<i class="hello-star" aria-hidden="true" style="left:${x}%;top:${y}%"></i>`).join('') : '');
+    // Once a day: the blocks pop in one after another, then my avatar rises up. They wait (a second and a half at most) for my picture.
+    function helloCurtain() {
+      hello.opened = true;
+      const key = `eppl-open-${state.user.id}`, today = mtgYmd(new Date());
+      if (fxOff() || state.activeTab !== 'feed' || saved(key) === today) return;
+      keep(key, today);
+      hello.curtain = true;
+      document.getElementById('home-tiles').classList.add('is-opening');
+      setTimeout(helloOpen, 1500);
+    }
+    function helloOpen() {
+      if (!hello.curtain) return;
+      hello.curtain = false;
+      const box = document.getElementById('home-tiles');
+      box.classList.remove('is-opening');
+      if (fxOff()) return;
+      const blocks = [...box.children].filter(el => { const r = el.getBoundingClientRect(); return r.width && r.top < window.innerHeight; });
+      blocks.forEach((el, i) => el.animate([{ transform: 'translateY(46px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: i * 80, easing: FX_SPRING, fill: 'backwards' }));
+      box.querySelector('.hello-me')?.animate([{ translate: '0 115%' }, { translate: '0 0' }], { duration: 700, delay: blocks.length * 80 + 200, easing: FX_SPRING, fill: 'backwards' });
+    }
+    function helloHop(me) { // tap your avatar and it says hi
+      if (fxOff() || me.getAnimations().length) return;
+      me.animate([{ scale: '1', translate: '0 0', rotate: '0deg' }, { scale: '1.08 .88', translate: '0 0', rotate: '0deg', offset: .12 }, { scale: '1', translate: '0 -15%', rotate: '-7deg', offset: .34 }, { scale: '1.06 .93', translate: '0 0', rotate: '0deg', offset: .54 }, { scale: '1', translate: '0 0', rotate: '7deg', offset: .68 }, { scale: '1', translate: '0 0', rotate: '-5deg', offset: .82 }, { scale: '1', translate: '0 0', rotate: '0deg' }], { duration: 1050, easing: 'ease-out' });
     }
     // My own picture, or the books for anyone without one. Cartoon characters stand on the card with their
     // background taken off; photos, patterns and the face-only styles keep theirs, in a frame.
@@ -6589,15 +6633,22 @@ service cloud.firestore {
       const fact = document.getElementById('resources-fun-fact').textContent.trim();
       tileHtml(document.getElementById('tile-fact'), `<b class="tile-h">Library fact</b><span class="tile-p">${escapeHtml(fact)}</span><span class="tile-go">Read today’s&nbsp;<i aria-hidden="true">→</i></span>`);
     }
+    // A window opened from a home block grows out of it
+    function fxGrow(panel, r) {
+      const q = panel?.getBoundingClientRect();
+      if (fxOff() || !r?.width || !q?.width || r.bottom < 0 || r.top > window.innerHeight) return;
+      panel.animate([{ transform: `translate(${r.left + r.width / 2 - q.left - q.width / 2}px, ${r.top + r.height / 2 - q.top - q.height / 2}px) scale(${r.width / q.width}, ${r.height / q.height})`, opacity: .3 }, { opacity: 1, offset: .5 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,1.1,.3,1)' });
+    }
     function homeGo(to, from) {
+      const box = from?.getBoundingClientRect(); // where it was, in case the tab changes
       const at = to.indexOf(':'), what = at < 0 ? to : to.slice(0, at), id = at < 0 ? '' : to.slice(at + 1);
       if (what === 'schedule') openScheduleWeek(schWeekOf(new Date()));
-      else if (what === 'meeting') { switchTab('meetings'); openMeetingView(id); }
+      else if (what === 'meeting') { switchTab('meetings'); openMeetingView(id); fxGrow(document.querySelector('#modal-meeting-view:not(.hidden) > div'), box); }
       else if (what === 'newmeeting') { switchTab('meetings'); openMeetingCreate(); }
-      else if (what === 'post' && id) openPostModal(id);
+      else if (what === 'post' && id) { openPostModal(id); fxGrow(document.querySelector('#modal-post-view:not(.hidden) > div'), box); }
       else if (what === 'post') document.getElementById('btn-open-new-post').click();
       else if (what === 'bday') pulseEl(document.getElementById('birthday-widget-card'));
-      else if (what === 'trivia' || what === 'fact' || what === 'coming') openHomeCard(what, from);
+      else if (what === 'trivia' || what === 'fact' || what === 'coming') { openHomeCard(what, from); fxGrow(document.querySelector('#modal-home-card > div'), box); }
     }
     let homeCardFrom = null;
     function openHomeCard(which, from) {
@@ -6808,7 +6859,7 @@ service cloud.firestore {
 
     function initHello() {
       initHome();
-      document.getElementById('hello-card').addEventListener('click', (e) => { const b = e.target.closest('[data-hello]'); if (b) helloGo(); });
+      document.getElementById('hello-card').addEventListener('click', (e) => { const b = e.target.closest('[data-hello]'), me = e.target.closest('.hello-me'); if (b) helloGo(); else if (me) helloHop(me); });
       document.getElementById('menu-tour').addEventListener('click', () => { document.getElementById('profile-dropdown').classList.add('hidden'); tourStart(); });
       window.matchMedia('(min-width: 1024px)').addEventListener('change', renderHello);
       setInterval(renderHello, 60000); // the greeting changes with the day
