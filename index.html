@@ -328,9 +328,12 @@
     .home .hub-card { padding: 20px 22px; } .home .hub-card.absolute { padding: 6px; }
     #composer { display: flex; align-items: center; gap: 10px; }
     #btn-open-new-post { flex: 1; min-width: 0; cursor: text; padding: 13px 18px; border-radius: 16px; background: #fff; color: #16301F; } #btn-open-new-post::placeholder { color: #56655B; opacity: 1; } #btn-open-new-post.hidden { display: none; }
-    .soft-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; padding: 0 18px; border-radius: 16px; background: #fff; font-weight: 700; transition: background .15s; } .soft-btn:hover { background: #D5EDF6; } .soft-btn.is-kudos { background: #FFE9A8; } .soft-btn.is-kudos:hover { background: #FFCB3D; } .soft-btn.hidden { display: none; }
+    .soft-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; padding: 0 18px; border-radius: 16px; background: #fff; font-weight: 700; transition: background .15s; } .soft-btn:hover { background: #D5EDF6; } .soft-btn.is-kudos { background: #FFE9A8; } .soft-btn.is-kudos:hover { background: #FFCB3D; } .soft-btn.hidden { display: none; } .soft-btn .lbl { margin: 0; }
     body .home .text-gray-500, body .home .text-gray-400 { color: #435047; }
     .post { padding: 20px 24px; border-radius: 28px; background: #F3F3EC; } .post.is-kudos { background: #FFF1C6; } .post.is-poll { background: #D5EDF6; } .post.is-need { background: #FFD9CC; }
+    .mr-band { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: -20px -24px 18px; padding: 12px 24px; border-radius: 28px 28px 0 0; background: #16301F; color: #fff; font-size: 14.5px; line-height: 1.35; } .mr-band b { display: flex; align-items: center; gap: 10px; margin-right: auto; font: 700 18px/1.2 'Outfit', system-ui, sans-serif; } .mr-band i { display: grid; place-items: center; flex: none; width: 27px; height: 27px; border-radius: 9px; background: #FF9270; color: #16301F; font-style: normal; } .mr-band.is-read { background: #D6EEDB; color: #16301F; } .mr-band.is-read i { background: #1F7A3F; color: #fff; } .mr-band button { min-height: 32px; font-weight: 700; text-decoration: underline; }
+    #polls-card, .home #polls-card.hub-card { padding: 0; background: none; } .pl { padding: 20px 22px; border-radius: 28px; background: #D5EDF6; font-size: 15px; line-height: 1.4; } .pl + .pl { margin-top: 12px; } .pl-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .pl-q { display: block; width: 100%; margin-top: 8px; text-align: left; font-weight: 700; overflow-wrap: anywhere; } .pl-q:hover, .pl-go:hover { text-decoration: underline; } .pl-s { margin-top: 2px; font-size: 14px; } .home .pl-o { display: block; width: 100%; margin-top: 8px; padding: 11px 15px; border-radius: 14px; background: #fff; text-align: left; font-weight: 700; overflow-wrap: anywhere; } .pl-o:hover { box-shadow: inset 0 0 0 2px #16301F; } .pl-o.is-on { background: #16301F; color: #fff; } .pl-win { margin-top: 12px; padding: 13px 16px; border-radius: 18px; background: #FFCB3D; font-size: 14px; } .pl-win b { display: block; font: 700 23px/1.2 'Outfit', system-ui, sans-serif; overflow-wrap: anywhere; } .pl-go { margin-top: 10px; min-height: 36px; font-size: 14px; font-weight: 700; } .pl.is-ok { display: flex; align-items: center; gap: 13px; background: #D6EEDB; } .pl.is-ok i { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 14px; background: #1F7A3F; color: #fff; font-style: normal; font-weight: 700; font-size: 19px; } .pl.is-ok b { display: block; font-size: 16px; }
+    .post, .home .hub-card { overflow-wrap: anywhere; }
     .post-title { margin-top: 12px; font-size: 21px; font-weight: 700; line-height: 1.2; letter-spacing: -.015em; }
     .post-sub { font-size: 13px; color: #4B5A50; }
     .post-tag { max-width: 15rem; padding: 4px 12px; border-radius: 99px; background: #fff; font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -338,7 +341,7 @@
     .post-act.is-on, .post-act.is-on:hover { background: #1F7A3F; color: #fff; } .post-act.is-on svg path:first-child { fill: #fff; stroke: #fff; } .post-act.is-on svg path + path { stroke: #1F7A3F; }
     .poll-opt { position: relative; display: block; width: 100%; padding: 10px 14px; border-radius: 14px; background: #fff; overflow: hidden; text-align: left; } .poll-opt:not(:disabled):hover { box-shadow: inset 0 0 0 2px #16301F; } .poll-opt.is-mine::after { content: ''; position: absolute; inset: 0; border-radius: 14px; box-shadow: inset 0 0 0 2px #1F7A3F; pointer-events: none; }
     .home h2.font-serif, .home h3.font-serif { font-size: 21px; line-height: 1.2; }
-    #coming-card { background: #D6EEDB; } #birthday-widget-card { background: #FFE9A8; } #polls-card { background: #D5EDF6; } #install-banner { background: #FFE9A8; }
+    #coming-card { background: #D6EEDB; } #birthday-widget-card { background: #FFE9A8; } #install-banner { background: #FFE9A8; }
     .coming-row { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; text-align: left; line-height: 1.35; } .coming-row b { display: block; font-weight: 700; } .coming-row > span:last-child > span { display: block; font-size: 13.5px; } button.coming-row:hover b { text-decoration: underline; }
     .coming-k { margin-top: 14px; font-size: 14px; font-weight: 700; } .shut { margin-top: 16px; padding: 14px 16px 16px; border-radius: 20px; background: #fff; } .date-box.shut-d { background: #16301F; color: #fff; } .shut h3 { font-weight: 700; }
     .tile-n { margin-top: 7px; font-size: 15px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .tile-n + .tile-p { margin-top: 2px; }
@@ -347,7 +350,7 @@
     .fact-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: #F3F3EC; font-size: 14.5px; } .fact-row p { margin-top: 2px; font-size: 13.5px; line-height: 1.45; color: #435047; } .fact-row.is-open { display: block; } .fact-row label { display: block; margin-bottom: 10px; font-size: 14px; font-weight: 700; } #modal-facts-editor .fact-row :is(input, textarea) { display: block; width: 100%; margin-top: 5px; padding: 10px 13px; background: #fff; font-weight: 400; }
     .mv-pick { display: flex; align-items: center; gap: 13px; width: 100%; margin-top: 8px; padding: 13px 16px; border-radius: 18px; background: #F3F3EC; text-align: left; font-size: 15px; line-height: 1.4; } .mv-pick:hover { background: #E4E4DA; } .mv-pick b { margin-right: 6px; } .mv-pick small { display: block; font-size: 13.5px; } .mv-pick i { flex: none; width: 24px; height: 24px; border: 2px solid #16301F; border-radius: 50%; background: #fff; } .mv-pick[aria-checked=true] { background: #FFCB3D; } .mv-pick[aria-checked=true] i { border-width: 7px; } .mv-pick[aria-checked=true] .tag-y { background: #fff; } .mv-foot .go { flex: 1 1 100%; background: #1F7A3F; color: #fff; } .mv-foot .go:hover:not(:disabled) { background: #17622F; } .mv-foot .go:disabled { opacity: .55; }
     .date-box { flex: none; width: 48px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 15px; background: #fff; font-size: 20px; font-weight: 800; line-height: 1; } .date-box small { font-size: 11px; font-weight: 700; }
-    .week-row { display: flex; gap: 12px; width: 100%; padding: 6px 0; text-align: left; line-height: 1.4; } .week-row b { flex: none; width: 34px; } .week-row:hover span { text-decoration: underline; }
+    .week-row { display: block; width: 100%; padding: 9px 0; border-top: 1px solid rgba(22,48,31,.1); text-align: left; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; } .week-row b { display: block; font-size: 15px; } .week-row:hover b { text-decoration: underline; }
     .home-pop { position: relative; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; border-radius: 32px; }
     .home-pop > :not(button) { padding: 26px; border-radius: 32px; } .home-pop #trivia-card { background: #DCCFF5; } .home-pop #fact-card { background: #A9DBEE; }
     #modal-home-card[data-show="trivia"] #trivia-card ~ *, #modal-home-card[data-show="fact"] #trivia-card, #modal-home-card:not([data-show="coming"]) #coming-pop, #modal-home-card[data-show="coming"] #coming-pop ~ * { display: none; }
@@ -374,7 +377,7 @@
       .fact-row { flex-wrap: wrap; } .fact-row > .min-w-0 { flex-basis: 100%; }
       .home h1 { font-size: 24px; margin-bottom: 3px; } .home h1 span { display: inline; } #hello-card { min-height: 0; } .hello-words { max-width: none; } .hello-day { font-size: 14px; max-width: 74%; } .hello-words button { padding: 6px 0 4px; font-size: 14px; } .hello-art { width: 108px; right: -8px; bottom: -18px; }
       #kudos-card { min-height: 0; } .kudos-foot { gap: 0 12px; } .kudos-foot button:not(:first-child) { font-size: 13px; } #kudos-count { display: none; } .kudos-note { font-size: 15px; }
-      .post, .home .hub-card { padding: 16px; border-radius: 22px; } .post-title { margin-top: 10px; font-size: 19px; }
+      .post, .home .hub-card { padding: 16px; border-radius: 22px; } .mr-band { margin: -16px -16px 14px; padding: 11px 16px; border-radius: 22px 22px 0 0; } .mr-band.is-read b { flex-basis: 100%; } .mr-band.is-read span { margin-left: 37px; } .pl { padding: 16px 18px; border-radius: 22px; } .post-title { margin-top: 10px; font-size: 19px; }
       #composer { gap: 8px; padding: 10px 12px; } #btn-open-new-poll.soft-btn, .soft-btn .lbl { display: none; } .soft-btn.is-kudos { width: 48px; padding: 0; font-size: 18px; } .post-tag { max-width: 9.5rem; padding: 4px 10px; }
       .home-pop > :not(button) { padding: 20px; }
     }
@@ -932,6 +935,7 @@ video{max-width:100%;height:auto}
 .min-h-0{min-height:0px}
 .min-h-\[130px\]{min-height:130px}
 .min-h-\[40px\]{min-height:40px}
+.min-h-\[42px\]{min-height:42px}
 .min-h-\[8rem\]{min-height:8rem}
 .min-h-screen{min-height:100vh}
 .\!w-24{width:6rem !important}
@@ -1141,8 +1145,6 @@ video{max-width:100%;height:auto}
 .bg-eppl-dark{--tw-bg-opacity:1;background-color:rgb(22 48 31 / var(--tw-bg-opacity, 1))}
 .bg-eppl-dark\/30{background-color:rgb(22 48 31 / 0.3)}
 .bg-eppl-leaf{--tw-bg-opacity:1;background-color:rgb(31 122 63 / var(--tw-bg-opacity, 1))}
-.bg-eppl-leaf\/10{background-color:rgb(31 122 63 / 0.1)}
-.bg-eppl-leaf\/30{background-color:rgb(31 122 63 / 0.3)}
 .bg-eppl-leafLight{--tw-bg-opacity:1;background-color:rgb(205 235 211 / var(--tw-bg-opacity, 1))}
 .bg-eppl-leafLight\/60{background-color:rgb(205 235 211 / 0.6)}
 .bg-eppl-leafLight\/70{background-color:rgb(205 235 211 / 0.7)}
@@ -1163,7 +1165,6 @@ video{max-width:100%;height:auto}
 .bg-transparent{background-color:transparent}
 .bg-violet-600{--tw-bg-opacity:1;background-color:rgb(124 58 237 / var(--tw-bg-opacity, 1))}
 .bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}
-.bg-white\/60{background-color:rgb(255 255 255 / 0.6)}
 .bg-white\/70{background-color:rgb(255 255 255 / 0.7)}
 .bg-white\/80{background-color:rgb(255 255 255 / 0.8)}
 .bg-white\/90{background-color:rgb(255 255 255 / 0.9)}
@@ -1348,7 +1349,6 @@ video{max-width:100%;height:auto}
 .selection\:text-eppl-dark::selection{--tw-text-opacity:1;color:rgb(22 48 31 / var(--tw-text-opacity, 1))}
 .last\:border-0:last-child{border-width:0px}
 .hover\:border-amber-400:hover{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}
-.hover\:border-eppl-leaf:hover{--tw-border-opacity:1;border-color:rgb(31 122 63 / var(--tw-border-opacity, 1))}
 .hover\:border-sky-300:hover{--tw-border-opacity:1;border-color:rgb(125 211 252 / var(--tw-border-opacity, 1))}
 .hover\:\!bg-\[\#FFD0C2\]:hover{--tw-bg-opacity:1 !important;background-color:rgb(255 208 194 / var(--tw-bg-opacity, 1)) !important}
 .hover\:\!bg-eppl-leafLight:hover{--tw-bg-opacity:1 !important;background-color:rgb(205 235 211 / var(--tw-bg-opacity, 1)) !important}
@@ -1393,6 +1393,7 @@ video{max-width:100%;height:auto}
 .disabled\:opacity-30:disabled{opacity:0.3}
 .disabled\:opacity-40:disabled{opacity:0.4}
 .disabled\:opacity-50:disabled{opacity:0.5}
+.disabled\:opacity-60:disabled{opacity:0.6}
 .has-\[\:checked\]\:border-eppl-leaf:has(:checked){--tw-border-opacity:1;border-color:rgb(31 122 63 / var(--tw-border-opacity, 1))}
 .has-\[\:checked\]\:bg-eppl-leafLight:has(:checked){--tw-bg-opacity:1;background-color:rgb(205 235 211 / var(--tw-bg-opacity, 1))}
 @media (min-width: 640px){.sm\:sticky{position:sticky}.sm\:top-0{top:0px}.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:ml-auto{margin-left:auto}.sm\:mt-2{margin-top:0.5rem}.sm\:mt-3{margin-top:0.75rem}.sm\:block{display:block}.sm\:inline-block{display:inline-block}.sm\:inline{display:inline}.sm\:inline-flex{display:inline-flex}.sm\:hidden{display:none}.sm\:h-10{height:2.5rem}.sm\:h-40{height:10rem}.sm\:h-\[120px\]{height:120px}.sm\:w-\[120px\]{width:120px}.sm\:max-w-xs{max-width:20rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.sm\:grid-cols-\[130px_1fr\]{grid-template-columns:130px 1fr}.sm\:items-center{align-items:center}.sm\:p-4{padding:1rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}
@@ -1734,17 +1735,10 @@ video{max-width:100%;height:auto}
             <div id="sidebar-week-posts"></div>
           </section>
 
-          <!-- POLLS: open polls + recently closed winners, only the ones meant for you -->
-          <section id="polls-card" class="hidden hub-card p-5">
-            <div class="flex items-center justify-between mb-2.5">
-              <div class="flex items-center gap-2">
-                <span class="w-8 h-8 rounded-xl bg-eppl-tealLight text-eppl-teal flex items-center justify-center text-sm">📊</span>
-                <h3 class="font-serif text-lg text-eppl-dark leading-none">Polls</h3>
-              </div>
-              <span id="polls-count" class="px-2 py-0.5 rounded-full bg-eppl-tealLight text-eppl-teal text-[10px] font-bold"></span>
-            </div>
-            <div id="polls-list" class="space-y-2.5"></div>
-            <button type="button" id="polls-more" class="hidden mt-2.5 w-full py-1.5 rounded-xl bg-eppl-bg hover:bg-eppl-tealLight border border-eppl-border text-eppl-dark text-xs font-bold transition"></button>
+          <!-- POLLS: ones waiting for my vote, my own while they are open, and winners until I X them off -->
+          <section id="polls-card" class="hidden hub-card" aria-label="Polls">
+            <div id="polls-list"></div>
+            <button type="button" id="polls-more" class="hidden pg-btn sm mt-2.5"></button>
           </section>
         </aside>
       </div>
@@ -2697,7 +2691,8 @@ video{max-width:100%;height:auto}
       <div id="mustread-modal-body" class="flex-1 overflow-y-auto px-3 py-2 mt-1 min-h-[8rem]"></div>
       <div class="px-5 py-3 border-t border-gray-100 flex items-center justify-between gap-2 shrink-0">
         <span id="mustread-footnote" class="text-[11px] text-gray-500"></span>
-        <button type="button" id="btn-mustread-copy" class="px-3.5 py-2 rounded-xl border border-eppl-leaf text-eppl-leafDark hover:bg-eppl-leafLight text-xs font-bold whitespace-nowrap"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Copy pending names</button>
+        <button type="button" id="btn-nudge-all" class="hidden px-3.5 py-2 rounded-xl bg-[#FF9270] disabled:opacity-60 text-eppl-dark text-xs font-bold whitespace-nowrap flex-1 min-h-[42px]"></button>
+        <button type="button" id="btn-mustread-copy" class="px-3.5 py-2 rounded-xl border border-eppl-leaf text-eppl-leafDark hover:bg-eppl-leafLight text-xs font-bold whitespace-nowrap"><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Copy names</button>
       </div>
     </div>
   </div>
@@ -4051,7 +4046,7 @@ service cloud.firestore {
           if (Array.isArray(myProf.readNotifs)) myProf.readNotifs.forEach(id => state.readNotifIds.add(id));
           if (Array.isArray(myProf.dismissedNotifs)) myProf.dismissedNotifs.forEach(id => state.dismissedNotifIds.add(id));
           const wasReady = state.notifReady; state.notifReady = true;
-          if (!wasReady || state.readNotifIds.size + state.dismissedNotifIds.size !== before) { renderNotifications(); renderMustReadTracker(); }
+          if (!wasReady || state.readNotifIds.size + state.dismissedNotifIds.size !== before) { renderNotifications(); renderMustReadTracker(); renderPollsCard(); }
           syncFeed();
           renderKudosCard();
           renderPollsCard();
@@ -4347,7 +4342,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-29.2';
+    const APP_VERSION = '2026-12-29.3';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -5170,16 +5165,13 @@ service cloud.firestore {
       const weekPosts = state.posts
         .filter(p => p.category !== 'Peer Kudos' && (p.createdAt || 0) >= since)
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      const dayChip = (ts) => {
-        const d = new Date(ts);
-        return d.toLocaleDateString('en-US', { weekday: 'short' });
-      };
+      const day = (ts) => new Date(ts).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
       if (weekPosts.length) {
         const shown = state.weekExpanded ? weekPosts : weekPosts.slice(0, 4);
         weekMount.innerHTML = `
           <ul>
             ${shown.map(p => `
-              <li><button type="button" data-goto-post="${escapeHtml(p.id)}" class="week-row"><b>${escapeHtml(dayChip(p.createdAt || Date.now()))}</b><span>${escapeHtml(postTitle(p))}</span></button></li>`).join('')}
+              <li><button type="button" data-goto-post="${escapeHtml(p.id)}" class="week-row"><b>${escapeHtml(postTitle(p))}</b><span>${escapeHtml(day(p.createdAt || Date.now()))}, from ${escapeHtml(p.authorName || 'a coworker')}</span></button></li>`).join('')}
           </ul>
           ${weekPosts.length > 4 ? `<button type="button" data-week-toggle class="mt-1 w-full flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold text-eppl-teal hover:bg-eppl-bg transition">${state.weekExpanded ? '⌃ Show less' : `⌄ Show ${weekPosts.length - 4} more`}</button>` : ''}`;
         if (!weekMount.dataset.bound) {
@@ -5196,8 +5188,16 @@ service cloud.firestore {
 
       renderMustReadCard();
       renderMustReadTracker();
+      if (!document.getElementById('modal-mustread-roster').classList.contains('hidden')) renderMustReadRoster(); // names move over while you watch
     }
 
+    // Who a must-read is for: its audience, or everyone, but never the person who posted it
+    const postAuthorId = (p) => { const e = (p.authorEmail || '').toLowerCase(); return STAFF_ROSTER.find(x => x.email.toLowerCase() === e)?.id || ''; };
+    function readStats(p) {
+      const aud = audienceSet(p), by = postAuthorId(p), pool = STAFF_ROSTER.filter(x => x.id !== by && (!aud || aud.has(x.id)));
+      const done = [...canonSet(p.readBy)].filter(id => id !== by && (!aud || aud.has(id))).length;
+      return { pool, done, total: pool.length, pct: Math.min(100, Math.round(done / (pool.length || 1) * 100)) };
+    }
     // Must-reads I still owe, one at a time on the home page
     const mr = { saving: '', thanks: 0, focus: false, sig: '' };
     const myMustReads = () => {
@@ -5262,11 +5262,7 @@ service cloud.firestore {
       card.classList.remove('hidden');
       document.getElementById('mustread-tracker-h').textContent = mine.length > 1 ? 'Your must-reads' : 'Your must-read';
       list.innerHTML = mine.map(p => {
-        const aud = audienceSet(p);
-        const readBy = [...canonSet(p.readBy)];
-        const done = aud ? readBy.filter(id => aud.has(id)).length : readBy.length;
-        const total = aud ? aud.size : STAFF_ROSTER.length;
-        const pct = Math.min(100, Math.round((done / (total || 1)) * 100));
+        const { done, total, pct } = readStats(p);
         const full = pct >= 100;
         const who = postAudience(p)?.names?.join(', ');
         return `
@@ -5291,10 +5287,7 @@ service cloud.firestore {
             saveReadNotifs();
             renderMustReadTracker();
           } else if (w) {
-            mrState = { postId: w.dataset.trackerRoster, tab: 'pending', q: '', kind: 'read' };
-            document.getElementById('mustread-search').value = '';
-            renderMustReadRoster();
-            document.getElementById('modal-mustread-roster').classList.remove('hidden');
+            openRoster(w.dataset.trackerRoster, 'read');
           }
         });
       }
@@ -5939,10 +5932,13 @@ service cloud.firestore {
           if (k !== optId) args.push(new FieldPath('pollVotes', k), arrayRemove(me));
         });
       }
-      await trySave(() => updateDoc(postRef(postId), ...args), 'Your vote did not save. Try again.');
+      const first = !already && !canonSet(Object.values(votes).flat()).has(me);
+      const saved = await trySave(() => updateDoc(postRef(postId), ...args), 'Your vote did not save. Try again.');
+      if (saved && first && !pollsUi.edit.has(postId)) pollThanks(postId, post.poll.options.find(o => o.id === optId)?.text);
+      return saved;
     }
 
-    // ---- Polls card (sidebar): open polls + polls closed in the last 7 days, only ones meant for me ----
+    // ---- Polls card (sidebar): polls waiting for my vote, my own open polls, and winners from the last 7 days until I dismiss them ----
     const POLL_KEEP_MS = 7 * 24 * 3600 * 1000;
     // A poll is closed if someone closed it by hand, or its deadline (closesAt, ms) has passed
     function pollIsClosed(p) { const x = p?.poll; return Boolean(x && (x.closed || (x.closesAt && Date.now() >= x.closesAt))); }
@@ -5962,7 +5958,18 @@ service cloud.firestore {
     }
     setInterval(pollDeadlineTick, 20000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pollDeadlineTick(); });
-    const pollsUi = { all: false, edit: new Set() };
+    const pollsUi = { all: false, edit: new Set(), thanks: null, sig: '' }; // edit = pick-more-than-one polls I am still choosing on
+    const pollResId = (p) => `pollres_${p.id}_${pollClosedAt(p)}`; // reopening and closing again is a new result
+    const pollQ = (p) => p.poll.question || postTitle(p);
+    function pollThanks(id, pick) {
+      pollsUi.thanks = { id, pick: pick || '', until: Date.now() + 5000 };
+      renderPollsCard();
+      setTimeout(renderPollsCard, 5050);
+    }
+    function pollOutcome(p) { // the result in words
+      const st = pollStats(p), won = st.leaders.map(id => p.poll.options.find(o => o.id === id).text);
+      return { st, won, line: !won.length ? 'Poll closed with no votes' : won.length === 1 ? `Poll closed: ${won[0]} won` : `Poll closed in a tie: ${won.slice(0, -1).join(', ')} and ${won[won.length - 1]}` };
+    }
     function pollStats(p) {
       const votes = p.pollVotes || {};
       const opts = p.poll.options.map(o => ({ o, n: Array.isArray(votes[o.id]) ? canonSet(votes[o.id]).size : 0 }));
@@ -5976,82 +5983,68 @@ service cloud.firestore {
       return { opts, total, max, leaders, pool: pool.length, voted };
     }
     function renderPollsCard() {
-      const card = document.getElementById('polls-card');
+      const card = document.getElementById('polls-card'), me = state.user, now = Date.now(), blocks = [];
       if (!card) return;
-      const me = state.user;
-      const now = Date.now();
-      const mine = me ? state.posts.filter(p => {
-        if (!p.poll || !Array.isArray(p.poll.options) || !p.poll.options.length) return false;
-        if (pollIsClosed(p) && now - pollClosedAt(p) > POLL_KEEP_MS) return false;
-        const isAuthor = (p.authorEmail || '').toLowerCase() === (me.email || '').toLowerCase();
-        return isAuthor || inAudience(p, me.id);
-      }) : [];
-      const recency = (x) => pollIsClosed(x) ? pollClosedAt(x) : (x.createdAt || 0); // a poll that just closed floats up so its winner is seen
-      mine.sort((a, b) => recency(b) - recency(a));
-      card.classList.toggle('hidden', mine.length === 0);
-      renderTiles();
-      if (!mine.length) return;
-      const shown = pollsUi.all ? mine : mine.slice(0, 3);
-      document.getElementById('polls-count').textContent = mine.filter(p => !pollIsClosed(p)).length + ' open';
-      document.getElementById('polls-list').innerHTML = shown.map(p => {
+      if (pollsUi.thanks) {
+        const p = state.posts.find(q => q.id === pollsUi.thanks.id);
+        if (pollsUi.thanks.until <= now || !p?.poll || pollIsClosed(p)) pollsUi.thanks = null;
+      }
+      const by = { vote: [], done: [], own: [] };
+      (me ? state.posts : []).forEach(p => {
+        if (!p.poll || !Array.isArray(p.poll.options) || !p.poll.options.length) return;
+        const isAuthor = (p.authorEmail || '').toLowerCase() === (me.email || '').toLowerCase(), forMe = inAudience(p, me.id);
+        if (!isAuthor && !forMe) return;
+        if (pollIsClosed(p)) { if (now - pollClosedAt(p) <= POLL_KEEP_MS && !state.dismissedNotifIds.has('card_' + pollResId(p))) by.done.push(p); return; }
+        const mineIn = canonSet(Object.values(p.pollVotes || {}).flat()).has(canonId(me.id));
+        if (forMe && (!mineIn || pollsUi.edit.has(p.id))) by.vote.push(p);
+        else if (isAuthor) by.own.push(p);
+      });
+      const newest = (f) => (a, b) => f(b) - f(a);
+      by.vote.sort(newest(p => p.createdAt || 0)); by.own.sort(newest(p => p.createdAt || 0)); by.done.sort(newest(pollClosedAt));
+      const q = (p) => `<button type="button" data-goto-post="${escapeHtml(p.id)}" class="pl-q">${escapeHtml(pollQ(p))}</button>`, closes = (p) => p.poll.closesAt ? pollCloseText(p.poll.closesAt) : '';
+      const picked = (p, o) => canonSet(p.pollVotes?.[o.id]).has(canonId(me.id));
+      by.vote.forEach(p => {
+        const many = p.poll.allowMultiple, any = p.poll.options.some(o => picked(p, o));
+        blocks.push(`<div class="pl"><h2 class="font-serif">Poll to vote on</h2>${q(p)}<p class="pl-s">From ${escapeHtml(p.authorName || 'a coworker')}${closes(p) ? ', ' + escapeHtml(closes(p)) : ''}${many ? '. Pick as many as you like' : ''}</p>
+          ${p.poll.options.map(o => `<button type="button" data-card-vote="${escapeHtml(p.id)}" data-card-opt="${escapeHtml(o.id)}" class="pl-o ${picked(p, o) ? 'is-on' : ''}"${many ? ` aria-pressed="${picked(p, o)}"` : ''}>${picked(p, o) ? '✓ ' : ''}${escapeHtml(o.text)}</button>`).join('')}
+          ${many && any ? `<button type="button" data-card-done="${escapeHtml(p.id)}" class="pg-btn sm mt-3">Done</button>` : ''}</div>`);
+      });
+      by.done.forEach(p => {
+        const { st, won } = pollOutcome(p), votes = st.opts.find(x => x.o.id === st.leaders[0])?.n, mine = p.poll.options.filter(o => picked(p, o));
+        const yours = !mine.length ? '' : mine.some(o => st.leaders.includes(o.id)) ? (won.length > 1 ? ' You picked one of them.' : ' That was your pick!') : ` You picked ${escapeHtml(mine.map(o => o.text).join(' and '))}.`;
+        blocks.push(`<div class="pl"><div class="pl-h"><h2 class="font-serif">Poll closed</h2><button type="button" data-card-x="${escapeHtml(p.id)}" class="pop-x !bg-white" aria-label="Clear this result">✕</button></div>${q(p)}
+          <div class="pl-win">${won.length ? `<span class="font-bold">${won.length > 1 ? 'It’s a tie' : '🏆 Winner'}</span><b>${escapeHtml(won.join(' and '))}</b>${votes} of ${st.total} vote${st.total === 1 ? '' : 's'}${won.length > 1 ? ' each' : ''}.${yours}` : '<b>No votes</b>Nobody voted before it closed.'}</div>
+          <button type="button" data-goto-post="${escapeHtml(p.id)}" class="pl-go">See all the results&nbsp;→</button></div>`);
+      });
+      by.own.forEach(p => {
         const st = pollStats(p);
-        const closed = pollIsClosed(p);
-        const meC = canonId(me.id); // votes are matched by canonical id, so an older/alternate id for me still counts
-        const myVotes = new Set(p.poll.options.filter(o => { const v = canonSet(p.pollVotes?.[o.id] || []); return v.has(me.id) || v.has(meC); }).map(o => o.id));
-        const canVote = !closed && inAudience(p, me.id);
-        const showVote = canVote && (!myVotes.size || pollsUi.edit.has(p.id));
-        const q = p.poll.question || postTitle(p);
-        let status;
-        if (closed) {
-          if (!st.leaders.length) status = '🔒 Closed · no votes';
-          else if (st.leaders.length === 1) status = '🏆 Winner: ' + p.poll.options.find(o => o.id === st.leaders[0]).text;
-          else status = '🏆 Tie: ' + st.leaders.map(id => p.poll.options.find(o => o.id === id).text).join(' & ');
-        }
-        const body = showVote
-          ? `<div class="mt-2 space-y-1.5">${p.poll.options.map(o => `
-              <button type="button" data-card-vote="${escapeHtml(p.id)}" data-card-opt="${escapeHtml(o.id)}" class="w-full text-left px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition ${myVotes.has(o.id) ? 'border-eppl-leaf bg-eppl-leafLight text-eppl-dark' : 'border-gray-200 bg-white hover:border-eppl-leaf text-eppl-dark'}">${myVotes.has(o.id) ? '✓ ' : ''}${escapeHtml(o.text)}</button>`).join('')}
-              ${myVotes.size ? `<button type="button" data-card-done="${escapeHtml(p.id)}" class="text-[11px] font-bold text-eppl-teal hover:underline">Done</button>` : ''}
-            </div>`
-          : `<div class="mt-2 space-y-1.5">${st.opts.slice().sort((a, b) => b.n - a.n).slice(0, 4).map(x => {
-              const pct = st.total ? Math.round(x.n / st.total * 100) : 0;
-              const lead = st.leaders.includes(x.o.id);
-              return `<div class="relative overflow-hidden rounded-lg border ${lead ? 'border-eppl-leaf' : 'border-gray-200'} bg-white">
-                <div class="absolute inset-y-0 left-0 ${lead ? 'bg-eppl-leaf/30' : 'bg-eppl-leaf/10'}" style="width:${pct}%"></div>
-                <div class="relative flex items-center justify-between gap-2 px-2.5 py-1 text-xs">
-                  <span class="truncate ${lead ? 'font-extrabold' : 'font-semibold'} text-eppl-dark">${myVotes.has(x.o.id) ? '✓ ' : ''}${escapeHtml(x.o.text)}</span>
-                  <span class="shrink-0 font-bold text-gray-600">${pct}%</span>
-                </div></div>`;
-            }).join('')}
-            ${st.opts.length > 4 ? `<div class="text-[10px] text-gray-400">+${st.opts.length - 4} more options (tap the question)</div>` : ''}
-            ${canVote && myVotes.size ? `<button type="button" data-card-change="${escapeHtml(p.id)}" class="text-[11px] font-bold text-eppl-teal hover:underline">Change vote</button>` : ''}
-          </div>`;
-        return `<div class="p-3.5 rounded-[18px] bg-white/60">
-          <button type="button" data-goto-post="${escapeHtml(p.id)}" class="w-full text-left"><div class="text-[13px] font-extrabold text-eppl-dark leading-snug line-clamp-2">${escapeHtml(q)}</div></button>
-          <div class="mt-0.5 text-[10px] ${closed ? 'font-bold text-eppl-leafDark' : 'text-gray-500'}">${closed ? status + ' · ' : ''}${st.voted}/${st.pool} voted${closed ? '' : ' · ' + (st.leaders.length ? (st.leaders.length > 1 ? 'tied: ' : 'leading: ') + escapeHtml(st.leaders.map(id => p.poll.options.find(o => o.id === id).text).join(' & ')) : 'no votes yet')}${!closed && p.poll.closesAt ? ' · ⏰ ' + escapeHtml(pollCloseText(p.poll.closesAt)) : ''}</div>
-          ${body}
-        </div>`;
-      }).join('');
-      const more = document.getElementById('polls-more');
-      more.classList.toggle('hidden', mine.length <= 3);
-      more.textContent = pollsUi.all ? 'Show fewer' : `See all polls (${mine.length})`;
+        blocks.push(`<div class="pl"><h2 class="font-serif">Your poll is open</h2>${q(p)}<p class="pl-s">${st.voted} of ${st.pool} have voted${closes(p) ? ', ' + escapeHtml(closes(p)) : ''}</p><div class="mt-bar" aria-hidden="true"><i style="width:${Math.round(st.voted / (st.pool || 1) * 100)}%"></i></div>
+          ${st.voted < st.pool ? `<button type="button" data-card-roster="${escapeHtml(p.id)}" class="pg-btn sm wt mt-3">Who hasn’t voted?</button>` : ''}</div>`);
+      });
+      const t = pollsUi.thanks, ok = t ? `<div class="pl is-ok" role="status"><i aria-hidden="true">✓</i><span class="min-w-0"><b>${t.pick ? `You picked ${escapeHtml(t.pick)}` : 'Your vote is in'}</b>We’ll tell you when it closes.</span></div>` : '';
+      card.classList.toggle('hidden', !blocks.length && !ok);
+      renderTiles();
+      const more = document.getElementById('polls-more'), html = ok + (pollsUi.all ? blocks : blocks.slice(0, 3)).join('');
+      more.classList.toggle('hidden', blocks.length <= 3);
+      more.textContent = pollsUi.all ? 'Show fewer' : `Show ${blocks.length - 3} more`;
+      if (html !== pollsUi.sig) { pollsUi.sig = html; document.getElementById('polls-list').innerHTML = html; }
     }
     function initPollsCard() {
       document.getElementById('polls-more').addEventListener('click', () => { pollsUi.all = !pollsUi.all; renderPollsCard(); });
       document.getElementById('polls-card').addEventListener('click', async (e) => {
-        const v = e.target.closest('[data-card-vote]');
+        const v = e.target.closest('[data-card-vote]'), d = e.target.closest('[data-card-done]'), x = e.target.closest('[data-card-x]'), r = e.target.closest('[data-card-roster]');
         if (v) {
-          const id = v.dataset.cardVote;
-          const post = state.posts.find(p => p.id === id);
-          await castPollVote(id, v.dataset.cardOpt);
-          if (post && !post.poll.allowMultiple) pollsUi.edit.delete(id); // single choice: one tap and you see results
+          const id = v.dataset.cardVote, opt = v.dataset.cardOpt, post = state.posts.find(p => p.id === id);
+          if (post?.poll?.allowMultiple) pollsUi.edit.add(id); // stays put so you can pick more, until Done
+          await castPollVote(id, opt);
           renderPollsCard();
-          fxPollBars(() => [...document.querySelectorAll(`#polls-list [data-goto-post="${CSS.escape(id)}"]`)].flatMap(b => [...b.parentElement.querySelectorAll('.relative.overflow-hidden')]));
-          return;
-        }
-        const c = e.target.closest('[data-card-change]');
-        if (c) { pollsUi.edit.add(c.dataset.cardChange); renderPollsCard(); return; }
-        const d = e.target.closest('[data-card-done]');
-        if (d) { pollsUi.edit.delete(d.dataset.cardDone); renderPollsCard(); }
+          document.querySelector(`#polls-list [data-card-vote="${CSS.escape(id)}"][data-card-opt="${CSS.escape(opt)}"]`)?.focus({ preventScroll: true });
+        } else if (d) { pollsUi.edit.delete(d.dataset.cardDone); pollThanks(d.dataset.cardDone, ''); }
+        else if (x) {
+          const p = state.posts.find(q => q.id === x.dataset.cardX); if (!p) return;
+          state.dismissedNotifIds.add('card_' + pollResId(p)); state.readNotifIds.add(pollResId(p)); // clearing the card also settles the bell
+          saveReadNotifs(); renderPollsCard(); renderNotifications();
+        } else if (r) openRoster(r.dataset.cardRoster, 'poll');
       });
     }
 
@@ -7403,8 +7396,7 @@ service cloud.firestore {
         const readBy = [...canonSet(post.readBy)];
         const hasRead = readBy.includes(myId);
         const audSet = audienceSet(post);
-        const audCount = audSet ? readBy.filter(id => audSet.has(id)).length : readBy.length;
-        const audTotal = audSet ? audSet.size : STAFF_ROSTER.length;
+        const { done: audCount, total: audTotal, pct: audPct } = readStats(post);
         const audNames = postAudience(post)?.names?.length ? audNamesLabel(postAudience(post).names) : '';
         const isKudos = post.category === 'Peer Kudos';
         const kp = isKudos ? kudosParts(post) : null;
@@ -7470,7 +7462,7 @@ service cloud.firestore {
                     <button type="button" data-vote-post="${post.id}" data-vote-opt="${opt.id}" ${(pollIsClosed(post) || pollNotForMe) ? 'disabled' : ''} class="poll-opt ${votedThis ? 'is-mine' : ''} ${pollIsClosed(post) ? 'opacity-80 cursor-not-allowed' : ''}">
                       <div class="absolute inset-y-0 left-0 bg-[#A9DBEE] transition-all" style="width:${pct}%"></div>
                       <div class="relative flex items-center justify-between gap-2 text-sm">
-                        <span class="font-semibold text-eppl-dark flex items-center gap-1.5">
+                        <span class="font-semibold text-eppl-dark flex items-center gap-1.5 min-w-0 [overflow-wrap:anywhere]">
                           ${votedThis ? '<span class="text-eppl-leaf font-extrabold">✓</span>' : ''}
                           <span>${escapeHtml(opt.text)}</span>
                         </span>
@@ -7489,38 +7481,27 @@ service cloud.firestore {
           `;
         }
 
-        // Must-Read Check-off Bar (slim one-liner once you have read it; compact amber prompt until then)
-        let mustReadHtml = '';
+        // Must-read: a coral box with the button until you have read it; after that (or if it is your own) a band across the top says so
+        let mustReadHtml = '', mustReadBand = '';
         if (post.mustRead) {
-          const pct = Math.min(100, Math.round((audCount / (audTotal || 1)) * 100));
-          const rosterBtn = isAdmin ? `<button type="button" data-view-mustread-roster="${post.id}" class="px-2 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-bold text-eppl-teal hover:bg-eppl-tealLight whitespace-nowrap">${ico('users')} Who’s read it</button>` : '';
           const isMine = (post.authorEmail || '').toLowerCase() === (state.user?.email || '').toLowerCase();
-          const notForMe = Boolean(audSet) && !audSet.has(myId);
-          mustReadHtml = (notForMe && !isMine && !isAdmin) ? '' : (isMine || notForMe) ? `
-            <div class="mt-2.5 flex items-center gap-2 text-[11px] font-bold text-amber-900">
-              <span class="whitespace-nowrap">${ico('pin')} Must-read${audNames ? ' · ' + escapeHtml(audNames) : ''}</span>
-              <div class="h-1 flex-1 min-w-[2rem] rounded-full bg-black/10 overflow-hidden"><div class="h-full bg-eppl-leaf" style="width:${pct}%"></div></div>
-              <span class="text-gray-500 whitespace-nowrap">${audCount}/${audTotal} read</span>
-              ${rosterBtn}
-            </div>
-          ` : hasRead ? `
-            <div class="mt-2.5 flex items-center gap-2 text-[11px] font-bold text-eppl-leafDark">
-              <span class="whitespace-nowrap">${ico('check')} You read this</span>
-              <div class="h-1 flex-1 min-w-[2rem] rounded-full bg-black/10 overflow-hidden"><div class="h-full bg-eppl-leaf" style="width:${pct}%"></div></div>
-              <span class="text-gray-500 whitespace-nowrap">${audCount}/${audTotal}</span>
-              <button type="button" data-toggle-mustread="${post.id}" class="px-2 py-1 rounded-lg text-[11px] font-bold text-gray-500 hover:bg-gray-100">Undo</button>
-              ${rosterBtn}
-            </div>
-          ` : `
+          const notForMe = Boolean(audSet) && !audSet.has(myId), count = `${audNames ? `For ${escapeHtml(audNames)}. ` : ''}${audCount} of ${audTotal} ${audTotal === 1 ? 'has' : 'have'} read it`;
+          const bar = `<div class="h-1 w-full rounded-full bg-black/10 overflow-hidden"><div class="h-full bg-eppl-leaf" style="width:${audPct}%"></div></div>`;
+          const roster = (isAdmin || isMine) ? `<button type="button" data-view-mustread-roster="${post.id}" class="pg-btn sm wt">${ico('users')} ${audCount >= audTotal ? 'Who’s read it' : 'Who hasn’t?'}</button>` : '';
+          if (isMine || (notForMe && isAdmin) || (hasRead && !notForMe)) {
+            const read = hasRead && !isMine && !notForMe;
+            mustReadBand = `<div class="mr-band ${read ? 'is-read' : ''}"><b><i aria-hidden="true">${read ? '✓' : '!'}</i>${read ? 'You read this' : isMine ? 'Your must-read' : 'Must-read'}</b><span>${count}</span>${read ? `<button type="button" data-toggle-mustread="${post.id}">Undo</button>` : ''}</div>`;
+            if (roster) mustReadHtml = `<div class="mt-4 flex items-center gap-3">${bar}<span class="shrink-0">${roster}</span></div>`;
+          } else if (!notForMe) mustReadHtml = `
             <div class="mt-3 p-3.5 rounded-[20px] bg-[#FF9270] text-eppl-dark">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-sm font-bold">${ico('pin')} Must-read${audNames ? ' · ' + escapeHtml(audNames) : ''} · ${audCount}/${audTotal}${audNames ? '' : ' staff'}</span>
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-toggle-mustread="${post.id}" class="mr-go">I’ve read it</button>
-                  ${rosterBtn}
+                  ${roster}
                 </div>
               </div>
-              <div class="mt-1.5 h-1 w-full rounded-full bg-black/10 overflow-hidden"><div class="h-full bg-eppl-leaf" style="width:${pct}%"></div></div>
+              <div class="mt-1.5">${bar}</div>
             </div>
           `;
         }
@@ -7528,6 +7509,7 @@ service cloud.firestore {
         const needsRead = post.mustRead && !hasRead && !(audSet && !audSet.has(myId)) && (post.authorEmail || '').toLowerCase() !== (state.user?.email || '').toLowerCase();
         return `
           <article id="post-card-${post.id}" class="post ${needsRead ? 'is-need' : isKudos ? 'is-kudos' : post.poll ? 'is-poll' : ''}${post.pinned ? ' post-pinned' : ''}">
+            ${mustReadBand}
             <!-- Post Header -->
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -7905,7 +7887,7 @@ service cloud.firestore {
       const readSet = mrState.kind === 'poll' ? canonSet(Object.values(post.pollVotes || {}).flat()) : canonSet(post.readBy);
       const byName = (a, b) => a.name.localeCompare(b.name);
       const aud = audienceSet(post);
-      const pool = aud ? STAFF_ROSTER.filter(x => aud.has(x.id)) : STAFF_ROSTER;
+      const by = mrState.kind === 'read' ? postAuthorId(post) : '', pool = by || aud ? STAFF_ROSTER.filter(x => x.id !== by && (!aud || aud.has(x.id))) : STAFF_ROSTER;
       const rosterIds = new Set(STAFF_ROSTER.map(x => x.id));
       const extras = aud ? [] : [...readSet].filter(id => !rosterIds.has(id)).map(id => ({ id, name: personName(id), title: 'Not on the staff list' }));
       return {
@@ -7916,12 +7898,30 @@ service cloud.firestore {
         pending: pool.filter(x => !readSet.has(x.id)).sort(byName)
       };
     }
+    function openRoster(postId, kind) {
+      mrState = { postId, tab: 'pending', q: '', kind };
+      document.getElementById('mustread-search').value = '';
+      renderMustReadRoster();
+      document.getElementById('modal-mustread-roster').classList.remove('hidden');
+    }
+    // Nudges: a reminder in someone's bell, at most once a day each. Kept on the post as { person: time }.
+    const nudgeKey = () => mrState.kind === 'poll' ? 'pollNudges' : 'nudges';
+    const nudgedAt = (post, id) => { const t = (post[nudgeKey()] || {})[id] || 0; return Date.now() - t < 86400000 ? t : 0; };
+    const canNudge = (post) => canManagePost(post) && !(mrState.kind === 'poll' && pollIsClosed(post));
+    async function sendNudge(who, btn) {
+      const d = mrSplit(); if (!d || !canNudge(d.post)) return;
+      const ids = d.pending.map(x => x.id).filter(id => id !== canonId(state.user.id) && !nudgedAt(d.post, id) && (who === 'all' || who === id));
+      if (!ids.length) return;
+      const now = Date.now(), args = ids.flatMap(id => [new FieldPath(nudgeKey(), id), now]);
+      if (await trySave(() => updateDoc(postRef(d.post.id), ...args), 'That nudge did not send. Try again.', btn)) showToast(`Nudged ${ids.length === 1 ? personName(ids[0]) : ids.length + ' people'}`);
+      renderMustReadRoster();
+    }
     function renderMustReadRoster() {
       const d = mrSplit();
       if (!d) return;
       const total = d.total || 1;
       const pct = Math.round((d.read.length / total) * 100);
-      const poll = mrState.kind === 'poll';
+      const poll = mrState.kind === 'poll', nudging = canNudge(d.post);
       document.getElementById('mustread-modal-title').textContent = poll ? (d.post.poll?.question || postTitle(d.post)) : postTitle(d.post);
       document.getElementById('mustread-eyebrow').textContent = poll ? 'Poll participation' : 'Read check-offs';
       document.getElementById('mustread-progress-text').textContent = `${d.read.length} of ${d.total} have ${poll ? 'voted' : 'read this'}${d.label ? ' · ' + d.label : ''}`;
@@ -7943,12 +7943,20 @@ service cloud.firestore {
             <div class="text-sm font-bold text-eppl-dark leading-tight">${escapeHtml(x.name)}</div>
             <div class="text-[11px] text-gray-500 truncate">${escapeHtml(x.title || '')}</div>
           </div>
+          ${mrState.tab === 'pending' && nudging && x.id !== canonId(state.user.id) ? (nudgedAt(d.post, x.id) ? `<span class="ml-auto shrink-0 text-xs text-gray-600">Nudged ${formatRelativeTime(nudgedAt(d.post, x.id))}</span>` : `<button type="button" data-nudge="${escapeHtml(x.id)}" class="pg-btn sm ml-auto shrink-0" aria-label="Nudge ${escapeHtml(x.name)}">Nudge</button>`) : ''}
         </div>`).join('') || `<p class="text-xs text-gray-400 text-center py-8">${q ? 'No one matches that search.' : mrState.tab === 'pending' ? (poll ? '🎉 Everyone has voted!' : '🎉 Everyone has read this!') : (poll ? 'No one has voted yet.' : 'No one has read this yet.')}</p>`;
       document.getElementById('mustread-footnote').textContent = mrState.tab === 'pending' ? `${d.pending.length} still to go` : `${d.read.length} done`;
+      const others = d.pending.filter(x => x.id !== canonId(state.user.id)), left = others.filter(x => !nudgedAt(d.post, x.id)).length, all = document.getElementById('btn-nudge-all');
+      all.classList.toggle('hidden', mrState.tab !== 'pending' || !nudging || !others.length);
+      document.getElementById('mustread-footnote').classList.toggle('hidden', !all.classList.contains('hidden')); // the tab already says how many
+      all.disabled = !left;
+      all.textContent = !left ? 'All nudged today' : left === others.length ? `Nudge ${left === 1 ? 'them' : 'all ' + left}` : `Nudge the other ${left}`;
       document.getElementById('btn-mustread-copy').classList.toggle('hidden', mrState.tab !== 'pending' || !d.pending.length);
     }
     document.getElementById('mustread-search').addEventListener('input', (e) => { mrState.q = e.target.value; renderMustReadRoster(); });
     document.getElementById('modal-mustread-roster').addEventListener('click', (e) => {
+      const nb = e.target.closest('[data-nudge], #btn-nudge-all');
+      if (nb) { sendNudge(nb.dataset.nudge || 'all', nb); return; }
       const t = e.target.closest('[data-mr-tab]');
       if (t) { mrState.tab = t.dataset.mrTab; renderMustReadRoster(); }
     });
@@ -8103,6 +8111,7 @@ service cloud.firestore {
             updatedPoll = { ...post.poll, closed: false, closedAt: null, closesAt };
           } else {
             updatedPoll = { ...post.poll, closed: true, closedAt: Date.now() };
+            state.readNotifIds.add(pollResId({ ...post, poll: updatedPoll })); saveReadNotifs(); // I closed it, so my own bell stays quiet
           }
           await trySave(() => updateDoc(postRef(postId), { poll: updatedPoll }), 'That did not save. Try again.');
         });
@@ -8125,10 +8134,7 @@ service cloud.firestore {
         btn.addEventListener('click', () => {
           const post = state.posts.find(p => p.id === btn.dataset.viewPollRoster);
           if (!post) return;
-          mrState = { postId: post.id, tab: 'pending', q: '', kind: 'poll' };
-          document.getElementById('mustread-search').value = '';
-          renderMustReadRoster();
-          document.getElementById('modal-mustread-roster').classList.remove('hidden');
+          openRoster(post.id, 'poll');
         });
       });
 
@@ -8136,10 +8142,7 @@ service cloud.firestore {
         btn.addEventListener('click', () => {
           const post = state.posts.find(p => p.id === btn.dataset.viewMustreadRoster);
           if (!post) return;
-          mrState = { postId: post.id, tab: 'pending', q: '', kind: 'read' };
-          document.getElementById('mustread-search').value = '';
-          renderMustReadRoster();
-          document.getElementById('modal-mustread-roster').classList.remove('hidden');
+          openRoster(post.id, 'read');
         });
       });
 
@@ -8332,10 +8335,15 @@ service cloud.firestore {
         }
         if (p.poll && Array.isArray(p.poll.options) && !pollIsClosed(p) && inAudience(p, state.user.id) && p.authorEmail?.toLowerCase() !== state.user.email
             && !canonSet(Object.values(p.pollVotes || {}).flat()).has(state.user.id)) {
-          items.push({ id: `poll_${p.id}`, label: `${p.authorName} asked: "${p.poll.question || postTitle(p)}". Cast your vote`, postId: p.id, ts: p.createdAt || 0 });
+          const nt = (p.pollNudges || {})[canonId(state.user.id)]; // a nudge takes the place of the first notice, so there is only ever one
+          items.push(nt ? { id: `pollnudge_${p.id}_${nt}`, label: `Reminder: please vote on "${pollQ(p)}"`, postId: p.id, ts: nt } : { id: `poll_${p.id}`, label: `${p.authorName} asked: "${pollQ(p)}". Cast your vote`, postId: p.id, ts: p.createdAt || 0 });
+        }
+        if (p.poll && Array.isArray(p.poll.options) && p.poll.options.length && pollIsClosed(p) && Date.now() - pollClosedAt(p) <= POLL_KEEP_MS && (inAudience(p, state.user.id) || p.authorEmail?.toLowerCase() === state.user.email)) {
+          items.push({ id: pollResId(p), label: `${pollOutcome(p).line}. "${pollQ(p)}"`, postId: p.id, ts: pollClosedAt(p) });
         }
         if (p.mustRead && inAudience(p, state.user.id) && p.authorEmail?.toLowerCase() !== state.user.email && !canonSet(p.readBy).has(state.user.id)) {
-          items.push({ id: `mr_${p.id}`, label: `Must read: "${postTitle(p)}"`, postId: p.id, ts: p.createdAt || 0 });
+          const nt = (p.nudges || {})[canonId(state.user.id)];
+          items.push(nt ? { id: `mrnudge_${p.id}_${nt}`, label: `Reminder: please read "${postTitle(p)}"`, postId: p.id, ts: nt } : { id: `mr_${p.id}`, label: `Must read: "${postTitle(p)}"`, postId: p.id, ts: p.createdAt || 0 });
         }
         (p.comments || []).forEach(c => {
           const cAll = hasAtAll(c.text) && isEmailAdmin(c.authorEmail);
