@@ -315,7 +315,7 @@
     .hello-day { line-height: 1.45; } .hello-day span { display: block; }
     .hello-words button { margin-top: auto; padding-top: 10px; font-weight: 700; text-align: left; } .hello-words button:hover { text-decoration: underline; }
     .hello-art { position: absolute; right: -14px; bottom: -34px; width: 212px; }
-    .kudos-to { display: flex; align-items: center; gap: 12px; padding-right: 92px; min-height: 44px; } .kudos-to .av-sq { box-shadow: 0 0 0 3px #FFF1C6; }
+    .kudos-to { display: flex; align-items: center; gap: 12px; padding-right: 92px; min-height: 44px; } .kudos-to .av-sq + .av-sq { box-shadow: 0 0 0 3px #FFF1C6; }
     .kudos-note { margin-top: 8px; font-size: 16px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .kudos-by { display: block; margin-top: 4px; font-size: 13px; }
     .kudos-nav { position: absolute; right: 16px; top: 18px; display: flex; align-items: center; gap: 2px; background: #FFE9A8; } .kudos-nav button { width: 32px; height: 40px; border-radius: 12px; font-size: 22px; font-weight: 700; line-height: 1; } .kudos-nav button:hover { background: #fff; } .kudos-nav #kudos-dots { display: none; }
     .kudos-foot { margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; } .kudos-foot button { min-height: 28px; font-weight: 700; } .kudos-foot button:hover { text-decoration: underline; } .kudos-foot button:not(:first-child) { font-size: 13.5px; font-weight: 500; } .kudos-foot b { font-weight: 700; }
@@ -352,6 +352,7 @@
     .date-box { flex: none; width: 48px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 15px; background: #fff; font-size: 20px; font-weight: 800; line-height: 1; } .date-box small { font-size: 11px; font-weight: 700; }
     .week-row { display: block; width: 100%; padding: 9px 0; border-top: 1px solid rgba(22,48,31,.1); text-align: left; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; } .week-row b { display: block; font-size: 15px; } .week-row:hover b { text-decoration: underline; }
     .home-pop { position: relative; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; border-radius: 32px; }
+    .home-pop:has(> .is-turning) { overflow: hidden; }
     .home-pop > :not(button) { padding: 26px; border-radius: 32px; } .home-pop #trivia-card { background: #DCCFF5; } .home-pop #fact-card { background: #A9DBEE; }
     #modal-home-card[data-show="trivia"] #trivia-card ~ *, #modal-home-card[data-show="fact"] #trivia-card, #modal-home-card:not([data-show="coming"]) #coming-pop, #modal-home-card[data-show="coming"] #coming-pop ~ * { display: none; }
     .home-pop > #coming-pop { display: flex; flex-direction: column; max-height: 92vh; overflow-y: auto; background: #D6EEDB; } #coming-pop h2 { font-size: 24px; font-weight: 700; } [data-show="coming"] .home-pop-x { background: #fff; }
@@ -3762,11 +3763,26 @@ service cloud.firestore {
       const faces = show.map(q => getAvatarHtml(q.id, q.name, 'w-11 h-11 text-sm')).join('') + (more ? `<span class="k-more">+${more}</span>` : '');
       return `<div class="k-faces">${faces || `<span class="k-more !bg-white !text-lg" aria-hidden="true">${groups.length ? '👥' : '🌟'}</span>`}</div>`;
     }
+    // The avatar maker's "circle" look has see-through corners, so run the circle's color out to the edges
+    const SVG_URL = 'data:image/svg+xml;utf8,', squarePics = new Map();
+    function fillAvatarCorners(svg) {
+      const c = /<circle cx="132" cy="160" r="120" fill="(#[0-9a-f]{3,8})"\/>/i.exec(svg);
+      return c && !svg.includes('data-corners') ? svg.replace(/<svg[^>]*>/, (t) => `${t}<rect data-corners="1" width="100%" height="100%" fill="${c[1]}"/>`) : svg;
+    }
+    function squarePic(url) {
+      if (!String(url).startsWith(SVG_URL)) return url;
+      if (!squarePics.has(url)) {
+        let out = url;
+        try { out = SVG_URL + encodeURIComponent(fillAvatarCorners(decodeURIComponent(url.slice(SVG_URL.length)))); } catch (e) { /* leave the picture as it is */ }
+        squarePics.set(url, out);
+      }
+      return squarePics.get(url);
+    }
     function getAvatarHtml(personIdOrEmail, fallbackName = 'Staff', sizeClass = 'w-8 h-8 text-xs') {
       const staff = getStaffByIdOrEmail(personIdOrEmail, fallbackName);
       const customPhoto = profileFor(staff.id, staff.email).photoUrl;
       if (customPhoto) {
-        return `<img src="${escapeHtml(customPhoto)}" alt="${escapeHtml(staff.name)}" data-av-zoom="${escapeHtml(staff.id)}" class="${sizeClass} av-sq object-cover shrink-0">`;
+        return `<img src="${escapeHtml(squarePic(customPhoto))}" alt="${escapeHtml(staff.name)}" data-av-zoom="${escapeHtml(staff.id)}" class="${sizeClass} av-sq object-cover shrink-0">`;
       }
       const parts = staff.name.trim().split(/\s+/);
       const initials = parts.length > 1
@@ -4158,7 +4174,7 @@ service cloud.firestore {
       });
     }
     const avatarStyleLabel = (id) => { const t = id.replace(/([A-Z])/g, ' $1').toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
-    const avatarDataUrl = (svg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    const avatarDataUrl = (svg) => SVG_URL + encodeURIComponent(fillAvatarCorners(svg));
     function avatarMarkStyle() {
       document.querySelectorAll('#avatar-style-row [data-avatar-style]').forEach(b => b.classList.toggle('is-picked', b.dataset.avatarStyle === avatarPick.style));
       const st = window.EPPLAvatar.styles.find(x => x.id === avatarPick.style);
@@ -4342,7 +4358,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-29.3';
+    const APP_VERSION = '2026-12-29.4';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -6164,6 +6180,7 @@ service cloud.firestore {
       if (triviaUi.turning) return;
       const card = document.getElementById('trivia-card'), key = triviaWeek().key, still = fxOff();
       triviaUi.turning = true;
+      card.classList.add('is-turning'); // the turning edge swells past the window, so no scroll bar until it lands
       const turn = (from, to, easing) => still ? null : card.animate([{ transform: `perspective(1100px) rotateY(${from}deg)` }, { transform: `perspective(1100px) rotateY(${to}deg)` }], { duration: 210, easing, fill: 'forwards' });
       const a = turn(0, 90, 'ease-in');
       await a?.finished.catch(() => {});
@@ -6174,6 +6191,7 @@ service cloud.firestore {
       card.querySelector('.trivia-strip')?.focus({ preventScroll: true });
       await b?.finished.catch(() => {});
       b?.cancel();
+      card.classList.remove('is-turning');
       triviaUi.turning = false;
     }
     function initTriviaCard() {
