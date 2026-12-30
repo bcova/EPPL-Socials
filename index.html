@@ -264,7 +264,7 @@
     @media (max-width: 1023px) { .rs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rs-links, .rs-rows, .rs-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 767px) {
       [id^="modal-"] > .hub-card { border-radius: 26px; } [id^="modal-"] > .hub-card > .border-b:first-child { padding: 16px 14px 8px 18px; } [id^="modal-"] > .hub-card > .border-b:first-child h3, [id^="modal-"] > .hub-card > h3 { font-size: 22px; }
-      .head-row { position: relative; } .head-row .relative:has(> .menu) { position: static; } .hub-card.menu.absolute { left: 12px; right: 12px; top: calc(100% - 4px); width: auto; max-width: none; margin: 0; max-height: calc(100dvh - 190px); }
+      .head-row { position: relative; } .head-row .relative:has(> .menu) { position: static; } .hub-card.menu.absolute { left: 12px; right: 12px; top: calc(100% - 4px); width: auto; max-width: none; margin: 0; max-height: calc(100dvh - 126px - var(--head, 64px)); }
       .rte #rte-more-panel button[class*="w-4"] { width: 32px; height: 32px; } #mtg-windows > div { display: flex; flex-wrap: wrap; } #btn-clear-alert-global { flex: 1 1 auto; } #mtg-windows [data-f="date"] { flex: 1 1 100%; } #mtg-windows [data-f]:not([data-f="date"]) { flex: 1 1 110px; }
       .pop-foot { padding: 12px 16px 16px; } .mv-foot { padding: 12px 16px 16px; }
       [id^="modal-"] .hub-card :is(input:not([type=checkbox], [type=radio], [type=color], [type=range], [type=file]), select, textarea) { font-size: 16px; }
@@ -342,7 +342,7 @@
     .pam { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 24px; background: #D6EEDB; font-size: 14px; line-height: 1.4; } .pam.hidden { display: none; } #home-pamphlet { margin-top: 14px; } .pam .date-box { font-size: 24px; } .pam > div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .pam b { display: block; font: 700 19px/1.2 'Outfit', system-ui, sans-serif; } .pam a { flex: none; display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 15px; background: #1F7A3F; color: #fff; font-size: 15px; font-weight: 700; } .pam a:hover { background: #16301F; }
     .home-cols { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: start; margin-top: 14px; }
     #feed-col, #posts-feed-container, #side-aside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
-    #side-aside.is-sticky { position: sticky; top: 88px; }
+    #side-aside.is-sticky { position: sticky; top: calc(var(--head, 74px) + 14px); }
     .home .hub-card { padding: 20px 22px; } .home .hub-card.absolute { padding: 6px; }
     #composer { display: flex; align-items: center; gap: 10px; }
     #btn-open-new-post { flex: 1; min-width: 0; cursor: text; padding: 13px 18px; border-radius: 16px; background: #fff; color: #16301F; } #btn-open-new-post::placeholder { color: #56655B; opacity: 1; } #btn-open-new-post.hidden { display: none; }
@@ -715,6 +715,8 @@
       .pg-date { width: 44px; padding: 0; } .pg-date b { display: none; } .pg-date svg { display: block; width: 20px; height: 20px; } .pg-date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .pg-date input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; }
       .blk { padding: 16px; border-radius: 22px; } .blk h2 { font-size: 21px; }
       .wk7 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .wk-day { min-height: 94px; padding: 11px 10px; border-radius: 18px; font-size: 12.5px; } .wk-day.wide { grid-column: span 2; } .wk-day em { font-size: 19px; } .wk-day em.long { font-size: 15px; } .wk-day.wide em { font-size: 24px; }
+      /* the fourth day is the wide one: it can't fit at the end of the first row, so go four and three instead */
+      .wk7.mid { grid-template-columns: repeat(12, minmax(0, 1fr)); } .wk7.mid .wk-day { grid-column: span 3; } .wk7.mid .wk-day:nth-child(n+5) { grid-column: span 4; } .wk7.mid .wide em:not(.long) { font-size: 19px; } .wk7.mid .wide em.long { font-size: 15px; }
       .wo-row { grid-template-columns: 98px minmax(0, 1fr); gap: 4px 8px; } .wo-who { gap: 6px; font-size: 13px; letter-spacing: -.01em; } .wo-who .av-sq { width: 25px; height: 25px; font-size: 9.5px; } .wo-bar { padding: 0 8px; font-size: 12px; } .wo-axis { font-size: 11.5px; } .wo-note { grid-column: 1 / -1; }
       .mt-slot { padding-left: 11px; font-size: 13.5px; } .mt-yn { gap: 4px; } .mt-yn button { min-height: 40px; padding: 0 10px; font-size: 13px; }
     }
@@ -1531,11 +1533,11 @@ video{max-width:100%;height:auto}
        ========================================================= -->
   <div id="app-shell" class="hidden min-h-screen flex flex-col">
 
-    <!-- URGENT LIBRARY ALERT BANNER (Synced in Real Time Across All Devices) -->
-    <div id="urgent-alert-banner" style="display: none;" class="hidden w-full border-b px-4 py-2.5 transition-all"></div>
-
     <!-- TOP NAVIGATION BAR -->
     <header class="sticky top-0 z-40 bg-white">
+      <!-- URGENT LIBRARY ALERT BANNER (Synced in Real Time Across All Devices). Inside the header, so it stays put with it -->
+      <div id="urgent-alert-banner" style="display: none;" class="hidden w-full border-b px-4 py-2.5 transition-all"></div>
+
       <div class="head-row">
 
         <!-- Left: Horizontal EPPL Brand -->
@@ -4558,7 +4560,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-30.1';
+    const APP_VERSION = '2026-12-30.2';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -10349,7 +10351,7 @@ service cloud.firestore {
         return `<button type="button" data-sch-see="${d}" aria-pressed="${d === see}" class="wk-day ${on ? 'on' : 'off'}${d === today ? ' now' : ''}${d === lead ? ' wide' : ''}"><b>${MTG_DAYS[d]} ${date.getDate()}</b>${sub.slice(0, 2).map(t => `<span>${escapeHtml(t)}</span>`).join('')}${sub.length > 2 ? `<span>+ ${sub.length - 2} more</span>` : ''}<em class="${big.length > 7 ? 'long' : ''}">${escapeHtml(big)}</em></button>`;
       }).join('');
       const left = mount.querySelector('.sch-wrap')?.scrollLeft || 0;
-      mount.innerHTML = `${schStaffTop(min ? `${schH(min).replace('h', '')} hours` : 'no shifts for you')}<div class="wk7" style="margin-top:0">${strip}</div>${schWhoOn(see, days[see], rows, shifts, programs, see === today)}
+      mount.innerHTML = `${schStaffTop(min ? `${schH(min).replace('h', '')} hours` : 'no shifts for you')}<div class="wk7${lead === 3 ? ' mid' : ''}" style="margin-top:0">${strip}</div>${schWhoOn(see, days[see], rows, shifts, programs, see === today)}
         ${rows.length ? `<details class="blk sch-more" data-sch-all ${sched.allOpen ? 'open' : ''}><summary>See everyone’s whole week</summary><div class="mt-3 rounded-2xl overflow-hidden bg-white">${schGridHtml({ week: sched.week, days, rows, shifts, programs, admin: false })}${schLegend()}</div></details>` : ''}`;
       const wrap = mount.querySelector('.sch-wrap'); if (wrap) wrap.scrollLeft = left;
       refocus();
@@ -10585,9 +10587,11 @@ service cloud.firestore {
       }));
 
       // computers: the side column stays in view when all of it fits on the screen
-      const side = document.getElementById('side-aside'), mq = window.matchMedia('(min-width: 1024px)');
-      const fitSticky = () => side.classList.toggle('is-sticky', mq.matches && side.offsetHeight + 110 < window.innerHeight);
+      const side = document.getElementById('side-aside'), head = document.querySelector('header'), mq = window.matchMedia('(min-width: 1024px)');
+      const fitSticky = () => side.classList.toggle('is-sticky', mq.matches && side.offsetHeight + head.offsetHeight + 36 < window.innerHeight);
+      const fitHead = () => { document.documentElement.style.setProperty('--head', head.offsetHeight + 'px'); fitSticky(); }; // taller while an alert is up
       new ResizeObserver(fitSticky).observe(side);
+      new ResizeObserver(fitHead).observe(head);
       window.addEventListener('resize', fitSticky);
       fitSticky();
     }
