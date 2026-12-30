@@ -472,6 +472,9 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #C4D3C4; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #9BB29B; }
+    /* must-read deadlines: white = coming, yellow = today, dark = past due */
+    .mr-due { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 99px; background: #fff; color: #16301F; font-size: 14px; font-weight: 700; line-height: 1.25; } .mr-due.today { background: #FFCB3D; } .mr-due.late { background: #16301F; color: #fff; } .late-t { color: #A3260B; font-weight: 700; }
+    #post-due-wrap .chip-btn[aria-pressed="true"] { background: #16301F; color: #fff; }
     /* tag list: the bar sits inside the box, clear of the round corners */
     #mention-dropdown::-webkit-scrollbar { width: 16px; } #mention-dropdown::-webkit-scrollbar-track { margin: 22px 0; } #mention-dropdown::-webkit-scrollbar-thumb { border: 5px solid transparent; background-clip: padding-box; background-color: #9BB29B; }
 
@@ -1077,6 +1080,7 @@ video{max-width:100%;height:auto}
 .gap-x-4{column-gap:1rem}
 .gap-x-5{column-gap:1.25rem}
 .gap-y-1{row-gap:0.25rem}
+.gap-y-1\.5{row-gap:0.375rem}
 .-space-x-2 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(-0.5rem * var(--tw-space-x-reverse));margin-left:calc(-0.5rem * calc(1 - var(--tw-space-x-reverse)))}
 .space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}
 .space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}
@@ -2031,6 +2035,17 @@ video{max-width:100%;height:auto}
             <input id="post-mustread-checkbox" type="checkbox" class="rounded text-eppl-leaf">
             <span><svg viewBox="0 0 24 24" class="w-4 h-4 inline-block align-[-3px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Must-read: staff tap “I’ve read it”</span>
           </label>
+          </div>
+          <div id="post-due-wrap" class="hidden mt-3 pt-3 border-t border-amber-200">
+            <p class="text-xs font-bold text-gray-700 mb-1.5" id="post-due-label">Read by <span class="font-normal text-gray-600">(optional)</span></p>
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-labelledby="post-due-label">
+              <button type="button" data-due-quick="1" class="chip-btn sm">Tomorrow</button>
+              <button type="button" data-due-quick="3" class="chip-btn sm">3 days</button>
+              <button type="button" data-due-quick="7" class="chip-btn sm">1 week</button>
+              <button type="button" data-due-quick="0" class="chip-btn sm">No deadline</button>
+              <input id="post-due-input" type="datetime-local" aria-labelledby="post-due-label" class="max-w-full px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs bg-white">
+            </div>
+            <p id="post-due-hint" class="text-xs text-gray-600 mt-1.5" aria-live="polite"></p>
           </div>
         </div>
 
@@ -4561,7 +4576,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-30.3';
+    const APP_VERSION = '2026-12-30.4';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -5418,11 +5433,35 @@ service cloud.firestore {
       const done = [...canonSet(p.readBy)].filter(id => id !== by && (!aud || aud.has(id))).length;
       return { pool, done, total: pool.length, pct: Math.min(100, Math.round(done / (pool.length || 1) * 100)) };
     }
-    // Must-reads I still owe, one at a time on the home page
+    // A must-read can have a "read by" time (readDue, ms). Yellow on its last day, dark once it has passed; it stays up until read.
+    const dayStart = (t) => new Date(t).setHours(0, 0, 0, 0);
+    function readDue(p) {
+      const due = p?.mustRead ? Number(p.readDue) || 0 : 0;
+      if (!due) return null;
+      const now = Date.now(), d = new Date(due), away = Math.round((dayStart(due) - dayStart(now)) / 86400000), late = now >= due;
+      const at = ' at ' + helloTime(d.getHours() * 60 + d.getMinutes());
+      const day = away === 0 ? 'today' : away === 1 ? 'tomorrow' : away === -1 ? 'yesterday' : d.toLocaleDateString('en-US', Math.abs(away) < 7 ? { weekday: 'long' } : { month: 'short', day: 'numeric' });
+      return { due, late, today: !late && away === 0, by: day + at, text: late ? 'Was due ' + day + (away === 0 ? at : '') : away === 0 ? 'Due today' + at : 'Read by ' + day + at };
+    }
+    const dueChip = (p) => { const x = readDue(p); return x ? `<span class="mr-due${x.late ? ' late' : x.today ? ' today' : ''}">${escapeHtml(x.text)}</span>` : ''; };
+    const dueSig = () => state.posts.map(p => readDue(p)?.text || '').join('|');
+    let dueSeen = '';
+    function dueTick() { // the labels and the bell move on by themselves at midnight and when a deadline passes
+      const sig = dueSig();
+      if (sig === dueSeen) return;
+      dueSeen = sig;
+      if (!state.user) return;
+      syncFeed(); renderMustReadCard(); renderMustReadTracker(); renderNotifications();
+      if (!document.getElementById('modal-mustread-roster').classList.contains('hidden')) renderMustReadRoster();
+    }
+    setInterval(dueTick, 20000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') dueTick(); });
+    // Must-reads I still owe, one at a time on the home page (the soonest deadline first)
     const mr = { saving: '', thanks: 0, focus: false, sig: '' };
     const myMustReads = () => {
       const myId = state.user?.id || '', myEmail = (state.user?.email || '').toLowerCase();
-      return myId ? state.posts.filter(p => p.mustRead && (p.authorEmail || '').toLowerCase() !== myEmail && inAudience(p, myId) && !canonSet(p.readBy).has(myId)) : [];
+      return myId ? state.posts.filter(p => p.mustRead && (p.authorEmail || '').toLowerCase() !== myEmail && inAudience(p, myId) && !canonSet(p.readBy).has(myId))
+        .sort((a, b) => (readDue(a)?.due || 9e15) - (readDue(b)?.due || 9e15)) : [];
     };
     const plainText = (html) => { // paragraphs and list items keep a space between them
       const d = new DOMParser().parseFromString(String(html || '').replace(/<(?=(\/?(p|div|li|ul|ol|br|h\d|blockquote)\b))/gi, ' <'), 'text/html');
@@ -5442,7 +5481,7 @@ service cloud.firestore {
         const show = whole ? text : text.length > 170 ? text.slice(0, 167).replace(/\s+\S*$/, '') + '…' : text;
         const head = titled || p.poll?.question ? postTitle(p) : whole ? '' : postTitle(p);
         const go = `<button type="button" class="mr-go${whole ? '' : ' px-6'}" data-mr-read="${id}" ${mr.saving === p.id ? 'disabled' : ''}>${mr.saving === p.id ? 'Saving…' : 'I’ve read it'}</button>`;
-        html = `<div class="mr-in"><div class="flex justify-between gap-3 text-[15px]"><b>Must read</b>${list.length > 1 ? `<span>1 of ${list.length}</span>` : ''}</div>
+        html = `<div class="mr-in"><div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[15px]">${readDue(p) ? `<span><b>Must read</b>${list.length > 1 ? `, 1 of ${list.length}` : ''}</span>${dueChip(p)}` : `<b>Must read</b>${list.length > 1 ? `<span>1 of ${list.length}</span>` : ''}`}</div>
           ${head ? `<h2 tabindex="-1">${escapeHtml(head)}</h2>` : ''}${show && (titled || p.poll || whole) ? `<p class="mr-text${head ? '' : ' !text-xl font-bold'}">${escapeHtml(show)}</p>` : ''}
           <div class="flex flex-wrap items-center gap-2.5 mt-4">${whole ? go : ''}<button type="button" class="mr-go ${whole ? 'lt' : ''}" data-goto-post="${id}">Open the post</button>
           <span class="text-sm sm:ml-auto">From ${escapeHtml(p.authorName || 'a coworker')}, ${escapeHtml(formatRelativeTime(p.createdAt))}</span></div></div>`;
@@ -5484,7 +5523,7 @@ service cloud.firestore {
       list.innerHTML = mine.map(p => {
         const { done, total, pct } = readStats(p);
         const full = pct >= 100;
-        const who = postAudience(p)?.names?.join(', ');
+        const who = postAudience(p)?.names?.join(', '), due = full ? null : readDue(p), left = total - done;
         return `
           <li class="trk">
             <div class="flex items-start gap-2">
@@ -5492,6 +5531,7 @@ service cloud.firestore {
               <button type="button" data-tracker-dismiss="${escapeHtml(p.id)}" class="pop-x !bg-white !w-9 !h-9" aria-label="Remove from this list" title="Remove from this list">✕</button>
             </div>
             ${who ? `<p class="text-sm mt-1">For ${escapeHtml(who)}</p>` : ''}
+            ${due ? `<p class="text-sm mt-1${due.late ? ' late-t' : ''}">${escapeHtml(due.text)}${due.late ? `. ${left} ${left === 1 ? 'person is' : 'people are'} late.` : ''}</p>` : ''}
             <div class="mt-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
             <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm"><span>${full ? `✓ All ${total} have read it` : `${done} of ${total} have read it`}</span>
               <button type="button" data-tracker-roster="${escapeHtml(p.id)}" class="pg-btn sm wt">${full ? 'See who' : 'Who hasn’t?'}</button></div>
@@ -7711,7 +7751,7 @@ service cloud.firestore {
       const av = [getAvatarHtml(post.authorEmail || post.authorName, post.authorName, 'x')]
         .concat((post.comments || []).map(c => getAvatarHtml(c.authorId || c.authorEmail, c.authorName, 'x')));
       return JSON.stringify(post) + '|' + (state.user?.id || '') + '|' + av.join('~') + '|' + (post.likes || []).map(personName).join(',') + '|' + [...canonSet(post.readBy)].join(',') + '|' +
-        (state.expandedComments.has(post.id) ? 1 : 0) + (state.openCommentBoxes.has(post.id) ? 1 : 0) + (pollIsClosed(post) ? 'pc' : '');
+        (state.expandedComments.has(post.id) ? 1 : 0) + (state.openCommentBoxes.has(post.id) ? 1 : 0) + (pollIsClosed(post) ? 'pc' : '') + (readDue(post)?.text || '');
     }
 
     function postCardHtml(post) {
@@ -7818,12 +7858,13 @@ service cloud.firestore {
           const roster = (isAdmin || isMine) ? `<button type="button" data-view-mustread-roster="${post.id}" class="pg-btn sm wt">${ico('users')} ${audCount >= audTotal ? 'Who’s read it' : 'Who hasn’t?'}</button>` : '';
           if (isMine || (notForMe && isAdmin) || (hasRead && !notForMe)) {
             const read = hasRead && !isMine && !notForMe;
-            mustReadBand = `<div class="mr-band ${read ? 'is-read' : ''}"><b><i aria-hidden="true">${read ? '✓' : '!'}</i>${read ? 'You read this' : isMine ? 'Your must-read' : 'Must-read'}</b><span>${count}</span>${read ? `<button type="button" data-toggle-mustread="${post.id}">Undo</button>` : ''}</div>`;
+            mustReadBand = `<div class="mr-band ${read ? 'is-read' : ''}"><b><i aria-hidden="true">${read ? '✓' : '!'}</i>${read ? 'You read this' : isMine ? 'Your must-read' : 'Must-read'}</b><span>${count}${!read && audCount < audTotal && readDue(post) ? `. ${escapeHtml(readDue(post).text)}` : ''}</span>${read ? `<button type="button" data-toggle-mustread="${post.id}">Undo</button>` : ''}</div>`;
             if (roster) mustReadHtml = `<div class="mt-4 flex items-center gap-3">${bar}<span class="shrink-0">${roster}</span></div>`;
           } else if (!notForMe) mustReadHtml = `
             <div class="mt-3 p-3.5 rounded-[20px] bg-[#FF9270] text-eppl-dark">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-sm font-bold">${ico('pin')} Must-read${audNames ? ' · ' + escapeHtml(audNames) : ''} · ${audCount}/${audTotal}${audNames ? '' : ' staff'}</span>
+                ${dueChip(post)}
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-toggle-mustread="${post.id}" class="mr-go">I’ve read it</button>
                   ${roster}
@@ -8253,6 +8294,8 @@ service cloud.firestore {
       document.getElementById('mustread-modal-title').textContent = poll ? (d.post.poll?.question || postTitle(d.post)) : postTitle(d.post);
       document.getElementById('mustread-eyebrow').textContent = poll ? 'Poll participation' : 'Read check-offs';
       document.getElementById('mustread-progress-text').textContent = `${d.read.length} of ${d.total} have ${poll ? 'voted' : 'read this'}${d.label ? ' · ' + d.label : ''}`;
+      const due = poll || !d.pending.length ? null : readDue(d.post);
+      if (due) document.getElementById('mustread-progress-text').insertAdjacentHTML('beforeend', ` · <span class="${due.late ? 'late-t' : ''}">${escapeHtml(due.text)}</span>`);
       document.getElementById('mustread-progress-pct').textContent = `${pct}%`;
       document.getElementById('mustread-progress-bar').style.width = `${pct}%`;
       const tabs = { pending: `Pending (${d.pending.length})`, read: `${poll ? 'Voted' : 'Read'} (${d.read.length})` };
@@ -8670,8 +8713,12 @@ service cloud.firestore {
           items.push({ id: pollResId(p), label: `${pollOutcome(p).line}. "${pollQ(p)}"`, postId: p.id, ts: pollClosedAt(p) });
         }
         if (p.mustRead && inAudience(p, state.user.id) && p.authorEmail?.toLowerCase() !== state.user.email && !canonSet(p.readBy).has(state.user.id)) {
-          const nt = (p.nudges || {})[canonId(state.user.id)];
-          items.push(nt ? { id: `mrnudge_${p.id}_${nt}`, label: `Reminder: please read "${postTitle(p)}"`, postId: p.id, ts: nt } : { id: `mr_${p.id}`, label: `Must read: "${postTitle(p)}"`, postId: p.id, ts: p.createdAt || 0 });
+          const nt = (p.nudges || {})[canonId(state.user.id)] || 0, due = readDue(p), title = `"${postTitle(p)}"`;
+          // one line per must-read: whatever happened last (posted, last day, past due, or a nudge) takes the place of the one before
+          const line = due?.late ? { id: `mrlate_${p.id}_${due.due}`, label: `Past due: please read ${title}`, ts: Math.max(due.due, p.createdAt || 0) }
+            : due?.today && (p.createdAt || 0) < dayStart(due.due) ? { id: `mrdue_${p.id}_${due.due}`, label: `${due.text}: please read ${title}`, ts: dayStart(due.due) }
+            : { id: `mr_${p.id}`, label: `Must read${due ? ' by ' + due.by : ''}: ${title}`, ts: p.createdAt || 0 };
+          items.push({ ...(nt > line.ts ? { id: `mrnudge_${p.id}_${nt}`, label: `Reminder: please read ${title}${due ? '. ' + due.text : ''}`, ts: nt } : line), postId: p.id });
         }
         (p.comments || []).forEach(c => {
           const cAll = hasAtAll(c.text) && isEmailAdmin(c.authorEmail);
@@ -8919,8 +8966,22 @@ service cloud.firestore {
       document.getElementById('btn-toggle-poll-builder').classList.toggle('is-on', Boolean(state.draftPollActive));
       document.getElementById('poll-toggle-label').textContent = state.draftPollActive ? 'Poll ✓' : 'Poll';
       document.getElementById('post-audience-wrap').classList.toggle('hidden', !(document.getElementById('post-mustread-checkbox').checked || state.draftPollActive));
+      document.getElementById('post-due-wrap').classList.toggle('hidden', !document.getElementById('post-mustread-checkbox').checked);
     }
     document.getElementById('post-mustread-checkbox').addEventListener('change', refreshAudienceVisibility);
+    const dueInput = document.getElementById('post-due-input');
+    const dueBase = () => { const t = state.draftLater ? new Date(document.getElementById('post-when-input').value).getTime() : 0; return t > Date.now() ? t : Date.now(); }; // days count from when the post goes up
+    const dueQuick = (n) => { const d = new Date(dueBase()); d.setDate(d.getDate() + n); d.setHours(17, 0, 0, 0); return d.getTime(); };
+    function updateDueHint() {
+      const v = dueInput.value, t = v ? new Date(v).getTime() : 0, x = t ? readDue({ mustRead: true, readDue: t }) : null;
+      document.querySelectorAll('[data-due-quick]').forEach(b => { const n = Number(b.dataset.dueQuick); b.setAttribute('aria-pressed', String(n ? Boolean(v) && v === toLocalInput(dueQuick(n)) : !v)); });
+      document.getElementById('post-due-hint').textContent = !x ? 'No deadline: it stays up until everyone reads it.' : x.late ? 'That time has already passed. Pick a later one.' : `Staff will see: ${x.text}. It stays up until they read it.`;
+    }
+    dueInput.addEventListener('input', updateDueHint);
+    document.getElementById('post-due-wrap').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-due-quick]');
+      if (b) { const n = Number(b.dataset.dueQuick); dueInput.value = n ? toLocalInput(dueQuick(n)) : ''; updateDueHint(); }
+    });
 
     function openPostEditorModal(editPostId = null, startWithPoll = false) {
       const post = editPostId ? editablePost(editPostId) : null;
@@ -8980,6 +9041,8 @@ service cloud.firestore {
       document.getElementById('post-when-input').value = '';
       setPostWhen(waiting ? post.createdAt : null);
 
+      dueInput.value = post?.mustRead && post.readDue ? toLocalInput(post.readDue) : '';
+      updateDueHint();
       refreshAudienceVisibility();
       document.getElementById('modal-post-editor').classList.remove('hidden');
       if (!post && !startWithPoll) document.getElementById('post-rich-editor').focus(); // start typing right away
@@ -11380,6 +11443,13 @@ service cloud.firestore {
           if (!(goesUp > Date.now())) { showToast('Pick a time in the future, or choose Now.', 'error'); return; }
           if (goesUp > Date.now() + 366 * 86400000) { showToast('Pick a time within the next year.', 'error'); return; }
         }
+        let due = state.user?.isAdmin ? null : existing?.readDue || null;
+        if (state.user?.isAdmin && document.getElementById('post-mustread-checkbox').checked && dueInput.value) {
+          due = new Date(dueInput.value).getTime();
+          if (existing?.readDue && dueInput.value === toLocalInput(existing.readDue)) due = existing.readDue; // untouched, so an old one can stay
+          else if (!(due > Date.now())) { showToast('The read-by time has to be in the future.', 'error'); return; }
+          if (goesUp && due <= goesUp) { showToast('The read-by time is before the post goes up. Pick a later one.', 'error'); return; }
+        }
         if (!(await guardAtAll(document.getElementById('post-rich-editor').innerText))) return;
 
         let pollObj = null;
@@ -11415,6 +11485,7 @@ service cloud.firestore {
           imageUrl: state.draftPhotoDataUrl || '',
           pinned: state.user?.isAdmin ? document.getElementById('post-pin-checkbox').checked : Boolean(existing?.pinned),
           mustRead: state.user?.isAdmin ? document.getElementById('post-mustread-checkbox').checked : Boolean(existing?.mustRead),
+          readDue: due,
           audience: (() => {
             if (!state.user?.isAdmin && !pollObj) return existing?.audience || null; // anyone can choose who a poll is for; must-read audiences are admin-only
             if (!document.getElementById('post-mustread-checkbox').checked && !pollObj) return null;
