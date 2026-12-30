@@ -472,6 +472,8 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #C4D3C4; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #9BB29B; }
+    /* tag list: the bar sits inside the box, clear of the round corners */
+    #mention-dropdown::-webkit-scrollbar { width: 16px; } #mention-dropdown::-webkit-scrollbar-track { margin: 22px 0; } #mention-dropdown::-webkit-scrollbar-thumb { border: 5px solid transparent; background-clip: padding-box; background-color: #9BB29B; }
 
     /* Rich Text Editor & Formatted Post Content */
     .rich-editor-area:empty:before {
