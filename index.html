@@ -339,7 +339,7 @@
     #btn-kudos-all { margin-left: auto; } #btn-kudos-all.hidden, #pts-line.hidden { display: none; }
     #sidebar-mustread-card { grid-column: 1 / -1; border-radius: 28px; }
     .home button.border { border-color: transparent; } .home button { white-space: normal; } [data-toggle-mustread], [data-view-mustread-roster] { white-space: nowrap !important; flex: none; }
-    .pam { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 24px; background: #D6EEDB; font-size: 14px; line-height: 1.4; } .pam.hidden { display: none; } #home-pamphlet { margin-top: 14px; } .pam .date-box { font-size: 24px; } .pam > div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .pam b { display: block; font: 700 19px/1.2 'Outfit', system-ui, sans-serif; } .pam a { flex: none; display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 15px; background: #1F7A3F; color: #fff; font-size: 15px; font-weight: 700; } .pam a:hover { background: #16301F; }
+    .pam { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 24px; background: #D6EEDB; font-size: 14px; line-height: 1.4; } .pam.hidden { display: none; } .pam .date-box { font-size: 24px; } .pam > div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .pam b { display: block; font: 700 19px/1.2 'Outfit', system-ui, sans-serif; } .pam a { flex: none; display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 15px; background: #1F7A3F; color: #fff; font-size: 15px; font-weight: 700; } .pam a:hover { background: #16301F; }
     .home-cols { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: start; margin-top: 14px; }
     #feed-col, #posts-feed-container, #side-aside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
     #side-aside.is-sticky { position: sticky; top: calc(var(--head, 74px) + 14px); }
@@ -393,8 +393,8 @@
       #posts-feed-container > * { order: 50; } #posts-feed-container > :nth-child(1) { order: 10; } #birthday-widget-card { order: 11; } #posts-feed-container > :nth-child(2) { order: 12; }
       #tile-trivia, #tile-fact { order: 15; } #posts-feed-container > :nth-child(3) { order: 20; } #kudos-card { order: 25; } #posts-feed-container > :nth-child(4) { order: 30; }
       #coming-card { order: 35; } #week-card { order: 36; } #mustread-tracker-card, #polls-card { order: 37; } #feed-col > #feed-older { order: 90; }
-      #home-pamphlet { grid-column: 1 / -1; order: 3; margin: 0; padding: 12px 14px; gap: 12px; border-radius: 22px; } #home-pamphlet > div > span { display: none; } .pam b { font-size: 17px; } .pam { font-size: 13px; } .pam a { padding: 0 17px; }
-      .is-filtered #home-pamphlet, .is-filtered #kudos-card, .is-filtered #side-aside > *, .is-filtered #tile-trivia, .is-filtered #tile-fact { display: none; }
+      .pam { padding: 12px 14px; gap: 12px; border-radius: 22px; } .pam b { font-size: 17px; } .pam { font-size: 13px; } .pam a { padding: 0 17px; }
+      .is-filtered #kudos-card, .is-filtered #side-aside > *, .is-filtered #tile-trivia, .is-filtered #tile-fact { display: none; }
       .tile { padding: 15px 16px; border-radius: 22px; min-height: 112px; } .tile-h { font-size: 18px; } .tile-big { font-size: 30px; margin-top: 3px; } .tile-p { margin-top: 4px; font-size: 13px; line-height: 1.35; -webkit-line-clamp: 2; } .tile-go { padding-top: 6px; font-size: 14px; } .tile-n { margin-top: 4px; font-size: 14px; } .tile .coming-row { margin-top: 7px; gap: 8px; } .tile .date-box { width: 38px; height: 40px; font-size: 16px; } .tile .coming-row > span:last-child > span { display: none; }
       .fact-row { flex-wrap: wrap; } .fact-row > .min-w-0 { flex-basis: 100%; }
       .home h1 { font-size: 24px; margin-bottom: 3px; } .home h1 span { display: inline; } #hello-card { min-height: 0; } .hello-words { max-width: none; } .hello-day { font-size: 14px; max-width: 74%; } .hello-words button { padding: 6px 0 4px; font-size: 14px; } .hello-art { width: 108px; right: -8px; bottom: -18px; } #hello-card[data-sky="morning"] { background: linear-gradient(112deg, #1F7A3F 72%, #D9912B 150%); } #hello-card[data-sky="day"] { background: linear-gradient(112deg, #1F7A3F 72%, #4FB3D9 150%); } .hello-orb { right: 88px; top: 52px; width: 24px; height: 24px; box-shadow: 0 0 0 4px rgba(255,255,255,.13), 0 0 0 9px rgba(255,255,255,.08); } [data-sky="night"] .hello-orb { box-shadow: inset -6px -3px 0 #B9BCD8; } .hello-me { right: 4px; width: 100px; height: 100px; } .hello-me.is-framed { right: 16px; bottom: 16px; width: 72px; height: 72px; box-shadow: 0 0 0 4px #7ED492; }
@@ -1674,7 +1674,6 @@ video{max-width:100%;height:auto}
         <button type="button" id="tile-trivia" class="tile tile-purple hidden" data-home="trivia"></button>
         <button type="button" id="tile-fact" class="tile tile-blue" data-home="fact"></button>
       </div>
-      <section id="home-pamphlet" class="pam hidden" aria-label="Monthly pamphlet"></section>
 
       <div class="home-cols">
         <section id="feed-col">
@@ -4560,7 +4559,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-30.2';
+    const APP_VERSION = '2026-12-30.3';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -7491,9 +7490,7 @@ service cloud.firestore {
       const p = state.sidebar?.pamphlet || {}, url = pamLink(p.url), admin = Boolean(state.user?.isAdmin), q = state.helpSearchQuery.trim().toLowerCase();
       const icon = '<span class="date-box" aria-hidden="true">🖨️</span>';
       const html = url ? `${icon}<div><b>This month’s pamphlet</b><span>Click the printer when it opens in Drive. ${escapeHtml(p.note ?? PAM_NOTE)}</span></div><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" aria-label="Print this month’s pamphlet, opens in Google Drive">Print</a>` : '';
-      tileHtml(document.getElementById('home-pamphlet'), html);
-      document.getElementById('home-pamphlet').classList.toggle('hidden', !url);
-      tileHtml(document.getElementById('resources-pamphlet'), html || `${icon}<div><b>No pamphlet yet</b>Add its Google Drive link and staff get a Print button here and on the home page.</div>`);
+      tileHtml(document.getElementById('resources-pamphlet'), html || `${icon}<div><b>No pamphlet yet</b>Add its Google Drive link and staff get a Print button here.</div>`);
       document.getElementById('resources-pamphlet-wrap').classList.toggle('hidden', !(url || admin) || Boolean(q && !'monthly pamphlet print'.includes(q)));
     }
     function initPamphlet() {
