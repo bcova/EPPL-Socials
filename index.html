@@ -339,6 +339,7 @@
     #btn-kudos-all { margin-left: auto; } #btn-kudos-all.hidden, #pts-line.hidden { display: none; }
     #sidebar-mustread-card { grid-column: 1 / -1; border-radius: 28px; }
     .home button.border { border-color: transparent; } .home button { white-space: normal; } [data-toggle-mustread], [data-view-mustread-roster] { white-space: nowrap !important; flex: none; }
+    .pam { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 24px; background: #D6EEDB; font-size: 14px; line-height: 1.4; } .pam.hidden { display: none; } #home-pamphlet { margin-top: 14px; } .pam .date-box { font-size: 24px; } .pam > div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .pam b { display: block; font: 700 19px/1.2 'Outfit', system-ui, sans-serif; } .pam a { flex: none; display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 15px; background: #1F7A3F; color: #fff; font-size: 15px; font-weight: 700; } .pam a:hover { background: #16301F; }
     .home-cols { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: start; margin-top: 14px; }
     #feed-col, #posts-feed-container, #side-aside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
     #side-aside.is-sticky { position: sticky; top: 88px; }
@@ -392,7 +393,8 @@
       #posts-feed-container > * { order: 50; } #posts-feed-container > :nth-child(1) { order: 10; } #birthday-widget-card { order: 11; } #posts-feed-container > :nth-child(2) { order: 12; }
       #tile-trivia, #tile-fact { order: 15; } #posts-feed-container > :nth-child(3) { order: 20; } #kudos-card { order: 25; } #posts-feed-container > :nth-child(4) { order: 30; }
       #coming-card { order: 35; } #week-card { order: 36; } #mustread-tracker-card, #polls-card { order: 37; } #feed-col > #feed-older { order: 90; }
-      .is-filtered #kudos-card, .is-filtered #side-aside > *, .is-filtered #tile-trivia, .is-filtered #tile-fact { display: none; }
+      #home-pamphlet { grid-column: 1 / -1; order: 3; margin: 0; padding: 12px 14px; gap: 12px; border-radius: 22px; } #home-pamphlet > div > span { display: none; } .pam b { font-size: 17px; } .pam { font-size: 13px; } .pam a { padding: 0 17px; }
+      .is-filtered #home-pamphlet, .is-filtered #kudos-card, .is-filtered #side-aside > *, .is-filtered #tile-trivia, .is-filtered #tile-fact { display: none; }
       .tile { padding: 15px 16px; border-radius: 22px; min-height: 112px; } .tile-h { font-size: 18px; } .tile-big { font-size: 30px; margin-top: 3px; } .tile-p { margin-top: 4px; font-size: 13px; line-height: 1.35; -webkit-line-clamp: 2; } .tile-go { padding-top: 6px; font-size: 14px; } .tile-n { margin-top: 4px; font-size: 14px; } .tile .coming-row { margin-top: 7px; gap: 8px; } .tile .date-box { width: 38px; height: 40px; font-size: 16px; } .tile .coming-row > span:last-child > span { display: none; }
       .fact-row { flex-wrap: wrap; } .fact-row > .min-w-0 { flex-basis: 100%; }
       .home h1 { font-size: 24px; margin-bottom: 3px; } .home h1 span { display: inline; } #hello-card { min-height: 0; } .hello-words { max-width: none; } .hello-day { font-size: 14px; max-width: 74%; } .hello-words button { padding: 6px 0 4px; font-size: 14px; } .hello-art { width: 108px; right: -8px; bottom: -18px; } #hello-card[data-sky="morning"] { background: linear-gradient(112deg, #1F7A3F 72%, #D9912B 150%); } #hello-card[data-sky="day"] { background: linear-gradient(112deg, #1F7A3F 72%, #4FB3D9 150%); } .hello-orb { right: 88px; top: 52px; width: 24px; height: 24px; box-shadow: 0 0 0 4px rgba(255,255,255,.13), 0 0 0 9px rgba(255,255,255,.08); } [data-sky="night"] .hello-orb { box-shadow: inset -6px -3px 0 #B9BCD8; } .hello-me { right: 4px; width: 100px; height: 100px; } .hello-me.is-framed { right: 16px; bottom: 16px; width: 72px; height: 72px; box-shadow: 0 0 0 4px #7ED492; }
@@ -402,7 +404,7 @@
       .home-pop > :not(button) { padding: 20px; }
     }
     @media (min-width: 640px) and (max-width: 1023px) { .home { grid-template-columns: repeat(4, 1fr); } .home > #home-tiles > #hello-card { grid-column: span 2; } .home #tile-trivia, .home #tile-fact { grid-column: span 2; } }
-    @media (max-width: 374px) { .tile-big { font-size: 26px; } .home h1 { font-size: 22px; } }
+    @media (max-width: 374px) { .hello-orb { right: 96px; top: 66px; box-shadow: none; } .tile-big { font-size: 26px; } .home h1 { font-size: 22px; } }
     @media (prefers-reduced-motion: reduce) { .tile, .tile-go i { transition: none; } }
     /* Welcome tour */
     #tour { position: fixed; inset: 0; z-index: 90; overflow: hidden; }
@@ -1670,6 +1672,7 @@ video{max-width:100%;height:auto}
         <button type="button" id="tile-trivia" class="tile tile-purple hidden" data-home="trivia"></button>
         <button type="button" id="tile-fact" class="tile tile-blue" data-home="fact"></button>
       </div>
+      <section id="home-pamphlet" class="pam hidden" aria-label="Monthly pamphlet"></section>
 
       <div class="home-cols">
         <section id="feed-col">
@@ -1781,6 +1784,11 @@ video{max-width:100%;height:auto}
       </div>
       <p id="resources-none" class="hidden blk mt-3.5" role="status"></p>
       <div id="resources-help-grid" class="rs-grid"></div>
+
+      <div id="resources-pamphlet-wrap" class="hidden">
+        <div class="rs-h"><h2>Monthly pamphlet</h2><button type="button" id="btn-pamphlet-edit" class="admin-only-btn hidden pg-btn sm">Pamphlet link</button></div>
+        <div id="resources-pamphlet" class="pam"></div>
+      </div>
 
       <div id="resources-links-wrap">
         <div class="rs-h"><h2>Important links</h2><button type="button" data-edit-sidebar="links" class="admin-only-btn hidden pg-btn sm">Edit links</button></div>
@@ -2225,6 +2233,22 @@ video{max-width:100%;height:auto}
   </div>
 
   <!-- LIBRARY FACTS: only facts on this list can show on the card -->
+  <div id="modal-pamphlet" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="hub-card w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden" role="dialog" aria-label="Pamphlet link">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
+        <h3 class="font-serif text-lg text-eppl-dark">Pamphlet link</h3>
+        <button type="button" data-close-modal="modal-pamphlet" class="pop-x" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 space-y-4 text-sm">
+        <label class="block font-bold">Google Drive link<input id="pam-url" type="url" autocomplete="off" placeholder="https://drive.google.com/file/d/…" class="mt-1.5 w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm font-normal"></label>
+        <p id="pam-err" class="hidden font-bold text-red-700" role="alert"></p>
+        <label class="block font-bold">Printing tip<input id="pam-note" type="text" maxlength="120" autocomplete="off" class="mt-1.5 w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm font-normal"></label>
+        <div class="blk leading-relaxed"><b class="block">Each month, in Google Drive</b>Right-click the file, choose File information, then Manage versions, then Upload new version. The link stays the same, so there is nothing to change here.</div>
+      </div>
+      <div class="pop-foot"><button type="button" data-close-modal="modal-pamphlet" class="pg-btn sm">Cancel</button><button type="button" id="btn-pam-save" class="pg-btn ink">Save</button></div>
+    </div>
+  </div>
+
   <div id="modal-facts-editor" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="hub-card w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
@@ -4534,7 +4558,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-29.7';
+    const APP_VERSION = '2026-12-30.1';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -6432,24 +6456,32 @@ service cloud.firestore {
       document.getElementById('kudos-prev').classList.toggle('invisible', slides.length < 2);
       document.getElementById('kudos-next').classList.toggle('invisible', slides.length < 2);
       track.style.transition = 'none';
-      track.innerHTML = slides.length ? slides.map(x => `
-        <button type="button" data-goto-post="${escapeHtml(x.p.id)}" class="w-full shrink-0 text-left">
+      const slideHtml = (x, copy) => `
+        <button type="button" data-goto-post="${escapeHtml(x.p.id)}" ${copy ? 'data-copy aria-hidden="true" tabindex="-1"' : ''} class="w-full shrink-0 text-left">
           <span class="kudos-to">${x.people.length ? `<span class="flex -space-x-2 shrink-0">${x.people.slice(0, 3).map(q => getAvatarHtml(q.id, q.name, 'w-11 h-11 text-sm')).join('')}</span>` : ''}<b class="tile-h">${escapeHtml(kudosHead(x.kp))}</b></span>
           <span class="kudos-note">“${escapeHtml(x.note)}”</span>
-          <span class="kudos-by">${escapeHtml(x.kp.badge || '🌟 Kudos')} · from ${escapeHtml(x.p.authorName || 'a coworker')}, ${formatRelativeTime(x.p.createdAt || 0)}</span></button>`).join('') : '<div class="w-full shrink-0"><b class="tile-h">Thank a coworker</b><span class="kudos-note">No kudos yet. Be the first to say thanks!</span></div>';
+          <span class="kudos-by">${escapeHtml(x.kp.badge || '🌟 Kudos')} · from ${escapeHtml(x.p.authorName || 'a coworker')}, ${formatRelativeTime(x.p.createdAt || 0)}</span></button>`;
+      // a copy of the last one before the first, and of the first after the last, so it goes round and round in one direction
+      const loop = slides.length > 1;
+      track.innerHTML = slides.length ? (loop ? slideHtml(slides[slides.length - 1], true) : '') + slides.map(x => slideHtml(x)).join('') + (loop ? slideHtml(slides[0], true) : '') : '<div class="w-full shrink-0"><b class="tile-h">Thank a coworker</b><span class="kudos-note">No kudos yet. Be the first to say thanks!</span></div>';
       showKudosSlide(false);
     }
-    function showKudosSlide(animate = true) {
+    function showKudosSlide(animate = true, at = kudosUi.i + 1) { // at: where it sits in the row, counting the copy in front
       const track = document.getElementById('kudos-track');
+      clearTimeout(kudosUi.settle);
       track.style.transition = animate ? '' : 'none';
-      track.style.transform = `translateX(-${kudosUi.i * 100}%)`;
+      track.style.transform = `translateX(-${kudosUi.n > 1 ? at * 100 : 0}%)`;
       document.getElementById('kudos-dots').innerHTML = kudosUi.n > 1
         ? Array.from({ length: kudosUi.n }, (_, i) => `<span class="h-1 rounded-full transition-all ${i === kudosUi.i ? 'w-3.5 bg-eppl-dark' : 'w-1 bg-eppl-dark/30'}"></span>`).join('') : '';
     }
     function stepKudos(d) {
       if (kudosUi.n < 2) return;
+      showKudosSlide(false); // finish the last move first, so quick taps never race
+      document.getElementById('kudos-track').getBoundingClientRect();
+      const at = kudosUi.i + 1 + d;
       kudosUi.i = (kudosUi.i + d + kudosUi.n) % kudosUi.n;
-      showKudosSlide(true);
+      showKudosSlide(true, at);
+      if (at !== kudosUi.i + 1) kudosUi.settle = setTimeout(() => showKudosSlide(false), 540); // on a copy: swap to the real one, which looks the same
     }
     // "See all kudos": the feed with only kudos in it, and a strip that says so with the way back
     function showKudosOnly(on) {
@@ -7443,7 +7475,48 @@ service cloud.firestore {
       document.querySelector('[data-close-modal="modal-help-person"]').addEventListener('click', () => { helpPersonIdx = null; helpPersonEditing = null; });
     }
 
+    // ---- Monthly pamphlet: the PDF lives in Google Drive. The Hub only keeps the link to it (sidebar/pamphlet) ----
+    const PAM_NOTE = '11 × 17 paper, both sides, flip on the short edge.';
+    // Only a link to one file in Drive counts. Returns it tidied up, or ''.
+    function pamLink(raw) {
+      let u; try { u = new URL(String(raw || '').trim()); } catch (e) { return ''; }
+      if (u.protocol !== 'https:' || u.hostname !== 'drive.google.com') return '';
+      const id = /^\/file\/(?:u\/\d+\/)?d\/([\w-]{10,})/.exec(u.pathname)?.[1] || (/^\/(?:u\/\d+\/)?(open|uc)$/.test(u.pathname) && /^[\w-]{10,}$/.test(u.searchParams.get('id') || '') ? u.searchParams.get('id') : '');
+      const key = u.searchParams.get('resourcekey');
+      return id ? `https://drive.google.com/file/d/${id}/view${key ? '?resourcekey=' + encodeURIComponent(key) : ''}` : '';
+    }
+    function renderPamphlet() {
+      const p = state.sidebar?.pamphlet || {}, url = pamLink(p.url), admin = Boolean(state.user?.isAdmin), q = state.helpSearchQuery.trim().toLowerCase();
+      const icon = '<span class="date-box" aria-hidden="true">🖨️</span>';
+      const html = url ? `${icon}<div><b>This month’s pamphlet</b><span>Click the printer when it opens in Drive. ${escapeHtml(p.note ?? PAM_NOTE)}</span></div><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" aria-label="Print this month’s pamphlet, opens in Google Drive">Print</a>` : '';
+      tileHtml(document.getElementById('home-pamphlet'), html);
+      document.getElementById('home-pamphlet').classList.toggle('hidden', !url);
+      tileHtml(document.getElementById('resources-pamphlet'), html || `${icon}<div><b>No pamphlet yet</b>Add its Google Drive link and staff get a Print button here and on the home page.</div>`);
+      document.getElementById('resources-pamphlet-wrap').classList.toggle('hidden', !(url || admin) || Boolean(q && !'monthly pamphlet print'.includes(q)));
+    }
+    function initPamphlet() {
+      const get = (id) => document.getElementById(id), err = (t) => { get('pam-err').textContent = t; get('pam-err').classList.toggle('hidden', !t); };
+      get('btn-pamphlet-edit').addEventListener('click', () => {
+        if (!state.user?.isAdmin || !sharedReady()) return;
+        const p = state.sidebar?.pamphlet || {};
+        get('pam-url').value = p.url || ''; get('pam-note').value = p.note ?? PAM_NOTE; err('');
+        get('modal-pamphlet').classList.remove('hidden');
+        get('pam-url').focus();
+      });
+      get('pam-url').addEventListener('input', () => err(''));
+      get('btn-pam-save').addEventListener('click', async (e) => {
+        if (!state.user?.isAdmin || !sharedReady()) return;
+        const raw = get('pam-url').value.trim(), url = pamLink(raw);
+        if (raw && !url) { err('That is not a link to one Google Drive file. In Drive, right-click the PDF, choose Share, then Copy link.'); get('pam-url').focus(); return; }
+        err('');
+        if (!await trySave(() => setDoc(sidebarRef('pamphlet'), { url, note: get('pam-note').value.trim() }), 'The pamphlet link did not save. Try again.', e.currentTarget)) return;
+        get('modal-pamphlet').classList.add('hidden');
+        showToast(url ? 'Pamphlet link saved!' : 'The pamphlet is hidden until you add a link.');
+      });
+    }
+
     function renderResourcesTab() {
+      renderPamphlet();
       // Important Links
       renderImportantLinks();
 
@@ -7471,7 +7544,7 @@ service cloud.firestore {
       document.getElementById('resources-guide-wrap').classList.toggle('hidden', !guide.length && (Boolean(q) || !admin));
       helpMount.classList.toggle('hidden', !helpEntries.length);
       const none = document.getElementById('resources-none');
-      none.classList.toggle('hidden', !q || linksHit || guide.length > 0 || helpEntries.length > 0);
+      none.classList.toggle('hidden', !q || linksHit || !document.getElementById('resources-pamphlet-wrap').classList.contains('hidden') || guide.length > 0 || helpEntries.length > 0);
       none.textContent = q ? `Nothing matches “${state.helpSearchQuery.trim()}”. Try a shorter word.` : '';
       if (window.lucide) window.lucide.createIcons();
       if (helpPersonIdx !== null && !helpPersonEditing) renderHelpPersonModal();
@@ -9441,7 +9514,7 @@ service cloud.firestore {
       const isOpen = (el) => !el.classList.contains('hidden');
       const wins = [...document.querySelectorAll('[id^="modal-"], #create-sheet')];
       // editors: compare everything in the window. Other windows: only what's typed in their boxes.
-      const EDITORS = new Set(['post-editor', 'kudos', 'alert-banner', 'bday-roster', 'help-editor', 'closures-editor', 'facts-editor', 'sch-shift', 'sch-day', 'sch-setup', 'meeting-create', 'meeting-edit', 'meeting-extend', 'groups-editor', 'cat-editor', 'links-editor', 'sidebar-editor', 'edit-comment', 'help-person'].map(x => 'modal-' + x));
+      const EDITORS = new Set(['post-editor', 'kudos', 'alert-banner', 'bday-roster', 'help-editor', 'closures-editor', 'facts-editor', 'pamphlet', 'sch-shift', 'sch-day', 'sch-setup', 'meeting-create', 'meeting-edit', 'meeting-extend', 'groups-editor', 'cat-editor', 'links-editor', 'sidebar-editor', 'edit-comment', 'help-person'].map(x => 'modal-' + x));
       const start = new Map(), touched = new Set();
       const picture = (w) => [...w.querySelectorAll('input, textarea, select, [contenteditable="true"]')].map(f => f.type === 'checkbox' || f.type === 'radio' ? f.checked : f.isContentEditable ? f.innerHTML : f.value).join('\u0001') + (EDITORS.has(w.id) ? w.innerHTML : '');
       wins.forEach(w => {
@@ -11118,6 +11191,7 @@ service cloud.firestore {
       initScheduledPosts();
       document.getElementById('menu-backup').addEventListener('click', downloadBackup);
       initCleanup();
+      initPamphlet();
       document.getElementById('btn-groups-save').addEventListener('click', async () => {
         if (!state.user?.isAdmin || !groupsDraft) return;
         const rows = groupsDraft.map(g => ({ ...g, name: g.name.trim().replace(/\s+/g, ' ') }));
