@@ -710,6 +710,7 @@
     .mt-slot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 8px 8px 8px 14px; border-radius: 16px; background: #FFD0C2; font-size: 14.5px; font-weight: 700; }
     .mt-yn { display: flex; gap: 6px; flex: none; } .mt-yn button { min-height: 38px; padding: 0 13px; border-radius: 13px; background: #fff; font-size: 13.5px; font-weight: 700; } .mt-yn button:hover { background: #F3F3EC; } .mt-yn button[aria-pressed=true] { background: #16301F; color: #fff; }
     .mt-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; font-size: 14px; }
+    .mt-del { color: #A3260B !important; } .mt-line { display: flex; align-items: center; gap: 10px; } .mt-line > :first-child { flex: 1; min-width: 0; } .mt-line > .mt-del { flex: none; } .mt-line > .mt-row + .mt-del { margin-top: 12px; }
     .mt-row { display: flex; align-items: center; gap: 13px; width: 100%; margin-top: 12px; text-align: left; border-radius: 16px; font-size: 14px; } .mt-row b { display: block; font: 700 19px/1.2 'Outfit', system-ui, sans-serif; letter-spacing: -.02em; overflow-wrap: anywhere; } button.mt-row:hover b { text-decoration: underline; }
     .mt-item + .mt-item { margin-top: 16px; padding-top: 16px; border-top: 1px solid #DDDDD0; }
     .mt-bar { height: 8px; margin-top: 9px; border-radius: 6px; background: #DDDDD0; overflow: hidden; } .mt-bar i { display: block; height: 100%; border-radius: 6px; background: #1F7A3F; }
@@ -4297,7 +4298,10 @@ service cloud.firestore {
       const unsubMeetings = onSnapshot(
         query(collection(db, 'artifacts', APP_ID, 'public', 'data', 'meetings'), orderBy('createdAt', 'desc'), limit(80)),
         (snap) => {
-          state.meetings = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+          const allMeetings = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+          state.meetings = allMeetings.filter(m => m.status !== 'canceled');
+          state.canceled = allMeetings.filter(m => m.status === 'canceled'); // kept two weeks so the bell can say so, then removed for good
+          state.canceled.forEach(m => { if (Date.now() - (m.canceledAt || 0) > MTG_NOTICE_MS && (mtgIsAuthor(m) || state.user?.isAdmin)) deleteDoc(mtgDocRef(m.id)).catch(() => {}); });
           renderMeetings();
           renderNotifications();
           if (mtgView.waitFor && state.meetings.some(m => m.id === mtgView.waitFor)) openMeetingView(mtgView.waitFor);
@@ -4576,7 +4580,7 @@ service cloud.firestore {
     }
 
     // Bump this (and version.json) with every release so open copies can offer an update.
-    const APP_VERSION = '2026-12-30.4';
+    const APP_VERSION = '2026-12-30.5';
     let lastUpdateCheck = 0;
     async function checkForUpdate(force = true) {
       const now = Date.now();
@@ -8670,6 +8674,7 @@ service cloud.firestore {
           n.onclick = () => {
             window.focus(); n.close();
             if (i.meetingId) { switchTab('meetings'); openMeetingView(i.meetingId); }
+            else if (i.id.startsWith('mtg_off_')) switchTab('meetings');
             else if (i.schedWeek) openScheduleWeek(i.schedWeek);
             else if (i.points) openPoints(i.points);
             else if (i.postId) openPostModal(i.postId);
@@ -8762,6 +8767,11 @@ service cloud.firestore {
       });
 
       const meNow = mtgMe();
+      (state.canceled || []).forEach(m => {
+        if (!canonSet(m.canceledFor || []).has(meNow) || Date.now() - (m.canceledAt || 0) > MTG_NOTICE_MS) return;
+        const fs = m.finalSlotId && mtgSlots(m).find(x => x.id === m.finalSlotId);
+        items.push({ id: `mtg_off_${m.id}`, label: `${mtgIsAuthor(m) ? `${m.canceledBy || 'An admin'} canceled your meeting` : 'Canceled:'} "${m.title}"${fs ? `, ${mtgFmtFull(fs)}` : mtgIsAuthor(m) ? '' : '. No need to answer'}`, ts: m.canceledAt || 0 });
+      });
       state.meetings.forEach(m => {
         const mine = mtgIsAuthor(m);
         if (!mine && mtgInvitees(m).has(meNow)) {
@@ -8849,6 +8859,7 @@ service cloud.firestore {
           if (btn.dataset.notifSched) { openScheduleWeek(btn.dataset.notifSched); renderNotifications(); return; }
           if (btn.dataset.notifPoints) { openPoints(btn.dataset.notifPoints); renderNotifications(); return; }
           if (btn.dataset.notifBdaycard) { openBdayPrint(state.user.id); renderNotifications(); return; }
+          if (btn.dataset.notifId.startsWith('mtg_off_')) { switchTab('meetings'); renderNotifications(); return; }
           const postId = btn.dataset.notifPost;
           if (postId) { openPostModal(postId); renderNotifications(); return; }
           switchTab('feed');
@@ -9110,6 +9121,24 @@ service cloud.firestore {
     const mtgMe = () => canonId(state.user?.id || '');
     const mtgIsAuthor = (m) => (m.authorEmail || '').toLowerCase() === (state.user?.email || '').toLowerCase();
     const mtgInvitees = (m) => canonSet(m.invitees || []);
+    const MTG_NOTICE_MS = 14 * 86400000;
+    const mtgDelBtn = (m) => `<button type="button" class="pg-btn sm wt mt-del" data-delete-meeting="${escapeHtml(m.id)}" aria-label="Delete ${escapeHtml(m.title)}">Delete</button>`;
+    // Deleting: everyone else it was for gets one "Canceled" line in the bell. A past meeting, or one with nobody else in it, just goes.
+    async function deleteMeeting(id) {
+      const m = state.meetings.find(x => x.id === id);
+      if (!m || !(mtgIsAuthor(m) || state.user?.isAdmin)) return;
+      const tell = new Set(mtgInvitees(m)), by = m.authorEmail ? canonId(getStaffByIdOrEmail(m.authorEmail).id) : ''; // the same id they sign in with, even if the staff list has another email
+      if (by) tell.add(by);
+      tell.delete(mtgMe());
+      const n = mtgIsPast(m) ? 0 : tell.size;
+      if (!(await askConfirm(`Delete “${m.title}”?`, `It comes off the Hub for everyone, with all the answers. ${n ? `${n === 1 ? `${personName([...tell][0])} gets` : `The ${n} other people in it get`} a note in the bell that it’s canceled. ` : ''}This can’t be undone.`, 'Delete meeting', 'Keep it'))) return;
+      const ok = await trySave(() => n
+        ? updateDoc(mtgDocRef(id), { status: 'canceled', canceledAt: Date.now(), canceledBy: state.user.name, canceledFor: [...tell], invitees: [], responses: {} })
+        : deleteDoc(mtgDocRef(id)), 'That meeting did not delete. Try again.');
+      if (!ok) return;
+      if (mtgView.id === id) closeMeetingView();
+      showToast(n ? `Meeting deleted. ${n === 1 ? personName([...tell][0]) + ' was told.' : n + ' people were told.'}` : 'Meeting deleted.');
+    }
     const mtgIsClosed = (m) => m.status !== 'open' || Boolean(m.deadline && Date.now() > m.deadline);
     const mtgSlots = (m) => (Array.isArray(m.slots) ? m.slots : []).slice().sort((a, b) => a.start - b.start);
     function mtgResponses(m) {
@@ -9160,7 +9189,8 @@ service cloud.firestore {
     }
     function mtgSetRow(m) {
       const x = mtgSlots(m).find(s => s.id === m.finalSlotId), d = new Date(x.start);
-      return `<button type="button" class="mt-row" data-open-meeting="${escapeHtml(m.id)}"><span class="date-box"><small>${d.toLocaleDateString('en-US', x.start - Date.now() > 6 * 86400000 ? { month: 'short' } : { weekday: 'short' })}</small>${d.getDate()}</span><span class="min-w-0"><b>${escapeHtml(m.title)}</b>${escapeHtml([homeSpan(x), m.place].filter(Boolean).join(', '))}</span></button>`;
+      const row = `<button type="button" class="mt-row" data-open-meeting="${escapeHtml(m.id)}"><span class="date-box"><small>${d.toLocaleDateString('en-US', x.start - Date.now() > 6 * 86400000 ? { month: 'short' } : { weekday: 'short' })}</small>${d.getDate()}</span><span class="min-w-0"><b>${escapeHtml(m.title)}</b>${escapeHtml([homeSpan(x), m.place].filter(Boolean).join(', '))}</span></button>`;
+      return mtgIsAuthor(m) ? `<div class="mt-line">${row}${mtgDelBtn(m)}</div>` : row;
     }
     function mtgWaitItem(m, mine) {
       const id = escapeHtml(m.id), c = mtgCount(m), closed = mtgIsClosed(m), slots = mtgSlots(m), st = mtgStats(m), ready = mine && (closed || c.n >= c.of), canExtend = m.status === 'closed' || (m.deadline && Date.now() > m.deadline);
@@ -9168,7 +9198,7 @@ service cloud.firestore {
         <p class="text-sm mt-1">${mine ? '' : `From ${escapeHtml(m.authorName || 'a coworker')}. `}${c.n} of ${c.of} have answered.${closed ? ' Closed to new answers.' : m.deadline ? ' ' + escapeHtml(mtgByText(m).replace('Answer by', 'Open until')) + '.' : ''}</p>
         <div class="mt-bar" aria-hidden="true"><i style="width:${Math.round(c.n / (c.of || 1) * 100)}%"></i></div>
         ${mine && st.best >= 0 ? `<p class="text-sm mt-2"><b>Best so far:</b> ${escapeHtml(mtgFmtDay(slots[st.best].start))}, ${escapeHtml(mtgFmtTime(slots[st.best].start).replace(':00', ''))} (${st.score[st.best]} can make it)</p>` : ''}
-        <div class="mt-foot"><button type="button" class="pg-btn sm ${ready ? 'ink' : 'wt'}" data-open-meeting="${id}">${ready ? 'Pick a time' : mine ? (mtgDone(m, mtgResponses(m), mtgMe()) ? 'See answers' : 'See answers and add yours') : closed ? 'See details' : 'Change my answers'}</button>${mine ? `<button type="button" class="pg-btn sm wt" data-edit-meeting="${id}">Edit</button>${canExtend ? `<button type="button" class="pg-btn sm wt" data-extend-meeting="${id}">Extend</button>` : ''}` : ''}</div></div>`;
+        <div class="mt-foot"><button type="button" class="pg-btn sm ${ready ? 'ink' : 'wt'}" data-open-meeting="${id}">${ready ? 'Pick a time' : mine ? (mtgDone(m, mtgResponses(m), mtgMe()) ? 'See answers' : 'See answers and add yours') : closed ? 'See details' : 'Change my answers'}</button>${mine ? `<button type="button" class="pg-btn sm wt" data-edit-meeting="${id}">Edit</button>${canExtend ? `<button type="button" class="pg-btn sm wt" data-extend-meeting="${id}">Extend</button>` : ''}${mtgDelBtn(m)}` : ''}</div></div>`;
     }
     function renderMeetings() {
       const mount = document.getElementById('meetings-mount');
@@ -9196,11 +9226,11 @@ service cloud.firestore {
         <details class="blk" data-mt-past ${mount.querySelector('[data-mt-past]')?.open ? 'open' : ''}>
           <summary class="cursor-pointer font-bold">Past meetings (${past.length})</summary>
           <div class="mt-2">${past.sort(byNewest).map(m => `
-            <button type="button" data-open-meeting="${escapeHtml(m.id)}" class="w-full text-left py-2.5 border-t border-[#DDDDD0] text-sm"><b class="block truncate">${escapeHtml(m.title)}</b>${m.status === 'final' ? 'Held ' + escapeHtml(mtgFmtFull(mtgSlots(m).find(s => s.id === m.finalSlotId) || mtgSlots(m)[0] || { start: 0, end: 0 })) : 'No time was chosen'}</button>`).join('')}</div>
+            <div class="mt-line border-t border-[#DDDDD0]"><button type="button" data-open-meeting="${escapeHtml(m.id)}" class="w-full text-left py-2.5 text-sm"><b class="block truncate">${escapeHtml(m.title)}</b>${m.status === 'final' ? 'Held ' + escapeHtml(mtgFmtFull(mtgSlots(m).find(s => s.id === m.finalSlotId) || mtgSlots(m)[0] || { start: 0, end: 0 })) : 'No time was chosen'}</button>${mtgIsAuthor(m) ? mtgDelBtn(m) : ''}</div>`).join('')}</div>
         </details>`;
       }
       if (mount.__html !== html) { // redraw only when something changed, and keep the keyboard where it was
-        const on = mount.contains(document.activeElement) ? document.activeElement : null, key = on && ['data-mt-set', 'data-mt-send', 'data-edit-meeting', 'data-extend-meeting', 'data-open-meeting'].find(k => on.hasAttribute(k)), val = key && on.getAttribute(key);
+        const on = mount.contains(document.activeElement) ? document.activeElement : null, key = on && ['data-mt-set', 'data-mt-send', 'data-edit-meeting', 'data-extend-meeting', 'data-delete-meeting', 'data-open-meeting'].find(k => on.hasAttribute(k)), val = key && on.getAttribute(key);
         mount.innerHTML = mount.__html = html;
         if (key) mount.querySelector(`[${key}="${CSS.escape(val)}"]`)?.focus({ preventScroll: true });
       }
@@ -9720,6 +9750,8 @@ service cloud.firestore {
       });
 
       document.getElementById('meetings-mount').addEventListener('click', (e) => {
+        const del = e.target.closest('[data-delete-meeting]');
+        if (del) { deleteMeeting(del.dataset.deleteMeeting); return; }
         const ed = e.target.closest('[data-edit-meeting]'), ex = e.target.closest('[data-extend-meeting]');
         if (ed) return openMeetingEdit(ed.dataset.editMeeting);
         if (ex) return openMeetingExtend(ex.dataset.extendMeeting);
@@ -9774,8 +9806,7 @@ service cloud.firestore {
         } else if (id === 'btn-mtg-unfinal') {
           if (await mtgPatch(m.id, { status: 'open', finalSlotId: null }, 'Reopened. Choose a new time when ready.')) renderMeetingView();
         } else if (id === 'btn-mtg-delete') {
-          if (!(await askConfirm('Delete this meeting?', 'It will be removed for everyone, including all answers.'))) return;
-          try { await deleteDoc(mtgDocRef(m.id)); closeMeetingView(); showToast('Meeting deleted.'); } catch (err) { console.error(err); showToast('Could not delete it.', 'error'); }
+          deleteMeeting(m.id);
         }
       });
     }
